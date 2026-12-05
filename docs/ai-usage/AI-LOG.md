@@ -71,3 +71,14 @@
   - Chưa làm / còn hạn chế: `docker compose up`, `/context`, chạy quy trình bằng Codex, mục cần admin, nhập Jira
 - ⚠ LỆCH PA: readme của `auth/` (back-end và front-end) cho nhập MSSV khi đăng ký, trái PA2 FR-01/02; đã sửa theo PA2.
 - **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>
+
+### AI-006 · 2026-12-05 · CH-011 (#11) · PA5
+- **Thành viên:** Nguyen Truong Son (người điều khiển Agent)
+- **Công cụ / model:** Claude Code (Claude Sonnet 5.5)
+- **Mục đích:** Soạn hợp đồng API cho UC-01…UC-23.
+- **Truy vết:** PA2 FR-01…54 (trừ FR-44), BR-02…20; PA3 CMP-01, §4.3, ADR-003, ADR-005; TC chưa gắn
+- **Nhánh / PR:** `docs/CH-011-api-contract` / PR của #11
+- **File chính thay đổi:** `docs/design/api-contract.md`
+- **Agent tự kiểm:** đối chiếu bảng phủ UC-01…23 và SCR-01…14; không có mã nên không có test cho nội dung. Chưa ai xác nhận hợp đồng.
+- ⚠ LỆCH PA: phụ lục mới, có endpoint ngoài PA3 §4.3; các điểm chờ quyết định ở §9 của tài liệu.
+- **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>
