@@ -17,6 +17,8 @@ Cần: Python 3.12+, Node.js 22+, Docker (hoặc PostgreSQL 15). Lệnh viết c
 ```bash
 cp .env.example .env      # rồi đổi mật khẩu trong .env (cả ba dòng có mật khẩu)
 docker compose up -d db
+# database riêng cho test (chạy một lần): test sẽ xóa mọi bảng trong đó
+docker compose exec db createdb -U campushub campushub_test
 ```
 Nếu cổng 5432 đã bận, đổi `POSTGRES_PORT` và cổng trong hai URL của `.env`.
 
@@ -27,7 +29,7 @@ python -m venv .venv
 source .venv/Scripts/activate      # Linux/macOS: source .venv/bin/activate
 pip install -e ".[dev]"
 set -a; source ../.env; set +a     # nạp DATABASE_URL, TEST_DATABASE_URL
-alembic upgrade head               # hiện chưa có bảng nào
+alembic upgrade head               # tạo các bảng
 uvicorn app.main:app --reload      # http://127.0.0.1:8000/health
 ```
 
