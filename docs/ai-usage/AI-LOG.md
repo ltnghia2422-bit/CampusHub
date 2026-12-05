@@ -93,3 +93,14 @@
 - **Agent tự kiểm:** `ruff check`, `ruff format --check`, `mypy app` sạch; `pytest` local 21 passed, 31 skipped (**test PostgreSQL chưa chạy cục bộ**, chỉ chạy trên CI). Ruff báo nhầm S106 ở dữ liệu test, đã đánh dấu `noqa`. AI để `.env.example` trỏ test vào database phát triển (test sẽ xóa dữ liệu), tự phát hiện và tách sang `campushub_test`.
 - ⚠ LỆCH PA: không có. Diễn giải do AI chọn: email chuẩn hóa = chữ thường, không khoảng trắng đầu/cuối; yêu cầu Pending không được có cột quyết định.
 - **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>
+
+### AI-007 · 2026-12-05 · Merge #80–#82 · PA5
+- **Thành viên:** Nguyen Truong Son (người điều khiển Agent, phê duyệt việc merge)
+- **Công cụ / model:** Claude Code (Claude Sonnet 5.5)
+- **Mục đích:** Merge các PR nền tảng theo `docs/management/ke-hoach/09-prompt-merge.md`, đóng issue đã xong.
+- **Truy vết:** CH-001, 002, 004, 006, 007a; P0-01, 03…07
+- **Nhánh / PR:** `chore/post-merge-status`
+- **File chính thay đổi:** `docs/STATUS.md`, `docs/ai-usage/AI-LOG.md`
+- **Agent tự kiểm:** merge commit 5d27961 (#80), ad4034b (#81), 8939025 (#82); CI và CodeQL trên `main` xanh sau từng lần merge; backend 52 passed (PG15) ở lần cuối. Không đổi cài đặt repo.
+- ⚠ LỆCH PA: PR #80, #81, #82 được Agent merge theo phê duyệt một lần của Sơn, **không có review của người khác** (PA1 yêu cầu peer review). Ghi vào PA5 mục Deviations.
+- **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>
