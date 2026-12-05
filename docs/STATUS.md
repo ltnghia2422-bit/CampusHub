@@ -14,7 +14,8 @@ M0 đang làm; M1–M5 chưa bắt đầu.
 - Quyết định không deploy cloud (ghi trong `01-danh-sach-issue.md`, chưa commit) cần đi qua change request.
 
 ## Bước tiếp theo (sau G0)
-CH-006 (PR #81) và CH-007a đang chờ review → CH-007b; CH-011 (hợp đồng API) làm song song.
+CH-006 (PR #81), CH-007a (PR #82), CH-007b (PR #83), CH-007c đang chờ review → CH-010; CH-011 (hợp đồng API) làm song song.
+CH-010 cần quyết định 5 tag còn lại (PA2/PA3 chỉ nêu tên 5/10).
 CH-006 được làm trước khi G0 đạt theo yêu cầu của Sơn (nhánh chồng lên PR #80).
 
 ## Bàn giao
