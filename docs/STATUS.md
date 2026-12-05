@@ -17,4 +17,4 @@ M0 đang làm; M1–M5 chưa bắt đầu.
 CH-006 (core) → CH-007a (models danh tính); CH-011 (hợp đồng API) làm song song.
 
 ## Bàn giao
-Xem comment trên #78. Chưa bắt đầu issue sản phẩm nào.
+Xem comment trên #3 và #78. Chưa bắt đầu issue sản phẩm nào.

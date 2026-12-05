@@ -13,6 +13,8 @@
 | 9 Merge | Người merge (squash), xóa nhánh | – |
 | 10 Đóng | Đóng issue, cập nhật STATUS, AI-LOG, Jira, [bàn giao](handoff.md) | Có comment bàn giao |
 
+Trước mỗi commit chạy `git status`: chỉ stage đúng file của mình; thay đổi không phải của mình thì giữ nguyên và báo.
+
 ## Nhánh, commit, PR
 - Nhánh: `feat|fix|test|docs|chore/CH-<số>-<mô-tả>` (issue Phase 0: `chore/phase0`). Khóa Jira ghi trong thân issue/PR.
 - Commit: Conventional Commits, tiếng Anh ngắn, kết bằng `Refs #<số issue GitHub>`.

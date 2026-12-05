@@ -5,6 +5,7 @@
 - Có truy vết (FR/UC/NFR hoặc mục PA).
 - Mọi issue phụ thuộc đã đóng; không có nhãn `blocked` hay `needs-design-change`.
 - Có người phụ trách.
+- Có đủ môi trường để kiểm chứng mọi AC (Docker, database, dung lượng đĩa, quyền repo).
 
 ## Done
 - Mọi AC có bằng chứng (test, kết quả lệnh, ảnh chụp).
