@@ -9,7 +9,7 @@ Thư mục `auth/` triển khai phân hệ xác thực, phân quyền người d
 ## 3. Trách nhiệm & Chức năng chính
 * **Đăng ký tài khoản (`UC-01`):**
   * Đăng ký tài khoản người dùng với email, họ tên, mật khẩu.
-  * Hỗ trợ gán MSSV nếu MSSV tồn tại trong bảng danh sách sinh viên hợp lệ (`eligible_students`).
+  * Đăng ký công khai **không nhận** MSSV hay quyền Organizer/Admin; tạo tài khoản Active quyền thấp nhất (PA2 FR-01, FR-02). Chỉ Admin gán MSSV chưa dùng trong danh sách hợp lệ (`eligible_students`).
 * **Đăng nhập hệ thống (`UC-02`):**
   * Kiểm tra thông tin xác thực, cấp phát JWT Access Token (thời hạn $\le 60$ phút).
 * **Đăng xuất & Thu hồi Token (`UC-20`):**

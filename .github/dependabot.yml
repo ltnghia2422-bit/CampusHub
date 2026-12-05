@@ -1,0 +1,22 @@
+version: 2
+updates:
+  - package-ecosystem: pip
+    directory: /back-end
+    schedule:
+      interval: weekly
+  - package-ecosystem: npm
+    directory: /front-end
+    schedule:
+      interval: weekly
+    ignore:
+      # The stack pins React 18 (PA3 ADR-001).
+      - dependency-name: react
+        update-types: ["version-update:semver-major"]
+      - dependency-name: react-dom
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "@types/react*"
+        update-types: ["version-update:semver-major"]
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
