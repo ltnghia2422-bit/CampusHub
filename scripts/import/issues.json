@@ -1,0 +1,1433 @@
+[
+ {
+  "id": "CH-001",
+  "title": "Skeleton backend FastAPI",
+  "owner": "S",
+  "size": "M",
+  "dep": "–",
+  "trace": "PA3 ADR-004, CMP-01",
+  "ac": "`app/main.py` mount 5 router rỗng; `/health` trả 200; `pyproject` có ruff, mypy, pytest; cấu trúc module khớp mục 1.3",
+  "epic": "SCRUM-46",
+  "epiclabel": "epic:E0-nen-tang",
+  "ms": "M0",
+  "labels": [
+   "type:feature",
+   "area:backend",
+   "prio:must",
+   "epic:E0-nen-tang"
+  ]
+ },
+ {
+  "id": "CH-002",
+  "title": "Skeleton frontend Vite/React/TS/Tailwind",
+  "owner": "Q",
+  "size": "M",
+  "dep": "–",
+  "trace": "PA3 C1",
+  "ac": "`npm run dev/build/lint/test` chạy; có router, ESLint, Prettier, Vitest",
+  "epic": "SCRUM-46",
+  "epiclabel": "epic:E0-nen-tang",
+  "ms": "M0",
+  "labels": [
+   "type:feature",
+   "area:backend",
+   "prio:must",
+   "epic:E0-nen-tang"
+  ]
+ },
+ {
+  "id": "CH-003",
+  "title": "docker-compose PostgreSQL 15 + `.env.example` + README chạy",
+  "owner": "S",
+  "size": "S",
+  "dep": "–",
+  "trace": "PA1 môi trường",
+  "ac": "`docker compose up` có DB; README hướng dẫn chạy backend/frontend; không commit secret",
+  "epic": "SCRUM-46",
+  "epiclabel": "epic:E0-nen-tang",
+  "ms": "M0",
+  "labels": [
+   "type:feature",
+   "area:backend",
+   "prio:must",
+   "epic:E0-nen-tang"
+  ]
+ },
+ {
+  "id": "CH-004",
+  "title": "CI GitHub Actions",
+  "owner": "S",
+  "size": "M",
+  "dep": "001,002,003",
+  "trace": "PA1, PA4, slide 08",
+  "ac": "Mỗi PR chạy: ruff, mypy, pytest (service PostgreSQL), eslint, tsc, vitest, build; fail thì chặn merge",
+  "epic": "SCRUM-46",
+  "epiclabel": "epic:E0-nen-tang",
+  "ms": "M0",
+  "labels": [
+   "type:feature",
+   "area:ci",
+   "prio:must",
+   "epic:E0-nen-tang"
+  ]
+ },
+ {
+  "id": "CH-005",
+  "title": "Bảo vệ `main`, template issue/PR, AI-LOG, thư mục weekly",
+  "owner": "L",
+  "size": "S",
+  "dep": "–",
+  "trace": "PA1 1.6.2, slide 00",
+  "ac": "Branch protection bật; template có mục truy vết + AI; `docs/ai-usage/AI-LOG.md`, `docs/management/weekly/` có sẵn",
+  "epic": "SCRUM-46",
+  "epiclabel": "epic:E0-nen-tang",
+  "ms": "M0",
+  "labels": [
+   "type:docs",
+   "area:docs",
+   "prio:must",
+   "epic:E0-nen-tang"
+  ]
+ },
+ {
+  "id": "CH-006",
+  "title": "Core: config, DB session, giao dịch dùng chung, Clock, lỗi chuẩn",
+  "owner": "S",
+  "size": "M",
+  "dep": "001",
+  "trace": "PA3 CMP-07, BR-13",
+  "ac": "Đọc cấu hình từ biến môi trường; `Clock` tiêm được (giả lập thời gian trong test); múi giờ `Asia/Ho_Chi_Minh`; định dạng lỗi thống nhất (mã, thông điệp)",
+  "epic": "SCRUM-46",
+  "epiclabel": "epic:E0-nen-tang",
+  "ms": "M0",
+  "labels": [
+   "type:feature",
+   "area:backend",
+   "prio:must",
+   "epic:E0-nen-tang"
+  ]
+ },
+ {
+  "id": "CH-007a",
+  "title": "Models nhóm danh tính + migration",
+  "owner": "S",
+  "size": "M",
+  "dep": "006",
+  "trace": "PA3 §5.2.2–5.2.6",
+  "ac": "Bảng `eligible_students, users, organizer_requests, identity_actions, token_revocations` đủ khóa/ràng buộc; Alembic up/down chạy",
+  "epic": "SCRUM-46",
+  "epiclabel": "epic:E0-nen-tang",
+  "ms": "M0",
+  "labels": [
+   "type:feature",
+   "area:db",
+   "prio:must",
+   "epic:E0-nen-tang"
+  ]
+ },
+ {
+  "id": "CH-007b",
+  "title": "Models nhóm sự kiện + migration",
+  "owner": "S",
+  "size": "M",
+  "dep": "007a",
+  "trace": "PA3 §5.2.7–5.2.12",
+  "ac": "`tags, tag_requests, events, event_tags, event_reviews, review_tags`; CHECK (thời gian, sức chứa, cutoff 24–168h)",
+  "epic": "SCRUM-46",
+  "epiclabel": "epic:E0-nen-tang",
+  "ms": "M0",
+  "labels": [
+   "type:feature",
+   "area:db",
+   "prio:must",
+   "epic:E0-nen-tang"
+  ]
+ },
+ {
+  "id": "CH-007c",
+  "title": "Models nhóm tham gia/thông báo + migration",
+  "owner": "S",
+  "size": "M",
+  "dep": "007b",
+  "trace": "PA3 §5.2.13–5.2.17",
+  "ac": "`participations, participation_changes, follows, notification_messages, notifications`; unique cặp hiện tại (User,event); partial index theo PA3 §5.3",
+  "epic": "SCRUM-46",
+  "epiclabel": "epic:E0-nen-tang",
+  "ms": "M0",
+  "labels": [
+   "type:feature",
+   "area:db",
+   "prio:must",
+   "epic:E0-nen-tang"
+  ]
+ },
+ {
+  "id": "CH-010",
+  "title": "Seed: Admin đầu tiên, 10 tag, danh sách MSSV mẫu",
+  "owner": "S",
+  "size": "S",
+  "dep": "007c",
+  "trace": "FR-08, FR-52, D02",
+  "ac": "Script idempotent; đúng 10 tag (gồm DRL, Mandatory, Business, Study Abroad, Scholarship)",
+  "epic": "SCRUM-46",
+  "epiclabel": "epic:E0-nen-tang",
+  "ms": "M0",
+  "labels": [
+   "type:feature",
+   "area:backend",
+   "prio:must",
+   "epic:E0-nen-tang"
+  ]
+ },
+ {
+  "id": "CH-011",
+  "title": "Hợp đồng API (OpenAPI) mọi module",
+  "owner": "L",
+  "size": "M",
+  "dep": "–",
+  "trace": "PA3 CMP-01, UC-01…23 (D7)",
+  "ac": "`docs/design/api-contract.md` hoặc OpenAPI: endpoint, quyền, schema, mã lỗi, phân trang 10/trang; Quân xác nhận dùng được cho 14 màn hình",
+  "epic": "SCRUM-46",
+  "epiclabel": "epic:E0-nen-tang",
+  "ms": "M0",
+  "labels": [
+   "type:docs",
+   "area:docs",
+   "prio:must",
+   "epic:E0-nen-tang"
+  ]
+ },
+ {
+  "id": "CH-012",
+  "title": "FE app shell: router, route guard theo quyền, API client, trạng thái đăng nhập",
+  "owner": "Q",
+  "size": "M",
+  "dep": "002, 011",
+  "trace": "PA3 §6.1, FR-06",
+  "ac": "Route theo sitemap 1.1; guard chặn trái quyền; client gắn JWT, xử lý 401/403",
+  "epic": "SCRUM-46",
+  "epiclabel": "epic:E0-nen-tang",
+  "ms": "M0",
+  "labels": [
+   "type:feature",
+   "area:frontend",
+   "prio:must",
+   "epic:E0-nen-tang"
+  ]
+ },
+ {
+  "id": "CH-013",
+  "title": "FE thành phần dùng chung",
+  "owner": "Q",
+  "size": "M",
+  "dep": "002",
+  "trace": "PA3 §6, NFR-11/12",
+  "ac": "Header, NotificationBell, EventCard, StatusBadge (Pending/Registered/Event Full/Draft…), Pagination, EmptyState, ConfirmModal, Skeleton; có nhãn trường, focus rõ, tương phản ≥4.5:1",
+  "epic": "SCRUM-46",
+  "epiclabel": "epic:E0-nen-tang",
+  "ms": "M0",
+  "labels": [
+   "type:feature",
+   "area:frontend",
+   "prio:must",
+   "epic:E0-nen-tang"
+  ]
+ },
+ {
+  "id": "CH-101",
+  "title": "API đăng ký tài khoản",
+  "owner": "S",
+  "size": "M",
+  "dep": "007a",
+  "trace": "UC-01; FR-01,02,08; BR-01,03,18",
+  "ac": "Email chuẩn hóa duy nhất; mật khẩu 8–64 ký tự có chữ và số, lưu hash bcrypt; **từ chối mọi MSSV/quyền gửi lên** (D6); tạo User Active quyền thấp nhất",
+  "epic": "SCRUM-47",
+  "epiclabel": "epic:F01",
+  "ms": "M1",
+  "labels": [
+   "type:feature",
+   "area:backend",
+   "prio:must",
+   "epic:F01"
+  ]
+ },
+ {
+  "id": "CH-102",
+  "title": "API đăng nhập + JWT",
+  "owner": "S",
+  "size": "M",
+  "dep": "101",
+  "trace": "UC-02; FR-03,04; NFR-04,05",
+  "ac": "JWT ≤60 phút; sai mật khẩu/tài khoản bị khóa trả lỗi rõ, không tạo phiên; không lộ hash/secret trong phản hồi. Khóa 5 lần sai là tùy chọn (`prio:could`)",
+  "epic": "SCRUM-47",
+  "epiclabel": "epic:F01",
+  "ms": "M1",
+  "labels": [
+   "type:feature",
+   "area:backend",
+   "prio:must",
+   "epic:F01"
+  ]
+ },
+ {
+  "id": "CH-103",
+  "title": "Đăng xuất, thu hồi token, dependency phân quyền",
+  "owner": "S",
+  "size": "M",
+  "dep": "102",
+  "trace": "UC-20; FR-05,06; NFR-03,04",
+  "ac": "Token đã đăng xuất bị từ chối; `get_current_user` đọc lại trạng thái/MSSV/quyền mỗi request; `require_student/organizer/admin` trả 401/403 đúng",
+  "epic": "SCRUM-47",
+  "epiclabel": "epic:F01",
+  "ms": "M1",
+  "labels": [
+   "type:feature",
+   "area:backend",
+   "prio:must",
+   "epic:F01"
+  ]
+ },
+ {
+  "id": "CH-104",
+  "title": "Admin gán/thu hồi MSSV",
+  "owner": "S",
+  "size": "M",
+  "dep": "103",
+  "trace": "UC-03; FR-02,07; BR-02",
+  "ac": "Chỉ Admin; MSSV phải có trong `eligible_students`, chưa dùng; ghi `identity_actions`; mỗi MSSV ≤1 tài khoản",
+  "epic": "SCRUM-47",
+  "epiclabel": "epic:F01",
+  "ms": "M1",
+  "labels": [
+   "type:feature",
+   "area:backend",
+   "prio:must",
+   "epic:F01"
+  ]
+ },
+ {
+  "id": "CH-105",
+  "title": "Yêu cầu quyền Organizer, Admin duyệt/cấp/thu hồi",
+  "owner": "S",
+  "size": "M",
+  "dep": "103",
+  "trace": "UC-03,19; FR-07,08",
+  "ac": "Mỗi người ≤1 yêu cầu chờ; duyệt/từ chối có lý do; không gỡ được Admin cuối; thu hồi vẫn giữ sự kiện đã tạo",
+  "epic": "SCRUM-47",
+  "epiclabel": "epic:F01",
+  "ms": "M1",
+  "labels": [
+   "type:feature",
+   "area:backend",
+   "prio:must",
+   "epic:F01"
+  ]
+ },
+ {
+  "id": "CH-106",
+  "title": "Admin xem/tìm tài khoản",
+  "owner": "S",
+  "size": "S",
+  "dep": "104",
+  "trace": "UC-19; FR-50,51",
+  "ac": "Tìm theo tên/email/MSSV/trạng thái; hiển thị cờ MSSV/Organizer/Admin; chỉ Admin",
+  "epic": "SCRUM-47",
+  "epiclabel": "epic:F01",
+  "ms": "M1",
+  "labels": [
+   "type:feature",
+   "area:backend",
+   "prio:must",
+   "epic:F01"
+  ]
+ },
+ {
+  "id": "CH-107",
+  "title": "FE: SCR-01 đăng nhập, SCR-02 đăng ký, `/me` xin quyền Organizer",
+  "owner": "Q",
+  "size": "M",
+  "dep": "012,101,102",
+  "trace": "SCR-01,02; UC-01,02,03",
+  "ac": "Hiển thị lỗi xác thực/validate, trạng thái loading; sau đăng nhập điều hướng theo quyền",
+  "epic": "SCRUM-47",
+  "epiclabel": "epic:F01",
+  "ms": "M1",
+  "labels": [
+   "type:feature",
+   "area:frontend",
+   "prio:must",
+   "epic:F01"
+  ]
+ },
+ {
+  "id": "CH-108",
+  "title": "FE: SCR-13 quản lý tài khoản, MSSV, yêu cầu Organizer, duyệt tag",
+  "owner": "Q",
+  "size": "L",
+  "dep": "104,105,106,202",
+  "trace": "SCR-13; UC-03,19; FR-50",
+  "ac": "Các thao tác gán MSSV/duyệt có xác nhận; lỗi API hiển thị rõ",
+  "epic": "SCRUM-47",
+  "epiclabel": "epic:F01",
+  "ms": "M1",
+  "labels": [
+   "type:feature",
+   "area:frontend",
+   "prio:must",
+   "epic:F01"
+  ]
+ },
+ {
+  "id": "CH-401",
+  "title": "`NotificationService`: ghi thông báo trong giao dịch của người gọi",
+  "owner": "T",
+  "size": "M",
+  "dep": "007c",
+  "trace": "UC-17; FR-38,42; NFR-08; BR-11,12",
+  "ac": "Không tự commit; `outcome_key` duy nhất nên gọi lặp không nhân đôi; mẫu N1–N11; rollback thì không còn thông báo",
+  "epic": "SCRUM-52",
+  "epiclabel": "epic:F06",
+  "ms": "M1",
+  "labels": [
+   "type:feature",
+   "area:backend",
+   "prio:must",
+   "epic:F06"
+  ]
+ },
+ {
+  "id": "CH-402",
+  "title": "API hộp thư: danh sách, chưa đọc, đánh dấu đã đọc",
+  "owner": "T",
+  "size": "M",
+  "dep": "401,103",
+  "trace": "UC-14; FR-41,43",
+  "ac": "Mới nhất trước; chỉ thấy của mình; đánh dấu một/tất cả; hiển thị trong ≤5 giây sau commit (NFR-09)",
+  "epic": "SCRUM-52",
+  "epiclabel": "epic:F06",
+  "ms": "M3",
+  "labels": [
+   "type:feature",
+   "area:backend",
+   "prio:must",
+   "epic:F06"
+  ]
+ },
+ {
+  "id": "CH-403",
+  "title": "Organizer gửi tin tùy chỉnh (N8)",
+  "owner": "T",
+  "size": "M",
+  "dep": "401,701",
+  "trace": "UC-15; FR-39; BR-20",
+  "ac": "Chỉ tới người đang Registered của sự kiện mình; tiêu đề ≤120, nội dung ≤2000, không rỗng; trả số người nhận",
+  "epic": "SCRUM-52",
+  "epiclabel": "epic:F06",
+  "ms": "M3",
+  "labels": [
+   "type:feature",
+   "area:backend",
+   "prio:must",
+   "epic:F06"
+  ]
+ },
+ {
+  "id": "CH-404",
+  "title": "Admin phát thông báo hệ thống (N9)",
+  "owner": "T",
+  "size": "S",
+  "dep": "401",
+  "trace": "UC-16; FR-40",
+  "ac": "Gửi tới mọi tài khoản Active, loại trùng; trả số người nhận",
+  "epic": "SCRUM-52",
+  "epiclabel": "epic:F06",
+  "ms": "M3",
+  "labels": [
+   "type:feature",
+   "area:backend",
+   "prio:must",
+   "epic:F06"
+  ]
+ },
+ {
+  "id": "CH-405",
+  "title": "Follow/unfollow Organizer + N7 khi đăng lần đầu",
+  "owner": "T",
+  "size": "M",
+  "dep": "401,302",
+  "trace": "UC-23; FR-53,54; BR-16",
+  "ac": "Chỉ tài khoản có MSSV; ≤1 quan hệ/cặp; N7 chỉ lần đăng đầu, không lặp khi duyệt revision",
+  "epic": "SCRUM-52",
+  "epiclabel": "epic:F06",
+  "ms": "M3",
+  "labels": [
+   "type:feature",
+   "area:backend",
+   "prio:must",
+   "epic:F06"
+  ]
+ },
+ {
+  "id": "CH-406",
+  "title": "FE: SCR-07 hộp thư + chuông",
+  "owner": "Q",
+  "size": "M",
+  "dep": "013,402",
+  "trace": "SCR-07; UC-14",
+  "ac": "Badge chưa đọc; mở thông báo dẫn tới sự kiện; mark all",
+  "epic": "SCRUM-52",
+  "epiclabel": "epic:F06",
+  "ms": "M3",
+  "labels": [
+   "type:feature",
+   "area:frontend",
+   "prio:must",
+   "epic:F06"
+  ]
+ },
+ {
+  "id": "CH-407",
+  "title": "FE: nút Follow trên SCR-04",
+  "owner": "Q",
+  "size": "S",
+  "dep": "405,505",
+  "trace": "UC-23",
+  "ac": "Chỉ hiện hành động cho Student; trạng thái cập nhật ngay",
+  "epic": "SCRUM-52",
+  "epiclabel": "epic:F06",
+  "ms": "M3",
+  "labels": [
+   "type:feature",
+   "area:frontend",
+   "prio:must",
+   "epic:F06"
+  ]
+ },
+ {
+  "id": "CH-408",
+  "title": "FE: SCR-14 thông báo hệ thống; ô gửi tin ở SCR-10",
+  "owner": "Q",
+  "size": "M",
+  "dep": "403,404",
+  "trace": "SCR-14; UC-15,16",
+  "ac": "Hiển thị số người nhận; kiểm tra rỗng/độ dài",
+  "epic": "SCRUM-52",
+  "epiclabel": "epic:F06",
+  "ms": "M3",
+  "labels": [
+   "type:feature",
+   "area:frontend",
+   "prio:must",
+   "epic:F06"
+  ]
+ },
+ {
+  "id": "CH-201",
+  "title": "API danh sách tag đã duyệt",
+  "owner": "L",
+  "size": "S",
+  "dep": "010",
+  "trace": "FR-52; BR-17",
+  "ac": "Công khai; chỉ tag đã duyệt",
+  "epic": "SCRUM-49",
+  "epiclabel": "epic:F03",
+  "ms": "M1",
+  "labels": [
+   "type:feature",
+   "area:backend",
+   "prio:must",
+   "epic:F03"
+  ]
+ },
+ {
+  "id": "CH-202",
+  "title": "Đề xuất tag mới + Admin duyệt/từ chối",
+  "owner": "L",
+  "size": "M",
+  "dep": "201,103",
+  "trace": "FR-52; BR-17",
+  "ac": "Chuẩn hóa tên, kiểm tra trùng/gần trùng; quyết định có ghi chú; tag chưa duyệt không gắn được vào sự kiện",
+  "epic": "SCRUM-49",
+  "epiclabel": "epic:F03",
+  "ms": "M1",
+  "labels": [
+   "type:feature",
+   "area:backend",
+   "prio:must",
+   "epic:F03"
+  ]
+ },
+ {
+  "id": "CH-203",
+  "title": "Tạo sự kiện Draft",
+  "owner": "L",
+  "size": "M",
+  "dep": "103,201",
+  "trace": "UC-06; FR-15,16; BR-05–09",
+  "ac": "Chủ là Organizer; bắt buộc tiêu đề/mô tả/địa điểm/thời gian/sức chứa >0; bắt đầu ở tương lai, kết thúc sau bắt đầu; hạn đăng ký cách bắt đầu 24–168h (mặc định 72h)",
+  "epic": "SCRUM-49",
+  "epiclabel": "epic:F03",
+  "ms": "M1",
+  "labels": [
+   "type:feature",
+   "area:backend",
+   "prio:must",
+   "epic:F03"
+  ]
+ },
+ {
+  "id": "CH-204",
+  "title": "Sửa Draft/Rejected; xóa Draft",
+  "owner": "L",
+  "size": "M",
+  "dep": "203",
+  "trace": "UC-07,21; FR-17,20,23",
+  "ac": "Chỉ chủ sự kiện; xóa chỉ khi Draft; người khác bị 403",
+  "epic": "SCRUM-49",
+  "epiclabel": "epic:F03",
+  "ms": "M1",
+  "labels": [
+   "type:feature",
+   "area:backend",
+   "prio:must",
+   "epic:F03"
+  ]
+ },
+ {
+  "id": "CH-205",
+  "title": "Gửi duyệt (Draft/Rejected → Pending Approval)",
+  "owner": "L",
+  "size": "M",
+  "dep": "204",
+  "trace": "UC-08; FR-18",
+  "ac": "Chỉ trước cutoff C; tạo lần duyệt mới (attempt); gửi lại sau Rejected là attempt mới",
+  "epic": "SCRUM-49",
+  "epiclabel": "epic:F03",
+  "ms": "M1",
+  "labels": [
+   "type:feature",
+   "area:backend",
+   "prio:must",
+   "epic:F03"
+  ]
+ },
+ {
+  "id": "CH-206",
+  "title": "\"Sự kiện của tôi\" + chế độ chỉ đọc khi mất quyền",
+  "owner": "L",
+  "size": "M",
+  "dep": "205",
+  "trace": "UC-22; FR-21,22,23",
+  "ac": "Hiển thị trạng thái, kết quả duyệt, lý do từ chối, số Active/sức chứa; mất quyền Organizer thì chỉ đọc, nhãn \"No longer an Organizer\"",
+  "epic": "SCRUM-49",
+  "epiclabel": "epic:F03",
+  "ms": "M3",
+  "labels": [
+   "type:feature",
+   "area:backend",
+   "prio:must",
+   "epic:F03"
+  ]
+ },
+ {
+  "id": "CH-207",
+  "title": "Sửa sự kiện Published → revision chờ duyệt",
+  "owner": "L",
+  "size": "L",
+  "dep": "302,601",
+  "trace": "UC-07; FR-17; BR-04,09",
+  "ac": "Dữ liệu công khai không đổi khi chờ; tối đa 1 revision mở; kiểm tra sức chứa ≥ số Registered",
+  "epic": "SCRUM-49",
+  "epiclabel": "epic:F03",
+  "ms": "M3",
+  "labels": [
+   "type:feature",
+   "area:backend",
+   "prio:must",
+   "epic:F03"
+  ]
+ },
+ {
+  "id": "CH-208",
+  "title": "Hủy sự kiện Published",
+  "owner": "L",
+  "size": "L",
+  "dep": "601,401",
+  "trace": "UC-09; FR-19; BR-10",
+  "ac": "Chỉ khi t ≤ S−24h và có lý do; cùng giao dịch: Registered và Pending → Cancelled by Organizer, hủy revision mở, gửi N4 đúng một lần mỗi người",
+  "epic": "SCRUM-49",
+  "epiclabel": "epic:F03",
+  "ms": "M3",
+  "labels": [
+   "type:feature",
+   "area:backend",
+   "prio:must",
+   "epic:F03"
+  ]
+ },
+ {
+  "id": "CH-209",
+  "title": "FE: SCR-08 dashboard Organizer",
+  "owner": "Q",
+  "size": "M",
+  "dep": "206",
+  "trace": "SCR-08; UC-06–09,21,22",
+  "ac": "Trạng thái Draft/Pending/Published/Rejected/Cancelled; hành động đúng theo trạng thái",
+  "epic": "SCRUM-49",
+  "epiclabel": "epic:F03",
+  "ms": "M2",
+  "labels": [
+   "type:feature",
+   "area:frontend",
+   "prio:must",
+   "epic:F03"
+  ]
+ },
+ {
+  "id": "CH-210",
+  "title": "FE: SCR-09 tạo/sửa (banner, tag, đề xuất tag, gửi duyệt)",
+  "owner": "Q",
+  "size": "L",
+  "dep": "203,204,205,202",
+  "trace": "SCR-09; UC-06–08",
+  "ac": "Validate phía client trùng quy tắc server; hiển thị lỗi server; xác nhận khi gửi duyệt",
+  "epic": "SCRUM-49",
+  "epiclabel": "epic:F03",
+  "ms": "M1",
+  "labels": [
+   "type:feature",
+   "area:frontend",
+   "prio:must",
+   "epic:F03"
+  ]
+ },
+ {
+  "id": "CH-301",
+  "title": "Hàng đợi duyệt và chi tiết duyệt",
+  "owner": "T",
+  "size": "M",
+  "dep": "205",
+  "trace": "UC-18; FR-45,46",
+  "ac": "Phân biệt gửi lần đầu và revision; hiển thị trường đã duyệt và trường đề xuất; mở xem có thể đặt In Review mà không khóa độc quyền",
+  "epic": "SCRUM-53",
+  "epiclabel": "epic:F07",
+  "ms": "M1",
+  "labels": [
+   "type:feature",
+   "area:backend",
+   "prio:must",
+   "epic:F07"
+  ]
+ },
+ {
+  "id": "CH-302",
+  "title": "Quyết định duyệt/từ chối",
+  "owner": "T",
+  "size": "L",
+  "dep": "301,401",
+  "trace": "UC-18; FR-47–49; BR-05",
+  "ac": "Ghi chú bắt buộc; kiểm tra version/trạng thái nguyên tử (một quyết định/attempt kể cả đồng thời); duyệt lần đầu → Published + N5 (+N7 cho follower); từ chối → Rejected + N6; duyệt revision kiểm tra lại cutoff/sức chứa rồi áp dụng + N3",
+  "epic": "SCRUM-53",
+  "epiclabel": "epic:F07",
+  "ms": "M1",
+  "labels": [
+   "type:feature",
+   "area:backend",
+   "prio:must",
+   "epic:F07"
+  ]
+ },
+ {
+  "id": "CH-303",
+  "title": "Kiểm tra quyền Admin trên mọi API duyệt/quản trị",
+  "owner": "T",
+  "size": "S",
+  "dep": "302,106",
+  "trace": "FR-51; NFR-03",
+  "ac": "Test truy cập trực tiếp bằng Organizer/Student/khách đều 403/401",
+  "epic": "SCRUM-53",
+  "epiclabel": "epic:F07",
+  "ms": "M1",
+  "labels": [
+   "type:feature",
+   "area:backend",
+   "prio:must",
+   "epic:F07"
+  ]
+ },
+ {
+  "id": "CH-304",
+  "title": "FE: SCR-11 hàng đợi duyệt",
+  "owner": "Q",
+  "size": "M",
+  "dep": "301",
+  "trace": "SCR-11",
+  "ac": "Lọc theo trạng thái, hiển thị loại (mới/revision)",
+  "epic": "SCRUM-53",
+  "epiclabel": "epic:F07",
+  "ms": "M1",
+  "labels": [
+   "type:feature",
+   "area:frontend",
+   "prio:must",
+   "epic:F07"
+  ]
+ },
+ {
+  "id": "CH-305",
+  "title": "FE: SCR-12 chi tiết duyệt (duyệt, từ chối, lỗi, đã duyệt)",
+  "owner": "Q",
+  "size": "L",
+  "dep": "302",
+  "trace": "SCR-12",
+  "ac": "Từ chối chỉ bật khi có ghi chú; hiển thị đủ các trạng thái PA3 §6.2.6; xử lý xung đột quyết định",
+  "epic": "SCRUM-53",
+  "epiclabel": "epic:F07",
+  "ms": "M1",
+  "labels": [
+   "type:feature",
+   "area:frontend",
+   "prio:must",
+   "epic:F07"
+  ]
+ },
+ {
+  "id": "CH-501",
+  "title": "API danh sách sự kiện công khai",
+  "owner": "L",
+  "size": "M",
+  "dep": "302",
+  "trace": "UC-04; FR-09,13",
+  "ac": "Chỉ Published; 10 sự kiện/trang, sắp theo giờ bắt đầu rồi ID; có đủ trường theo FR-09",
+  "epic": "SCRUM-48",
+  "epiclabel": "epic:F02",
+  "ms": "M2",
+  "labels": [
+   "type:feature",
+   "area:backend",
+   "prio:must",
+   "epic:F02"
+  ]
+ },
+ {
+  "id": "CH-502",
+  "title": "Tìm kiếm và lọc kết hợp AND",
+  "owner": "L",
+  "size": "M",
+  "dep": "501,201",
+  "trace": "UC-04; FR-10,11,52",
+  "ac": "Từ khóa không phân biệt hoa thường; lọc khoảng ngày, Organizer, còn chỗ, tag; trạng thái rỗng rõ; index hỗ trợ NFR-01",
+  "epic": "SCRUM-48",
+  "epiclabel": "epic:F02",
+  "ms": "M2",
+  "labels": [
+   "type:feature",
+   "area:backend",
+   "prio:must",
+   "epic:F02"
+  ]
+ },
+ {
+  "id": "CH-503",
+  "title": "API chi tiết sự kiện + trạng thái tham gia của người xem",
+  "owner": "L",
+  "size": "M",
+  "dep": "501,601",
+  "trace": "UC-05; FR-12,13,14",
+  "ac": "Không lộ Draft/Pending/Rejected/Cancelled cho công chúng; người đã đăng ký vẫn xem được sự kiện Cancelled kèm lý do",
+  "epic": "SCRUM-48",
+  "epiclabel": "epic:F02",
+  "ms": "M2",
+  "labels": [
+   "type:feature",
+   "area:backend",
+   "prio:must",
+   "epic:F02"
+  ]
+ },
+ {
+  "id": "CH-504",
+  "title": "FE: SCR-03 khám phá",
+  "owner": "Q",
+  "size": "M",
+  "dep": "013,501,502",
+  "trace": "SCR-03",
+  "ac": "Ô tìm kiếm, bộ lọc, xóa lọc, phân trang, trạng thái rỗng",
+  "epic": "SCRUM-48",
+  "epiclabel": "epic:F02",
+  "ms": "M2",
+  "labels": [
+   "type:feature",
+   "area:frontend",
+   "prio:must",
+   "epic:F02"
+  ]
+ },
+ {
+  "id": "CH-505",
+  "title": "FE: SCR-04 chi tiết sự kiện",
+  "owner": "Q",
+  "size": "M",
+  "dep": "503",
+  "trace": "SCR-04",
+  "ac": "Hiển thị đủ thông tin; nút hành động theo trạng thái của người xem",
+  "epic": "SCRUM-48",
+  "epiclabel": "epic:F02",
+  "ms": "M2",
+  "labels": [
+   "type:feature",
+   "area:frontend",
+   "prio:must",
+   "epic:F02"
+  ]
+ },
+ {
+  "id": "CH-601",
+  "title": "API đăng ký tham gia",
+  "owner": "A",
+  "size": "L",
+  "dep": "302,401",
+  "trace": "UC-10; FR-24,25,27,28; BR-06–08; NFR-02",
+  "ac": "Khóa dòng sự kiện, đọc lại số Registered; có MSSV → Registered ngay nếu còn chỗ; không MSSV → Pending (không giữ chỗ); hết chỗ → từ chối, không tạo bản ghi; sau cutoff từ chối; gọi lặp trả trạng thái hiện tại, không nhân đôi chỗ/thông báo; N1 chỉ khi thành Registered",
+  "epic": "SCRUM-50",
+  "epiclabel": "epic:F04",
+  "ms": "M2",
+  "labels": [
+   "type:feature",
+   "area:backend",
+   "prio:must",
+   "epic:F04"
+  ]
+ },
+ {
+  "id": "CH-602",
+  "title": "API hủy đăng ký / rút yêu cầu Pending",
+  "owner": "A",
+  "size": "M",
+  "dep": "601",
+  "trace": "UC-11; FR-29–31; BR-08,10",
+  "ac": "Hủy Registered trước C trả lại 1 chỗ; rút Pending không ảnh hưởng chỗ; có `cycle_no` nên hủy cũ không phá đăng ký lại; đăng ký lại trước C được",
+  "epic": "SCRUM-50",
+  "epiclabel": "epic:F04",
+  "ms": "M3",
+  "labels": [
+   "type:feature",
+   "area:backend",
+   "prio:must",
+   "epic:F04"
+  ]
+ },
+ {
+  "id": "CH-603",
+  "title": "`PriorityReleaseTask.tick` + `processDue` + endpoint nội bộ có secret",
+  "owner": "A",
+  "size": "L",
+  "dep": "601,602",
+  "trace": "FR-26; ADR-005; CMP-06",
+  "ac": "Chạy khi khởi động và qua endpoint; xử lý Pending theo thứ tự `requested_at` rồi `id`; còn chỗ thì xác nhận (N1), hết thì Rejected Full; chạy lặp không xác nhận hai lần; sai/thiếu secret bị từ chối",
+  "epic": "SCRUM-50",
+  "epiclabel": "epic:F04",
+  "ms": "M3",
+  "labels": [
+   "type:feature",
+   "area:backend",
+   "prio:must",
+   "epic:F04"
+  ]
+ },
+ {
+  "id": "CH-604",
+  "title": "Workflow GitHub Actions gọi endpoint mỗi 5 phút",
+  "owner": "S",
+  "size": "S",
+  "dep": "603,901",
+  "trace": "ADR-005; PA4 B06",
+  "ac": "Secret lưu ở GitHub Secrets; cron chạy trên nhánh mặc định; ghi log lần gọi (để đo độ trễ)",
+  "epic": "SCRUM-50",
+  "epiclabel": "epic:F04",
+  "ms": "M3",
+  "labels": [
+   "type:feature",
+   "area:ci",
+   "prio:must",
+   "epic:F04"
+  ]
+ },
+ {
+  "id": "CH-606",
+  "title": "FE: SCR-05 kết quả + trạng thái nút đăng ký trên SCR-04",
+  "owner": "Q",
+  "size": "M",
+  "dep": "601,602,505",
+  "trace": "SCR-05; FR-32; NFR-11",
+  "ac": "Phân biệt Pending/Registered/Rejected Full/Cancelled; nói rõ Pending không giữ chỗ; tải lại khi mất phản hồi",
+  "epic": "SCRUM-50",
+  "epiclabel": "epic:F04",
+  "ms": "M2",
+  "labels": [
+   "type:feature",
+   "area:frontend",
+   "prio:must",
+   "epic:F04"
+  ]
+ },
+ {
+  "id": "CH-607",
+  "title": "FE: SCR-06 đăng ký của tôi",
+  "owner": "Q",
+  "size": "M",
+  "dep": "702",
+  "trace": "SCR-06; UC-13; FR-36",
+  "ac": "Lịch sử, huy hiệu trạng thái, hủy/rút có xác nhận",
+  "epic": "SCRUM-50",
+  "epiclabel": "epic:F04",
+  "ms": "M2",
+  "labels": [
+   "type:feature",
+   "area:frontend",
+   "prio:must",
+   "epic:F04"
+  ]
+ },
+ {
+  "id": "CH-701",
+  "title": "API danh sách đăng ký cho Organizer",
+  "owner": "A",
+  "size": "M",
+  "dep": "601",
+  "trace": "UC-12; FR-33–35,37",
+  "ac": "Chỉ chủ sự kiện; một dòng mỗi (User,event); tìm theo tên/MSSV, lọc trạng thái; đếm Registered/Pending/hủy/sức chứa riêng; người khác 403",
+  "epic": "SCRUM-51",
+  "epiclabel": "epic:F05",
+  "ms": "M2",
+  "labels": [
+   "type:feature",
+   "area:backend",
+   "prio:must",
+   "epic:F05"
+  ]
+ },
+ {
+  "id": "CH-702",
+  "title": "API \"đăng ký của tôi\"",
+  "owner": "A",
+  "size": "M",
+  "dep": "601",
+  "trace": "UC-13; FR-36,37",
+  "ac": "Chỉ của chính mình; có lịch sử và chi tiết sự kiện bị hủy",
+  "epic": "SCRUM-51",
+  "epiclabel": "epic:F05",
+  "ms": "M2",
+  "labels": [
+   "type:feature",
+   "area:backend",
+   "prio:must",
+   "epic:F05"
+  ]
+ },
+ {
+  "id": "CH-703",
+  "title": "FE: SCR-10 danh sách người tham gia",
+  "owner": "Q",
+  "size": "M",
+  "dep": "701",
+  "trace": "SCR-10; UC-12",
+  "ac": "Tìm, lọc, số liệu tổng hợp, trạng thái rỗng",
+  "epic": "SCRUM-51",
+  "epiclabel": "epic:F05",
+  "ms": "M2",
+  "labels": [
+   "type:feature",
+   "area:frontend",
+   "prio:must",
+   "epic:F05"
+  ]
+ },
+ {
+  "id": "CH-801",
+  "title": "Test đồng thời: chỗ cuối, release vs hủy vs đổi sức chứa",
+  "owner": "A",
+  "size": "L",
+  "dep": "603,207",
+  "trace": "NFR-02; PA4 M4",
+  "ac": "5–10 yêu cầu song song, Registered không vượt sức chứa, không bản ghi trùng; chạy trên PostgreSQL thật",
+  "epic": "SCRUM-54",
+  "epiclabel": "epic:E8-chat-luong",
+  "ms": "M4",
+  "labels": [
+   "type:test",
+   "area:backend",
+   "prio:must",
+   "epic:E8-chat-luong"
+  ]
+ },
+ {
+  "id": "CH-802",
+  "title": "Ma trận phân quyền và riêng tư",
+  "owner": "S",
+  "size": "M",
+  "dep": "303",
+  "trace": "NFR-03,10; PA4 M9B",
+  "ac": "Visitor/User/Student/Organizer/Admin × endpoint: kết quả đúng 401/403/200; không lộ dữ liệu người khác",
+  "epic": "SCRUM-54",
+  "epiclabel": "epic:E8-chat-luong",
+  "ms": "M4",
+  "labels": [
+   "type:test",
+   "area:backend",
+   "prio:must",
+   "epic:E8-chat-luong"
+  ]
+ },
+ {
+  "id": "CH-803",
+  "title": "Playwright E2E ≥2 UC × 2 kịch bản",
+  "owner": "A",
+  "size": "L",
+  "dep": "M3 xong",
+  "trace": "PA1 1.5.6; PA4",
+  "ac": "Luồng chính + luồng thay thế/ngoại lệ chạy tự động trong CI hoặc nightly",
+  "epic": "SCRUM-54",
+  "epiclabel": "epic:E8-chat-luong",
+  "ms": "M4",
+  "labels": [
+   "type:test",
+   "area:backend",
+   "prio:must",
+   "epic:E8-chat-luong"
+  ]
+ },
+ {
+  "id": "CH-804",
+  "title": "Seed dữ liệu demo và test hiệu năng k6",
+  "owner": "A",
+  "size": "M",
+  "dep": "502",
+  "trace": "NFR-01; P01–P08",
+  "ac": "100–200 sự kiện, 200–500 đăng ký; P95 ≤1s sau khởi động nóng; ghi số mẫu, lỗi timeout riêng",
+  "epic": "SCRUM-54",
+  "epiclabel": "epic:E8-chat-luong",
+  "ms": "M4",
+  "labels": [
+   "type:test",
+   "area:backend",
+   "prio:must",
+   "epic:E8-chat-luong"
+  ]
+ },
+ {
+  "id": "CH-805",
+  "title": "Static analysis sạch + báo cáo",
+  "owner": "Q",
+  "size": "M",
+  "dep": "–",
+  "trace": "PA1 1.5.5; slide 08",
+  "ac": "Ruff, mypy, ESLint không lỗi mở; ảnh chụp kết quả cho PA5",
+  "epic": "SCRUM-54",
+  "epiclabel": "epic:E8-chat-luong",
+  "ms": "M4",
+  "labels": [
+   "type:feature",
+   "area:backend",
+   "prio:must",
+   "epic:E8-chat-luong"
+  ]
+ },
+ {
+  "id": "CH-806",
+  "title": "Accessibility và responsive",
+  "owner": "Q",
+  "size": "M",
+  "dep": "504",
+  "trace": "NFR-12,13",
+  "ac": "Bàn phím, focus, tương phản ≥4.5:1; chạy tốt ở 1366×768 và 360×800; Chrome/Edge/Firefox",
+  "epic": "SCRUM-54",
+  "epiclabel": "epic:E8-chat-luong",
+  "ms": "M4",
+  "labels": [
+   "type:test",
+   "area:backend",
+   "prio:must",
+   "epic:E8-chat-luong"
+  ]
+ },
+ {
+  "id": "CH-807",
+  "title": "Rà soát bảo mật theo OWASP Top 10",
+  "owner": "S",
+  "size": "M",
+  "dep": "802",
+  "trace": "NFR-05–07; slide 09",
+  "ac": "CORS chỉ cho domain frontend; không secret trong repo/bundle; tham số hóa truy vấn; checklist A01, A02, A05, A07 có bằng chứng",
+  "epic": "SCRUM-54",
+  "epiclabel": "epic:E8-chat-luong",
+  "ms": "M4",
+  "labels": [
+   "type:test",
+   "area:backend",
+   "prio:must",
+   "epic:E8-chat-luong"
+  ]
+ },
+ {
+  "id": "CH-808",
+  "title": "Đợt refactor theo slide 09",
+  "owner": "L",
+  "size": "M",
+  "dep": "M3 xong",
+  "trace": "slide 09",
+  "ac": "Xử lý code smell (hàm dài, trùng lặp, tham số dài) mà không đổi hành vi; test vẫn xanh",
+  "epic": "SCRUM-54",
+  "epiclabel": "epic:E8-chat-luong",
+  "ms": "M4",
+  "labels": [
+   "type:test",
+   "area:backend",
+   "prio:could",
+   "epic:E8-chat-luong"
+  ]
+ },
+ {
+  "id": "CH-901",
+  "title": "Triển khai Neon + Render + Vercel",
+  "owner": "L",
+  "size": "L",
+  "dep": "M3",
+  "trace": "PA3 §3.5; NFR-06",
+  "ac": "HTTPS; biến môi trường đặt đúng; migration chạy trên Neon; CORS khớp",
+  "epic": "SCRUM-55",
+  "epiclabel": "epic:E9-trien-khai",
+  "ms": "M5",
+  "labels": [
+   "type:feature",
+   "area:backend",
+   "prio:must",
+   "epic:E9-trien-khai"
+  ]
+ },
+ {
+  "id": "CH-902",
+  "title": "Seed tài khoản demo (User, Student, Organizer, Admin)",
+  "owner": "L",
+  "size": "S",
+  "dep": "901,010",
+  "trace": "PA1 1.5.8",
+  "ac": "Có tài khoản cho giảng viên chấm, ghi trong README",
+  "epic": "SCRUM-55",
+  "epiclabel": "epic:E9-trien-khai",
+  "ms": "M5",
+  "labels": [
+   "type:feature",
+   "area:backend",
+   "prio:must",
+   "epic:E9-trien-khai"
+  ]
+ },
+ {
+  "id": "CH-903",
+  "title": "Chạy toàn bộ TC PA4, ghi kết quả và danh sách lỗi",
+  "owner": "A",
+  "size": "L",
+  "dep": "M4",
+  "trace": "PA5 §Testing; PA4 exit",
+  "ac": "Bảng thực thi theo mức (Unit/Integration/System/Acceptance); mỗi lỗi có TC, mức, PR sửa",
+  "epic": "SCRUM-55",
+  "epiclabel": "epic:E9-trien-khai",
+  "ms": "M5",
+  "labels": [
+   "type:feature",
+   "area:backend",
+   "prio:must",
+   "epic:E9-trien-khai"
+  ]
+ },
+ {
+  "id": "CH-904",
+  "title": "Báo cáo PA5, video ≤10 phút, tag `v1.0.0`, slide trình bày",
+  "owner": "L",
+  "size": "L",
+  "dep": "903",
+  "trace": "PA5 (TBD)",
+  "ac": "Điền PA5 theo mẫu (trạng thái tính năng, sai khác so với PA3, AI log, retrospective)",
+  "epic": "SCRUM-55",
+  "epiclabel": "epic:E9-trien-khai",
+  "ms": "M5",
+  "labels": [
+   "type:docs",
+   "area:docs",
+   "prio:must",
+   "epic:E9-trien-khai"
+  ]
+ },
+ {
+  "id": "P0-01",
+  "title": "Dọn file thừa workflow cũ; .gitignore, .editorconfig, .gitattributes, .env.example",
+  "owner": "S",
+  "size": "S",
+  "dep": "–",
+  "trace": "PA1 1.6; slide 00",
+  "ac": "Repo không còn file từ workflow cũ; có .gitignore/.editorconfig/.gitattributes (LF)/.env.example; không secret",
+  "epic": "SCRUM-46",
+  "epiclabel": "epic:E0-nen-tang",
+  "ms": "M0",
+  "labels": [
+   "type:chore",
+   "area:docs",
+   "prio:must",
+   "epic:E0-nen-tang",
+   "phase:0"
+  ]
+ },
+ {
+  "id": "P0-02",
+  "title": "Viết AGENTS.md, CLAUDE.md (import), AGENTS.md lồng back-end/ và front-end/",
+  "owner": "S",
+  "size": "M",
+  "dep": "P0-01",
+  "trace": "ke-hoach/03 mục 4; ke-hoach/04",
+  "ac": "AGENTS.md ≤150 dòng, ≤32 KiB; CLAUDE.md nạp AGENTS.md (kiểm bằng /context); không quy tắc trùng hoặc mâu thuẫn giữa các file",
+  "epic": "SCRUM-46",
+  "epiclabel": "epic:E0-nen-tang",
+  "ms": "M0",
+  "labels": [
+   "type:chore",
+   "area:docs",
+   "prio:must",
+   "epic:E0-nen-tang",
+   "phase:0"
+  ]
+ },
+ {
+  "id": "P0-03",
+  "title": "docs/process/*, CONTRIBUTING.md, ADR-006 quy trình repo",
+  "owner": "S",
+  "size": "M",
+  "dep": "P0-02",
+  "trace": "ke-hoach/03 mục 3, 7",
+  "ac": "Có issue-workflow, DoR/DoD, handoff, blocker-protocol, change-request, review; CONTRIBUTING tóm tắt; ADR-006 theo mẫu PA3",
+  "epic": "SCRUM-46",
+  "epiclabel": "epic:E0-nen-tang",
+  "ms": "M0",
+  "labels": [
+   "type:chore",
+   "area:docs",
+   "prio:must",
+   "epic:E0-nen-tang",
+   "phase:0"
+  ]
+ },
+ {
+  "id": "P0-04",
+  "title": "Template issue (task, defect, change-request), PR template, CODEOWNERS",
+  "owner": "S",
+  "size": "S",
+  "dep": "P0-03",
+  "trace": "PA1 1.6.2; slide 08",
+  "ac": "PR template có Closes, FR/UC/TC, bảng AC↔bằng chứng, lệch PA, AI, OWASP; CODEOWNERS đúng thư mục theo Task_Asignment",
+  "epic": "SCRUM-46",
+  "epiclabel": "epic:E0-nen-tang",
+  "ms": "M0",
+  "labels": [
+   "type:chore",
+   "area:docs",
+   "prio:must",
+   "epic:E0-nen-tang",
+   "phase:0"
+  ]
+ },
+ {
+  "id": "P0-05",
+  "title": "scripts/check_pr.py, status.py, trace.py",
+  "owner": "S",
+  "size": "M",
+  "dep": "CH-004",
+  "trace": "ke-hoach/03 mục 7",
+  "ac": "status.py in giai đoạn, tiến độ milestone, blocker, PR/CI; trace.py liệt kê FR Must và trạng thái phủ; check_pr.py chạy trong CI",
+  "epic": "SCRUM-46",
+  "epiclabel": "epic:E0-nen-tang",
+  "ms": "M0",
+  "labels": [
+   "type:chore",
+   "area:ci",
+   "prio:must",
+   "epic:E0-nen-tang",
+   "phase:0"
+  ]
+ },
+ {
+  "id": "P0-06",
+  "title": "docs/ARCHITECTURE.md, TESTING.md, STATUS.md, traceability.md khởi tạo",
+  "owner": "S",
+  "size": "M",
+  "dep": "CH-001,CH-002",
+  "trace": "PA3; PA4",
+  "ac": "Nội dung thật, trỏ về PA thay vì chép; STATUS ≤1 trang; traceability phủ FR Must từ PA2",
+  "epic": "SCRUM-46",
+  "epiclabel": "epic:E0-nen-tang",
+  "ms": "M0",
+  "labels": [
+   "type:chore",
+   "area:docs",
+   "prio:must",
+   "epic:E0-nen-tang",
+   "phase:0"
+  ]
+ },
+ {
+  "id": "P0-07",
+  "title": "Claude Code: hooks tối thiểu + skills mỏng (start-issue, finish-issue, pa-check, handoff)",
+  "owner": "S",
+  "size": "M",
+  "dep": "P0-03",
+  "trace": "ke-hoach/03 mục 4.4",
+  "ac": "Hook chặn sửa PA baseline/.env/force-push/push main; skills chỉ trỏ docs/process, không chép quy tắc",
+  "epic": "SCRUM-46",
+  "epiclabel": "epic:E0-nen-tang",
+  "ms": "M0",
+  "labels": [
+   "type:chore",
+   "area:ci",
+   "prio:must",
+   "epic:E0-nen-tang",
+   "phase:0"
+  ]
+ },
+ {
+  "id": "P0-08",
+  "title": "Chạy thử quy trình trên một issue nhỏ, nghiệm thu cổng G0",
+  "owner": "S",
+  "size": "M",
+  "dep": "P0-02..07,CH-004,CH-005",
+  "trace": "ke-hoach/03 mục 9",
+  "ac": "Đủ 10 bước có bằng chứng; báo cáo khoảng trống đã sửa vào AGENTS.md; checklist G0 điền Đạt/Không đạt",
+  "epic": "SCRUM-46",
+  "epiclabel": "epic:E0-nen-tang",
+  "ms": "M0",
+  "labels": [
+   "type:chore",
+   "area:ci",
+   "prio:must",
+   "epic:E0-nen-tang",
+   "phase:0"
+  ]
+ },
+ {
+  "id": "P0-09",
+  "title": "Nhập Jira CSV, gắn khóa Jira vào issue GitHub, thiết lập bộ lọc",
+  "owner": "S",
+  "size": "S",
+  "dep": "–",
+  "trace": "Jira SCRUM; ke-hoach/00 mục 3",
+  "ac": "70+9 Task trong Jira có Epic cha; mỗi issue GitHub có dòng Jira: SCRUM-xx",
+  "epic": "SCRUM-46",
+  "epiclabel": "epic:E0-nen-tang",
+  "ms": "M0",
+  "labels": [
+   "type:chore",
+   "area:ci",
+   "prio:must",
+   "epic:E0-nen-tang",
+   "phase:0"
+  ]
+ }
+]

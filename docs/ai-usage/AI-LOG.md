@@ -1,0 +1,56 @@
+# AI Usage Log: CampusHub (nhật ký liên tục)
+
+> **Vì sao có file này:** chính sách GenAI của môn bắt buộc mọi PA có AI Usage Log với các cột *Member · Tool · Task / purpose · How the output was verified and changed*. Dùng AI mà không khai báo bị xử lý như vi phạm liêm chính học thuật (slide 00; mục AI Usage Log trong PA1–PA5).
+> File này ghi **mỗi phiên dùng AI**. Khi nộp PA, nhóm gom các entry của pha đó thành bảng AI Usage Log trong PA (mỗi dòng PA có thể gộp nhiều entry cùng mục đích).
+
+## Quy tắc ghi
+
+1. **Agent** thêm entry mới **ở đầu** mục "Nhật ký", trước khi kết thúc phiên và trước commit cuối. Mỗi phiên một entry; nếu một phiên làm nhiều issue thì mỗi issue một entry.
+2. Agent điền các mục *Agent tự kiểm*. Mục **"Thành viên kiểm tra và chỉnh sửa"** do **người** điền khi review. Agent để trống, ghi `<chờ thành viên điền>`.
+3. Ghi sự thật: test fail thì ghi fail; phần nào AI đề xuất bị người bỏ hoặc sửa thì ghi rõ.
+4. Không dán secret, mật khẩu, dữ liệu cá nhân thật vào log.
+5. Mọi điểm lệch PA hoặc slide ghi bằng dòng bắt đầu `⚠ LỆCH PA:` để dễ tìm khi viết PA5 "Deviations from the Design".
+
+## Mẫu entry
+
+```markdown
+### AI-<số thứ tự> · <YYYY-MM-DD> · <ISSUE-KEY> · PA<4|5>
+- **Thành viên:** <Họ tên> (người điều khiển Agent)
+- **Công cụ / model:** <Claude Code (model…) | ChatGPT | Codex | Copilot | Gemini>
+- **Mục đích:** <một câu, ví dụ: "Cài đặt UC-10 phần xác nhận ngay cho tài khoản có MSSV">
+- **Truy vết:** UC-xx; FR-xx; BR-xx; AC-Fxx-y; CMP-xx; SCR-xx
+- **Nhánh / PR:** `<branch>` / <link PR>
+- **File chính thay đổi:** `<path>`, `<path>`
+- **Agent tự kiểm:**
+  - Lệnh đã chạy: `pytest -q` → <n passed, m failed>; `ruff`/`mypy`/`eslint` → <kết quả>
+  - AC đã có test: AC-Fxx-y (`test_...`), …
+  - Chưa làm / còn hạn chế: <…>
+- ⚠ LỆCH PA: <không có | mô tả + lựa chọn người dùng đã chọn>
+- **Đề xuất issue mới:** <không có | …>
+- **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền: đã review gì, sửa gì, bỏ gì, chạy lại test nào>
+```
+
+## Ví dụ đã điền
+
+```markdown
+### AI-007 · 2026-12-05 · SCRUM-51 · PA5
+- **Thành viên:** Nguyễn Trường Sơn
+- **Công cụ / model:** Claude Code
+- **Mục đích:** Cài đặt RegistrationService.requestParticipation cho tài khoản có MSSV (xác nhận ngay, khóa dòng event).
+- **Truy vết:** UC-10; FR-24, FR-25, FR-27; BR-06, BR-07; AC-F04-1, AC-F04-2, AC-F04-3; CMP-04; SD-01
+- **Nhánh / PR:** `feat/SCRUM-51-register-event` / #23
+- **File chính thay đổi:** `src/backend/app/registration/service.py`, `tests/registration/test_request_participation.py`
+- **Agent tự kiểm:**
+  - Lệnh đã chạy: `pytest -q` → 48 passed; `ruff check .` → sạch; `mypy app` → sạch
+  - AC đã có test: AC-F04-1 (`test_ac_f04_1_mssv_confirmed_immediately`), AC-F04-2 (`test_ac_f04_2_last_seat_concurrency`, 8 luồng), AC-F04-3
+  - Chưa làm / còn hạn chế: nhánh Pending cho tài khoản không MSSV để lại cho SCRUM-52
+- ⚠ LỆCH PA: không có
+- **Đề xuất issue mới:** thêm index (event_id, status) nếu đo NFR-01 chậm
+- **Thành viên kiểm tra và chỉnh sửa:** Sơn đọc lại phần khóa; sửa thứ tự lấy `clock.now()` để nằm sau khi khóa (theo PA3 §3.4); chạy lại test đồng thời 3 lần, đều pass.
+```
+
+---
+
+## Nhật ký
+
+<!-- Agent: thêm entry mới ngay dưới dòng này -->
