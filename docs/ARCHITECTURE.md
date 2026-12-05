@@ -18,6 +18,11 @@ Thiết kế đầy đủ nằm ở `PA3-SoftwareDesign.docx.pdf` (§3 kiến tr
 - Thay đổi sức chứa khóa dòng sự kiện; thông báo ghi trong giao dịch của người gọi (ADR-002).
 - Quyền đọc lại từ DB ở mỗi request (ADR-003).
 
+## CMP-07 (`app/core/`)
+- `config.py`: cấu hình từ biến môi trường. `clock.py`: giờ server; test dùng `FixedClock`.
+- `store.py`: mỗi thao tác ghi mở một `with transaction(store) as tx:`; chỉ store được commit, repository dùng `tx.session`.
+- `errors.py`: service ném lớp con của `AppError`; phản hồi lỗi là `{"error": {"code", "message", "fields"?}}`.
+
 ## Hiện trạng
 Mới có khung: `/health`, bốn router rỗng (`/api/<module>`) cùng router `core`, Alembic chưa có bảng, frontend có một trang giữ chỗ.
 
