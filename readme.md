@@ -27,7 +27,7 @@ python -m venv .venv
 source .venv/Scripts/activate      # Linux/macOS: source .venv/bin/activate
 pip install -e ".[dev]"
 set -a; source ../.env; set +a     # nạp DATABASE_URL, TEST_DATABASE_URL
-alembic upgrade head               # hiện chưa có bảng nào
+alembic upgrade head               # tạo các bảng
 uvicorn app.main:app --reload      # http://127.0.0.1:8000/health
 ```
 

@@ -14,7 +14,7 @@ M0 đang làm; M1–M5 chưa bắt đầu.
 - Quyết định không deploy cloud (ghi trong `01-danh-sach-issue.md`, chưa commit) cần đi qua change request.
 
 ## Bước tiếp theo (sau G0)
-CH-006 (core) đang chờ review → CH-007a (models danh tính); CH-011 (hợp đồng API) làm song song.
+CH-006 (PR #81) và CH-007a đang chờ review → CH-007b; CH-011 (hợp đồng API) làm song song.
 CH-006 được làm trước khi G0 đạt theo yêu cầu của Sơn (nhánh chồng lên PR #80).
 
 ## Bàn giao
