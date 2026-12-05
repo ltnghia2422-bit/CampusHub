@@ -54,3 +54,14 @@
 ## Nhật ký
 
 <!-- Agent: thêm entry mới ngay dưới dòng này -->
+
+### AI-001 · 2026-12-05 · Phase 0 (#1–#4, #71–#79) · PA5
+- **Thành viên:** Nguyen Truong Son (người điều khiển Agent)
+- **Công cụ / model:** Claude Code (Claude Sonnet 5.5)
+- **Mục đích:** Thực thi Phase 0 theo `docs/management/ke-hoach/06-prompt-claude-code-phase0.md`.
+- **Truy vết:** PA1 1.6 (quản trị repo); PA3 ADR-001, ADR-004; CH-001…004; P0-01…08
+- **Nhánh / PR:** `chore/phase0` / xem PR "Phase 0"
+- **File chính thay đổi:** `AGENTS.md`, `docs/process/`, `.github/`, `back-end/`, `front-end/`, `scripts/`
+- **Agent tự kiểm:** (cập nhật cuối phiên)
+- ⚠ LỆCH PA: readme của `auth/` (back-end và front-end) cho nhập MSSV khi đăng ký, trái PA2 FR-01/02; đã sửa theo PA2.
+- **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>
