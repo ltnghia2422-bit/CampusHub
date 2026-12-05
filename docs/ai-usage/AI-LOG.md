@@ -93,3 +93,14 @@
 - **Agent tự kiểm:** `ruff check`, `ruff format --check`, `mypy app` sạch; `pytest` local 21 passed, 31 skipped (**test PostgreSQL chưa chạy cục bộ**, chỉ chạy trên CI). Ruff báo nhầm S106 ở dữ liệu test, đã đánh dấu `noqa`. AI để `.env.example` trỏ test vào database phát triển (test sẽ xóa dữ liệu), tự phát hiện và tách sang `campushub_test`.
 - ⚠ LỆCH PA: không có. Diễn giải do AI chọn: email chuẩn hóa = chữ thường, không khoảng trắng đầu/cuối; yêu cầu Pending không được có cột quyết định.
 - **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>
+
+### AI-004 · 2026-12-05 · CH-007b (#8) · PA5
+- **Thành viên:** Nguyen Truong Son (người điều khiển Agent)
+- **Công cụ / model:** Claude Code (Claude Sonnet 5.5)
+- **Mục đích:** Models và migration cho 6 bảng tag, sự kiện, duyệt.
+- **Truy vết:** PA3 §5.2.7–5.2.12, §5.3.2; TC chưa gắn
+- **Nhánh / PR:** `feat/CH-007b-event-models` / PR của #8
+- **File chính thay đổi:** `back-end/app/models/`, `back-end/alembic/versions/0002_event_tables.py`, `back-end/tests/integration/`, `.github/workflows/ci.yml`
+- **Agent tự kiểm:** `ruff check`, `ruff format --check`, `mypy app` sạch; `pytest` local 21 passed, 70 skipped (test PostgreSQL chưa chạy cục bộ).
+- ⚠ LỆCH PA: không có. Diễn giải do AI chọn: đề xuất tag trùng so theo `lower(btrim(name))`; lý do/giờ hủy chỉ được có khi `Cancelled`.
+- **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>
