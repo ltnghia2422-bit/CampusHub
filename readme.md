@@ -9,6 +9,47 @@
 
 ---
 
+## Chạy dự án
+
+Cần: Python 3.12+, Node.js 22+, Docker (hoặc PostgreSQL 15). Lệnh viết cho bash (Git Bash trên Windows).
+
+### Cơ sở dữ liệu
+```bash
+cp .env.example .env      # rồi đổi mật khẩu trong .env (cả ba dòng có mật khẩu)
+docker compose up -d db
+```
+Nếu cổng 5432 đã bận, đổi `POSTGRES_PORT` và cổng trong hai URL của `.env`.
+
+### Backend (`back-end/`)
+```bash
+cd back-end
+python -m venv .venv
+source .venv/Scripts/activate      # Linux/macOS: source .venv/bin/activate
+pip install -e ".[dev]"
+set -a; source ../.env; set +a     # nạp DATABASE_URL, TEST_DATABASE_URL
+alembic upgrade head               # hiện chưa có bảng nào
+uvicorn app.main:app --reload      # http://127.0.0.1:8000/health
+```
+
+### Frontend (`front-end/`)
+```bash
+cd front-end
+npm ci
+npm run dev                        # http://localhost:5173
+```
+
+### Kiểm tra trước khi mở PR
+```bash
+cd back-end && ruff check . && ruff format --check . && mypy app && pytest
+cd front-end && npm run lint && npm run format:check && npm run typecheck && npm test && npm run build
+python -m unittest discover -s scripts/tests   # ở gốc repo
+```
+
+Tiến độ: `python scripts/status.py` (cần `gh auth login`) và [docs/STATUS.md](docs/STATUS.md).
+Tài liệu: [kiến trúc](docs/ARCHITECTURE.md) · [kiểm thử](docs/TESTING.md) · [đóng góp](CONTRIBUTING.md).
+
+---
+
 ## Cấu trúc thư mục dự án
 
 ```text
