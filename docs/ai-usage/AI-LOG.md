@@ -90,6 +90,6 @@
 - **Truy vết:** PA3 §5.2.1–5.2.6, §5.3.2; TC chưa gắn
 - **Nhánh / PR:** `feat/CH-007a-identity-models` / PR của #7
 - **File chính thay đổi:** `back-end/app/models/`, `back-end/alembic/versions/0001_identity_tables.py`
-- **Agent tự kiểm:** `ruff check`, `ruff format --check`, `mypy app` sạch; `pytest` local 21 passed, 31 skipped (**test PostgreSQL chưa chạy cục bộ**, chỉ chạy trên CI). Ruff báo nhầm S106 ở dữ liệu test, đã đánh dấu `noqa`.
+- **Agent tự kiểm:** `ruff check`, `ruff format --check`, `mypy app` sạch; `pytest` local 21 passed, 31 skipped (**test PostgreSQL chưa chạy cục bộ**, chỉ chạy trên CI). Ruff báo nhầm S106 ở dữ liệu test, đã đánh dấu `noqa`. AI để `.env.example` trỏ test vào database phát triển (test sẽ xóa dữ liệu), tự phát hiện và tách sang `campushub_test`.
 - ⚠ LỆCH PA: không có. Diễn giải do AI chọn: email chuẩn hóa = chữ thường, không khoảng trắng đầu/cuối; yêu cầu Pending không được có cột quyết định.
 - **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>

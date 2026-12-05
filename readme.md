@@ -17,6 +17,8 @@ Cần: Python 3.12+, Node.js 22+, Docker (hoặc PostgreSQL 15). Lệnh viết c
 ```bash
 cp .env.example .env      # rồi đổi mật khẩu trong .env (cả ba dòng có mật khẩu)
 docker compose up -d db
+# database riêng cho test (chạy một lần): test sẽ xóa mọi bảng trong đó
+docker compose exec db createdb -U campushub campushub_test
 ```
 Nếu cổng 5432 đã bận, đổi `POSTGRES_PORT` và cổng trong hai URL của `.env`.
 
