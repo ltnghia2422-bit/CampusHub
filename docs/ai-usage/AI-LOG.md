@@ -104,3 +104,14 @@
 - **Agent tự kiểm:** `ruff check`, `ruff format --check`, `mypy app` sạch; `pytest` local 21 passed, 70 skipped (test PostgreSQL chưa chạy cục bộ).
 - ⚠ LỆCH PA: không có. Diễn giải do AI chọn: đề xuất tag trùng so theo `lower(btrim(name))`; lý do/giờ hủy chỉ được có khi `Cancelled`.
 - **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>
+
+### AI-005 · 2026-12-05 · CH-007c (#9) · PA5
+- **Thành viên:** Nguyen Truong Son (người điều khiển Agent)
+- **Công cụ / model:** Claude Code (Claude Sonnet 5.5)
+- **Mục đích:** Models và migration cho 5 bảng tham gia, follow, thông báo.
+- **Truy vết:** PA3 §5.2.13–5.2.17, §5.3.2; PA2 §5.3 (N1–N9); TC chưa gắn
+- **Nhánh / PR:** `feat/CH-007c-participation-models` / PR của #9
+- **File chính thay đổi:** `back-end/app/models/participation.py`, `back-end/alembic/versions/0003_participation_tables.py`, `back-end/tests/integration/`
+- **Agent tự kiểm:** `ruff check`, `ruff format --check`, `mypy app` sạch; `pytest` local không chạy được test PostgreSQL (bị skip), kết quả lấy từ CI trong PR.
+- ⚠ LỆCH PA: không có. Diễn giải do AI chọn: chỉ N9 không có sự kiện; chỉ N8/N9 có người gửi.
+- **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>

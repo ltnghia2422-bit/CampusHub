@@ -21,8 +21,24 @@ from app.models.identity import (
     TokenRevocation,
     User,
 )
+from app.models.participation import (
+    Follow,
+    NoticeKind,
+    Notification,
+    NotificationMessage,
+    Participation,
+    ParticipationChange,
+    ParticipationStatus,
+)
 
 __all__ = [
+    "Follow",
+    "NoticeKind",
+    "Notification",
+    "NotificationMessage",
+    "Participation",
+    "ParticipationChange",
+    "ParticipationStatus",
     "Event",
     "EventReview",
     "EventStatus",

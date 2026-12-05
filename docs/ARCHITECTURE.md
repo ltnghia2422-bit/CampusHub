@@ -24,7 +24,7 @@ Thiết kế đầy đủ nằm ở `PA3-SoftwareDesign.docx.pdf` (§3 kiến tr
 - `errors.py`: service ném lớp con của `AppError`; phản hồi lỗi là `{"error": {"code", "message", "fields"?}}`.
 
 ## Hiện trạng
-Mới có khung: `/health`, bốn router rỗng (`/api/<module>`) cùng router `core`, Alembic có migration `0001` (5 bảng danh tính, `app/models/identity.py`) và `0002` (6 bảng tag/sự kiện/duyệt, `app/models/events.py`), frontend có một trang giữ chỗ.
+Mới có khung: `/health`, bốn router rỗng (`/api/<module>`) cùng router `core`, Alembic có migration `0001` (5 bảng danh tính, `app/models/identity.py`) `0002` (6 bảng tag/sự kiện/duyệt, `app/models/events.py`) và `0003` (5 bảng tham gia/follow/thông báo, `app/models/participation.py`), frontend có một trang giữ chỗ.
 
 ## Chưa nhất quán, cần xử lý khi tới
 - PA3 đặt duyệt sự kiện ở CMP-03 (`events/`), còn `Task_Asignment.md` và `notifications/readme.md` giao API duyệt cho người phụ trách thông báo. Code đặt theo PA3.
