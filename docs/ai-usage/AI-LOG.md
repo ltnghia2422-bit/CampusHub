@@ -62,7 +62,7 @@ Ví dụ giả lập để minh họa cách ghi, không phải bằng chứng c�
 - **Công cụ / model:** Codex (GPT-6); dùng công cụ đọc PDF/DOCX để đối chiếu nguồn.
 - **Mục đích:** Khảo sát repository và viết lại onboarding, điều hướng, quy tắc agent, tài liệu quy trình; chuẩn bị Draft PR theo yêu cầu.
 - **Truy vết:** PA1 §4.1, §6.3; PA3 CMP/ADR; slide 00, 08, 09. FR/UC/TC sản phẩm không áp dụng; không tự đặt mã TC.
-- **Nhánh / PR:** `docs/rewrite-onboarding` / Draft PR liên kết issue #97, ghi link trong bàn giao sau khi tạo.
+- **Nhánh / PR:** `docs/rewrite-onboarding` / [Draft PR #98](https://github.com/ltnghia2422-bit/CampusHub/pull/98), issue #97; commit đầu 289562e.
 - **File chính thay đổi:** `readme.md`, `docs/START-HERE.md`, `docs/SETUP.md`, `docs/README.md`, `AGENTS.md`, `CLAUDE.md`, `docs/process/`, `docs/management/ke-hoach/`, `docs/ONBOARDING-AUDIT.md`, `docs/DEVIATIONS.md`; readme module dẫn về ARCHITECTURE.
 - **Agent tự kiểm:**
   - Backend ruff check, ruff format --check (50 file), mypy app (32 source) đạt; pytest 21 passed, 31 skipped vì không dùng DB test. Frontend lint/format/typecheck/test/build đạt, một test passed. Unittest scripts tám test passed; trace 53 FR Must có issue.

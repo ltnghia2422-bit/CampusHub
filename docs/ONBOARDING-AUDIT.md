@@ -10,7 +10,7 @@ Ngày 2026-12-06. Nhánh docs/rewrite-onboarding. [Issue](https://github.com/ltn
 | 2. Báo cáo trước sửa | Đã gửi trước chỉnh sửa, có cấu trúc đề xuất và điểm cần Team Lead xác nhận | Comment phạm vi/kế hoạch trên #97 và báo cáo trong phiên |
 | 3. Viết lại | README, START-HERE, SETUP, mục lục, process, AGENTS/CLAUDE, kế hoạch và đường dẫn module | Diff của PR liên kết issue #97 |
 | 4. Kiểm tra chéo | Theo lộ trình người mới; tách lệnh chạy thật và thao tác mô phỏng | Bảng kiểm tra chéo, kết quả lệnh; phần cần người vẫn ghi chưa kiểm |
-| 5. Giao nộp | Đang chuẩn bị commit/Draft PR, không merge | Link PR, commit và trạng thái CI được ghi trên issue khi mở thành công |
+| 5. Giao nộp | Đã commit/push và mở [Draft PR #98](https://github.com/ltnghia2422-bit/CampusHub/pull/98), không merge | Commit đầu 289562e; commit mới nhất và CI xem PR/bàn giao issue |
 
 Hoàn tất phiên tài liệu chỉ khi Draft PR đã mở, đã đọc trạng thái CI và công bố giới hạn. Done của issue vẫn cần review/merge theo quy trình.
 
@@ -137,6 +137,6 @@ Một lần thử Alembic từ sai thư mục báo thiếu script_location; lầ
 | Tìm Jira/TC | Đọc nguồn, không ghi Jira | Thiếu key và PA4: không suy số, chỉ đúng nơi nhờ Team Lead |
 | Stage và commit lần đầu | Đọc diễn tập, dùng thật cho #97 | Hướng dẫn ban đầu mới nêu quy ước nhưng thiếu lệnh git commit; thêm nhập đường dẫn/số issue thật, đọc diff rồi commit |
 | Gộp tài liệu | Thực tế | Quy định lặp ở kế hoạch/prompt/module: dẫn về nguồn, giữ lịch sử |
-| Xem CI/review/merge | CI sẽ đọc thật cho Draft; review/merge mô phỏng cho người mới | Không tự approve/merge, không lấy CI xanh làm nghiệm thu |
+| Xem CI/review/merge | Đọc trạng thái CI thật của Draft #98; review/merge chỉ mô phỏng trong hướng dẫn | Không tự approve/merge, không lấy CI xanh làm nghiệm thu |
 
-Kết quả kiểm liên kết và CI cuối cùng được ghi trên PR/issue. Chỉ ghi đã đạt khi lệnh tương ứng thực sự được chạy.
+Kiểm trên nội dung Git đã stage: 56 file Markdown/draft, 208 liên kết tương đối, không lỗi đường dẫn hoặc chữ hoa/thường; cả ba CLAUDE chỉ import. git diff --check đạt, kiểm thân PR bằng scripts/check_pr.problems không có lỗi. Bộ đọc cấu hình được kiểm với .env.example, không kết nối DB. Kết quả CI cuối cùng được ghi trên PR/issue; chỉ ghi đạt khi lần chạy tương ứng thực sự kết thúc.
