@@ -1,5 +1,7 @@
 # ADR-006: Repository workflow and engineering foundation
 
+Ghi chú rà soát 2026-12-06: giữ trạng thái **Proposed**, chưa tìm thấy bằng chứng phê duyệt đầy đủ của Team Lead. Quy trình đang được hướng dẫn ở [issue-workflow](../process/issue-workflow.md); lịch sử merge và điểm cần xác nhận ở [DEVIATIONS](../DEVIATIONS.md). Việc tài liệu/code đã được merge không tự thay cho phê duyệt quyết định.
+
 Nối tiếp ADR-001…005 trong PA3 §3.
 
 | Field | Record |

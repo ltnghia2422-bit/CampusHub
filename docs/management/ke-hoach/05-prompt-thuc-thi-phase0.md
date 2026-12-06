@@ -1,5 +1,7 @@
 # Prompt thực thi Phase 0 (giao cho Claude Code hoặc Codex)
 
+> **Prompt lịch sử, không chạy lại.** Phase 0 đã được thực thi một phần qua PR #80. Các điểm dừng, lệnh xóa/tạo và quyền trong prompt chỉ thuộc lần giao việc đó. Việc mới theo [workflow](../../process/issue-workflow.md), [AGENTS](../../../AGENTS.md) và [STATUS](../../STATUS.md).
+
 Cách dùng: chép thư mục `ke-hoach-code/` vào repo (ví dụ `docs/management/ke-hoach/`), mở Agent ở gốc repo, dán prompt dưới đây. Prompt chia **4 chặng, mỗi chặng dừng chờ duyệt** để bạn kiểm tra, tránh Agent làm một mạch rồi báo xong.
 
 ```

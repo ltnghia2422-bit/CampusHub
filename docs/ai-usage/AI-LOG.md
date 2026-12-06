@@ -32,6 +32,8 @@
 
 ## Ví dụ đã điền
 
+Ví dụ giả lập để minh họa cách ghi, không phải bằng chứng công việc, test hoặc liên kết Jira/PR thật. Không dùng số AI/TC/PR trong ví dụ để suy ra trạng thái dự án.
+
 ```markdown
 ### AI-007 · 2026-12-05 · SCRUM-51 · PA5
 - **Thành viên:** Nguyễn Trường Sơn
@@ -54,6 +56,25 @@
 ## Nhật ký
 
 <!-- Agent: thêm entry mới ngay dưới dòng này -->
+
+### AI-008 · 2026-12-06 · #97 · PA5
+- **Thành viên:** TruongSn (tài khoản thao tác; người review xác nhận thông tin người điều khiển).
+- **Công cụ / model:** Codex (GPT-6); dùng công cụ đọc PDF/DOCX để đối chiếu nguồn.
+- **Mục đích:** Khảo sát repository và viết lại onboarding, điều hướng, quy tắc agent, tài liệu quy trình; chuẩn bị Draft PR theo yêu cầu.
+- **Truy vết:** PA1 §4.1, §6.3; PA3 CMP/ADR; slide 00, 08, 09. FR/UC/TC sản phẩm không áp dụng; không tự đặt mã TC.
+- **Nhánh / PR:** `docs/rewrite-onboarding` / Draft PR liên kết issue #97, ghi link trong bàn giao sau khi tạo.
+- **File chính thay đổi:** `readme.md`, `docs/START-HERE.md`, `docs/SETUP.md`, `docs/README.md`, `AGENTS.md`, `CLAUDE.md`, `docs/process/`, `docs/management/ke-hoach/`, `docs/ONBOARDING-AUDIT.md`, `docs/DEVIATIONS.md`; readme module dẫn về ARCHITECTURE.
+- **Agent tự kiểm:**
+  - Backend ruff check, ruff format --check (50 file), mypy app (32 source) đạt; pytest 21 passed, 31 skipped vì không dùng DB test. Frontend lint/format/typecheck/test/build đạt, một test passed. Unittest scripts tám test passed; trace 53 FR Must có issue.
+  - Tạo venv và pip install trong bản sao tạm thành công; npm ci bản sao tạm thành công (283 packages). Uvicorn/Vite và HTTP health/trang đầu 200. Alembic chỉ sinh SQL offline thành công; Docker engine dừng, chưa migration/test tích hợp local.
+  - Kiểm 208 liên kết tương đối trên 56 file tài liệu, không lỗi đường dẫn hoặc chữ hoa/thường; AGENTS 88 dòng, CLAUDE chỉ import. Các lần kiểm sau được ghi trên PR/issue.
+  - Đọc GitHub: 79 issue, 17 PR, sáu milestone trước khi tạo #97; xác minh #80–#82 không có review. Connector tạo issue bị 403; gh hoạt động khi được phép mạng, dùng để tạo #97 và nhánh.
+  - Sai sót khi thao tác: thử Alembic sai thư mục và pipe ngắt SQL sớm; đã kiểm lại đúng thư mục, toàn lệnh exit 0. Pipeline ghi tài liệu gặp BOM/giới hạn lệnh Windows trước khi ghi; đổi sang patch. Không đổi code/test cho khớp kết quả.
+  - Bảo toàn bốn thay đổi sẵn có ở backlog/prompt bằng SHA-256, không stage; START-HERE được người giao việc cho phép viết lại. Không sửa PA, code sản phẩm, migration, CI, .env hoặc setting repo.
+  - Chưa kiểm: PA4 đã điền, board Jira trực tiếp, Claude /context, G0, máy sạch Python 3.12/Node 22/PostgreSQL 15 và các biến thể Linux/macOS; cần review của người.
+- ⚠ LỆCH PA: không phát sinh thay đổi baseline trong phiên tài liệu. Ghi riêng việc hướng dẫn local theo yêu cầu nhưng cloud vẫn là baseline, Python khác khuyến nghị slide, lịch sử peer review và phụ lục API chờ phê duyệt ở DEVIATIONS; không coi là đã duyệt.
+- **Đề xuất issue mới:** Các mục cần nhóm xác nhận gắn nguồn/issue hiện có trong DEVIATIONS; không tạo lại issue hoặc thay trạng thái Jira.
+- **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>
 
 ### AI-001 · 2026-12-05 · Phase 0 (#1–#4, #71–#79) · PA5
 - **Thành viên:** Nguyen Truong Son (người điều khiển Agent)
