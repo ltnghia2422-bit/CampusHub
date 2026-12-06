@@ -20,6 +20,8 @@ Review nhỏ và sớm theo slide 08. Coverage là số liệu tham khảo, khô
 - Không có phụ thuộc, thiết kế hoặc change request chưa giải quyết trong phần sắp merge.
 - AI-LOG, STATUS, truy vết liên quan và checklist PR đã cập nhật.
 
-Người có quyền dùng squash merge theo quy trình rồi kiểm kết quả và bàn giao. Agent không tự merge, approve hoặc đóng issue ngoài quyền đã giao. Nếu thiếu quyền merge hoặc cấu hình bảo vệ main chưa bật, nhờ Team Lead; không bỏ qua điều kiện review.
+Thực tế PR #80–#82 dùng **merge commit**; lệnh minh họa cho kiểu này là `gh pr merge <số-PR> --merge`, không phải chỉ dẫn để agent thực thi. Squash trong đề xuất cũ chưa phải quy định đã duyệt; kiểu merge chung còn chờ Team Lead chốt trong [ADR-006](../adr/ADR-006-repo-workflow.md) và [DEVIATIONS](../DEVIATIONS.md).
+
+Người có quyền thực hiện theo kiểu merge được Team Lead xác nhận trong PR rồi kiểm kết quả và bàn giao. Agent không tự merge, approve hoặc đóng issue ngoài quyền đã giao. Nếu thiếu quyền merge hoặc cấu hình bảo vệ main chưa bật, nhờ Team Lead; không bỏ qua điều kiện review.
 
 PR #80–#82 đã merge khác quy định peer review của PA1. Đây là sai khác lịch sử ở [DEVIATIONS](../DEVIATIONS.md), không phải tiền lệ cho PR mới.

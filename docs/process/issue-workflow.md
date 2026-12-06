@@ -12,7 +12,7 @@
 | 6. Tự rà | Chủ việc đối chiếu AC ↔ bằng chứng, PA và checklist liên quan | Bảng đủ, không còn lỗi bắt buộc chưa xử lý |
 | 7. PR | Push nhánh, mở PR theo template; cập nhật STATUS, AI-LOG trong PR | Diff đúng phạm vi; theo dõi CI trên commit mới nhất |
 | 8. Review | Nhờ người khác theo [review](review.md), sửa và push trên cùng nhánh | CI xanh và ít nhất một approval của người khác |
-| 9. Merge | Người có quyền kiểm DoD rồi squash merge | Không còn blocker; agent không merge |
+| 9. Merge | Người có quyền kiểm DoD, dùng kiểu merge được Team Lead xác nhận trong PR theo [review](review.md) | Không còn blocker; agent không merge |
 | 10. Bàn giao | Chủ việc comment [handoff](handoff.md); người được giao đồng bộ Jira | Có bằng chứng merge, bàn giao và trạng thái khớp |
 
 Không cần chờ CI xanh để mở **Draft PR** cho người xem sớm. Chưa đủ kiểm chứng thì giữ Draft, nêu rõ việc còn chờ; chưa được merge hoặc gọi Done. Thiếu quyền tạo PR, request review hoặc gắn nhãn thì nhờ Team Lead.

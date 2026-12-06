@@ -57,6 +57,24 @@ Ví dụ giả lập để minh họa cách ghi, không phải bằng chứng c�
 
 <!-- Agent: thêm entry mới ngay dưới dòng này -->
 
+### AI-009 · 2026-12-06 · #97, sửa tiếp PR #98 · PA5
+- **Thành viên:** TruongSn (tài khoản thao tác; người review xác nhận người điều khiển).
+- **Công cụ / model:** Codex (GPT-6).
+- **Mục đích:** Sửa START-HERE theo phản hồi, rút phần chi tiết và thống nhất mô tả kiểu merge trên cùng PR #98, không mở PR mới hoặc merge.
+- **Truy vết:** PA1 §6.3; ADR-006; yêu cầu phản hồi của người giao việc. FR/UC/TC sản phẩm không áp dụng.
+- **Nhánh / PR:** `docs/rewrite-onboarding` / [Draft PR #98](https://github.com/ltnghia2422-bit/CampusHub/pull/98).
+- **File chính thay đổi:** `docs/START-HERE.md`, `docs/adr/ADR-006-repo-workflow.md`, `docs/process/review.md`, `docs/process/issue-workflow.md`, `docs/DEVIATIONS.md`, `docs/STATUS.md`, `docs/ONBOARDING-AUDIT.md`, file log này.
+- **Agent tự kiểm:**
+  - Đọc trực tiếp #3: open, cỡ S, không ghi phụ thuộc; đổi ví dụ chỉ đọc, không thực thi hoặc chuyển trạng thái issue mẫu.
+  - Đối chiếu Git: #80–#82 là commit hai parent; bỏ cách viết squash bắt buộc, giữ kiểu merge chung chờ Team Lead chốt và không giảm yêu cầu CI/peer review.
+  - START-HERE có 10 dòng thao tác, tổng 94 dòng, phần dưới khung 79 dòng; giữ hai bảng và sơ đồ, bỏ câu lặp "Hoàn tất khi".
+  - Kiểm 214 liên kết tương đối trên 56 tài liệu, không lỗi đường dẫn/chữ hoa thường; các kiểm tra số dòng/khung/bảng và git diff --check đạt. Bộ kiểm ban đầu dừng do chuỗi tiếng Việt qua pipeline, đã sửa cách nhận diện và chạy lại thành công; không thay tài liệu để khớp bộ kiểm.
+  - CI trên commit mới được ghi bằng kết quả thật trên PR; số liệu lệnh sản phẩm từ AI-008 là lịch sử, không nhận là đã chạy lại trong phiên này.
+  - Giữ nguyên thay đổi sẵn có ở backlog/prompt, chỉ commit tài liệu trong phạm vi phản hồi.
+- ⚠ LỆCH PA: không sửa baseline; kiểu merge chung và trạng thái ADR-006 vẫn chưa được nhóm chốt, ghi ở DEVIATIONS.
+- **Đề xuất issue mới:** Không có; tiếp tục #97/PR #98.
+- **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>
+
 ### AI-008 · 2026-12-06 · #97 · PA5
 - **Thành viên:** TruongSn (tài khoản thao tác; người review xác nhận thông tin người điều khiển).
 - **Công cụ / model:** Codex (GPT-6); dùng công cụ đọc PDF/DOCX để đối chiếu nguồn.

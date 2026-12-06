@@ -2,6 +2,12 @@
 
 Ngày 2026-12-06. Nhánh docs/rewrite-onboarding. [Issue](https://github.com/ltnghia2422-bit/CampusHub/issues/97). Báo cáo khám phá ngắn đã gửi người giao việc trước khi sửa. File này lưu kiểm kê và bằng chứng chi tiết; không nghiệm thu G0 hoặc sửa PA.
 
+## Cập nhật theo phản hồi trên cùng PR #98
+
+START-HERE hiện có khung 10 dòng, tổng 94 dòng và phần dưới khung 79 dòng, giữ bảng từ vựng/bảng mã và sơ đồ. Ví dụ mới là CH-003/#3, đã đọc trực tiếp ngày 2026-12-06: open, cỡ S, không ghi phụ thuộc; chỉ minh họa, không thực thi. Mô tả #74 trong các lượt kiểm dưới đây là lịch sử của bản đầu, không còn là ví dụ hiện hành.
+
+Đã bỏ khẳng định squash bắt buộc ở START-HERE, ADR-006 và process; ghi thực tế ba merge commit và phần Team Lead cần chốt trong DEVIATIONS. Lượt kiểm mới trên 56 tài liệu có 214 liên kết tương đối, không lỗi đường dẫn/chữ hoa thường; kiểm số dòng, hai bảng và khung 10 dòng đều đạt. Kết quả CI đúng commit mới ghi trên PR, không dùng lần chạy cũ thay thế.
+
 ## Tiến độ và bằng chứng
 
 | Bước | Kết quả / giới hạn | Bằng chứng |
@@ -49,7 +55,7 @@ Bảng dùng nhóm đường dẫn khi các file cùng mục đích; mỗi file 
 | back-end/AGENTS.md, CLAUDE.md | Agent backend | Quy tắc riêng đã ngắn | Giữ; dẫn mục 7 gốc vẫn hợp lệ |
 | front-end/AGENTS.md, CLAUDE.md | Agent frontend | Quy tắc riêng đã ngắn | Giữ; không sinh bộ luật mới |
 | Task_Asignment.md | Nhóm, phân công | Cloud, UC và trách nhiệm có chỗ lệch PA | Giữ phân công, thêm ghi chú dẫn nguồn/sai khác |
-| docs/START-HERE.md | Người mới | Bản local có khái niệm nhưng thiếu thao tác, owner và lỗi | Viết lại có sự cho phép; ví dụ #74 chỉ đọc |
+| docs/START-HERE.md | Người mới | Bản local có khái niệm nhưng thiếu thao tác, owner và lỗi | Viết lại có sự cho phép; sau phản hồi rút gọn và dùng ví dụ #3 còn mở, chỉ đọc |
 | docs/README.md, SETUP.md | Người mới, tra cứu và chạy | Chưa có | Thêm mục lục theo nhu cầu và hướng dẫn PowerShell |
 | docs/DEVIATIONS.md | Team Lead/reviewer | Sai khác rải rác, dễ bị coi đã duyệt | Thêm sổ bằng chứng và điểm chờ |
 | docs/ONBOARDING-AUDIT.md | Reviewer | Chưa có kiểm kê/kiểm chứng tập trung | Thêm báo cáo này |
