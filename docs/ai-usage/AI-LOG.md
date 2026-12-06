@@ -32,6 +32,8 @@
 
 ## Ví dụ đã điền
 
+Ví dụ giả lập để minh họa cách ghi, không phải bằng chứng công việc, test hoặc liên kết Jira/PR thật. Không dùng số AI/TC/PR trong ví dụ để suy ra trạng thái dự án.
+
 ```markdown
 ### AI-007 · 2026-12-05 · SCRUM-51 · PA5
 - **Thành viên:** Nguyễn Trường Sơn
@@ -54,6 +56,59 @@
 ## Nhật ký
 
 <!-- Agent: thêm entry mới ngay dưới dòng này -->
+
+### AI-010 · 2026-12-06 · #97, bổ sung PR #98 · PA5
+- **Thành viên:** TruongSn (tài khoản thao tác; người review xác nhận người điều khiển).
+- **Công cụ / model:** Codex (GPT-6).
+- **Mục đích:** Thêm năm bước “Làm code bám PA” vào START-HERE theo phản hồi, tiếp tục cùng PR #98, không merge.
+- **Truy vết:** Hướng dẫn dùng FR/UC/BR của PA2, bảng/SCR/component PA3 và mã TC PA4; không sửa nội dung baseline hoặc code sản phẩm.
+- **Nhánh / PR:** `docs/rewrite-onboarding` / [Draft PR #98](https://github.com/ltnghia2422-bit/CampusHub/pull/98).
+- **File chính thay đổi:** `docs/START-HERE.md`, `docs/STATUS.md`, `docs/ONBOARDING-AUDIT.md`, file log này.
+- **Agent tự kiểm:**
+  - Mục mới có đúng năm bước; mỗi dòng checklist cần ít nhất một test và mã TC thật của PA4 trong tên test; cột bảng AC ghi câu PA2 → test → kết quả; thiếu hoặc không rõ PA thì hỏi Team Lead/ghi DEVIATIONS, không suy đoán hay tự đặt TC.
+  - Giữ khung 10 dòng, hai bảng và sơ đồ; START-HERE tổng 100 dòng, phần dưới khung 85 dòng, trong giới hạn đã giao.
+  - Kiểm 216 liên kết tương đối trên 56 tài liệu không lỗi đường dẫn/chữ hoa thường; kiểm năm bước, khung 10 dòng, hai bảng và giới hạn dòng đều đạt; git diff --check đạt. Không chạy lại test sản phẩm cục bộ vì chỉ sửa Markdown; trạng thái CI đúng commit ghi trên PR, không dùng lần chạy cũ thay kết quả mới.
+  - Giữ nguyên thay đổi backlog/prompt sẵn có, không thực thi issue ví dụ và không mở PR mới.
+- ⚠ LỆCH PA: không sửa baseline; hướng dẫn bổ sung yêu cầu cách truy vết kiểm thử theo phản hồi. Bản PA4 đã điền vẫn chưa có trong repo, không tự đặt mã TC.
+- **Đề xuất issue mới:** Không có; tiếp tục #97/PR #98.
+- **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>
+
+### AI-009 · 2026-12-06 · #97, sửa tiếp PR #98 · PA5
+- **Thành viên:** TruongSn (tài khoản thao tác; người review xác nhận người điều khiển).
+- **Công cụ / model:** Codex (GPT-6).
+- **Mục đích:** Sửa START-HERE theo phản hồi, rút phần chi tiết và thống nhất mô tả kiểu merge trên cùng PR #98, không mở PR mới hoặc merge.
+- **Truy vết:** PA1 §6.3; ADR-006; yêu cầu phản hồi của người giao việc. FR/UC/TC sản phẩm không áp dụng.
+- **Nhánh / PR:** `docs/rewrite-onboarding` / [Draft PR #98](https://github.com/ltnghia2422-bit/CampusHub/pull/98).
+- **File chính thay đổi:** `docs/START-HERE.md`, `docs/adr/ADR-006-repo-workflow.md`, `docs/process/review.md`, `docs/process/issue-workflow.md`, `docs/DEVIATIONS.md`, `docs/STATUS.md`, `docs/ONBOARDING-AUDIT.md`, file log này.
+- **Agent tự kiểm:**
+  - Đọc trực tiếp #3: open, cỡ S, không ghi phụ thuộc; đổi ví dụ chỉ đọc, không thực thi hoặc chuyển trạng thái issue mẫu.
+  - Đối chiếu Git: #80–#82 là commit hai parent; bỏ cách viết squash bắt buộc, giữ kiểu merge chung chờ Team Lead chốt và không giảm yêu cầu CI/peer review.
+  - START-HERE có 10 dòng thao tác, tổng 94 dòng, phần dưới khung 79 dòng; giữ hai bảng và sơ đồ, bỏ câu lặp "Hoàn tất khi".
+  - Kiểm 214 liên kết tương đối trên 56 tài liệu, không lỗi đường dẫn/chữ hoa thường; các kiểm tra số dòng/khung/bảng và git diff --check đạt. Bộ kiểm ban đầu dừng do chuỗi tiếng Việt qua pipeline, đã sửa cách nhận diện và chạy lại thành công; không thay tài liệu để khớp bộ kiểm.
+  - CI trên commit mới được ghi bằng kết quả thật trên PR; số liệu lệnh sản phẩm từ AI-008 là lịch sử, không nhận là đã chạy lại trong phiên này.
+  - Giữ nguyên thay đổi sẵn có ở backlog/prompt, chỉ commit tài liệu trong phạm vi phản hồi.
+- ⚠ LỆCH PA: không sửa baseline; kiểu merge chung và trạng thái ADR-006 vẫn chưa được nhóm chốt, ghi ở DEVIATIONS.
+- **Đề xuất issue mới:** Không có; tiếp tục #97/PR #98.
+- **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>
+
+### AI-008 · 2026-12-06 · #97 · PA5
+- **Thành viên:** TruongSn (tài khoản thao tác; người review xác nhận thông tin người điều khiển).
+- **Công cụ / model:** Codex (GPT-6); dùng công cụ đọc PDF/DOCX để đối chiếu nguồn.
+- **Mục đích:** Khảo sát repository và viết lại onboarding, điều hướng, quy tắc agent, tài liệu quy trình; chuẩn bị Draft PR theo yêu cầu.
+- **Truy vết:** PA1 §4.1, §6.3; PA3 CMP/ADR; slide 00, 08, 09. FR/UC/TC sản phẩm không áp dụng; không tự đặt mã TC.
+- **Nhánh / PR:** `docs/rewrite-onboarding` / [Draft PR #98](https://github.com/ltnghia2422-bit/CampusHub/pull/98), issue #97; commit đầu 289562e.
+- **File chính thay đổi:** `readme.md`, `docs/START-HERE.md`, `docs/SETUP.md`, `docs/README.md`, `AGENTS.md`, `CLAUDE.md`, `docs/process/`, `docs/management/ke-hoach/`, `docs/ONBOARDING-AUDIT.md`, `docs/DEVIATIONS.md`; readme module dẫn về ARCHITECTURE.
+- **Agent tự kiểm:**
+  - Backend ruff check, ruff format --check (50 file), mypy app (32 source) đạt; pytest 21 passed, 31 skipped vì không dùng DB test. Frontend lint/format/typecheck/test/build đạt, một test passed. Unittest scripts tám test passed; trace 53 FR Must có issue.
+  - Tạo venv và pip install trong bản sao tạm thành công; npm ci bản sao tạm thành công (283 packages). Uvicorn/Vite và HTTP health/trang đầu 200. Alembic chỉ sinh SQL offline thành công; Docker engine dừng, chưa migration/test tích hợp local.
+  - Kiểm 208 liên kết tương đối trên 56 file tài liệu, không lỗi đường dẫn hoặc chữ hoa/thường; AGENTS 88 dòng, CLAUDE chỉ import. Các lần kiểm sau được ghi trên PR/issue.
+  - Đọc GitHub: 79 issue, 17 PR, sáu milestone trước khi tạo #97; xác minh #80–#82 không có review. Connector tạo issue bị 403; gh hoạt động khi được phép mạng, dùng để tạo #97 và nhánh.
+  - Sai sót khi thao tác: thử Alembic sai thư mục và pipe ngắt SQL sớm; đã kiểm lại đúng thư mục, toàn lệnh exit 0. Pipeline ghi tài liệu gặp BOM/giới hạn lệnh Windows trước khi ghi; đổi sang patch. Không đổi code/test cho khớp kết quả.
+  - Bảo toàn bốn thay đổi sẵn có ở backlog/prompt bằng SHA-256, không stage; START-HERE được người giao việc cho phép viết lại. Không sửa PA, code sản phẩm, migration, CI, .env hoặc setting repo.
+  - Chưa kiểm: PA4 đã điền, board Jira trực tiếp, Claude /context, G0, máy sạch Python 3.12/Node 22/PostgreSQL 15 và các biến thể Linux/macOS; cần review của người.
+- ⚠ LỆCH PA: không phát sinh thay đổi baseline trong phiên tài liệu. Ghi riêng việc hướng dẫn local theo yêu cầu nhưng cloud vẫn là baseline, Python khác khuyến nghị slide, lịch sử peer review và phụ lục API chờ phê duyệt ở DEVIATIONS; không coi là đã duyệt.
+- **Đề xuất issue mới:** Các mục cần nhóm xác nhận gắn nguồn/issue hiện có trong DEVIATIONS; không tạo lại issue hoặc thay trạng thái Jira.
+- **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>
 
 ### AI-001 · 2026-12-05 · Phase 0 (#1–#4, #71–#79) · PA5
 - **Thành viên:** Nguyen Truong Son (người điều khiển Agent)

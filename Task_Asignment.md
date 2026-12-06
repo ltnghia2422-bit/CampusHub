@@ -1,5 +1,7 @@
 # Phân công công việc — Dự án CampusHub (MVP: F01–F07)
 
+> Ghi chú onboarding 2026-12-06: giữ nguyên phân công bên dưới để Team Lead đối chiếu. Mô tả deploy cloud, mã UC và vài chi tiết kỹ thuật có thể khác nguồn mới hơn. Tra yêu cầu theo PA2 §7, thiết kế theo PA3, vị trí code theo [ARCHITECTURE](docs/ARCHITECTURE.md); xem [DEVIATIONS](docs/DEVIATIONS.md) về phân công F04/F05, API duyệt và hướng dẫn demo local. Không coi ghi chú này là đổi phân công hoặc phê duyệt bỏ cloud.
+
 Tài liệu này phân chia trách nhiệm lập trình cho 5 thành viên nhóm dựa trên cấu trúc thư mục hiện tại của repository, tuân theo nguyên tắc:
 * **Developer & Tester** phụ trách **Back-end** (`back-end/app/`) và kiểm thử API.
 * **Designer** phụ trách **Front-end** (`front-end/src/`) và chuẩn hóa giao diện (UI/UX).

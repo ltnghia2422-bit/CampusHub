@@ -1,3 +1,7 @@
+# Prompt Phase 0 đã dùng
+
+> **Lưu để truy vết, không chạy lại.** Các quyền xóa/tạo, đóng issue, nhánh và điều kiện dừng bên dưới chỉ thuộc lần giao việc lịch sử. Quy trình mới đọc [AGENTS](../../../AGENTS.md), [workflow](../../process/issue-workflow.md) và [STATUS](../../STATUS.md). Nội dung gốc được giữ nguyên bên dưới, không phải phê duyệt chung cho phiên mới.
+
 Bạn là Engineering Lead thực thi Phase 0 (Repository & Engineering Foundation) cho CampusHub trong repo hiện tại. Làm trọn vẹn, tự quyết định kỹ thuật, chỉ dừng hỏi tôi ở các điểm DỪNG ghi bên dưới. Trả lời tôi bằng tiếng Việt.
 
 ## Bối cảnh (đã chốt, đừng bàn lại)

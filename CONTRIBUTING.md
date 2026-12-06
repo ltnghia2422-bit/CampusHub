@@ -1,13 +1,17 @@
 # Đóng góp cho CampusHub
 
-Chạy dự án: [readme.md](readme.md). Quy tắc kỹ thuật (áp dụng cho cả người và Agent): [AGENTS.md](AGENTS.md).
+Người mới đọc [START-HERE](docs/START-HERE.md), cài máy theo [SETUP](docs/SETUP.md), rồi xem [STATUS](docs/STATUS.md).
 
-1. Chọn issue đạt [Definition of Ready](docs/process/definition-of-ready-done.md).
-2. Tạo nhánh `feat|fix|test|docs|chore/CH-<số>-<mô-tả>` từ `main`.
-3. Làm theo [quy trình 10 bước](docs/process/issue-workflow.md).
-4. Mở PR theo template; CI phải xanh và có 1 người khác duyệt; squash merge.
-5. [Bàn giao](docs/process/handoff.md) và cập nhật `docs/STATUS.md`.
+Quy trình chính thức ở [issue-workflow](docs/process/issue-workflow.md): nhận issue, tạo nhánh, commit, PR, CI, review và bàn giao. Không dùng prompt lịch sử để bỏ qua cổng nghiệm thu.
 
-Khác: [khi bị chặn](docs/process/blocker-protocol.md) · [đổi baseline PA](docs/process/change-request.md) · [review](docs/process/review.md).
+| Cần tra | Nguồn |
+|---|---|
+| Điều kiện bắt đầu và hoàn tất | [Ready / Done](docs/process/definition-of-ready-done.md) |
+| Lệnh kiểm tra | [TESTING](docs/TESTING.md) |
+| Reviewer và người merge | [Review](docs/process/review.md) |
+| Bị chặn | [Blocker protocol](docs/process/blocker-protocol.md) |
+| Sai khác và đổi PA | [DEVIATIONS](docs/DEVIATIONS.md), [Change request](docs/process/change-request.md) |
+| Coding agent | [AGENTS](AGENTS.md), [AI-LOG](docs/ai-usage/AI-LOG.md) |
+| Toàn bộ tài liệu | [Mục lục](docs/README.md) |
 
-Không push thẳng `main`, không commit `.env`. Dùng AI thì ghi `docs/ai-usage/AI-LOG.md`.
+Hỏi chủ module trong [Task_Asignment.md](Task_Asignment.md), nhờ Team Lead Lưu Trọng Nghĩa giải quyết quyền và chỉ định reviewer. Không push thẳng main, không commit `.env`, không tự duyệt PR của mình.

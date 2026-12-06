@@ -1,5 +1,7 @@
 # CampusHub — Đề xuất Repository Engineering Foundation (Phase 0)
 
+> **Tài liệu lịch sử, không phải hướng dẫn chạy hiện tại.** Giữ nguyên nội dung đề xuất ngày 2026-12-05, gồm tiêu chí G0 ở §9. Số liệu repo, cloud và công cụ bên dưới phản ánh thời điểm soạn. Đọc [STATUS](../../STATUS.md), [workflow](../../process/issue-workflow.md) và [DEVIATIONS](../../DEVIATIONS.md) trước khi làm việc. Không coi các mục Proposed là đã được nhóm phê duyệt.
+
 Ngày: 2026-12-05. Vai trò: Software Architect / Engineering Lead / Project Manager. Trạng thái: **đề xuất, chờ duyệt**. Chưa đổi gì trong repo.
 Quy ước nguồn: **[Slide n]** từ slide; **[PAx]** từ PA; **[Docs]** từ tài liệu chính thức của công cụ (đã đọc ngày 2026-12-05); **[Đề xuất]** là quyết định của tôi, slide không nói.
 

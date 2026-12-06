@@ -1,65 +1,88 @@
-# AGENTS.md — Quy tắc cho AI Coding Agents (Claude Code, Codex)
+# AGENTS.md: Quy tắc cho coding agent
 
-Đây là nguồn duy nhất của quy tắc. `CLAUDE.md` chỉ import file này. Quy trình chi tiết nằm ở `docs/process/`; không chép lại ở đây.
+Dùng file này làm nguồn quy tắc chung. Đọc AGENTS lồng trong thư mục sẽ sửa để lấy bổ sung riêng. CLAUDE chỉ import AGENTS. Đọc [mục lục](docs/README.md) khi cần tìm hướng dẫn.
 
-## 1. Dự án
-CampusHub: web quản lý và đăng ký sự kiện miễn phí trong trường (MVP F01–F07). Quy trình **Waterfall** có phase gate; PA1–PA4 là **baseline đã đóng băng**. Stack: React 18 + Vite + TypeScript + Tailwind; FastAPI + Pydantic + SQLAlchemy + Alembic; PostgreSQL 15. Backend là modular monolith phân lớp (`router → service → repository`), module: `core, models, auth, events, registrations, notifications`.
+## 1. Giữ phạm vi dự án
+- Chỉ làm CampusHub MVP F01–F07 theo Waterfall có phase gate.
+- Giữ React 18/Vite/TypeScript/Tailwind, FastAPI/Pydantic/SQLAlchemy/Alembic, PostgreSQL 15.
+- Không làm F08–F11 hoặc email FR-44 trong MVP.
+- Không thiết kế lại sản phẩm, đổi kiến trúc/công nghệ hoặc mở rộng AC.
+- Ghi lý do mọi thư viện mới trong PR; không thêm thư viện để né thiết kế.
 
-## 2. Nguồn sự thật (khi mâu thuẫn, ưu tiên từ trên xuống)
-1. PA2 (FR/NFR/BR/UC) → 2. PA3 (thiết kế, ADR, 16 bảng, SCR-01…14) → 3. PA4 (test case) → 4. nội dung GitHub issue → 5. code hiện có.
+## 2. Đối chiếu nguồn sự thật
+- Ưu tiên PA2 (FR/NFR/BR/UC), PA3 (thiết kế), PA4 (TC), issue, rồi code.
+- Lấy mã UC theo tiêu đề đặc tả PA2 §7, không theo readme module cũ.
+- Dùng PA1 và slide làm chuẩn phương pháp; đối chiếu [sai khác](docs/DEVIATIONS.md).
+- Không sửa PA baseline trong `docs/PA*`.
+- Khi thiếu hoặc mâu thuẫn yêu cầu/thiết kế, dừng phần bị ảnh hưởng, nêu mục PA và phương án theo [blocker](docs/process/blocker-protocol.md).
+- Đưa thay đổi baseline qua [change request](docs/process/change-request.md); không tự coi ngoại lệ hoặc Proposed là phê duyệt.
+- Không tự đặt mã TC. Nhờ cung cấp PA4 đã điền khi cần; bản này chưa có trong repo.
 
-PA1–PA3 là PDF trong `docs/`. **Bản PA4 đã viết chưa có trong repo**: không tự đặt mã TC; cần tới thì hỏi.
-Slide môn học là chuẩn phương pháp. Nếu việc cần làm khác PA hoặc slide: **dừng, nêu rõ chỗ khác, không tự chọn**.
-Không sửa file `docs/PA*`; thay đổi baseline đi qua `docs/process/change-request.md`.
+## 3. Đọc trước khi bắt đầu
+- Đọc STATUS → issue (AC, phụ thuộc, truy vết) → PA2 liên quan → PA3 liên quan → PA4 nếu có → ARCHITECTURE → AGENTS lồng.
+- Kiểm trực tiếp mọi issue phụ thuộc đã đóng; nếu còn mở, dừng và báo.
+- Kiểm [Ready](docs/process/definition-of-ready-done.md) và cổng giai đoạn, không chỉ dựa vào script gợi ý việc.
+- Chạy `git status`, xem nhánh/remote; giữ nguyên thay đổi không thuộc mình.
+- Đọc [workflow](docs/process/issue-workflow.md); comment phạm vi và kế hoạch trước khi sửa.
+- Chờ người duyệt kế hoạch nếu issue cỡ L hoặc chạm xác thực/đồng thời/giao dịch, trừ khi đã có phê duyệt rõ trong phiên cho đúng phạm vi đó.
 
-## 3. Trước khi bắt đầu một issue (đọc theo thứ tự)
-`docs/STATUS.md` → issue được giao (AC, phụ thuộc, FR/UC) → FR/UC/BR/NFR liên quan trong PA2 → thiết kế liên quan trong PA3 → TC trong PA4 (nếu có) → `docs/ARCHITECTURE.md` → `AGENTS.md` trong thư mục sẽ sửa.
-Mọi issue trong "Phụ thuộc" phải **đóng**; nếu chưa, dừng và báo. Mã UC lấy theo tiêu đề đặc tả PA2 §7, không theo `readme.md` của module.
+## 4. Giữ an toàn Git và phạm vi
+- Chỉ sửa code/test/tài liệu thuộc issue; cập nhật STATUS, AI-LOG và truy vết khi liên quan.
+- Tạo nhánh từ main theo quy ước trong workflow; một issue một PR, ngoại lệ lịch sử Phase 0 gộp một PR.
+- Dùng Conventional Commits bằng tiếng Anh, kết bằng `Refs #<số-issue-GitHub>`.
+- Trước commit, chỉ stage file của mình, đọc diff đã stage.
+- Không push main, force-push, tự approve hoặc merge PR.
+- Không tự đóng issue nếu chưa được giao rõ và chưa có bằng chứng.
+- Không sửa `.env`, secret, CI hoặc bảo vệ nhánh nếu issue không yêu cầu.
+- Không đọc hoặc đưa bí mật/dữ liệu cá nhân thật vào công cụ AI; dùng `.env.example`.
+- Không ghi đè thay đổi của người khác; báo khi gặp xung đột.
+- Ghi đề xuất việc ngoài phạm vi với `needs-triage`; không sửa lan.
 
-## 4. Được làm / Không được làm
-Được: sửa code và test trong phạm vi issue; đề xuất issue mới cho việc phát sinh; cập nhật `docs/STATUS.md`, `docs/ai-usage/AI-LOG.md`, `docs/traceability.md`.
+## 5. Giữ quy tắc kỹ thuật
+- Giữ backend dạng modular monolith: `router → service → repository`.
+- Chỉ validate và gọi service ở router; đặt nghiệp vụ ở service, chỉ repository chạm DB.
+- Cho module khác gọi qua service công khai; không đặt nghiệp vụ trong React component.
+- Khóa dòng sự kiện bằng `SELECT … FOR UPDATE` cho mọi thay đổi sức chứa/đăng ký; đọc lại trạng thái sau khóa.
+- Ghi thông báo trong cùng giao dịch; không cho NotificationService tự commit (PA3 ADR-002).
+- Dùng Clock tiêm được và giờ server; hiển thị Asia/Ho_Chi_Minh, không gọi datetime.now() trực tiếp trong nghiệp vụ.
+- Kiểm JWT, trạng thái tài khoản, MSSV, quyền và sở hữu ở backend trên mọi request cần bảo vệ; không tin UI (ADR-003).
+- Viết type hints đầy đủ, giữ mypy strict sạch; dùng guard clause, tránh nhận/trả None, không nuốt exception.
+- Giữ TypeScript strict; không dùng any nếu không ghi lý do.
+- Dùng tiếng Anh cho tên, comment code, commit và UI theo PA3; dùng tiếng Việt cho tài liệu quy trình.
+- Không hard-code secret/URL trong code; dùng biến môi trường, cập nhật .env.example khi thêm biến.
+- Khi đổi schema, có Alembic upgrade/downgrade và kiểm trên PostgreSQL thật; không thay bằng SQLite.
 
-Không được:
-- mở rộng phạm vi ngoài AC của issue; làm F08–F11 hoặc email FR-44 (ngoài MVP);
-- đổi quyết định kiến trúc (PA3 ADR) hoặc công nghệ; thêm thư viện mới mà chưa ghi lý do trong PR;
-- sửa PA baseline, file `.env`, secret, cấu hình CI/bảo vệ nhánh khi issue không yêu cầu;
-- push vào `main`, force-push, tự merge, tự duyệt PR của mình;
-- tự đóng issue (trừ khi người giao việc yêu cầu rõ và đã có bằng chứng);
-- bỏ qua, vô hiệu hóa hoặc xóa test để làm CI xanh;
-- tuyên bố "xong" khi chưa có bằng chứng (mục 7).
+## 6. Mở PR và nhờ review
+- Làm đủ [workflow](docs/process/issue-workflow.md), dùng [PR template](.github/pull_request_template.md).
+- Ghi Closes theo số GitHub, FR/UC, TC hoặc lý do chưa gắn, bảng AC và bằng chứng thật.
+- Ghi rõ sai khác PA/slide, rủi ro và phần dùng AI.
+- Điền checklist OWASP khi chạm xác thực, quyền hoặc SQL.
+- Đợi CI trên commit mới nhất và ít nhất một người khác tác giả approve theo [review](docs/process/review.md).
+- Chỉ tự rà hỗ trợ; không thay review của người hoặc nghiệm thu phase gate.
 
-## 5. Quy tắc kỹ thuật
-- Ranh giới: router chỉ validate + gọi service; service chứa nghiệp vụ; chỉ repository chạm DB; module khác chỉ gọi qua service công khai. Không logic nghiệp vụ trong router hoặc component React.
-- Mọi thay đổi sức chứa/đăng ký: khóa dòng sự kiện (`SELECT … FOR UPDATE`), đọc lại trạng thái sau khi khóa; thông báo ghi trong **cùng giao dịch**, NotificationService không tự commit (PA3 ADR-002).
-- Thời gian: dùng `Clock` tiêm được, giờ server; hiển thị theo `Asia/Ho_Chi_Minh`; không gọi `datetime.now()` trực tiếp trong nghiệp vụ.
-- Kiểm quyền ở backend ở **mọi** request (JWT, trạng thái tài khoản, MSSV, quyền Organizer/Admin, quyền sở hữu); không tin giao diện (PA3 ADR-003).
-- Python: type hints đầy đủ, `mypy` strict phải sạch; guard clause; tránh trả/nhận `None`; không nuốt exception. TypeScript: `strict`, không `any` nếu không ghi lý do.
-- Ngôn ngữ: tên, comment, commit và chữ trên giao diện bằng tiếng Anh (theo màn hình PA3); tài liệu quy trình bằng tiếng Việt.
-- Không hard-code secret/URL; cấu hình qua biến môi trường; cập nhật `.env.example` khi thêm biến.
-- Truy vết: PR ghi FR/UC; quy ước đặt tên test ở `docs/TESTING.md`.
+## 7. Kiểm chứng trước khi báo kết quả
+- Chạy các lệnh chính thức ở [TESTING](docs/TESTING.md), đúng thư mục.
+- Backend: ruff check ., ruff format --check ., mypy app, pytest.
+- Frontend: npm run lint, npm run format:check, npm run typecheck, npm test, npm run build.
+- Gốc repo: python -m unittest discover -s scripts/tests.
+- Dùng DB test riêng; báo số pass/fail/skip và môi trường thực tế.
+- Ghi rõ lệnh không chạy được và lý do; không đoán kết quả.
+- Không bỏ qua, vô hiệu hóa, xóa hoặc nới test để làm CI xanh.
+- Dừng và báo log/giả thuyết sau hai lần sửa test có chủ đích vẫn thất bại.
+- Chỉ nói issue đạt Done khi có AC ↔ bằng chứng, kết quả lệnh, CI xanh, review của người, sai khác được xử lý và mục AI theo [DoD](docs/process/definition-of-ready-done.md).
+- Không coi Draft PR, test skip hoặc thiếu CI là đã nghiệm thu.
 
-## 6. Quy trình một issue (chi tiết: `docs/process/issue-workflow.md`)
-Đọc → comment tóm tắt phạm vi → comment kế hoạch → **dừng chờ người duyệt nếu issue cỡ L hoặc chạm xác thực/đồng thời/giao dịch** → nhánh `feat|fix|test|docs|chore/CH-<số>-<mô-tả>` → code + test → kiểm chứng → tự rà → PR theo template → chờ CI + review của người khác → (người merge) → cập nhật STATUS/AI-LOG → comment bàn giao.
-Một issue = một PR (ngoại lệ: Phase 0 gộp một PR). Việc phát sinh: tạo đề xuất issue (nhãn `needs-triage`).
-
-## 7. Định nghĩa "xong" = có bằng chứng
-Chỉ nói "xong" khi PR có: (a) bảng AC ↔ bằng chứng; (b) kết quả thật của các lệnh dưới; (c) CI xanh; (d) chỗ lệch PA (hoặc "không có"); (e) mục AI đã điền.
-
-Lệnh kiểm chứng:
-- Backend (`back-end/`): `ruff check .` · `ruff format --check .` · `mypy app` · `pytest`
-- Frontend (`front-end/`): `npm run lint` · `npm run format:check` · `npm run typecheck` · `npm test` · `npm run build`
-- Script và hook (gốc repo): `python -m unittest discover -s scripts/tests`
-
-Không chạy được lệnh nào thì nói rõ lý do; **không** suy đoán kết quả.
-
-## 8. Khi gặp vướng (chi tiết: `docs/process/blocker-protocol.md`)
-- Mâu thuẫn hoặc thiếu trong yêu cầu/thiết kế: dừng, comment mục PA liên quan và các hướng giải quyết, gắn `needs-design-change`.
-- Bị chặn bởi issue khác hoặc quyền: gắn `blocked`, ghi đang chờ gì từ ai.
-- Test hỏng không sửa được sau 2 lần thử có chủ đích: dừng, báo log và giả thuyết; không đổi test cho khớp code.
-- Lỗi ở chỗ khác: ghi issue `type:defect`, không sửa lan.
+## 8. Xử lý vướng mắc
+- Dùng [blocker protocol](docs/process/blocker-protocol.md): thiếu thiết kế → needs-design-change; phụ thuộc/quyền → blocked.
+- Ghi đang chờ gì, từ ai và bằng chứng; không tự đi vòng.
+- Ghi lỗi ngoài phạm vi thành issue type:defect hoặc đề xuất nếu chưa được phép tạo.
 
 ## 9. Bàn giao
-Cuối mỗi issue một comment theo `docs/process/handoff.md`; cập nhật `docs/STATUS.md`.
+- Comment theo [handoff](docs/process/handoff.md), cập nhật STATUS trước khi kết thúc issue.
+- Phân biệt đã triển khai, đã kiểm và còn chờ review/merge.
+- Chỉ ghi Jira khi được người điều khiển yêu cầu; tôn trọng quyền đã giao, không hỏi lại vô ích.
 
-## 10. AI-LOG
-Mỗi phiên có thay đổi: thêm mục vào `docs/ai-usage/AI-LOG.md` theo mẫu trong file. Ghi trung thực kể cả khi AI sai. Người điều khiển Agent điền phần kiểm chứng và chịu trách nhiệm. Không đưa dữ liệu cá nhân hay bí mật vào công cụ AI.
+## 10. Ghi AI-LOG
+- Mỗi phiên có thay đổi, thêm entry theo [AI-LOG](docs/ai-usage/AI-LOG.md) trước commit cuối.
+- Ghi công cụ/model, mục đích, file, bằng chứng, hạn chế và sai sót thật.
+- Để phần thành viên kiểm tra cho người điền; không tự nhận người đã xác minh.
