@@ -57,6 +57,22 @@ Ví dụ giả lập để minh họa cách ghi, không phải bằng chứng c�
 
 <!-- Agent: thêm entry mới ngay dưới dòng này -->
 
+### AI-010 · 2026-12-06 · #97, bổ sung PR #98 · PA5
+- **Thành viên:** TruongSn (tài khoản thao tác; người review xác nhận người điều khiển).
+- **Công cụ / model:** Codex (GPT-6).
+- **Mục đích:** Thêm năm bước “Làm code bám PA” vào START-HERE theo phản hồi, tiếp tục cùng PR #98, không merge.
+- **Truy vết:** Hướng dẫn dùng FR/UC/BR của PA2, bảng/SCR/component PA3 và mã TC PA4; không sửa nội dung baseline hoặc code sản phẩm.
+- **Nhánh / PR:** `docs/rewrite-onboarding` / [Draft PR #98](https://github.com/ltnghia2422-bit/CampusHub/pull/98).
+- **File chính thay đổi:** `docs/START-HERE.md`, `docs/STATUS.md`, `docs/ONBOARDING-AUDIT.md`, file log này.
+- **Agent tự kiểm:**
+  - Mục mới có đúng năm bước; mỗi dòng checklist cần ít nhất một test và mã TC thật của PA4 trong tên test; cột bảng AC ghi câu PA2 → test → kết quả; thiếu hoặc không rõ PA thì hỏi Team Lead/ghi DEVIATIONS, không suy đoán hay tự đặt TC.
+  - Giữ khung 10 dòng, hai bảng và sơ đồ; START-HERE tổng 100 dòng, phần dưới khung 85 dòng, trong giới hạn đã giao.
+  - Kiểm 216 liên kết tương đối trên 56 tài liệu không lỗi đường dẫn/chữ hoa thường; kiểm năm bước, khung 10 dòng, hai bảng và giới hạn dòng đều đạt; git diff --check đạt. Không chạy lại test sản phẩm cục bộ vì chỉ sửa Markdown; trạng thái CI đúng commit ghi trên PR, không dùng lần chạy cũ thay kết quả mới.
+  - Giữ nguyên thay đổi backlog/prompt sẵn có, không thực thi issue ví dụ và không mở PR mới.
+- ⚠ LỆCH PA: không sửa baseline; hướng dẫn bổ sung yêu cầu cách truy vết kiểm thử theo phản hồi. Bản PA4 đã điền vẫn chưa có trong repo, không tự đặt mã TC.
+- **Đề xuất issue mới:** Không có; tiếp tục #97/PR #98.
+- **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>
+
 ### AI-009 · 2026-12-06 · #97, sửa tiếp PR #98 · PA5
 - **Thành viên:** TruongSn (tài khoản thao tác; người review xác nhận người điều khiển).
 - **Công cụ / model:** Codex (GPT-6).

@@ -19,7 +19,7 @@ PR #80, #81, #82 đã merge; main khảo sát ở `8939025`. Issue #1, #2, #4, #
 - #10 cần đủ tên mười tag; chỉ tìm được năm tên trong nguồn đã đọc.
 - PA4 đã điền chưa có trong repo; PA5 chỉ tìm thấy mẫu ngoài repo. Bỏ cloud còn chờ hồ sơ thay đổi baseline.
 - #96 đang mở, cũng sửa STATUS/AI-LOG; reviewer phối hợp để giữ cả hai lịch sử, không ghi đè.
-- [#97](https://github.com/ltnghia2422-bit/CampusHub/issues/97): cập nhật tiếp [Draft PR #98](https://github.com/ltnghia2422-bit/CampusHub/pull/98) trên docs/rewrite-onboarding theo phản hồi: khung 10 dòng, START-HERE rút gọn, ví dụ #3 còn mở cỡ S, kiểu merge chung chờ Team Lead chốt. Xem CI đúng commit trên PR; chưa review/merge, không nghiệm thu G0.
+- [#97](https://github.com/ltnghia2422-bit/CampusHub/issues/97): cập nhật tiếp [Draft PR #98](https://github.com/ltnghia2422-bit/CampusHub/pull/98) trên docs/rewrite-onboarding theo phản hồi: START-HERE có khung 10 dòng và 5 bước “Làm code bám PA”, ví dụ #3 còn mở cỡ S, kiểu merge chung chờ Team Lead chốt. Xem CI đúng commit trên PR; chưa review/merge, không nghiệm thu G0.
 
 ## Kiểm chứng #97 và bước tiếp
 

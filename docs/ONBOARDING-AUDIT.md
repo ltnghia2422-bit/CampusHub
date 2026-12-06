@@ -4,9 +4,9 @@ Ngày 2026-12-06. Nhánh docs/rewrite-onboarding. [Issue](https://github.com/ltn
 
 ## Cập nhật theo phản hồi trên cùng PR #98
 
-START-HERE hiện có khung 10 dòng, tổng 94 dòng và phần dưới khung 79 dòng, giữ bảng từ vựng/bảng mã và sơ đồ. Ví dụ mới là CH-003/#3, đã đọc trực tiếp ngày 2026-12-06: open, cỡ S, không ghi phụ thuộc; chỉ minh họa, không thực thi. Mô tả #74 trong các lượt kiểm dưới đây là lịch sử của bản đầu, không còn là ví dụ hiện hành.
+START-HERE hiện có khung 10 dòng, tổng 100 dòng và phần dưới khung 85 dòng, giữ bảng từ vựng/bảng mã và sơ đồ. Mục “Làm code bám PA” có năm bước: FR/UC từ issue, checklist câu PA2, ánh xạ PA3, test có mã TC thật từ PA4 và cột “câu PA2 → test → kết quả” trong bảng AC của PR; PA không rõ thì ghi DEVIATIONS hoặc hỏi Team Lead, không tự đoán. Ví dụ hiện hành là CH-003/#3, đã đọc trực tiếp ngày 2026-12-06: open, cỡ S, không ghi phụ thuộc; chỉ minh họa, không thực thi. Mô tả #74 trong các lượt kiểm dưới đây là lịch sử của bản đầu, không còn là ví dụ hiện hành.
 
-Đã bỏ khẳng định squash bắt buộc ở START-HERE, ADR-006 và process; ghi thực tế ba merge commit và phần Team Lead cần chốt trong DEVIATIONS. Lượt kiểm mới trên 56 tài liệu có 214 liên kết tương đối, không lỗi đường dẫn/chữ hoa thường; kiểm số dòng, hai bảng và khung 10 dòng đều đạt. Kết quả CI đúng commit mới ghi trên PR, không dùng lần chạy cũ thay thế.
+Đã bỏ khẳng định squash bắt buộc ở START-HERE, ADR-006 và process; ghi thực tế ba merge commit và phần Team Lead cần chốt trong DEVIATIONS. Sau khi thêm mục bám PA, lượt kiểm trên 56 tài liệu có 216 liên kết tương đối, không lỗi đường dẫn/chữ hoa thường; kiểm năm bước PA, số dòng, hai bảng và khung 10 dòng đều đạt. Kết quả CI đúng commit mới ghi trên PR, không dùng lần chạy cũ thay thế.
 
 ## Tiến độ và bằng chứng
 

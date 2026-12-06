@@ -14,8 +14,7 @@
 > 10. Bàn giao trên issue, cập nhật STATUS, AI-LOG và đồng bộ Jira khi được giao.
 
 Lệnh trong khung dùng cho issue thật được giao; thay `<...>` bằng thông tin đã kiểm, không chạy thử trên issue ví dụ.
-CampusHub là web sự kiện miễn phí trong trường, MVP F01–F07, làm theo Waterfall; đọc [giới thiệu](../readme.md), [SETUP](SETUP.md) và [mục lục](README.md).
-Mỗi PA đã nộp là baseline; phase gate là cổng nghiệm thu trước khi sang giai đoạn tiếp theo, không thay bằng trạng thái Kanban.
+CampusHub là web sự kiện miễn phí trong trường, MVP F01–F07, làm theo Waterfall; đọc [giới thiệu](../readme.md), [SETUP](SETUP.md) và [mục lục](README.md). Mỗi PA đã nộp là baseline; phase gate là cổng nghiệm thu trước khi sang giai đoạn tiếp theo, không thay bằng trạng thái Kanban.
 
 ## Từ vựng thường gặp
 
@@ -53,11 +52,18 @@ Mỗi PA đã nộp là baseline; phase gate là cổng nghiệm thu trước kh
 
 ## Ví dụ đang mở: CH-003, issue #3
 
-Ngày 2026-12-06, [#3](https://github.com/ltnghia2422-bit/CampusHub/issues/3) còn mở, cỡ S, chủ việc ghi Trường Sơn, không ghi phụ thuộc; truy vết PA1 môi trường.
-AC: Docker Compose có DB, README chạy được backend/frontend và không commit secret.
+Ngày 2026-12-06, [#3](https://github.com/ltnghia2422-bit/CampusHub/issues/3) còn mở, cỡ S, chủ việc ghi Trường Sơn, không ghi phụ thuộc; truy vết PA1 môi trường. AC: Docker Compose có DB, README chạy được backend/frontend và không commit secret.
 **Chỉ đọc ví dụ, không tạo nhánh, sửa file, comment hoặc đổi trạng thái #3 để minh họa.**
 Nếu được giao thật, kiểm [Ready](process/definition-of-ready-done.md) và môi trường trước; Docker local chưa được kiểm đủ nên không suy ra issue đã đạt.
 Nhánh minh họa là `chore/CH-003-local-postgres`; commit liên kết `Refs #3`, PR liên kết `Closes #3`, không đoán khóa Jira.
+
+## Làm code bám PA
+
+1. Lấy mã FR/UC từ issue và đối chiếu AC; tra UC theo tiêu đề đặc tả PA2 §7.
+2. Chép nguyên văn các câu “hệ thống phải…” (system shall/must) của FR/UC/BR liên quan trong PA2 thành checklist, giữ đủ điều kiện/ngoại lệ và ghi mã yêu cầu, mục/trang nguồn cho từng dòng.
+3. Ghi bảng dữ liệu, SCR và component liên quan trong PA3 cạnh từng dòng checklist để biết vị trí cài đặt theo thiết kế.
+4. Mỗi dòng checklist có ít nhất một test; ghi mã TC thật của PA4 vào tên test theo [TESTING](TESTING.md), thiếu bản PA4 hoặc mã TC thì hỏi Team Lead, không tự đặt mã.
+5. Thêm cột **“câu PA2 → test → kết quả”** vào bảng AC trong PR, ghi câu nguồn, tên test và kết quả chạy thật; PA không rõ thì ghi vào [DEVIATIONS](DEVIATIONS.md) hoặc hỏi Team Lead, dừng phần bị ảnh hưởng và không tự đoán.
 
 ## Chi tiết cần nhớ
 
