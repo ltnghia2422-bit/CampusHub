@@ -55,6 +55,17 @@
 
 <!-- Agent: thêm entry mới ngay dưới dòng này -->
 
+### AI-004 · 2026-12-12 · #102 · PA5
+- **Thành viên:** Phạm Nhựt Anh
+- **Công cụ / model:** Codex
+- **Mục đích:** Soạn và đưa bản đề xuất F04/F05 vào repo để nhóm rà soát.
+- **Truy vết:** FR-24–37, UC-10–13, CMP-04/06, SD-01/02, PA4 §4.
+- **Nhánh / PR:** `docs/CH-601-f04-f05-spec` · liên kết PR tại #102.
+- **File chính thay đổi:** `docs/design/F04-F05-SPEC.md`
+- **Agent tự kiểm:** Đối chiếu bản local, kiểm 9 mục, 14 mã FR và parse hai ví dụ JSON. Kết quả thực thi nghiệp vụ còn chờ triển khai.
+- ⚠ LỆCH PA: Phiên bản PA3, đường dẫn REST, payload và cách tích hợp đang chờ xác nhận ở #99–101.
+- **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>
+
 ### AI-001 · 2026-12-05 · Phase 0 (#1–#4, #71–#79) · PA5
 - **Thành viên:** Nguyen Truong Son (người điều khiển Agent)
 - **Công cụ / model:** Claude Code (Claude Sonnet 5.5)
