@@ -1,0 +1,17 @@
+import { Route, Routes } from 'react-router-dom';
+
+function HomePlaceholder() {
+  return (
+    <main className="p-6">
+      <h1 className="text-2xl font-semibold">CampusHub</h1>
+    </main>
+  );
+}
+
+export function App() {
+  return (
+    <Routes>
+      <Route path="/" element={<HomePlaceholder />} />
+    </Routes>
+  );
+}

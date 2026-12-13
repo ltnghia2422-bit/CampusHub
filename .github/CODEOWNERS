@@ -1,0 +1,13 @@
+# Theo Task_Asignment.md. Chỉ collaborator có quyền write mới được gán;
+# hiện chỉ có @TruongSn và @ltnghia2422-bit. Thêm tài khoản của Nhựt Anh (registrations),
+# Trung Nghĩa (notifications), Anh Quân (front-end) khi họ được mời vào repo.
+*                               @ltnghia2422-bit
+/back-end/app/core/             @TruongSn
+/back-end/app/models/           @TruongSn
+/back-end/app/auth/             @TruongSn
+/back-end/app/events/           @ltnghia2422-bit
+/back-end/app/registrations/    @ltnghia2422-bit
+/back-end/app/notifications/    @ltnghia2422-bit
+/front-end/                     @ltnghia2422-bit
+/docs/                          @ltnghia2422-bit
+/AGENTS.md                      @ltnghia2422-bit @TruongSn
