@@ -1,12 +1,12 @@
 # AI Usage Log: CampusHub (nhật ký liên tục)
 
-> **Vì sao có file này:** chính sách GenAI của môn bắt buộc mọi PA có AI Usage Log với các cột *Member · Tool · Task / purpose · How the output was verified and changed*. Dùng AI mà không khai báo bị xử lý như vi phạm liêm chính học thuật (slide 00; mục AI Usage Log trong PA1–PA5).
+> **Vì sao có file này:** chính sách GenAI của môn bắt buộc mọi PA có AI Usage Log với các cột _Member · Tool · Task / purpose · How the output was verified and changed_. Dùng AI mà không khai báo bị xử lý như vi phạm liêm chính học thuật (slide 00; mục AI Usage Log trong PA1–PA5).
 > File này ghi **mỗi phiên dùng AI**. Khi nộp PA, nhóm gom các entry của pha đó thành bảng AI Usage Log trong PA (mỗi dòng PA có thể gộp nhiều entry cùng mục đích).
 
 ## Quy tắc ghi
 
 1. **Agent** thêm entry mới **ở đầu** mục "Nhật ký", trước khi kết thúc phiên và trước commit cuối. Mỗi phiên một entry; nếu một phiên làm nhiều issue thì mỗi issue một entry.
-2. Agent điền các mục *Agent tự kiểm*. Mục **"Thành viên kiểm tra và chỉnh sửa"** do **người** điền khi review. Agent để trống, ghi `<chờ thành viên điền>`.
+2. Agent điền các mục _Agent tự kiểm_. Mục **"Thành viên kiểm tra và chỉnh sửa"** do **người** điền khi review. Agent để trống, ghi `<chờ thành viên điền>`.
 3. Ghi sự thật: test fail thì ghi fail; phần nào AI đề xuất bị người bỏ hoặc sửa thì ghi rõ.
 4. Không dán secret, mật khẩu, dữ liệu cá nhân thật vào log.
 5. Mọi điểm lệch PA hoặc slide ghi bằng dòng bắt đầu `⚠ LỆCH PA:` để dễ tìm khi viết PA5 "Deviations from the Design".
@@ -15,6 +15,7 @@
 
 ```markdown
 ### AI-<số thứ tự> · <YYYY-MM-DD> · <ISSUE-KEY> · PA<4|5>
+
 - **Thành viên:** <Họ tên> (người điều khiển Agent)
 - **Công cụ / model:** <Claude Code (model…) | ChatGPT | Codex | Copilot | Gemini>
 - **Mục đích:** <một câu, ví dụ: "Cài đặt UC-10 phần xác nhận ngay cho tài khoản có MSSV">
@@ -34,6 +35,7 @@
 
 ```markdown
 ### AI-007 · 2026-12-05 · SCRUM-51 · PA5
+
 - **Thành viên:** Nguyễn Trường Sơn
 - **Công cụ / model:** Claude Code
 - **Mục đích:** Cài đặt RegistrationService.requestParticipation cho tài khoản có MSSV (xác nhận ngay, khóa dòng event).
@@ -55,7 +57,50 @@
 
 <!-- Agent: thêm entry mới ngay dưới dòng này -->
 
+### AI-001 · 2026-12-05 · Phase 0 (#1–#4, #71–#79) · PA5
+
+- **Thành viên:** Nguyen Truong Son (người điều khiển Agent)
+- **Công cụ / model:** Claude Code (Claude Sonnet 5.5)
+- **Mục đích:** Thực thi Phase 0 theo `docs/management/ke-hoach/06-prompt-claude-code-phase0.md`.
+- **Truy vết:** PA1 1.6 (quản trị repo); PA3 ADR-001, ADR-004; CH-001…004; P0-01…08
+- **Nhánh / PR:** `chore/phase0` / xem PR "Phase 0"
+- **File chính thay đổi:** `AGENTS.md`, `docs/process/`, `.github/`, `back-end/`, `front-end/`, `scripts/`
+- **Agent tự kiểm:**
+  - Lệnh đã chạy: backend `ruff check`, `ruff format --check`, `mypy app` sạch; `pytest` local 1 passed, 1 skipped (không có DB), CI 2 passed. Frontend `lint`, `format:check`, `typecheck`, `build` sạch, `test` 1 passed. `unittest scripts/tests` 8 passed.
+  - CI: PR #80 xanh; 6 nhánh thử cố ý hỏng đều đỏ đúng bước, đã xóa. Lần thử test backend đầu đỏ nhầm ở ruff (AI viết `assert False`), đã làm lại.
+  - Hook: 4 thao tác thử trong Claude Code đều bị chặn; `SessionStart` chỉ mới chạy trực tiếp.
+  - Sự cố: ổ C đầy làm `npm install` thất bại; chuyển cache và file tạm sang ổ D theo yêu cầu người dùng.
+  - Tạo 9 issue #71–#79 trên GitHub.
+  - Chưa làm / còn hạn chế: `docker compose up`, `/context`, chạy quy trình bằng Codex, mục cần admin, nhập Jira
+- ⚠ LỆCH PA: readme của `auth/` (back-end và front-end) cho nhập MSSV khi đăng ký, trái PA2 FR-01/02; đã sửa theo PA2.
+- **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>
+
+### AI-002 · 2026-12-05 · CH-006 (#6) · PA5
+
+- **Thành viên:** Nguyen Truong Son (người điều khiển Agent)
+- **Công cụ / model:** Claude Code (Claude Sonnet 5.5)
+- **Mục đích:** Cài đặt CMP-07: cấu hình, session, ranh giới giao dịch, Clock, lỗi chuẩn.
+- **Truy vết:** PA3 CMP-07, §4.2, ADR-002, ADR-004; PA2 D03, BR-13; TC chưa gắn
+- **Nhánh / PR:** `feat/CH-006-core` / PR của #6
+- **File chính thay đổi:** `back-end/app/core/`, `back-end/tests/`
+- **Agent tự kiểm:** `ruff check`, `ruff format --check`, `mypy app` sạch; `pytest` local 21 passed, 3 skipped (test PostgreSQL chỉ chạy trên CI). Lần chạy đầu ruff và mypy mỗi lệnh báo 1 lỗi, đã sửa.
+- ⚠ LỆCH PA: không có. `TransactionalStore` mới có `begin/commit/rollback`.
+- **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>
+
+### AI-003 · 2026-12-05 · CH-007a (#7) · PA5
+
+- **Thành viên:** Nguyen Truong Son (người điều khiển Agent)
+- **Công cụ / model:** Claude Code (Claude Sonnet 5.5)
+- **Mục đích:** Models và migration cho 5 bảng danh tính.
+- **Truy vết:** PA3 §5.2.1–5.2.6, §5.3.2; TC chưa gắn
+- **Nhánh / PR:** `feat/CH-007a-identity-models` / PR của #7
+- **File chính thay đổi:** `back-end/app/models/`, `back-end/alembic/versions/0001_identity_tables.py`
+- **Agent tự kiểm:** `ruff check`, `ruff format --check`, `mypy app` sạch; `pytest` local 21 passed, 31 skipped (**test PostgreSQL chưa chạy cục bộ**, chỉ chạy trên CI). Ruff báo nhầm S106 ở dữ liệu test, đã đánh dấu `noqa`. AI để `.env.example` trỏ test vào database phát triển (test sẽ xóa dữ liệu), tự phát hiện và tách sang `campushub_test`.
+- ⚠ LỆCH PA: không có. Diễn giải do AI chọn: email chuẩn hóa = chữ thường, không khoảng trắng đầu/cuối; yêu cầu Pending không được có cột quyết định.
+- **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>
+
 ### AI-004 · 2026-12-13 · CH-007b (#8), CH-007c (#9) · PA5
+
 - **Thành viên:** Nguyen Truong Son (người điều khiển Agent)
 - **Công cụ / model:** Claude Code (Claude Sonnet 5.5)
 - **Mục đích:** Khôi phục CH-007b (6 bảng sự kiện, migration `0002`) và CH-007c (5 bảng tham gia/follow/thông báo, migration `0003`) từ PR #83 và #84 đã đóng chưa merge; chỉ lấy phần DB (models, migration, test tích hợp), bỏ phần CI/docs.
@@ -82,42 +127,3 @@
 - ⚠ LỆCH PA: không sửa PA; bổ sung và diễn giải cần reviewer xem: (1) `uq_tag_requests_pending` ngoài §5.3.2; (2) `decision_complete` chặt hơn PA3 (cột quyết định phải NULL khi còn mở); (3) `first_change_only`, `cycle_no >= 1`, `change_no >= 1` là diễn giải §5.2.14; (4) CHECK cutoff ở DB trong khi §5.2.18 nói backend áp dụng; (5) `event_reference` buộc mọi kind khác N9 phải có `event_id` (PA3 chỉ nói N9 không có); (6) không seed tag.
 - **Đề xuất issue mới:** CH-010 cần chốt 5 tên tag còn lại; xác nhận phiên bản PA3 gốc (PR #103 nhắc bản 139 trang, repo có 123 trang, người điều khiển báo bản docx và PDF khớp §5); #8 và #9 đang CLOSED dù PR #83/#84 chưa merge.
 - **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền: Trường Sơn xác nhận (a) đã tự chạy lại alembic up/down/up và test trên máy của mình; (b) đồng ý 6 điểm ở mục LỆCH PA; (c) việc sửa `.env` ở trên là do mình làm.>
-
-### AI-001 · 2026-12-05 · Phase 0 (#1–#4, #71–#79) · PA5
-- **Thành viên:** Nguyen Truong Son (người điều khiển Agent)
-- **Công cụ / model:** Claude Code (Claude Sonnet 5.5)
-- **Mục đích:** Thực thi Phase 0 theo `docs/management/ke-hoach/06-prompt-claude-code-phase0.md`.
-- **Truy vết:** PA1 1.6 (quản trị repo); PA3 ADR-001, ADR-004; CH-001…004; P0-01…08
-- **Nhánh / PR:** `chore/phase0` / xem PR "Phase 0"
-- **File chính thay đổi:** `AGENTS.md`, `docs/process/`, `.github/`, `back-end/`, `front-end/`, `scripts/`
-- **Agent tự kiểm:** 
-  - Lệnh đã chạy: backend `ruff check`, `ruff format --check`, `mypy app` sạch; `pytest` local 1 passed, 1 skipped (không có DB), CI 2 passed. Frontend `lint`, `format:check`, `typecheck`, `build` sạch, `test` 1 passed. `unittest scripts/tests` 8 passed.
-  - CI: PR #80 xanh; 6 nhánh thử cố ý hỏng đều đỏ đúng bước, đã xóa. Lần thử test backend đầu đỏ nhầm ở ruff (AI viết `assert False`), đã làm lại.
-  - Hook: 4 thao tác thử trong Claude Code đều bị chặn; `SessionStart` chỉ mới chạy trực tiếp.
-  - Sự cố: ổ C đầy làm `npm install` thất bại; chuyển cache và file tạm sang ổ D theo yêu cầu người dùng.
-  - Tạo 9 issue #71–#79 trên GitHub.
-  - Chưa làm / còn hạn chế: `docker compose up`, `/context`, chạy quy trình bằng Codex, mục cần admin, nhập Jira
-- ⚠ LỆCH PA: readme của `auth/` (back-end và front-end) cho nhập MSSV khi đăng ký, trái PA2 FR-01/02; đã sửa theo PA2.
-- **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>
-
-### AI-002 · 2026-12-05 · CH-006 (#6) · PA5
-- **Thành viên:** Nguyen Truong Son (người điều khiển Agent)
-- **Công cụ / model:** Claude Code (Claude Sonnet 5.5)
-- **Mục đích:** Cài đặt CMP-07: cấu hình, session, ranh giới giao dịch, Clock, lỗi chuẩn.
-- **Truy vết:** PA3 CMP-07, §4.2, ADR-002, ADR-004; PA2 D03, BR-13; TC chưa gắn
-- **Nhánh / PR:** `feat/CH-006-core` / PR của #6
-- **File chính thay đổi:** `back-end/app/core/`, `back-end/tests/`
-- **Agent tự kiểm:** `ruff check`, `ruff format --check`, `mypy app` sạch; `pytest` local 21 passed, 3 skipped (test PostgreSQL chỉ chạy trên CI). Lần chạy đầu ruff và mypy mỗi lệnh báo 1 lỗi, đã sửa.
-- ⚠ LỆCH PA: không có. `TransactionalStore` mới có `begin/commit/rollback`.
-- **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>
-
-### AI-003 · 2026-12-05 · CH-007a (#7) · PA5
-- **Thành viên:** Nguyen Truong Son (người điều khiển Agent)
-- **Công cụ / model:** Claude Code (Claude Sonnet 5.5)
-- **Mục đích:** Models và migration cho 5 bảng danh tính.
-- **Truy vết:** PA3 §5.2.1–5.2.6, §5.3.2; TC chưa gắn
-- **Nhánh / PR:** `feat/CH-007a-identity-models` / PR của #7
-- **File chính thay đổi:** `back-end/app/models/`, `back-end/alembic/versions/0001_identity_tables.py`
-- **Agent tự kiểm:** `ruff check`, `ruff format --check`, `mypy app` sạch; `pytest` local 21 passed, 31 skipped (**test PostgreSQL chưa chạy cục bộ**, chỉ chạy trên CI). Ruff báo nhầm S106 ở dữ liệu test, đã đánh dấu `noqa`. AI để `.env.example` trỏ test vào database phát triển (test sẽ xóa dữ liệu), tự phát hiện và tách sang `campushub_test`.
-- ⚠ LỆCH PA: không có. Diễn giải do AI chọn: email chuẩn hóa = chữ thường, không khoảng trắng đầu/cuối; yêu cầu Pending không được có cột quyết định.
-- **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>
