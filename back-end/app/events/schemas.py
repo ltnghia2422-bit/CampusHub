@@ -42,6 +42,51 @@ class TagRequestStatus(str, Enum):
     REJECTED = "Rejected"
 
 
+class EventSortBy(str, Enum):
+    """Supported sort orders for public event discovery."""
+
+    STARTS_AT_ASC = "starts_at_asc"
+    STARTS_AT_DESC = "starts_at_desc"
+    CREATED_AT_DESC = "created_at_desc"
+    REMAINING_SEATS_DESC = "remaining_seats_desc"
+
+
+class TagSortBy(str, Enum):
+    """Supported sort orders for the approved tag catalog."""
+
+    NAME_ASC = "name_asc"
+    NAME_DESC = "name_desc"
+    CREATED_AT_DESC = "created_at_desc"
+
+
+class TagCreate(BaseModel):
+    """Request body for POST /api/admin/tags (admin direct tag creation)."""
+
+    name: str = Field(..., min_length=1, max_length=64)
+
+    @field_validator("name")
+    @classmethod
+    def validate_non_blank_name(cls, value: str) -> str:
+        cleaned = value.strip()
+        if not cleaned:
+            raise ValueError("Tag name must not be blank.")
+        return cleaned
+
+
+class TagUpdate(BaseModel):
+    """Request body for PUT /api/admin/tags/{tag_id} (admin tag rename)."""
+
+    name: str = Field(..., min_length=1, max_length=64)
+
+    @field_validator("name")
+    @classmethod
+    def validate_non_blank_name(cls, value: str) -> str:
+        cleaned = value.strip()
+        if not cleaned:
+            raise ValueError("Tag name must not be blank.")
+        return cleaned
+
+
 class TagResponse(BaseModel):
     """Approved tag returned by GET /api/tags and embedded in event responses."""
 
@@ -106,6 +151,8 @@ class EventFilter(BaseModel):
     organizer_id: int | None = Field(default=None, gt=0)
     available: bool | None = None
     tag_ids: list[int] = Field(default_factory=list)
+    tag_names: list[str] = Field(default_factory=list)
+    sort_by: EventSortBy = EventSortBy.STARTS_AT_ASC
 
     @field_validator("q")
     @classmethod
@@ -114,6 +161,23 @@ class EventFilter(BaseModel):
             return None
         cleaned = value.strip()
         return cleaned if cleaned else None
+
+    @model_validator(mode="after")
+    def extract_hashtag_filters(self) -> EventFilter:
+        """Extract #tag tokens from q into tag_names while keeping remaining text in q."""
+        if self.q:
+            text_tokens: list[str] = []
+            extracted_tags: list[str] = list(self.tag_names)
+            for token in self.q.split():
+                if token.startswith("#") and len(token) > 1:
+                    tag_name = token[1:].strip().lower()
+                    if tag_name and tag_name not in extracted_tags:
+                        extracted_tags.append(tag_name)
+                else:
+                    text_tokens.append(token)
+            self.tag_names = extracted_tags
+            self.q = " ".join(text_tokens) if text_tokens else None
+        return self
 
     @model_validator(mode="after")
     def validate_date_range(self) -> EventFilter:
