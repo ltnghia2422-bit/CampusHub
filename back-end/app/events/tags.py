@@ -39,31 +39,34 @@ def normalize_tag_name(name: str) -> str:
 class TagError(Exception):
     """Base domain error for tag operations."""
 
-    def __init__(self, message: str, status_code: int = 400) -> None:
+    def __init__(
+        self, message: str, status_code: int = 400, code: str = "tag_error"
+    ) -> None:
         super().__init__(message)
         self.message = message
         self.status_code = status_code
+        self.code = code
 
 
 class TagNotFoundError(TagError):
     """Raised when a tag or tag request does not exist."""
 
     def __init__(self, message: str = "Tag request not found.") -> None:
-        super().__init__(message, status_code=404)
+        super().__init__(message, status_code=404, code="not_found")
 
 
 class TagConflictError(TagError):
     """Raised on duplicate normalized tag names or invalid state transitions."""
 
     def __init__(self, message: str) -> None:
-        super().__init__(message, status_code=409)
+        super().__init__(message, status_code=409, code="conflict")
 
 
 class TagValidationError(TagError):
     """Raised on invalid tag input."""
 
     def __init__(self, message: str) -> None:
-        super().__init__(message, status_code=422)
+        super().__init__(message, status_code=422, code="validation_error")
 
 
 @dataclass(frozen=True)
@@ -141,9 +144,7 @@ class TagRepositoryProtocol(Protocol):
 
     def list_admin_user_ids(self) -> list[int]: ...
 
-    def has_pending_request(
-        self, proposer_id: int, normalized_name: str
-    ) -> bool: ...
+    def has_pending_request(self, proposer_id: int, normalized_name: str) -> bool: ...
 
     def create_tag_request(
         self, proposer_id: int, proposed_name: str, submitted_at: datetime

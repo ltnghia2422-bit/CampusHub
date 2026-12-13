@@ -47,7 +47,10 @@ router = APIRouter(prefix="/api", tags=["events"])
 def get_event_service() -> EventService:
     raise HTTPException(
         status_code=status.HTTP_501_NOT_IMPLEMENTED,
-        detail="EventService dependency is not wired yet (waiting for core/models/auth/notifications).",
+        detail=(
+            "EventService dependency is not wired yet "
+            "(waiting for core/models/auth/notifications)."
+        ),
     )
 
 
@@ -70,7 +73,10 @@ def get_optional_user() -> EventPrincipalProtocol | None:
 
 
 def _raise_http(exc: EventError | TagError) -> HTTPException:
-    return HTTPException(status_code=exc.status_code, detail=exc.message)
+    return HTTPException(
+        status_code=exc.status_code,
+        detail={"error": {"code": exc.code, "message": exc.message}},
+    )
 
 
 # ---------------------------------------------------------------------------

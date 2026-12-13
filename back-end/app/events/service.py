@@ -37,38 +37,41 @@ MIN_CANCEL_LEAD_TIME = timedelta(hours=24)
 class EventError(Exception):
     """Base domain error for event operations."""
 
-    def __init__(self, message: str, status_code: int = 400) -> None:
+    def __init__(
+        self, message: str, status_code: int = 400, code: str = "event_error"
+    ) -> None:
         super().__init__(message)
         self.message = message
         self.status_code = status_code
+        self.code = code
 
 
 class EventForbiddenError(EventError):
     """Raised when the caller lacks permission for an event operation."""
 
     def __init__(self, message: str = "Forbidden.") -> None:
-        super().__init__(message, status_code=403)
+        super().__init__(message, status_code=403, code="forbidden")
 
 
 class EventNotFoundError(EventError):
     """Raised when an event does not exist or is not visible to the caller."""
 
     def __init__(self, message: str = "Event not found.") -> None:
-        super().__init__(message, status_code=404)
+        super().__init__(message, status_code=404, code="not_found")
 
 
 class EventConflictError(EventError):
     """Raised on optimistic lock mismatch or invalid lifecycle transitions."""
 
     def __init__(self, message: str) -> None:
-        super().__init__(message, status_code=409)
+        super().__init__(message, status_code=409, code="conflict")
 
 
 class EventValidationError(EventError):
     """Raised when business time/capacity/tag validation fails."""
 
     def __init__(self, message: str) -> None:
-        super().__init__(message, status_code=422)
+        super().__init__(message, status_code=422, code="validation_error")
 
 
 @dataclass(frozen=True)
@@ -128,9 +131,7 @@ class EventIdentityServiceProtocol(Protocol):
 
     def require_organizer(self, principal: EventPrincipalProtocol) -> None: ...
 
-    def require_owner(
-        self, principal: EventPrincipalProtocol, owner_id: int
-    ) -> None: ...
+    def require_owner(self, principal: EventPrincipalProtocol, owner_id: int) -> None: ...
 
 
 class NotificationServiceProtocol(Protocol):
@@ -340,11 +341,47 @@ class EventService:
             if participation is not None
             else None
         )
+        allowed_actions = self._compute_allowed_actions(
+            principal=principal,
+            event=event,
+            participation=participation,
+        )
         return self._to_detail_response(
             event,
             my_participation=my_participation,
             is_following_organizer=is_following,
+            allowed_actions=allowed_actions,
         )
+
+    def _compute_allowed_actions(
+        self,
+        *,
+        principal: EventPrincipalProtocol | None,
+        event: EventRecord,
+        participation: ParticipationRecord | None,
+    ) -> list[str]:
+        """Compute permitted registration actions for SCR-04 based on current state."""
+        if principal is None or event.status != EventStatus.PUBLISHED:
+            return []
+
+        now = self._clock.now()
+        if participation is None or participation.status in (
+            "CancelledByUser",
+            "RejectedFull",
+        ):
+            if now < event.cutoff_at and event.registered_count < event.capacity:
+                return ["register"]
+            return []
+
+        if participation.status == "PendingConfirmation":
+            return ["withdraw_pending"]
+
+        if participation.status == "Registered":
+            if now < event.cutoff_at:
+                return ["cancel"]
+            return []
+
+        return []
 
     def create_draft(
         self, principal: EventPrincipalProtocol, data: EventCreate
@@ -697,6 +734,7 @@ class EventService:
         *,
         my_participation: MyParticipationSummary | None = None,
         is_following_organizer: bool = False,
+        allowed_actions: list[str] | None = None,
     ) -> EventDetailResponse:
         remaining = max(0, record.capacity - record.registered_count)
         return EventDetailResponse(
@@ -720,4 +758,5 @@ class EventService:
             tags=[TagResponse.model_validate(tag) for tag in record.tags],
             my_participation=my_participation,
             is_following_organizer=is_following_organizer,
+            allowed_actions=allowed_actions or [],
         )

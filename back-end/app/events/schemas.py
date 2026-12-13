@@ -3,12 +3,12 @@
 from __future__ import annotations
 
 from datetime import date, datetime
-from enum import Enum
+from enum import StrEnum
 
 from pydantic import BaseModel, ConfigDict, Field, HttpUrl, field_validator, model_validator
 
 
-class EventStatus(str, Enum):
+class EventStatus(StrEnum):
     """Lifecycle states of an event (PA3 §5.2)."""
 
     DRAFT = "Draft"
@@ -18,14 +18,14 @@ class EventStatus(str, Enum):
     CANCELLED = "Cancelled"
 
 
-class ReviewKind(str, Enum):
+class ReviewKind(StrEnum):
     """Types of event review submissions."""
 
     INITIAL_SUBMISSION = "InitialSubmission"
     PUBLISHED_REVISION = "PublishedRevision"
 
 
-class ReviewStatus(str, Enum):
+class ReviewStatus(StrEnum):
     """Lifecycle states of an event review record."""
 
     PENDING_REVIEW = "PendingReview"
@@ -34,7 +34,7 @@ class ReviewStatus(str, Enum):
     REJECTED = "Rejected"
 
 
-class TagRequestStatus(str, Enum):
+class TagRequestStatus(StrEnum):
     """Lifecycle states of an organizer tag proposal (FR-52)."""
 
     PENDING = "Pending"
@@ -42,7 +42,7 @@ class TagRequestStatus(str, Enum):
     REJECTED = "Rejected"
 
 
-class EventSortBy(str, Enum):
+class EventSortBy(StrEnum):
     """Supported sort orders for public event discovery."""
 
     STARTS_AT_ASC = "starts_at_asc"
@@ -51,7 +51,7 @@ class EventSortBy(str, Enum):
     REMAINING_SEATS_DESC = "remaining_seats_desc"
 
 
-class TagSortBy(str, Enum):
+class TagSortBy(StrEnum):
     """Supported sort orders for the approved tag catalog."""
 
     NAME_ASC = "name_asc"
@@ -327,6 +327,7 @@ class EventDetailResponse(BaseModel):
     tags: list[TagResponse] = Field(default_factory=list)
     my_participation: MyParticipationSummary | None = None
     is_following_organizer: bool = False
+    allowed_actions: list[str] = Field(default_factory=list)
 
 
 class MyEventItem(BaseModel):
