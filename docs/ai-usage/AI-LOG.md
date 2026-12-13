@@ -184,3 +184,8 @@
 ### AI-009 · CH-701 · Phạm Nhựt Anh · Codex
 
 - UC-12, FR-33–35/37. Danh sách hiện tại, bộ lọc chính xác và thống kê toàn event. Hai test PostgreSQL/HTTP ROS-01 đạt cho TC-33/34/35/37. Chờ nối Auth, review và xác nhận SCR-10.
+
+### AI-010 · CH-702 · Phạm Nhựt Anh · Codex
+
+- UC-13, FR-36/37. Truy vấn lịch sử theo tài khoản có MSSV hiện tại, phân trang theo sự kiện, giữ chi tiết đã hủy và thứ tự chuyển trạng thái. TC-36/37 với HIS-01 và 11 sự kiện qua hai trang.
+- Backend 310 test đạt trên PostgreSQL 15.20, coverage registrations 96%. Ruff check, format, mypy và 8 test scripts đạt. Chờ Auth thật, SCR-06 và review.

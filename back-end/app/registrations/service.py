@@ -1,4 +1,4 @@
-"""UC-10 registration orchestration (SD-01, FR-24/25/27/28)."""
+"""Registration, release and participant views (UC-10 through UC-13)."""
 
 from dataclasses import dataclass
 from datetime import timedelta
@@ -12,7 +12,15 @@ from app.models.identity import AccountStatus
 from app.models.participation import NoticeKind, Participation
 from app.models.participation import ParticipationStatus as Status
 from app.registrations.repository import RegistrationRepository
-from app.registrations.schemas import ParticipationOutcome, RosterItem, RosterSummary, RosterView
+from app.registrations.schemas import (
+    HistoryChange,
+    MyRegistrations,
+    ParticipationOutcome,
+    ParticipationView,
+    RosterItem,
+    RosterSummary,
+    RosterView,
+)
 
 
 class Principal(Protocol):
@@ -166,6 +174,46 @@ class RegistrationService:
                 rejected_full=counts.get(Status.REJECTED_FULL, 0),
             )
             return RosterView(items=items, page=page, page_size=size, total=total, summary=summary)
+
+    def my_registrations(self, principal: Principal, *, page: int = 1) -> MyRegistrations:
+        size = 10
+        with transaction(self.store) as tx:
+            account = self.identity.current_account(tx, principal)
+            if account.status != AccountStatus.ACTIVE or not account.mssv:
+                raise ForbiddenError("Active student account required")
+            total, rows = self.repo.history_page(tx, principal.user_id, (page - 1) * size, size)
+            items = []
+            for pair, event, changes in rows:
+                history = [
+                    HistoryChange(
+                        cycle_no=c.cycle_no,
+                        change_no=c.change_no,
+                        from_status=Status(c.from_status) if c.from_status else None,
+                        to_status=Status(c.to_status),
+                        occurred_at=c.occurred_at.astimezone(APP_TIMEZONE),
+                    )
+                    for c in changes
+                ]
+                items.append(
+                    ParticipationView(
+                        event_id=event.id,
+                        title=event.title,
+                        event_status=event.status,
+                        location=event.location,
+                        starts_at=event.starts_at.astimezone(APP_TIMEZONE),
+                        ends_at=event.ends_at.astimezone(APP_TIMEZONE),
+                        cancellation_reason=event.cancellation_reason,
+                        cancelled_at=event.cancelled_at.astimezone(APP_TIMEZONE)
+                        if event.cancelled_at
+                        else None,
+                        cycle_no=pair.cycle_no,
+                        status=Status(pair.status),
+                        requested_at=pair.requested_at.astimezone(APP_TIMEZONE),
+                        changed_at=pair.changed_at.astimezone(APP_TIMEZONE),
+                        history=history,
+                    )
+                )
+            return MyRegistrations(items=items, total=total, page=page, page_size=size)
 
     def cancel_for_event(self, tx: Tx, event_id: int) -> list[int]:
         """Events sets cancellation fields first in the same Tx, then sends N4 to returned IDs."""

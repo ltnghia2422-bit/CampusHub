@@ -1,4 +1,4 @@
-"""UC-10 data access. The caller holds the event lock until store commit."""
+"""Participation queries and writes under the caller transaction."""
 
 from datetime import datetime
 
@@ -168,3 +168,31 @@ class RegistrationRepository:
             .limit(limit)
         )
         return total, [(pair, user) for pair, user in tx.session.execute(page)]
+
+    def history_page(
+        self, tx: Tx, user_id: int, offset: int, limit: int
+    ) -> tuple[int, list[tuple[Participation, Event, list[ParticipationChange]]]]:
+        scope = Participation.user_id == user_id
+        total = tx.session.execute(
+            select(func.count()).select_from(Participation).where(scope)
+        ).scalar_one()
+        if offset >= total:
+            return total, []
+        # Page current pairs before joining history. A new cycle never splits a pair across pages.
+        order = (Participation.changed_at.desc(), Participation.id.desc())
+        page = select(Participation.id).where(scope).order_by(*order).offset(offset).limit(limit)
+        stmt = (
+            select(Participation, Event, ParticipationChange)
+            .join(Event, Event.id == Participation.event_id)
+            .outerjoin(
+                ParticipationChange, ParticipationChange.participation_id == Participation.id
+            )
+            .where(scope, Participation.id.in_(page))
+            .order_by(*order, ParticipationChange.change_no)
+        )
+        result: dict[int, tuple[Participation, Event, list[ParticipationChange]]] = {}
+        for pair, event, change in tx.session.execute(stmt):
+            row = result.setdefault(pair.id, (pair, event, []))
+            if change is not None:
+                row[2].append(change)
+        return total, list(result.values())

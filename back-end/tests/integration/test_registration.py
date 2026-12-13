@@ -817,3 +817,81 @@ def test_TC_37_roster_owner_only(engine, roster):
         db.get_one(User, owner.user_id).organizer_enabled = False
     with TestClient(read_app(service, owner)) as client:
         assert client.get(url).status_code == 403
+
+
+def test_TC_36_TC_37_own_history(engine, setup_event):
+    from fastapi.testclient import TestClient
+
+    service, event, [other, organizer, empty], student = setup_event(3)
+    url = "/api/registrations/me"
+    with Session(engine) as db, db.begin():
+        db.get_one(User, organizer.user_id).organizer_enabled = True
+        owner = db.get_one(Event, event).owner_id
+        seed_pair(db, student.user_id, event, ["PendingConfirmation"])
+        seed_pair(db, other.user_id, event, ["Registered"])
+    with TestClient(read_app(service, student)) as client:
+        assert client.get(url).status_code == 403
+        # MSSV granted after the original pending request.
+        code = uuid4().hex
+        with Session(engine) as db, db.begin():
+            db.add(EligibleStudent(mssv=code))
+            db.flush()
+            db.get_one(User, student.user_id).mssv = code
+            for name, states in [
+                ("A", ["Registered"]),
+                ("B", ["Registered", "CancelledByUser"]),
+                ("C", ["Registered", "CancelledByOrganizer"]),
+            ]:
+                row = Event(**event_row(owner, title=name, status="Published"))
+                if name == "C":
+                    row.status = "Cancelled"
+                    row.cancellation_reason = "Venue unavailable"
+                    row.cancelled_at = before_start(128)
+                db.add(row)
+                db.flush()
+                seed_pair(db, student.user_id, row.id, states)
+                if name == "A":
+                    seed_pair(db, organizer.user_id, row.id, ["Registered"])
+        data = client.get(url).json()
+        assert data["total"] == len(data["items"]) == 4
+        items = {item["title"]: item for item in data["items"]}
+        assert items["T"]["status"] == "PendingConfirmation"
+        assert items["A"]["status"] == "Registered"
+        assert items["B"]["status"] == "CancelledByUser"
+        cancelled = items["C"]
+        assert cancelled["eventStatus"] == "Cancelled"
+        assert cancelled["cancellationReason"] == "Venue unavailable"
+        assert cancelled["cancelledAt"] == cancelled["changedAt"]
+        assert [c["changeNo"] for c in cancelled["history"]] == [1, 2]
+        assert cancelled["history"][1]["toStatus"] == "CancelledByOrganizer"
+        assert cancelled["history"][0]["occurredAt"] == cancelled["requestedAt"]
+        assert client.get(url, params={"page": 2}).json()["items"] == []
+        with Session(engine) as db, db.begin():
+            db.get_one(User, student.user_id).status = "Disabled"
+        assert client.get(url).status_code == 403
+    for caller, titles in [(other, ["T"]), (organizer, ["A"]), (empty, [])]:
+        with TestClient(read_app(service, caller)) as client:
+            response = client.get(url, params={"userId": student.user_id})
+            assert response.status_code == 200
+            assert [item["title"] for item in response.json()["items"]] == titles
+    with TestClient(read_app(service, None)) as client:
+        assert client.get(url).status_code == 401
+
+
+def test_TC_36_history_pages_keep_whole_cycles(engine, setup_event):
+    service, event, [student], _ = setup_event()
+    with Session(engine) as db, db.begin():
+        owner = db.get_one(Event, event).owner_id
+        for i in range(11):
+            row = Event(**event_row(owner, title=f"History {i}", status="Published"))
+            db.add(row)
+            db.flush()
+            seed_pair(db, student.user_id, row.id, ["Registered", "CancelledByUser", "Registered"])
+    first = service.my_registrations(student)
+    last = service.my_registrations(student, page=2)
+    assert first.total == last.total == 11
+    assert len(first.items) == 10 and len(last.items) == 1
+    items = first.items + last.items
+    assert len({item.event_id for item in items}) == 11
+    for item in items:
+        assert [(c.cycle_no, c.change_no) for c in item.history] == [(1, 1), (1, 2), (2, 3)]

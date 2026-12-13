@@ -9,7 +9,12 @@ from pydantic_settings import BaseSettings
 
 from app.core.errors import ConflictError, ForbiddenError, NotFoundError
 from app.models.participation import ParticipationStatus
-from app.registrations.schemas import CancellationRequest, ParticipationOutcome, RosterView
+from app.registrations.schemas import (
+    CancellationRequest,
+    MyRegistrations,
+    ParticipationOutcome,
+    RosterView,
+)
 from app.registrations.service import (
     Principal,
     PriorityReleaseTask,
@@ -78,3 +83,12 @@ def registrants(
     page: Annotated[int, Query(ge=1)] = 1,
 ) -> RosterView:
     return service.registrants(principal, event_id, q=q, status=status, page=page)
+
+
+@router.get("/me")
+def my_registrations(
+    principal: Annotated[Principal, Depends(current_principal)],
+    service: Annotated[RegistrationService, Depends(registration_service)],
+    page: Annotated[int, Query(ge=1)] = 1,
+) -> MyRegistrations:
+    return service.my_registrations(principal, page=page)
