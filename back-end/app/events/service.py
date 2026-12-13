@@ -37,9 +37,7 @@ MIN_CANCEL_LEAD_TIME = timedelta(hours=24)
 class EventError(Exception):
     """Base domain error for event operations."""
 
-    def __init__(
-        self, message: str, status_code: int = 400, code: str = "event_error"
-    ) -> None:
+    def __init__(self, message: str, status_code: int = 400, code: str = "event_error") -> None:
         super().__init__(message)
         self.message = message
         self.status_code = status_code
@@ -164,9 +162,7 @@ class EventRepositoryProtocol(Protocol):
 
     def get_event_for_update(self, event_id: int) -> EventRecord | None: ...
 
-    def get_user_participation(
-        self, event_id: int, user_id: int
-    ) -> ParticipationRecord | None: ...
+    def get_user_participation(self, event_id: int, user_id: int) -> ParticipationRecord | None: ...
 
     def is_following_organizer(self, user_id: int, organizer_id: int) -> bool: ...
 
@@ -224,9 +220,7 @@ class EventRepositoryProtocol(Protocol):
         submitted_at: datetime,
     ) -> ReviewRecord: ...
 
-    def mark_event_pending_approval(
-        self, event_id: int, *, new_version: int
-    ) -> None: ...
+    def mark_event_pending_approval(self, event_id: int, *, new_version: int) -> None: ...
 
     def cancel_event_atomic(
         self,
@@ -253,16 +247,12 @@ class EventRepositoryProtocol(Protocol):
     def commit(self) -> None: ...
 
 
-def resolve_and_validate_cutoff(
-    starts_at: datetime, cutoff_at: datetime | None
-) -> datetime:
+def resolve_and_validate_cutoff(starts_at: datetime, cutoff_at: datetime | None) -> datetime:
     """Resolve default cutoff (S - 72h) and enforce 24h <= (S - C) <= 168h."""
     resolved = cutoff_at if cutoff_at is not None else starts_at - DEFAULT_CUTOFF_OFFSET
     lead_time = starts_at - resolved
     if lead_time < MIN_CUTOFF_OFFSET or lead_time > MAX_CUTOFF_OFFSET:
-        raise EventValidationError(
-            "cutoff_at must be between 24 and 168 hours before starts_at."
-        )
+        raise EventValidationError("cutoff_at must be between 24 and 168 hours before starts_at.")
     return resolved
 
 
@@ -281,9 +271,7 @@ class EventService:
         self._notifications = notifications
         self._clock = clock
 
-    def discover(
-        self, filter_params: EventFilter, page: int = 1
-    ) -> EventPageResponse:
+    def discover(self, filter_params: EventFilter, page: int = 1) -> EventPageResponse:
         """Return paginated Published events (fixed 10/page, AND filters)."""
         if page < 1:
             raise EventValidationError("page must be greater than or equal to 1.")
@@ -316,9 +304,7 @@ class EventService:
 
         participation: ParticipationRecord | None = None
         if principal is not None:
-            participation = self._repo.get_user_participation(
-                event_id, principal.user_id
-            )
+            participation = self._repo.get_user_participation(event_id, principal.user_id)
 
         if event.status == EventStatus.PUBLISHED:
             pass
@@ -330,14 +316,10 @@ class EventService:
 
         is_following = False
         if principal is not None and principal.student_id is not None:
-            is_following = self._repo.is_following_organizer(
-                principal.user_id, event.owner_id
-            )
+            is_following = self._repo.is_following_organizer(principal.user_id, event.owner_id)
 
         my_participation = (
-            MyParticipationSummary(
-                status=participation.status, cycle_no=participation.cycle_no
-            )
+            MyParticipationSummary(status=participation.status, cycle_no=participation.cycle_no)
             if participation is not None
             else None
         )
@@ -429,23 +411,17 @@ class EventService:
         self._identity.require_owner(principal, event.owner_id)
 
         if event.version != data.expected_version:
-            raise EventConflictError(
-                "Event version mismatch. Please refresh and try again."
-            )
+            raise EventConflictError("Event version mismatch. Please refresh and try again.")
 
         if event.status in (EventStatus.PENDING_APPROVAL, EventStatus.CANCELLED):
-            raise EventConflictError(
-                f"Cannot edit an event in {event.status.value} status."
-            )
+            raise EventConflictError(f"Cannot edit an event in {event.status.value} status.")
 
         if data.starts_at <= now:
             raise EventValidationError("starts_at must be in the future.")
 
         cutoff_at = resolve_and_validate_cutoff(data.starts_at, data.cutoff_at)
         if data.capacity < event.registered_count:
-            raise EventValidationError(
-                "capacity cannot be less than current registered_count."
-            )
+            raise EventValidationError("capacity cannot be less than current registered_count.")
 
         self._ensure_approved_tags(data.tag_ids)
         image_url_str = str(data.image_url) if data.image_url is not None else None
@@ -482,9 +458,7 @@ class EventService:
             )
 
         if self._repo.has_open_revision(event.id):
-            raise EventConflictError(
-                "An open revision already exists for this published event."
-            )
+            raise EventConflictError("An open revision already exists for this published event.")
 
         if now >= event.cutoff_at or now >= cutoff_at:
             raise EventValidationError(
@@ -531,19 +505,13 @@ class EventService:
         self._identity.require_owner(principal, event.owner_id)
 
         if event.version != expected_version:
-            raise EventConflictError(
-                "Event version mismatch. Please refresh and try again."
-            )
+            raise EventConflictError("Event version mismatch. Please refresh and try again.")
 
         if event.status not in (EventStatus.DRAFT, EventStatus.REJECTED):
-            raise EventConflictError(
-                "Only Draft or Rejected events can be submitted for approval."
-            )
+            raise EventConflictError("Only Draft or Rejected events can be submitted for approval.")
 
         if now >= event.cutoff_at:
-            raise EventValidationError(
-                "Cannot submit event after its registration cutoff time."
-            )
+            raise EventValidationError("Cannot submit event after its registration cutoff time.")
 
         new_version = event.version + 1
         self._repo.mark_event_pending_approval(event.id, new_version=new_version)
@@ -619,9 +587,7 @@ class EventService:
         self._repo.commit()
         return self._to_detail_response(cancelled_event)
 
-    def delete_draft(
-        self, principal: EventPrincipalProtocol, event_id: int
-    ) -> None:
+    def delete_draft(self, principal: EventPrincipalProtocol, event_id: int) -> None:
         """Permanently delete an event only when its status is Draft."""
         self._identity.require_organizer(principal)
         event = self._repo.get_event_for_update(event_id)
@@ -644,9 +610,7 @@ class EventService:
         """Return organizer-owned events (supports read-only mode for former organizers)."""
         can_manage = principal.can_organize()
         if not can_manage and self._repo.count_owner_events(principal.user_id) == 0:
-            raise EventForbiddenError(
-                "You do not have organizer permissions or any owned events."
-            )
+            raise EventForbiddenError("You do not have organizer permissions or any owned events.")
 
         rows = self._repo.list_owner_events(principal.user_id, status=status)
         items = [
@@ -685,9 +649,7 @@ class EventService:
         existing = self._repo.existing_approved_tag_ids(tag_ids)
         missing = [tag_id for tag_id in tag_ids if tag_id not in existing]
         if missing:
-            raise EventValidationError(
-                f"Unknown or unapproved tag_ids: {missing}."
-            )
+            raise EventValidationError(f"Unknown or unapproved tag_ids: {missing}.")
 
     @staticmethod
     def _is_identical_content(

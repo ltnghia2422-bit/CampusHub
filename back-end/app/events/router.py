@@ -48,8 +48,7 @@ def get_event_service() -> EventService:
     raise HTTPException(
         status_code=status.HTTP_501_NOT_IMPLEMENTED,
         detail=(
-            "EventService dependency is not wired yet "
-            "(waiting for core/models/auth/notifications)."
+            "EventService dependency is not wired yet (waiting for core/models/auth/notifications)."
         ),
     )
 

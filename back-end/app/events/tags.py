@@ -39,9 +39,7 @@ def normalize_tag_name(name: str) -> str:
 class TagError(Exception):
     """Base domain error for tag operations."""
 
-    def __init__(
-        self, message: str, status_code: int = 400, code: str = "tag_error"
-    ) -> None:
+    def __init__(self, message: str, status_code: int = 400, code: str = "tag_error") -> None:
         super().__init__(message)
         self.message = message
         self.status_code = status_code
@@ -154,9 +152,7 @@ class TagRepositoryProtocol(Protocol):
         self, status: TagRequestStatus | None = None
     ) -> list[TagRequestRecord]: ...
 
-    def get_tag_request_for_update(
-        self, request_id: int
-    ) -> TagRequestRecord | None: ...
+    def get_tag_request_for_update(self, request_id: int) -> TagRequestRecord | None: ...
 
     def update_tag_request_decision(
         self,
@@ -192,9 +188,7 @@ class TagService:
         now = self._clock.now()
         seeded: list[TagRecord] = []
         for tag_name in DEFAULT_TAGS:
-            existing = self._repo.find_tag_by_normalized_name(
-                normalize_tag_name(tag_name)
-            )
+            existing = self._repo.find_tag_by_normalized_name(normalize_tag_name(tag_name))
             if existing is not None:
                 seeded.append(existing)
                 continue
@@ -219,17 +213,13 @@ class TagService:
         if sort_by == TagSortBy.NAME_DESC:
             records_sorted = sorted(records, key=lambda r: r.name.lower(), reverse=True)
         elif sort_by == TagSortBy.CREATED_AT_DESC:
-            records_sorted = sorted(
-                records, key=lambda r: (r.created_at, r.id), reverse=True
-            )
+            records_sorted = sorted(records, key=lambda r: (r.created_at, r.id), reverse=True)
         else:
             records_sorted = sorted(records, key=lambda r: r.name.lower())
 
         return [TagResponse.model_validate(item) for item in records_sorted]
 
-    def create_tag(
-        self, principal: PrincipalProtocol, payload: TagCreate
-    ) -> TagResponse:
+    def create_tag(self, principal: PrincipalProtocol, payload: TagCreate) -> TagResponse:
         """Allow an admin to directly add a new approved tag."""
         self._identity.require_admin(principal)
 
@@ -294,9 +284,7 @@ class TagService:
             raise TagConflictError("An approved tag with this name already exists.")
 
         if self._repo.has_pending_request(principal.user_id, normalized):
-            raise TagConflictError(
-                "You already have a pending proposal for this tag name."
-            )
+            raise TagConflictError("You already have a pending proposal for this tag name.")
 
         record = self._repo.create_tag_request(
             proposer_id=principal.user_id,
@@ -348,18 +336,12 @@ class TagService:
 
         now = self._clock.now()
         approved_tag_id: int | None = None
-        new_status = (
-            TagRequestStatus.APPROVED
-            if payload.approve
-            else TagRequestStatus.REJECTED
-        )
+        new_status = TagRequestStatus.APPROVED if payload.approve else TagRequestStatus.REJECTED
 
         if payload.approve:
             normalized = normalize_tag_name(request.proposed_name)
             if self._repo.find_tag_by_normalized_name(normalized) is not None:
-                raise TagConflictError(
-                    "An approved tag with this normalized name already exists."
-                )
+                raise TagConflictError("An approved tag with this normalized name already exists.")
             created_tag = self._repo.create_tag(
                 name=request.proposed_name.strip(),
                 created_at=now,
@@ -382,8 +364,7 @@ class TagService:
                 kind="TagRequestDecided",
                 tag_request_id=request_id,
                 message=(
-                    f"Your tag proposal #{request.proposed_name} was {outcome_label}. "
-                    f"Note: {note}"
+                    f"Your tag proposal #{request.proposed_name} was {outcome_label}. Note: {note}"
                 ),
             )
         self._repo.commit()
