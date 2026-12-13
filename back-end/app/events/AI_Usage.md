@@ -45,3 +45,8 @@
 - Đề xuất xử lý tag nhiều từ có khoảng trắng khi tìm theo `#tag` (vd: `Study Abroad`).
 - Đề xuất hiển thị số lượng sự kiện đang gắn tag trước khi Admin xác nhận xóa.
 - Đề xuất xử lý đồng bộ với đơn `Pending` khi Admin tạo/sửa tag trùng tên.
+
+### Bước 5 — Hoàn thiện các điểm bổ sung từ Issue #101 (`feat/events`)
+- **`schemas.py` & `service.py`:** Thêm trường `allowed_actions: list[str]` vào `EventDetailResponse` và phương thức `_compute_allowed_actions(...)` trong `EventService.details(...)` (trả `register`, `withdraw_pending`, hoặc `cancel` tùy trạng thái sự kiện, `cutoff_at`, `capacity` và `my_participation`) để phục vụ `SCR-04` (bao gồm luồng user thiếu MSSV rút `PendingConfirmation`).
+- **`service.py`, `tags.py`, `router.py`:** Bổ sung mã lỗi `code` cho `EventError` / `TagError` và cập nhật `_raise_http` trả cấu trúc `{"error": {"code", "message"}}` đồng bộ với chuẩn `core/errors.py`.
+- **`issues_101.md`:** Cập nhật trạng thái đã hoàn thiện các mục thuộc phạm vi `events/`.
