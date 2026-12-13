@@ -127,3 +127,25 @@
 - ⚠ LỆCH PA: không sửa PA; bổ sung và diễn giải cần reviewer xem: (1) `uq_tag_requests_pending` ngoài §5.3.2; (2) `decision_complete` chặt hơn PA3 (cột quyết định phải NULL khi còn mở); (3) `first_change_only`, `cycle_no >= 1`, `change_no >= 1` là diễn giải §5.2.14; (4) CHECK cutoff ở DB trong khi §5.2.18 nói backend áp dụng; (5) `event_reference` buộc mọi kind khác N9 phải có `event_id` (PA3 chỉ nói N9 không có); (6) không seed tag.
 - **Đề xuất issue mới:** CH-010 cần chốt 5 tên tag còn lại; xác nhận phiên bản PA3 gốc (PR #103 nhắc bản 139 trang, repo có 123 trang, người điều khiển báo bản docx và PDF khớp §5); #8 và #9 đang CLOSED dù PR #83/#84 chưa merge.
 - **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền: Trường Sơn xác nhận (a) đã tự chạy lại alembic up/down/up và test trên máy của mình; (b) đồng ý 6 điểm ở mục LỆCH PA; (c) việc sửa `.env` ở trên là do mình làm.>
+
+### AI-005 · 2026-12-13 · chưa có issue (đề xuất `feat/CH-006-security-core`) · PA5
+- **Thành viên:** Nguyen Truong Son (người điều khiển Agent)
+- **Công cụ / model:** Claude Code (Claude Sonnet 5.5)
+- **Mục đích:** Lõi bảo mật trong `core/`: băm và kiểm tra mật khẩu bằng bcrypt, cấp và xác thực JWT, cấu hình bảo mật. Không làm API, `auth/service`, tra `token_revocations`, `Principal` hay khóa tài khoản sau 5 lần sai.
+- **Truy vết:** PA2 FR-03, FR-05, NFR-04, NFR-05, BR-13, BR-18; PA3 CMP-02, ADR-003, §4.3.5 (`login`, `authenticate`), §5.2.6; AGENTS §5. Dành cho CH-101…103 (các issue này đang CLOSED, chưa làm)
+- **Nhánh / PR:** `feat/CH-006-security-core` (tách từ `origin/main`, không chứa commit của nhánh DB) / chưa mở PR
+- **Số thứ tự:** dùng AI-005 vì AI-004 đã dành cho PR #104 (nhánh DB) chưa merge.
+- **File chính thay đổi:** `back-end/app/core/passwords.py`, `back-end/app/core/tokens.py`, `back-end/app/core/config.py`, `back-end/pyproject.toml`, `.env.example`, `back-end/tests/unit/test_passwords.py`, `test_tokens.py`, `test_config.py`
+- **Quyết định đã chốt (người điều khiển duyệt kế hoạch):** nhánh trên; `bcrypt>=5.1,<6` và `PyJWT>=2.15,<3` (không passlib; PA3 không chỉ định thư viện); băm `bcrypt(base64(sha256(NFKC(mật khẩu))))`; `SecuritySettings` và `get_security_settings()` tách khỏi `Settings` để Alembic và test DB không cần `JWT_SECRET`; HS256 là hằng trong code, leeway 0, work factor 12, trần JWT 60 phút.
+- **Điểm PA không nói, lựa chọn của Agent (đã nêu trong kế hoạch):** HS256; SHA-256 trước bcrypt vì bcrypt 5 ném `ValueError` quá 72 byte mà BR-18 cho 64 *ký tự*; NFKC; "chữ" là `str.isalpha()`, "số" chỉ 0-9; cấm ký tự điều khiển, không cắt khoảng trắng; hết hạn khi `now >= exp`; mọi lỗi giải mã gom một `InvalidTokenError` thông điệp chung; `sub` chỉ nhận số thập phân chuẩn (không `007`, `+7`, chữ số không phải ASCII).
+- **Khác kế hoạch (ghi trung thực):**
+  - Cấm cả ký tự thay thế đơn lẻ (surrogate, loại `Cs`) bên cạnh ký tự điều khiển: kế hoạch chỉ nêu ký tự điều khiển, nhưng chuỗi đó không mã hóa được UTF-8 và sẽ làm `hash` ném lỗi.
+  - `JWT_SECRET` mẫu trong `.env.example` là `change-me`, cố ý ngắn hơn 32 ký tự: sao chép nguyên văn thì ứng dụng từ chối chạy cho tới khi thay, tránh một secret mẫu hợp lệ lọt vào môi trường thật.
+  - Lần chạy `ruff` đầu có 4 lỗi ở code/test (2 dòng quá dài, 2 cảnh báo S105 nhầm trên dữ liệu test, đã đánh dấu `noqa`) và một cảnh báo `InsecureKeyLengthWarning` của PyJWT trong test HS384 (đã dùng secret test dài hơn); không có lỗi hành vi.
+- **Agent tự kiểm:**
+  - Lệnh đã chạy (DB cổng 5433, không chạm cổng 5432): `ruff check .` sạch; `ruff format --check .` sạch; `mypy app` sạch (34 file); `pytest -ra` → 158 passed, 0 failed, 0 skipped. Test không đặt `JWT_SECRET` trong môi trường vẫn pass nên `Settings` và Alembic không bị ảnh hưởng.
+  - Đo bcrypt rounds=12 trên máy dev (Intel Core, Windows, Python 3.13.11): băm trung bình 222 ms, kiểm tra trung bình 223 ms (7 lần, bỏ lần khởi động). **Chưa đo trên máy chạy Render.**
+  - Chưa làm / còn hạn chế: chưa push, chưa có CI; `auth/` còn phải tra `token_revocations`, đọc lại tài khoản, dựng `Principal`, dùng `dummy_hash` khi email không tồn tại; chưa có issue riêng cho phần việc này.
+- ⚠ LỆCH PA: không có. Ghi chú: PA3 gán việc xác thực JWT cho CMP-02 (`auth/`); code đặt phần nguyên thủy không cần DB ở `core/` (theo `Task_Asignment.md` §2.1) và để `auth/` gọi.
+- **Đề xuất issue mới:** tạo issue (nhãn `needs-triage`) cho lõi bảo mật này, hoặc gộp vào CH-102; CH-101…103 đang CLOSED dù chưa làm.
+- **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền: Trường Sơn xác nhận (a) đã tự chạy lại ruff, mypy, pytest trên máy mình; (b) đồng ý SHA-256 + NFKC và các định nghĩa chữ/số/ký tự cấm ở trên; (c) đo lại thời gian băm bcrypt trên môi trường Render.>
