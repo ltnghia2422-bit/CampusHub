@@ -2,8 +2,13 @@
 
 from functools import lru_cache
 
-from pydantic import SecretStr, field_validator
+from pydantic import Field, SecretStr, field_validator
 from pydantic_settings import BaseSettings
+
+# HS256 needs a key at least as long as its 256-bit digest (RFC 7518 §3.2).
+MIN_JWT_SECRET_LENGTH = 32
+# PA2 FR-03 and NFR-04: a session token is valid for at most 60 minutes.
+MAX_JWT_LIFETIME_MINUTES = 60
 
 
 class Settings(BaseSettings):
@@ -17,7 +22,31 @@ class Settings(BaseSettings):
         return value
 
 
+class SecuritySettings(BaseSettings):
+    """Credentials and token settings, kept apart from `Settings` so that tools that only need
+    the database (Alembic, database tests) do not have to provide a signing secret."""
+
+    jwt_secret: SecretStr
+    jwt_lifetime_minutes: int = Field(
+        default=MAX_JWT_LIFETIME_MINUTES, ge=1, le=MAX_JWT_LIFETIME_MINUTES
+    )
+    bcrypt_rounds: int = Field(default=12, ge=10, le=15)
+
+    @field_validator("jwt_secret")
+    @classmethod
+    def require_long_secret(cls, value: SecretStr) -> SecretStr:
+        if len(value.get_secret_value()) < MIN_JWT_SECRET_LENGTH:
+            raise ValueError(f"JWT_SECRET must have at least {MIN_JWT_SECRET_LENGTH} characters")
+        return value
+
+
 @lru_cache
 def get_settings() -> Settings:
     """Load once, on first use, so that importing the app needs no environment."""
     return Settings()
+
+
+@lru_cache
+def get_security_settings() -> SecuritySettings:
+    """Load once, on first use. A missing or weak JWT_SECRET fails here, not at import."""
+    return SecuritySettings()
