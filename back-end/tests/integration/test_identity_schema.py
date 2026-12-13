@@ -1,8 +1,6 @@
 """Migration 0001 and its constraints on real PostgreSQL (PA3 §5.2.2-5.2.6, §5.3.2)."""
 
-from collections.abc import Iterator
 from datetime import UTC, datetime
-from pathlib import Path
 from typing import Any
 
 import pytest
@@ -10,11 +8,9 @@ from alembic.autogenerate import compare_metadata
 from alembic.config import Config
 from alembic.migration import MigrationContext
 from sqlalchemy import Connection, Engine, insert, inspect, text
-from sqlalchemy.exc import IntegrityError
+from support import add_user, assert_rejected
 
 from alembic import command
-from app.core.config import get_settings
-from app.core.database import build_engine
 from app.models import (
     Base,
     EligibleStudent,
@@ -24,7 +20,6 @@ from app.models import (
     User,
 )
 
-BACKEND = Path(__file__).resolve().parents[2]
 TABLES = {
     "eligible_students",
     "users",
@@ -33,48 +28,6 @@ TABLES = {
     "token_revocations",
 }
 NOW = datetime(2026, 1, 1, tzinfo=UTC)
-
-
-@pytest.fixture(scope="module")
-def alembic_config(database_url: str) -> Iterator[Config]:
-    with pytest.MonkeyPatch.context() as patch:
-        patch.setenv("DATABASE_URL", database_url)
-        get_settings.cache_clear()
-        config = Config(BACKEND / "alembic.ini")
-        config.set_main_option("script_location", str(BACKEND / "alembic"))
-        yield config
-    get_settings.cache_clear()
-
-
-@pytest.fixture(scope="module")
-def engine(alembic_config: Config, database_url: str) -> Iterator[Engine]:
-    command.upgrade(alembic_config, "head")
-    engine = build_engine(database_url)
-    yield engine
-    engine.dispose()
-    command.downgrade(alembic_config, "base")
-
-
-@pytest.fixture
-def db(engine: Engine) -> Iterator[Connection]:
-    """A connection whose work is always rolled back."""
-    with engine.connect() as connection:
-        transaction = connection.begin()
-        yield connection
-        transaction.rollback()
-
-
-def add_user(db: Connection, email: str = "a@example.com", **values: Any) -> int:
-    row = {"email": email, "full_name": "A", "password_hash": "hash", **values}
-    return int(db.execute(insert(User).values(**row).returning(User.id)).scalar_one())
-
-
-def assert_rejected(db: Connection, constraint: str, statement: Any) -> None:
-    savepoint = db.begin_nested()
-    with pytest.raises(IntegrityError) as caught:
-        db.execute(statement)
-    savepoint.rollback()
-    assert constraint in str(caught.value.orig)
 
 
 def test_upgrade_then_downgrade_then_upgrade(alembic_config: Config, engine: Engine) -> None:
