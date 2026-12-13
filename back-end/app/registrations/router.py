@@ -3,12 +3,13 @@
 from secrets import compare_digest
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, Header, HTTPException, Path, Request
+from fastapi import APIRouter, Depends, Header, HTTPException, Path, Query, Request
 from pydantic import SecretStr
 from pydantic_settings import BaseSettings
 
 from app.core.errors import ConflictError, ForbiddenError, NotFoundError
-from app.registrations.schemas import CancellationRequest, ParticipationOutcome
+from app.models.participation import ParticipationStatus
+from app.registrations.schemas import CancellationRequest, ParticipationOutcome, RosterView
 from app.registrations.service import (
     Principal,
     PriorityReleaseTask,
@@ -65,3 +66,15 @@ def trigger_release(
     if task is None:
         raise HTTPException(status_code=503, detail="Release integration unavailable")
     return {"processed": task.tick()}
+
+
+@router.get("/events/{eventId}/registrants")
+def registrants(
+    event_id: Annotated[int, Path(alias="eventId", gt=0)],
+    principal: Annotated[Principal, Depends(current_principal)],
+    service: Annotated[RegistrationService, Depends(registration_service)],
+    q: str = "",
+    status: ParticipationStatus | None = None,
+    page: Annotated[int, Query(ge=1)] = 1,
+) -> RosterView:
+    return service.registrants(principal, event_id, q=q, status=status, page=page)

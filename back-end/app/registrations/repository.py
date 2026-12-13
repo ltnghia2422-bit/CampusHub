@@ -6,6 +6,7 @@ from sqlalchemy import func, select
 
 from app.core.store import Tx
 from app.models.events import Event, EventStatus
+from app.models.identity import User
 from app.models.participation import Participation, ParticipationChange, ParticipationStatus
 
 
@@ -126,3 +127,44 @@ class RegistrationRepository:
             .execution_options(populate_existing=True)
         )
         return list(tx.session.scalars(stmt))
+
+    def roster_event(self, tx: Tx, event_id: int) -> Event | None:
+        # Keep ownership, capacity and current-pair counts consistent across the page.
+        stmt = select(Event).where(Event.id == event_id).with_for_update(read=True)
+        return tx.session.scalar(stmt.execution_options(populate_existing=True))
+
+    def roster_counts(self, tx: Tx, event_id: int) -> dict[str, int]:
+        stmt = (
+            select(Participation.status, func.count())
+            .where(Participation.event_id == event_id)
+            .group_by(Participation.status)
+        )
+        return {state: count for state, count in tx.session.execute(stmt)}
+
+    def roster_page(
+        self,
+        tx: Tx,
+        event_id: int,
+        q: str,
+        status: ParticipationStatus | None,
+        offset: int,
+        limit: int,
+    ) -> tuple[int, list[tuple[Participation, User]]]:
+        stmt = (
+            select(Participation, User)
+            .join(User, User.id == Participation.user_id)
+            .where(Participation.event_id == event_id)
+        )
+        if q:
+            stmt = stmt.where((User.full_name == q) | (User.mssv == q))
+        if status is not None:
+            stmt = stmt.where(Participation.status == status)
+        total = tx.session.execute(select(func.count()).select_from(stmt.subquery())).scalar_one()
+        if offset >= total:
+            return total, []
+        page = (
+            stmt.order_by(Participation.requested_at.desc(), Participation.id.desc())
+            .offset(offset)
+            .limit(limit)
+        )
+        return total, [(pair, user) for pair, user in tx.session.execute(page)]

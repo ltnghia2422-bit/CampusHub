@@ -43,7 +43,7 @@ class Caller:
 class Identity:
     def current_account(self, tx, principal):
         user = tx.session.get_one(User, principal.user_id)
-        return Account(AccountStatus(user.status), user.mssv)
+        return Account(AccountStatus(user.status), user.mssv, user.organizer_enabled)
 
 
 class Notices:
@@ -691,3 +691,129 @@ def test_release_rechecks_rescheduled_start(engine, setup_event):
     assert snapshot(engine, event)[0][-1][:2] == (guest.user_id, "PendingConfirmation")
     service.clock.advance(timedelta(hours=24))
     assert len(service.process_due(event)) == 1
+
+
+def read_app(service, caller):
+    from app.core.errors import UnauthorizedError
+    from app.main import create_app
+    from app.registrations.router import current_principal, registration_service
+
+    app = create_app()
+
+    def principal():
+        if caller is None:
+            raise UnauthorizedError("Sign in required")
+        return caller
+
+    app.dependency_overrides[current_principal] = principal
+    app.dependency_overrides[registration_service] = lambda: service
+    return app
+
+
+def seed_pair(db, actor, event, states):
+    cycle = 0
+    previous = None
+    pair = Participation(user_id=actor, event_id=event)
+    changes = []
+    for i, state in enumerate(states, 1):
+        now = before_start(130 - i)
+        if previous in (None, "CancelledByUser", "RejectedFull"):
+            cycle += 1
+            pair.requested_at = now
+        pair.changed_at = now
+        pair.cycle_no = cycle
+        pair.status = state
+        changes.append(
+            ParticipationChange(
+                cycle_no=cycle, change_no=i, from_status=previous, to_status=state, occurred_at=now
+            )
+        )
+        previous = state
+    db.add(pair)
+    db.flush()
+    for change in changes:
+        change.participation_id = pair.id
+        db.add(change)
+
+
+@pytest.fixture
+def roster(engine, setup_event):
+    service, _, [student], guest = setup_event()
+    tag = uuid4().hex
+    with engine.begin() as db:
+        owner = add_user(db, f"owner{tag}@example.com", organizer_enabled=True)
+        other = add_user(db, f"other{tag}@example.com", organizer_enabled=True)
+        event = db.scalar(
+            insert(Event)
+            .values(**event_row(owner, status="Published", capacity=5))
+            .returning(Event.id)
+        )
+        inputs = [
+            ("STU-01", ["Registered"]),
+            ("STU-04", ["Registered", "CancelledByUser", "Registered"]),
+            ("USR-01", ["PendingConfirmation"]),
+            ("STU-02", ["Registered", "CancelledByUser"]),
+            ("USR-02", ["PendingConfirmation", "RejectedFull"]),
+        ]
+        with Session(db) as session, session.begin():
+            for name, states in inputs:
+                code = tag + name if name.startswith("STU") else None
+                if code:
+                    db.execute(insert(EligibleStudent).values(mssv=code))
+                actor = add_user(
+                    db, f"{name.lower()}{tag}@example.com", full_name=f"Test {name}", mssv=code
+                )
+                seed_pair(session, actor, event, states)
+    return service, event, Caller(owner), Caller(other), student, guest, tag
+
+
+def test_TC_33_TC_34_TC_35_roster(roster):
+    from fastapi.testclient import TestClient
+
+    service, event, owner, _, _, _, tag = roster
+    url = f"/api/registrations/events/{event}/registrants"
+    with TestClient(read_app(service, owner)) as client:
+        data = client.get(url).json()
+        assert data["summary"] == dict(
+            capacity=5,
+            registered=2,
+            pending=1,
+            cancelledByUser=1,
+            cancelledByOrganizer=0,
+            rejectedFull=1,
+        )
+        assert data["total"] == len(data["items"]) == 5
+        assert data["items"][0]["fullName"] == "Test STU-04"
+        assert data["items"][0]["email"] == f"stu-04{tag}@example.com"
+        assert data["items"][0]["requestedAt"] == data["items"][0]["changedAt"]
+        for query in ("Test STU-04", tag + "STU-04"):
+            selected = client.get(url, params={"q": query, "status": "Registered"}).json()
+            assert selected["items"] == data["items"][:1]
+            assert selected["total"] == 1
+        pending = client.get(url, params={"status": "PendingConfirmation"}).json()
+        assert pending["total"] == 1 and pending["items"][0]["mssv"] is None
+        for params in (
+            {"q": "Test STU-04", "status": "RejectedFull"},
+            {"page": 2},
+            {"q": "missing"},
+        ):
+            result = client.get(url, params=params).json()
+            assert result["items"] == [] and result["summary"] == data["summary"]
+            assert result["total"] == (5 if "page" in params else 0)
+        assert client.get(url, params={"page": 0}).status_code == 422
+
+
+def test_TC_37_roster_owner_only(engine, roster):
+    from fastapi.testclient import TestClient
+
+    service, event, owner, other, student, guest, _ = roster
+    url = f"/api/registrations/events/{event}/registrants"
+    for who in (other, student, guest, None):
+        with TestClient(read_app(service, who)) as client:
+            response = client.get(url)
+            assert response.status_code == (401 if who is None else 403)
+            assert "items" not in response.json()
+    with Session(engine) as db, db.begin():
+        db.get_one(User, owner.user_id).organizer_enabled = False
+    with TestClient(read_app(service, owner)) as client:
+        assert client.get(url).status_code == 403

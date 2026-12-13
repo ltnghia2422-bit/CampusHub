@@ -5,13 +5,14 @@ from datetime import timedelta
 from typing import Protocol
 
 from app.core.clock import APP_TIMEZONE, Clock
+from app.core.errors import ForbiddenError, NotFoundError
 from app.core.store import TransactionalStore, Tx, transaction
 from app.models.events import Event, EventStatus
 from app.models.identity import AccountStatus
 from app.models.participation import NoticeKind, Participation
 from app.models.participation import ParticipationStatus as Status
 from app.registrations.repository import RegistrationRepository
-from app.registrations.schemas import ParticipationOutcome
+from app.registrations.schemas import ParticipationOutcome, RosterItem, RosterSummary, RosterView
 
 
 class Principal(Protocol):
@@ -23,6 +24,7 @@ class Principal(Protocol):
 class Account:
     status: AccountStatus
     mssv: str | None
+    organizer_enabled: bool = False
 
 
 class Identity(Protocol):
@@ -120,6 +122,50 @@ class RegistrationService:
             if current is None:
                 raise RuntimeError("Missing participation after release")
             return _outcome(current, event.capacity - self.repo.registered(tx, event_id))
+
+    def registrants(
+        self,
+        principal: Principal,
+        event_id: int,
+        *,
+        q: str = "",
+        status: Status | None = None,
+        page: int = 1,
+    ) -> RosterView:
+        size = 10
+        with transaction(self.store) as tx:
+            event = self.repo.roster_event(tx, event_id)
+            account = self.identity.current_account(tx, principal)
+            if account.status != AccountStatus.ACTIVE or not account.organizer_enabled:
+                raise ForbiddenError("Organizer required")
+            if event is None:
+                raise NotFoundError("Event unavailable")
+            if event.owner_id != principal.user_id:
+                raise ForbiddenError("Event owner required")
+            counts = self.repo.roster_counts(tx, event_id)
+            total, rows = self.repo.roster_page(
+                tx, event_id, q.strip(), status, (page - 1) * size, size
+            )
+            items = [
+                RosterItem(
+                    full_name=u.full_name,
+                    mssv=u.mssv,
+                    email=u.email,
+                    requested_at=p.requested_at.astimezone(APP_TIMEZONE),
+                    changed_at=p.changed_at.astimezone(APP_TIMEZONE),
+                    status=Status(p.status),
+                )
+                for p, u in rows
+            ]
+            summary = RosterSummary(
+                capacity=event.capacity,
+                registered=counts.get(Status.REGISTERED, 0),
+                pending=counts.get(Status.PENDING_CONFIRMATION, 0),
+                cancelled_by_user=counts.get(Status.CANCELLED_BY_USER, 0),
+                cancelled_by_organizer=counts.get(Status.CANCELLED_BY_ORGANIZER, 0),
+                rejected_full=counts.get(Status.REJECTED_FULL, 0),
+            )
+            return RosterView(items=items, page=page, page_size=size, total=total, summary=summary)
 
     def cancel_for_event(self, tx: Tx, event_id: int) -> list[int]:
         """Events sets cancellation fields first in the same Tx, then sends N4 to returned IDs."""
