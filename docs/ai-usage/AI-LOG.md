@@ -34,10 +34,6 @@
 ## Ví dụ đã điền
 
 ```markdown
-### AI-007a · #109 · Phạm Nhựt Anh · Codex
-
-- Chia sẻ Tx khi Events hủy sự kiện. TC-106 và rollback N4 qua adapter PostgreSQL. Chờ Events nối repository thật và kiểm TC-71/89. Chờ thành viên rà soát.
-
 ### AI-007 · 2026-12-05 · SCRUM-51 · PA5
 
 - **Thành viên:** Nguyễn Trường Sơn
