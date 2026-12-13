@@ -41,19 +41,49 @@ class RegistrationRepository:
         now: datetime,
     ) -> tuple[Participation, int]:
         previous = None
-        change_no = 1
         if current is None:
             current = Participation(user_id=user_id, event_id=event_id, cycle_no=1)
             tx.session.add(current)
         else:
             previous = current.status
+            current.cycle_no += 1
+        current.requested_at = now
+        return current, self._write(tx, current, previous, status, now)
+
+    def active_pairs(self, tx: Tx, event_id: int) -> list[Participation]:
+        stmt = (
+            select(Participation)
+            .where(
+                Participation.event_id == event_id,
+                Participation.status.in_(
+                    [ParticipationStatus.REGISTERED, ParticipationStatus.PENDING_CONFIRMATION]
+                ),
+            )
+            .order_by(Participation.id)
+            .execution_options(populate_existing=True)
+        )
+        return list(tx.session.scalars(stmt))
+
+    def transition(
+        self, tx: Tx, current: Participation, status: ParticipationStatus, now: datetime
+    ) -> int:
+        return self._write(tx, current, current.status, status, now)
+
+    def _write(
+        self,
+        tx: Tx,
+        current: Participation,
+        previous: str | None,
+        status: ParticipationStatus,
+        now: datetime,
+    ) -> int:
+        change_no = 1
+        if previous is not None:
             last = select(func.max(ParticipationChange.change_no)).where(
                 ParticipationChange.participation_id == current.id
             )
             change_no = tx.session.execute(last).scalar_one() + 1
-            current.cycle_no += 1
         current.status = status
-        current.requested_at = now
         current.changed_at = now
         tx.session.flush()
         tx.session.add(
@@ -67,4 +97,4 @@ class RegistrationRepository:
             )
         )
         tx.session.flush()
-        return current, change_no
+        return change_no

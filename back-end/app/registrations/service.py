@@ -117,3 +117,13 @@ class RegistrationService:
             if current is None:
                 raise RuntimeError("Missing participation after release")
             return _outcome(current, event.capacity - self.repo.registered(tx, event_id))
+
+    def cancel_for_event(self, tx: Tx, event_id: int) -> list[int]:
+        """Events sets cancellation fields first in the same Tx, then sends N4 to returned IDs."""
+        event = self.repo.lock_event(tx, event_id)
+        if event is None or event.status != EventStatus.CANCELLED or event.cancelled_at is None:
+            raise RegistrationError("Expected a cancelled event in the caller transaction")
+        pairs = self.repo.active_pairs(tx, event_id)
+        for pair in pairs:
+            self.repo.transition(tx, pair, Status.CANCELLED_BY_ORGANIZER, event.cancelled_at)
+        return [pair.user_id for pair in pairs]

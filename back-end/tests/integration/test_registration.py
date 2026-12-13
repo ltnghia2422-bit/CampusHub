@@ -292,3 +292,40 @@ def test_TC_64_release_interruption_keeps_pending(engine, setup_event):
     assert pairs[-1][:3] == (guest.user_id, "PendingConfirmation", 1)
     assert changes[-1] == (guest.user_id, 1, None, "PendingConfirmation")
     assert not inbox
+
+
+def cancel_as_events(service, event, tx):
+    # Stand in for the Events repository until #109 is wired on both sides.
+    row = service.repo.lock_event(tx, event)
+    row.status = "Cancelled"
+    row.cancellation_reason = "Venue unavailable"
+    row.cancelled_at = service.clock.now()
+    row.version += 1
+    return service.cancel_for_event(tx, event)
+
+
+def test_TC_106_shared_cancel(engine, setup_event):
+    from app.core.store import transaction
+
+    service, event, [student], guest = setup_event()
+    service.request_participation(guest, event)
+    before = snapshot(engine, event)
+    with pytest.raises(RegistrationError), transaction(service.store) as tx:
+        service.cancel_for_event(tx, event)
+    with pytest.raises(RuntimeError, match="N4 fault"), transaction(service.store) as tx:
+        cancel_as_events(service, event, tx)
+        raise RuntimeError("N4 fault")
+    assert snapshot(engine, event) == before
+    with transaction(service.store) as tx:
+        ids = cancel_as_events(service, event, tx)
+        assert ids == [p[0] for p in before[0]]
+        assert service.cancel_for_event(tx, event) == []
+    saved = snapshot(engine, event)
+    assert [p[1] for p in saved[0]] == ["CancelledByOrganizer"] * 2
+    assert [p[2:4] for p in before[0]] == [p[2:4] for p in saved[0]]
+    assert saved[1] == before[1] + [(p[0], 2, p[1], "CancelledByOrganizer") for p in before[0]]
+    assert not saved[2]
+    for caller in [student, guest, Caller(ids[0])]:
+        with pytest.raises(RegistrationError, match="Event Cancelled"):
+            service.request_participation(caller, event)
+    assert snapshot(engine, event) == saved
