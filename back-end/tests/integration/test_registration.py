@@ -329,3 +329,126 @@ def test_TC_106_shared_cancel(engine, setup_event):
         with pytest.raises(RegistrationError, match="Event Cancelled"):
             service.request_participation(caller, event)
     assert snapshot(engine, event) == saved
+
+
+def test_TC_29_TC_31_TC_66_cancel_replay_and_stale(engine, setup_event):
+    service, event, [student], _ = setup_event()
+    service.request_participation(student, event)
+    first = service.cancel_participation(student, event, 1)
+    assert first.status == "CancelledByUser" and first.remaining_seats == 1
+    assert service.cancel_participation(student, event, 1) == first
+    service.clock.advance(timedelta(milliseconds=500))
+    new = service.request_participation(student, event)
+    assert new.cycle_no == 2 and new.remaining_seats == 0 and new.requested_at > first.requested_at
+    before = snapshot(engine, event)
+    with pytest.raises(RegistrationError, match="Stale cycle"):
+        service.cancel_participation(student, event, 1)
+    assert snapshot(engine, event) == before
+    assert [c[1:] for c in before[1][1:]] == [
+        (1, None, "Registered"),
+        (2, "Registered", "CancelledByUser"),
+        (3, "CancelledByUser", "Registered"),
+    ]
+    assert sorted(n[1] for n in before[2]) == ["N1", "N1", "N2"]
+    assert len({n[2] for n in before[2]}) == 3
+
+
+@pytest.mark.parametrize("offset", [-1, 0, 1])
+def test_TC_30_TC_67_cancel_cutoff(engine, setup_event, offset):
+    service, event, [student], _ = setup_event()
+    service.clock.set(before_start(96))
+    service.request_participation(student, event)
+    before = snapshot(engine, event)
+    service.clock.set(before_start(72) + timedelta(seconds=offset))
+    if offset < 0:
+        result = service.cancel_participation(student, event, 1)
+        assert result.remaining_seats == 1 and result.requested_at == before_start(96)
+        assert result.changed_at == NOW
+    else:
+        with pytest.raises(RegistrationError, match="Registration Closed"):
+            service.cancel_participation(student, event, 1)
+        assert snapshot(engine, event) == before
+
+
+@pytest.mark.parametrize("offset", [-1, 0, 1])
+def test_TC_29_TC_30_pending_withdrawal(engine, setup_event, offset):
+    service, event, _, guest = setup_event(cutoff=96)
+    service.clock.set(before_start(100))
+    pending = service.request_participation(guest, event)
+    service.clock.set(before_start(96) + timedelta(seconds=offset))
+    result = service.cancel_participation(guest, event, 1)
+    assert result.remaining_seats == pending.remaining_seats == 1
+    assert result.status == "CancelledByUser"
+    _, history, notices = snapshot(engine, event)
+    assert history[-1] == (guest.user_id, 2, "PendingConfirmation", "CancelledByUser")
+    assert [n[:2] for n in notices] == [(guest.user_id, "N2")]
+
+
+def test_TC_107_owned_pair_only(engine, setup_event):
+    from pydantic import ValidationError
+
+    from app.registrations.schemas import CancellationRequest
+
+    service, event, [student], guest = setup_event()
+    service.request_participation(student, event)
+    before = snapshot(engine, event)
+    with pytest.raises(RegistrationError, match="Participation unavailable"):
+        service.cancel_participation(guest, event, 1)
+    assert snapshot(engine, event) == before
+    assert CancellationRequest(expectedCycle=1).expected_cycle == 1
+    for data in (
+        {"userId": student.user_id, "expectedCycle": 1},
+        {"expectedCycle": True},
+        {"expectedCycle": 0},
+    ):
+        with pytest.raises(ValidationError):
+            CancellationRequest.model_validate(data)
+
+
+def test_TC_95_B_rollback(engine, setup_event):
+    service, event, [student], _ = setup_event()
+    service.request_participation(student, event)
+    before = snapshot(engine, event)
+    calls = []
+
+    class Fault(Notices):
+        def record_outcome(self, tx, **kwargs):
+            super().record_outcome(tx, **kwargs)
+            calls.append(
+                tx.session.scalar(
+                    select(NotificationMessage.kind).where(
+                        NotificationMessage.outcome_key == kwargs["outcome_key"]
+                    )
+                )
+            )
+            raise RuntimeError("N2 fault")
+
+    with pytest.raises(RuntimeError, match="N2 fault"):
+        replace(service, notifications=Fault()).cancel_participation(student, event, 1)
+    assert calls == ["N2"] and snapshot(engine, event) == before
+
+
+def test_TC_107_cancel_http(engine, setup_event):
+    from fastapi.testclient import TestClient
+
+    from app.main import create_app
+    from app.registrations.router import current_principal, registration_service
+
+    service, event, [student], guest = setup_event()
+    service.request_participation(student, event)
+    app = create_app()
+    url = f"/api/registrations/events/{event}/cancel"
+    body = {"expectedCycle": 1}
+    with TestClient(app) as client:
+        assert client.post(url, json=body).status_code == 503
+        app.dependency_overrides[registration_service] = lambda: service
+        app.dependency_overrides[current_principal] = lambda: guest
+        before = snapshot(engine, event)
+        assert client.post(url, json=body).status_code == 404
+        assert client.post(url, json={**body, "userId": student.user_id}).status_code == 422
+        assert snapshot(engine, event) == before
+        app.dependency_overrides[current_principal] = lambda: student
+        assert client.post(url, json={"expectedCycle": 2}).status_code == 409
+        response = client.post(url, json=body)
+        assert response.status_code == 200
+        assert response.json()["remainingSeats"] == 1

@@ -21,3 +21,10 @@ class ParticipationOutcome(BaseModel):
     requested_at: AwareDatetime
     changed_at: AwareDatetime
     remaining_seats: int = Field(ge=0)
+
+
+class CancellationRequest(BaseModel):
+    """The account always comes from the authenticated principal."""
+
+    model_config = ConfigDict(extra="forbid")
+    expected_cycle: PositiveInt = Field(alias="expectedCycle", strict=True)

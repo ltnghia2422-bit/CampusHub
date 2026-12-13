@@ -127,3 +127,34 @@ class RegistrationService:
         for pair in pairs:
             self.repo.transition(tx, pair, Status.CANCELLED_BY_ORGANIZER, event.cancelled_at)
         return [pair.user_id for pair in pairs]
+
+    def cancel_participation(
+        self, principal: Principal, event_id: int, expected_cycle: int
+    ) -> ParticipationOutcome:
+        """SD-02: withdrawal remains possible until a pending request is decided."""
+        with transaction(self.store) as tx:
+            event = self._published(tx, event_id)
+            if self.identity.current_account(tx, principal).status != AccountStatus.ACTIVE:
+                raise RegistrationError("Inactive account")
+            pair = self.repo.current(tx, event_id, principal.user_id)
+            if pair is None:
+                raise RegistrationError("Participation unavailable")
+            if pair.cycle_no != expected_cycle:
+                raise RegistrationError("Stale cycle")
+            if pair.status == Status.CANCELLED_BY_USER:
+                return _outcome(pair, event.capacity - self.repo.registered(tx, event_id))
+            now = self.clock.now()
+            if pair.status == Status.REGISTERED:
+                if now >= event.cutoff_at:
+                    raise RegistrationError("Registration Closed")
+            elif pair.status != Status.PENDING_CONFIRMATION:
+                raise RegistrationError("Participation unavailable")
+            change = self.repo.transition(tx, pair, Status.CANCELLED_BY_USER, now)
+            self.notifications.record_outcome(
+                tx,
+                outcome_key=f"participation:{pair.id}:{pair.cycle_no}:{change}:N2",
+                recipient_id=principal.user_id,
+                event_id=event_id,
+                kind=NoticeKind.N2,
+            )
+            return _outcome(pair, event.capacity - self.repo.registered(tx, event_id))
