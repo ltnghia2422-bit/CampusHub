@@ -72,6 +72,7 @@
 - **Agent tự kiểm:**
   - Lệnh đã chạy (cổng 5433): `alembic upgrade head`, `downgrade base`, `upgrade head` đều exit 0; `\dt` ra 17 bảng gồm `alembic_version`; sau `downgrade 0002` còn 12 bảng, sau `downgrade base` chỉ còn `alembic_version`. `ruff check` và `ruff format --check` sạch; `mypy app` sạch (35 file); `pytest -ra` → 112 passed, 0 failed, 0 skipped (test PostgreSQL chạy thật trên `campushub_test`).
   - Đã đối chiếu `\d` của `events`, `event_reviews` và 5 bảng CH-007c với PA3 §5.3.2: đủ index và CHECK.
+  - CI: bước tách `ci.yml` khỏi PR #83 làm job `backend` đỏ ở lần đẩy đầu (guard `_test` trong `conftest.py` được giữ, nhưng `ci.yml` vẫn trỏ database `campushub`); Agent không lường trước điều này khi lấy chọn lọc. Đã sửa bằng commit `ci: use a _test database name for integration tests (CH-007)` (3 dòng, giống #83); job `backend` xanh sau đó.
   - Chưa làm / còn hạn chế: CI chưa chạy lúc ghi mục này; chưa gắn mã TC PA4; seed tag (CH-010); không có đặc tả của Trung Nghĩa cho 3 bảng thông báo/follow.
 - **Sự cố trong phiên (ghi trung thực):**
   - Cổng 5432 đã bị một PostgreSQL cục bộ (không thuộc dự án) chiếm nên `docker compose up` lỗi; người điều khiển đổi `.env` sang cổng 5433. Agent không kết nối cổng 5432.
