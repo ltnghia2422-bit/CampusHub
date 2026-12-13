@@ -160,3 +160,15 @@
 - **Agent tự kiểm:** Ruff, format, mypy app đạt. 280 test backend đạt, coverage app.registrations 97%. TC-60 chạy 20 lượt mỗi mức 5/10 session. 8 test scripts đạt.
 - **Giới hạn:** Dùng Protocol cho Identity, Notifications và Release. Adapter test ghi N1 trong cùng Tx. Chờ #99, Auth, release thật và API contract. Chưa có HTTP endpoint hay nghiệm thu toàn hệ thống.
 - **Thành viên kiểm tra và chỉnh sửa:** Chờ review.
+
+### AI-008 · 2026-12-13 · #109, CH-602, CH-603 · PA5
+
+- **Thành viên:** Phạm Nhựt Anh
+- **Công cụ / model:** Codex
+- **Mục đích:** Bổ sung cancel_for_event dùng chung Tx, hủy đúng cycle, rút Pending, FIFO và hai cách gọi tick.
+- **Truy vết:** UC-09/10/11, FR-19/25/26/29–31, ADR-002/005. TC-25/26/29/30/31/59/62–67/89/95-B/106/107/115.
+- **Nhánh local:** feat/CH-601-event-cancellation-109 → feat/CH-602-cancellation → feat/CH-603-priority-release. Chưa mở PR.
+- **File:** app/registrations, app/main.py, .env.example, tests/integration/test_registration.py.
+- **Tự kiểm:** PostgreSQL 15.20, 306 test backend đạt, coverage registrations 96%. Ruff, format, mypy và 8 test scripts đạt. Một cảnh báo Starlette về httpx.
+- **Giới hạn:** Events chưa có repository. TC-71 chưa chạy đủ luồng revision. TC-89 mới kiểm các thao tác tranh khóa phía đăng ký. Adapter test cho Auth và Notifications. Route hủy chưa nối dependency thật, startup cần truyền release_task và lịch gọi chờ CH-604. Chưa nghiệm thu deployment.
+- **Thành viên kiểm tra và chỉnh sửa:** Chờ review.

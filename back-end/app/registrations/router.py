@@ -1,12 +1,20 @@
 """Registration endpoints. Bind current principal and service when Auth and CMP-05 land."""
 
+from secrets import compare_digest
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, HTTPException, Path
+from fastapi import APIRouter, Depends, Header, HTTPException, Path, Request
+from pydantic import SecretStr
+from pydantic_settings import BaseSettings
 
 from app.core.errors import ConflictError, ForbiddenError, NotFoundError
 from app.registrations.schemas import CancellationRequest, ParticipationOutcome
-from app.registrations.service import Principal, RegistrationError, RegistrationService
+from app.registrations.service import (
+    Principal,
+    PriorityReleaseTask,
+    RegistrationError,
+    RegistrationService,
+)
 
 router = APIRouter(prefix="/api/registrations", tags=["registrations"])
 
@@ -35,3 +43,25 @@ def cancel_participation(
         if reason in ("Participation unavailable", "Event unavailable"):
             raise NotFoundError(reason) from exc
         raise ConflictError(reason, code=reason.lower().replace(" ", "_")) from exc
+
+
+class SchedulerSettings(BaseSettings):
+    scheduler_secret: SecretStr | None = None
+
+
+internal_router = APIRouter(prefix="/api/internal/registrations", tags=["internal"])
+
+
+@internal_router.post("/release")
+def trigger_release(
+    request: Request, supplied: Annotated[str | None, Header(alias="X-Scheduler-Secret")] = None
+) -> dict[str, int]:
+    expected = SchedulerSettings().scheduler_secret
+    if expected is None or not expected.get_secret_value().strip():
+        raise HTTPException(status_code=503, detail="Scheduler unavailable")
+    if not supplied or not compare_digest(supplied.encode(), expected.get_secret_value().encode()):
+        raise HTTPException(status_code=403, detail="Forbidden")
+    task: PriorityReleaseTask | None = request.app.state.release_task
+    if task is None:
+        raise HTTPException(status_code=503, detail="Release integration unavailable")
+    return {"processed": task.tick()}

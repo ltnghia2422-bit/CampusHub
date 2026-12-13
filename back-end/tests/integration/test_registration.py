@@ -14,7 +14,7 @@ from support import add_user, before_start, event_row
 
 from app.core.clock import FixedClock
 from app.core.database import build_session_factory
-from app.core.store import SQLAlchemyStore
+from app.core.store import SQLAlchemyStore, transaction
 from app.models import (
     Event,
     Notification,
@@ -25,7 +25,12 @@ from app.models import (
 )
 from app.models.identity import AccountStatus, EligibleStudent
 from app.registrations.repository import RegistrationRepository
-from app.registrations.service import Account, RegistrationError, RegistrationService
+from app.registrations.service import (
+    Account,
+    PriorityReleaseTask,
+    RegistrationError,
+    RegistrationService,
+)
 
 NOW = before_start(72) - timedelta(seconds=1)
 
@@ -305,7 +310,6 @@ def cancel_as_events(service, event, tx):
 
 
 def test_TC_106_shared_cancel(engine, setup_event):
-    from app.core.store import transaction
 
     service, event, [student], guest = setup_event()
     service.request_participation(guest, event)
@@ -452,3 +456,238 @@ def test_TC_107_cancel_http(engine, setup_event):
         response = client.post(url, json=body)
         assert response.status_code == 200
         assert response.json()["remainingSeats"] == 1
+
+
+def another_guest(engine):
+    with engine.begin() as connection:
+        return Caller(add_user(connection, f"{uuid4().hex}@example.com"))
+
+
+def queued(setup_event, cutoff=72):
+    service, event, students, guest = setup_event(cutoff=cutoff)
+    service = replace(service, release=None)
+    service.clock.set(before_start(120))
+    service.request_participation(guest, event)
+    return service, event, students, guest
+
+
+@pytest.mark.parametrize("tie", [True, False])
+def test_TC_25_TC_62_fifo(engine, setup_event, tie):
+    service, event, _, guest = queued(setup_event)
+    other = another_guest(engine)
+    if not tie:
+        # Insert an older request second to distinguish requested_at from id ordering.
+        service.clock.set(before_start(121))
+    service.request_participation(other, event)
+    before = snapshot(engine, event)
+    service.clock.set(before_start(72))
+    outcomes = service.process_due(event)
+    assert [o.status for o in outcomes] == ["Registered", "RejectedFull"]
+    first, last = (guest, other) if tie else (other, guest)
+    saved = snapshot(engine, event)
+    pairs, history, inbox = saved
+    assert sum(p[1] == "Registered" for p in pairs) == 2
+    assert [p[2:4] for p in pairs] == [p[2:4] for p in before[0]]
+    assert history[-2:] == [
+        (first.user_id, 2, "PendingConfirmation", "Registered"),
+        (last.user_id, 2, "PendingConfirmation", "RejectedFull"),
+    ]
+    assert sorted(n[:2] for n in inbox) == sorted(
+        [(first.user_id, "N1"), (last.user_id, "PendingFullFailure")]
+    )
+    assert not service.process_due(event) and snapshot(engine, event) == saved
+
+
+@pytest.mark.parametrize("offset", [-1, 0, 1])
+def test_TC_59_TC_63_due_after_cutoff(engine, setup_event, offset):
+    service, event, [student], guest = queued(setup_event, 96)
+    before = snapshot(engine, event)
+    service.clock.set(before_start(72) + timedelta(seconds=offset))
+    with pytest.raises(RegistrationError, match="Registration Closed"):
+        service.request_participation(student, event)
+    results = service.process_due(event)
+    if offset < 0:
+        assert results == [] and snapshot(engine, event) == before
+    else:
+        assert len(results) == 1 and results[0].remaining_seats == 0
+        assert snapshot(engine, event)[2][0][:2] == (guest.user_id, "N1")
+
+
+def test_TC_64_post_release_joins_fifo(engine, setup_event):
+    service, event, _, guest = queued(setup_event, 48)
+    newcomer = another_guest(engine)
+    service.clock.set(before_start(71))
+    outcome = service.request_participation(newcomer, event)
+    assert outcome.status == "RejectedFull"
+    assert [p[:2] for p in snapshot(engine, event)[0][1:]] == [
+        (guest.user_id, "Registered"),
+        (newcomer.user_id, "RejectedFull"),
+    ]
+
+
+def test_TC_26_TC_115_startup_and_webhook(engine, setup_event, monkeypatch):
+    from fastapi.testclient import TestClient
+
+    from app.main import create_app
+
+    service, event, _, guest = queued(setup_event, 96)
+    service.clock.set(before_start(71))
+    task = PriorityReleaseTask(service)
+    with TestClient(create_app(release_task=task)) as client:
+        assert snapshot(engine, event)[2][0][:2] == (guest.user_id, "N1")
+        _, second, _, other = queued(setup_event, 96)
+        url = "/api/internal/registrations/release"
+        before = snapshot(engine, second)
+        monkeypatch.delenv("SCHEDULER_SECRET", raising=False)
+        assert client.post(url).status_code == 503
+        value = uuid4().hex
+        monkeypatch.setenv("SCHEDULER_SECRET", value)
+        assert client.post(url).status_code == 403
+        assert client.post(url, headers={"X-Scheduler-Secret": "invalid"}).status_code == 403
+        assert snapshot(engine, second) == before
+        headers = {"X-Scheduler-Secret": value}
+        assert client.post(url, headers=headers).json() == {"processed": 1}
+        assert client.post(url, headers=headers).json() == {"processed": 0}
+        assert snapshot(engine, second)[2][0][:2] == (other.user_id, "N1")
+
+
+def test_TC_106_cancelled_tick(engine, setup_event):
+    service, event, _, guest = queued(setup_event)
+    with transaction(service.store) as tx:
+        cancel_as_events(service, event, tx)
+    before = snapshot(engine, event)
+    service.clock.set(before_start(72))
+    assert not service.process_due(event)
+    assert snapshot(engine, event) == before
+    with Session(engine) as db, db.begin():
+        row = db.scalar(
+            select(Participation).where(
+                Participation.event_id == event, Participation.user_id == guest.user_id
+            )
+        )
+        row.status = "PendingConfirmation"
+    assert not service.process_due(event)
+    pairs, _, inbox = snapshot(engine, event)
+    assert all(p[1] != "Registered" for p in pairs) and not inbox
+
+
+@pytest.mark.parametrize("op", ["tick", "withdraw", "cancel", "capacity"])
+def test_TC_65_TC_89_concurrent_operations(engine, setup_event, op):
+    service, event, _, guest = queued(setup_event, 96)
+    service.clock.set(before_start(72))
+    barrier = Barrier(2, timeout=15)
+    pids = set()
+
+    class RacingRepo(RegistrationRepository):
+        def lock_event(self, tx, event_id):
+            if not tx.session.info.get("joined"):
+                tx.session.info["joined"] = True
+                tx.session.execute(text("SET LOCAL statement_timeout='15s'"))
+                pids.add(tx.session.scalar(select(func.pg_backend_pid())))
+                barrier.wait()
+            return super().lock_event(tx, event_id)
+
+    service = replace(service, repo=RacingRepo())
+
+    def other():
+        if op == "tick":
+            return service.process_due(event)
+        if op == "withdraw":
+            try:
+                return service.cancel_participation(guest, event, 1).status
+            except RegistrationError as error:
+                return str(error)
+        with transaction(service.store) as tx:
+            if op == "cancel":
+                return cancel_as_events(service, event, tx)
+            # Model only the final capacity recheck pending the Events review repository.
+            row = service.repo.lock_event(tx, event)
+            if service.repo.registered(tx, event) > 1:
+                return "blocked"
+            row.capacity = 1
+            return "applied"
+
+    with ThreadPoolExecutor(2) as pool:
+        release = pool.submit(service.process_due, event)
+        result = pool.submit(other).result()
+        released = release.result()
+    assert len(pids) == 2
+    pairs, changes, inbox = snapshot(engine, event)
+    with Session(engine) as db:
+        capacity = db.get_one(Event, event).capacity
+    assert sum(p[1] == "Registered" for p in pairs) <= capacity
+    assert len(pairs) == 2
+    assert len(set(n[2] for n in inbox)) == len(inbox)
+    assert all(n[0] == guest.user_id for n in inbox)
+    if op == "cancel":
+        assert all(p[1] == "CancelledByOrganizer" for p in pairs)
+        assert len(result) == 2 and len(changes) == 4 + len(released)
+        assert [n[1] for n in inbox] == (["N1"] if released else [])
+        return
+    assert len(changes) == 3
+    if op == "tick":
+        assert len(result) + len(released) == 1
+    if op == "withdraw":
+        assert result == ("Registration Closed" if released else "CancelledByUser")
+    if op == "capacity":
+        assert result == ("applied" if capacity == 1 else "blocked")
+    expected = ("Registered", "N1")
+    if capacity == 1:
+        expected = ("RejectedFull", "PendingFullFailure")
+    if op == "withdraw" and not released:
+        expected = ("CancelledByUser", "N2")
+    assert len(inbox) == 1 and (pairs[-1][1], inbox[0][1]) == expected
+    assert changes[-1] == (guest.user_id, 2, "PendingConfirmation", expected[0])
+
+
+def test_release_failure_rolls_back_batch_and_retries(engine, setup_event):
+    service, event, _, guest = queued(setup_event)
+    other = another_guest(engine)
+    service.request_participation(other, event)
+    service.clock.set(before_start(72))
+    baseline = snapshot(engine, event)
+
+    class FailSecond(Notices):
+        def record_outcome(self, tx, **kwargs):
+            super().record_outcome(tx, **kwargs)
+            if kwargs["recipient_id"] == other.user_id:
+                raise RuntimeError("notice failure")
+
+    with pytest.raises(RuntimeError, match="notice failure"):
+        replace(service, notifications=FailSecond()).process_due(event)
+    assert snapshot(engine, event) == baseline
+    assert len(service.process_due(event)) == 2
+    assert not service.process_due(event)
+    assert [p[:2] for p in snapshot(engine, event)[0][1:]] == [
+        (guest.user_id, "Registered"),
+        (other.user_id, "RejectedFull"),
+    ]
+
+
+def test_TC_106_cancel_preserves_terminal_pairs(engine, setup_event):
+    service, event, [student], guest = setup_event()
+    service.request_participation(student, event)
+    service.cancel_participation(student, event, 1)
+    service.request_participation(guest, event)
+    before = snapshot(engine, event)
+    with transaction(service.store) as tx:
+        assert cancel_as_events(service, event, tx) == [before[0][0][0], guest.user_id]
+    pairs, history, inbox = snapshot(engine, event)
+    assert pairs[1] == before[0][1]
+    assert all(c[0] != student.user_id for c in history[len(before[1]) :])
+    assert inbox == before[2]
+
+
+def test_release_rechecks_rescheduled_start(engine, setup_event):
+    service, event, _, guest = queued(setup_event)
+    service.clock.set(before_start(72))
+    with transaction(service.store) as tx:
+        assert event in service.repo.due_events(tx, service.clock.now() + timedelta(hours=72))
+        row = service.repo.lock_event(tx, event)
+        row.starts_at += timedelta(hours=24)
+        row.ends_at += timedelta(hours=24)
+        row.version += 1
+    assert not service.process_due(event)
+    assert snapshot(engine, event)[0][-1][:2] == (guest.user_id, "PendingConfirmation")
+    service.clock.advance(timedelta(hours=24))
+    assert len(service.process_due(event)) == 1

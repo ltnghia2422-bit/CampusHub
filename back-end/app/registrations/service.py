@@ -62,7 +62,7 @@ class RegistrationService:
     repo: RegistrationRepository
     identity: Identity
     notifications: Notifications
-    release: Release
+    release: Release | None
     clock: Clock
 
     def _published(self, tx: Tx, event_id: int) -> Event:
@@ -112,7 +112,10 @@ class RegistrationService:
         # #101: commit the pending request before attempting recovery-safe release.
         with transaction(self.store) as tx:
             event = self._published(tx, event_id)
-            self.release.process_due(tx, event_id)
+            if self.release is None:
+                self._process_locked(tx, event)
+            else:
+                self.release.process_due(tx, event_id)
             current = self.repo.current(tx, event_id, principal.user_id)
             if current is None:
                 raise RuntimeError("Missing participation after release")
@@ -158,3 +161,47 @@ class RegistrationService:
                 kind=NoticeKind.N2,
             )
             return _outcome(pair, event.capacity - self.repo.registered(tx, event_id))
+
+    def process_due(self, event_id: int) -> list[ParticipationOutcome]:
+        with transaction(self.store) as tx:
+            event = self.repo.lock_event(tx, event_id)
+            if event is None or event.status != EventStatus.PUBLISHED:
+                return []
+            return self._process_locked(tx, event)
+
+    def _process_locked(self, tx: Tx, event: Event) -> list[ParticipationOutcome]:
+        now = self.clock.now()
+        if now < event.starts_at - timedelta(hours=72):
+            return []
+        remaining = event.capacity - self.repo.registered(tx, event.id)
+        results = []
+        for pair in self.repo.pending(tx, event.id):
+            if remaining > 0:
+                status = Status.REGISTERED
+                kind = NoticeKind.N1
+                remaining -= 1
+            else:
+                status = Status.REJECTED_FULL
+                kind = NoticeKind.PENDING_FULL_FAILURE
+            change = self.repo.transition(tx, pair, status, now)
+            self.notifications.record_outcome(
+                tx,
+                outcome_key=f"participation:{pair.id}:{pair.cycle_no}:{change}:{kind}",
+                recipient_id=pair.user_id,
+                event_id=event.id,
+                kind=kind,
+            )
+            results.append(_outcome(pair, remaining))
+        return results
+
+
+@dataclass(frozen=True)
+class PriorityReleaseTask:
+    service: RegistrationService
+
+    def tick(self) -> int:
+        # Discovery is advisory. Only the per-event transaction may allocate seats.
+        with transaction(self.service.store) as tx:
+            latest = self.service.clock.now() + timedelta(hours=72)
+            events = self.service.repo.due_events(tx, latest)
+        return sum(len(self.service.process_due(event_id)) for event_id in events)
