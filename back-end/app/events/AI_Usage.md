@@ -50,3 +50,15 @@
 - **`schemas.py` & `service.py`:** Thêm trường `allowed_actions: list[str]` vào `EventDetailResponse` và phương thức `_compute_allowed_actions(...)` trong `EventService.details(...)` (trả `register`, `withdraw_pending`, hoặc `cancel` tùy trạng thái sự kiện, `cutoff_at`, `capacity` và `my_participation`) để phục vụ `SCR-04` (bao gồm luồng user thiếu MSSV rút `PendingConfirmation`).
 - **`service.py`, `tags.py`, `router.py`:** Bổ sung mã lỗi `code` cho `EventError` / `TagError` và cập nhật `_raise_http` trả cấu trúc `{"error": {"code", "message"}}` đồng bộ với chuẩn `core/errors.py`.
 - **`issues_101.md`:** Cập nhật trạng thái đã hoàn thiện các mục thuộc phạm vi `events/`.
+
+
+### Bước 6 — Rà soát toàn bộ tài liệu `events/`, chuẩn hóa `AppError` & lập `Plan_v3.md`
+- **Rà soát:** Đối chiếu `issues_101.md`, `Plan_v2.md`, `problem.md`, `docs/STATUS.md` với mã nguồn thực tế trong `back-end/app/` (`core/`, `models/`, `auth/`, `notifications/`, `registrations/`, `main.py`).
+- **Thực hiện phần làm được ngay:**
+  - `service.py` & `tags.py`: Chuyển `EventError` và `TagError` kế thừa trực tiếp `app.core.errors.AppError` để đồng bộ hoàn toàn với `register_error_handlers` trong `app/main.py` (`issues_101.md §4.1`).
+  - Hoàn thiện sửa lỗi CI (`ruff check` `E501`/`UP042` sang `StrEnum`, `ruff format`, gỡ `__pycache__` khỏi git).
+- **Lập `Plan_v3.md`:**
+  - Ghi nhận hiện trạng các module đã sẵn sàng (`core/`, `models/`, `main.py`) và các module còn là stub (`auth/`, `notifications/`, `registrations/`).
+  - Đã tạo trực tiếp 4 GitHub Issue (`#108`, `#109`, `#110`, `#111`) qua `gh` CLI gửi tới `@ntnghia1612`, `@AnhPham2710apg`, `@ltnghia2422-bit` (FE & Lead) và `@TruongSn`.
+  - Liệt kê roadmap còn lại cho `back-end/app/events/` (`repository.py`, unit/integration tests, dependency wiring, seed tags).
+- **Gộp tài liệu:** Đã đối chiếu `Plan.md`, `Plan_v2.md`, `problem.md`, `issues_101.md`, gom toàn bộ nội dung còn giá trị vào `Plan_v3.md` và xóa 4 file cũ cho gọn thư mục.

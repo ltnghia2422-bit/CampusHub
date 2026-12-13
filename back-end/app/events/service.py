@@ -7,6 +7,7 @@ from dataclasses import dataclass
 from datetime import datetime, timedelta
 from typing import Protocol
 
+from app.core.errors import AppError
 from app.events.schemas import (
     EditOutcomeResponse,
     EventCardItem,
@@ -34,14 +35,12 @@ MAX_CUTOFF_OFFSET = timedelta(hours=168)
 MIN_CANCEL_LEAD_TIME = timedelta(hours=24)
 
 
-class EventError(Exception):
+class EventError(AppError):
     """Base domain error for event operations."""
 
     def __init__(self, message: str, status_code: int = 400, code: str = "event_error") -> None:
-        super().__init__(message)
-        self.message = message
+        super().__init__(message, code=code)
         self.status_code = status_code
-        self.code = code
 
 
 class EventForbiddenError(EventError):
