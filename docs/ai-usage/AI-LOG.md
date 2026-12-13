@@ -55,6 +55,33 @@
 
 <!-- Agent: thêm entry mới ngay dưới dòng này -->
 
+### AI-004 · 2026-12-13 · CH-007b (#8), CH-007c (#9) · PA5
+- **Thành viên:** Nguyen Truong Son (người điều khiển Agent)
+- **Công cụ / model:** Claude Code (Claude Sonnet 5.5)
+- **Mục đích:** Khôi phục CH-007b (6 bảng sự kiện, migration `0002`) và CH-007c (5 bảng tham gia/follow/thông báo, migration `0003`) từ PR #83 và #84 đã đóng chưa merge; chỉ lấy phần DB (models, migration, test tích hợp), bỏ phần CI/docs.
+- **Truy vết:** PA3 §5.2.7–5.2.17, §5.3.2, ADR-002; PA2 BR-04…BR-09, BR-11, BR-16, BR-17, FR-52; TC chưa gắn (bản PA4 chưa có trong repo)
+- **Nhánh / PR:** `feat/CH-007-db-schema` / PR thay thế #83 và #84 (số PR ghi trong thân PR)
+- **File chính thay đổi:** `back-end/alembic/versions/0002_event_tables.py`, `back-end/alembic/versions/0003_participation_tables.py`, `back-end/app/models/{events,participation,constraints}.py`, `back-end/app/models/{identity,__init__}.py`, `back-end/tests/integration/`
+- **Nguồn đã đối chiếu:** PA3 §5.2.7–5.2.17 và §5.3.2 (đọc PDF bằng `pdftotext`, xem ảnh trang khi mất ký hiệu ≥); PA2 BR/FR liên quan; `pr-83`, `pr-84`; `table.md` của Lưu trên nhánh `back-end-events`; PR #103 §4 của Nhựt Anh. Không có đặc tả bảng của Ngô Trung Nghĩa để đối chiếu (3 bảng thông báo/follow chỉ đối chiếu với PA3).
+- **Quyết định đã chốt (người điều khiển chọn, Agent không tự quyết):**
+  - CHECK cutoff 24–168 giờ ở DB cho `events.cutoff_at` và `event_reviews.proposed_cutoff_at`, không có default ở DB.
+  - Không seed 10 tag trong migration này: PA2/PA3 chỉ nêu tên 5 trong 10 tag, việc seed thuộc CH-010.
+  - FK dùng `NO ACTION`, không `CASCADE`; `reviewer_id`, `decision_note`, `decided_at` NULL cho tới khi có quyết định cuối (`decision_complete`).
+  - Giữ `uq_tag_requests_pending` (thêm ngoài §5.3.2), `first_change_only` và `cycle_no >= 1`, `change_no >= 1` (diễn giải bổ sung §5.2.14), `event_reference` (chỉ N9 có `event_id` NULL), không thêm `updated_at`, không thêm CHECK `follower_id <> organizer_id`.
+  - Helper CHECK chuyển sang `app/models/constraints.py`, không đổi hành vi.
+- **Agent tự kiểm:**
+  - Lệnh đã chạy (cổng 5433): `alembic upgrade head`, `downgrade base`, `upgrade head` đều exit 0; `\dt` ra 17 bảng gồm `alembic_version`; sau `downgrade 0002` còn 12 bảng, sau `downgrade base` chỉ còn `alembic_version`. `ruff check` và `ruff format --check` sạch; `mypy app` sạch (35 file); `pytest -ra` → 112 passed, 0 failed, 0 skipped (test PostgreSQL chạy thật trên `campushub_test`).
+  - Đã đối chiếu `\d` của `events`, `event_reviews` và 5 bảng CH-007c với PA3 §5.3.2: đủ index và CHECK.
+  - Chưa làm / còn hạn chế: CI chưa chạy lúc ghi mục này; chưa gắn mã TC PA4; seed tag (CH-010); không có đặc tả của Trung Nghĩa cho 3 bảng thông báo/follow.
+- **Sự cố trong phiên (ghi trung thực):**
+  - Cổng 5432 đã bị một PostgreSQL cục bộ (không thuộc dự án) chiếm nên `docker compose up` lỗi; người điều khiển đổi `.env` sang cổng 5433. Agent không kết nối cổng 5432.
+  - Lần nạp `.env` đầu báo `line 10: Tests: command not found` và `DATABASE_URL` không vào môi trường. Theo người điều khiển, dòng comment bị dính vào `DATABASE_URL`; họ đã sửa. Agent không đọc `.env` (một lệnh in tên biến để chẩn đoán bị hệ thống chặn, Agent không làm cách khác).
+  - Log của `alembic` trống nên kết quả migration được kiểm bằng exit code và `\dt` (không có dòng `Running upgrade`).
+  - Đợt đầu máy chưa bật Docker Desktop, `docker compose` không kết nối được daemon.
+- ⚠ LỆCH PA: không sửa PA; bổ sung và diễn giải cần reviewer xem: (1) `uq_tag_requests_pending` ngoài §5.3.2; (2) `decision_complete` chặt hơn PA3 (cột quyết định phải NULL khi còn mở); (3) `first_change_only`, `cycle_no >= 1`, `change_no >= 1` là diễn giải §5.2.14; (4) CHECK cutoff ở DB trong khi §5.2.18 nói backend áp dụng; (5) `event_reference` buộc mọi kind khác N9 phải có `event_id` (PA3 chỉ nói N9 không có); (6) không seed tag.
+- **Đề xuất issue mới:** CH-010 cần chốt 5 tên tag còn lại; xác nhận phiên bản PA3 gốc (PR #103 nhắc bản 139 trang, repo có 123 trang, người điều khiển báo bản docx và PDF khớp §5); #8 và #9 đang CLOSED dù PR #83/#84 chưa merge.
+- **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền: Trường Sơn xác nhận (a) đã tự chạy lại alembic up/down/up và test trên máy của mình; (b) đồng ý 6 điểm ở mục LỆCH PA; (c) việc sửa `.env` ở trên là do mình làm.>
+
 ### AI-001 · 2026-12-05 · Phase 0 (#1–#4, #71–#79) · PA5
 - **Thành viên:** Nguyen Truong Son (người điều khiển Agent)
 - **Công cụ / model:** Claude Code (Claude Sonnet 5.5)
