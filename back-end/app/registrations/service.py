@@ -1,1 +1,119 @@
-"""Business rules for registrations; the only entry point other modules may use."""
+"""UC-10 registration orchestration (SD-01, FR-24/25/27/28)."""
+
+from dataclasses import dataclass
+from datetime import timedelta
+from typing import Protocol
+
+from app.core.clock import APP_TIMEZONE, Clock
+from app.core.store import TransactionalStore, Tx, transaction
+from app.models.events import Event, EventStatus
+from app.models.identity import AccountStatus
+from app.models.participation import NoticeKind, Participation
+from app.models.participation import ParticipationStatus as Status
+from app.registrations.repository import RegistrationRepository
+from app.registrations.schemas import ParticipationOutcome
+
+
+class Principal(Protocol):
+    @property
+    def user_id(self) -> int: ...
+
+
+@dataclass(frozen=True)
+class Account:
+    status: AccountStatus
+    mssv: str | None
+
+
+class Identity(Protocol):
+    def current_account(self, tx: Tx, principal: Principal) -> Account: ...
+
+
+class Notifications(Protocol):
+    def record_outcome(
+        self, tx: Tx, *, outcome_key: str, recipient_id: int, event_id: int, kind: NoticeKind
+    ) -> None: ...
+
+
+class Release(Protocol):
+    def process_due(self, tx: Tx, event_id: int) -> None:
+        """Process pending requests in FIFO order under the caller's event lock."""
+        ...
+
+
+class RegistrationError(Exception):
+    """A refused request. The store rolls back any open transaction."""
+
+
+def _outcome(pair: Participation, remaining: int) -> ParticipationOutcome:
+    return ParticipationOutcome(
+        event_id=pair.event_id,
+        status=Status(pair.status),
+        cycle_no=pair.cycle_no,
+        requested_at=pair.requested_at.astimezone(APP_TIMEZONE),
+        changed_at=pair.changed_at.astimezone(APP_TIMEZONE),
+        remaining_seats=remaining,
+    )
+
+
+@dataclass(frozen=True)
+class RegistrationService:
+    store: TransactionalStore[Tx]
+    repo: RegistrationRepository
+    identity: Identity
+    notifications: Notifications
+    release: Release
+    clock: Clock
+
+    def _published(self, tx: Tx, event_id: int) -> Event:
+        event = self.repo.lock_event(tx, event_id)
+        if event is not None and event.status == EventStatus.CANCELLED:
+            raise RegistrationError("Event Cancelled")
+        if event is None or event.status != EventStatus.PUBLISHED:
+            raise RegistrationError("Event unavailable")
+        return event
+
+    def request_participation(self, principal: Principal, event_id: int) -> ParticipationOutcome:
+        with transaction(self.store) as tx:
+            event = self._published(tx, event_id)
+            account = self.identity.current_account(tx, principal)
+            if account.status != AccountStatus.ACTIVE:
+                raise RegistrationError("Inactive account")
+            now = self.clock.now()
+            pair = self.repo.current(tx, event_id, principal.user_id)
+            remaining = event.capacity - self.repo.registered(tx, event_id)
+            if pair is not None and pair.status in (Status.REGISTERED, Status.PENDING_CONFIRMATION):
+                return _outcome(pair, remaining)
+            if now >= event.cutoff_at:
+                raise RegistrationError("Registration Closed")
+            if remaining <= 0:
+                raise RegistrationError("Event Full")
+            if pair is not None and pair.status not in (
+                Status.CANCELLED_BY_USER,
+                Status.REJECTED_FULL,
+            ):
+                raise RegistrationError("Event unavailable")
+            status = Status.REGISTERED if account.mssv else Status.PENDING_CONFIRMATION
+            pair, change_no = self.repo.accept(tx, event_id, principal.user_id, pair, status, now)
+            if status == Status.REGISTERED:
+                self.notifications.record_outcome(
+                    tx,
+                    outcome_key=f"participation:{pair.id}:{pair.cycle_no}:{change_no}:N1",
+                    recipient_id=principal.user_id,
+                    event_id=event_id,
+                    kind=NoticeKind.N1,
+                )
+                return _outcome(pair, remaining - 1)
+            result = _outcome(pair, remaining)
+            due = now >= event.starts_at - timedelta(hours=72)
+
+        if not due:
+            return result
+        # #101: commit the pending request before attempting recovery-safe release.
+        with transaction(self.store) as tx:
+            event = self._published(tx, event_id)
+            self.release.process_due(tx, event_id)
+            current = self.repo.current(tx, event_id, principal.user_id)
+            if current is None:
+                raise RuntimeError("Missing participation after release")
+            return _outcome(current, event.capacity - self.repo.registered(tx, event_id))

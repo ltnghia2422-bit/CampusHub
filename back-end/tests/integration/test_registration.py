@@ -1,0 +1,294 @@
+"""Real migrations, transactions and event locks; identity and notice adapters are test-only."""
+
+from concurrent.futures import ThreadPoolExecutor
+from dataclasses import dataclass, replace
+from datetime import timedelta
+from threading import Barrier
+from unittest.mock import Mock
+from uuid import uuid4
+
+import pytest
+from sqlalchemy import Engine, func, insert, select, text
+from sqlalchemy.orm import Session
+from support import add_user, before_start, event_row
+
+from app.core.clock import FixedClock
+from app.core.database import build_session_factory
+from app.core.store import SQLAlchemyStore
+from app.models import (
+    Event,
+    Notification,
+    NotificationMessage,
+    Participation,
+    ParticipationChange,
+    User,
+)
+from app.models.identity import AccountStatus, EligibleStudent
+from app.registrations.repository import RegistrationRepository
+from app.registrations.service import Account, RegistrationError, RegistrationService
+
+NOW = before_start(72) - timedelta(seconds=1)
+
+
+@dataclass(frozen=True)
+class Caller:
+    user_id: int
+
+
+class Identity:
+    def current_account(self, tx, principal):
+        user = tx.session.get_one(User, principal.user_id)
+        return Account(AccountStatus(user.status), user.mssv)
+
+
+class Notices:
+    def record_outcome(self, tx, *, outcome_key, recipient_id, event_id, kind):
+        msg = NotificationMessage(
+            outcome_key=outcome_key,
+            kind=kind,
+            event_id=event_id,
+            subject="Registered",
+            body="Registered",
+        )
+        tx.session.add(msg)
+        tx.session.flush()
+        tx.session.add(Notification(message_id=msg.id, recipient_id=recipient_id))
+        tx.session.flush()
+
+
+@pytest.fixture
+def setup_event(engine: Engine):
+    def seed(count=1, cutoff=72):
+        tag = uuid4().hex
+        with engine.begin() as db:
+            owner = add_user(db, f"{tag}@example.com", organizer_enabled=True)
+            event_id = db.scalar(
+                insert(Event)
+                .values(
+                    **event_row(
+                        owner, status="Published", capacity=2, cutoff_at=before_start(cutoff)
+                    )
+                )
+                .returning(Event.id)
+            )
+            users = []
+            for i in range(count + 1):
+                code = f"{tag}{i}"
+                db.execute(insert(EligibleStudent).values(mssv=code))
+                users.append(Caller(add_user(db, f"{code}@example.com", mssv=code)))
+            guest = Caller(add_user(db, f"g{tag}@example.com"))
+            pair = db.scalar(
+                insert(Participation)
+                .values(
+                    user_id=users.pop().user_id,
+                    event_id=event_id,
+                    status="Registered",
+                    cycle_no=1,
+                    requested_at=before_start(100),
+                    changed_at=before_start(100),
+                )
+                .returning(Participation.id)
+            )
+            db.execute(
+                insert(ParticipationChange).values(
+                    participation_id=pair,
+                    cycle_no=1,
+                    change_no=1,
+                    to_status="Registered",
+                    occurred_at=before_start(100),
+                )
+            )
+        service = RegistrationService(
+            SQLAlchemyStore(build_session_factory(engine)),
+            RegistrationRepository(),
+            Identity(),
+            Notices(),
+            Mock(),
+            FixedClock(NOW),
+        )
+        return service, event_id, users, guest
+
+    return seed
+
+
+def snapshot(engine, event):
+    with Session(engine) as db:
+        pairs = db.execute(
+            select(
+                Participation.user_id,
+                Participation.status,
+                Participation.cycle_no,
+                Participation.requested_at,
+                Participation.changed_at,
+            )
+            .where(Participation.event_id == event)
+            .order_by(Participation.id)
+        ).all()
+        changes = db.execute(
+            select(
+                Participation.user_id,
+                ParticipationChange.change_no,
+                ParticipationChange.from_status,
+                ParticipationChange.to_status,
+            )
+            .join(ParticipationChange)
+            .where(Participation.event_id == event)
+            .order_by(ParticipationChange.id)
+        ).all()
+        notices = db.execute(
+            select(
+                Notification.recipient_id, NotificationMessage.kind, NotificationMessage.outcome_key
+            )
+            .join(NotificationMessage)
+            .where(NotificationMessage.event_id == event)
+        ).all()
+        return pairs, changes, notices
+
+
+def test_TC_24_A_TC_27_registered_replay(engine, setup_event):
+    service, event, [student], guest = setup_event()
+    result = service.request_participation(student, event)
+    assert result.status == "Registered" and result.remaining_seats == 0
+    saved = snapshot(engine, event)
+    pairs, changes, notices = saved
+    assert len(pairs) == len(changes) == 2
+    assert pairs[-1] == (student.user_id, "Registered", 1, NOW, NOW)
+    assert changes[-1] == (student.user_id, 1, None, "Registered")
+    assert len(notices) == 1 and notices[0][:2] == (student.user_id, "N1")
+    assert service.request_participation(student, event) == result
+    with pytest.raises(RegistrationError, match="Event Full"):
+        service.request_participation(guest, event)
+    assert snapshot(engine, event) == saved
+
+
+def test_TC_24_B_pending_does_not_reserve(engine, setup_event):
+    service, event, [student], guest = setup_event()
+    service.clock.set(before_start(240))
+    result = service.request_participation(guest, event)
+    assert result.status == "PendingConfirmation" and result.remaining_seats == 1
+    pairs, changes, notices = snapshot(engine, event)
+    assert changes[-1] == (guest.user_id, 1, None, "PendingConfirmation") and not notices
+    assert service.request_participation(guest, event) == result
+    service.clock.set(NOW)
+    assert service.request_participation(student, event).remaining_seats == 0
+    after, history, inbox = snapshot(engine, event)
+    assert after[:-1] == pairs and history[:-1] == changes
+    assert len(inbox) == 1 and inbox[0][:2] == (student.user_id, "N1")
+
+
+def test_TC_95_A_rollback(engine, setup_event):
+    service, event, [student], _ = setup_event()
+    before = snapshot(engine, event)
+    calls = []
+
+    class Fault(Notices):
+        def record_outcome(self, tx, **kwargs):
+            super().record_outcome(tx, **kwargs)
+            calls.append(
+                tx.session.scalar(
+                    select(func.count())
+                    .select_from(ParticipationChange)
+                    .join(Participation)
+                    .where(Participation.event_id == event)
+                )
+            )
+            raise RuntimeError("injected fault")
+
+    with pytest.raises(RuntimeError, match="injected fault"):
+        replace(service, notifications=Fault()).request_participation(student, event)
+    assert calls == [2] and snapshot(engine, event) == before
+
+
+@pytest.mark.parametrize("count", [2] + [5, 10] * 20)
+def test_TC_27_TC_60_race(engine, setup_event, count):
+    service, event, users, _guest = setup_event(count)
+    before = snapshot(engine, event)
+    barrier = Barrier(count, timeout=20)
+    pids = set()
+
+    class RaceRepository(RegistrationRepository):
+        def lock_event(self, tx, event_id):
+            tx.session.execute(text("SET LOCAL statement_timeout='15s'"))
+            pids.add(tx.session.scalar(select(func.pg_backend_pid())))
+            barrier.wait()
+            return super().lock_event(tx, event_id)
+
+    target = replace(service, repo=RaceRepository())
+
+    def register(user):
+        try:
+            return target.request_participation(user, event).status
+        except RegistrationError as exc:
+            return str(exc)
+
+    if count == 2:
+        users = [users[0]] * 2
+    with ThreadPoolExecutor(count) as workers:
+        outcomes = list(workers.map(register, users))
+    assert len(pids) == count
+    assert outcomes.count("Registered") == (2 if count == 2 else 1)
+    assert outcomes.count("Event Full") == (0 if count == 2 else count - 1)
+    winner = users[outcomes.index("Registered")].user_id
+    pairs, changes, notices = snapshot(engine, event)
+    assert pairs[:-1] == before[0] and len(pairs) == 2
+    assert pairs[-1] == (winner, "Registered", 1, NOW, NOW)
+    assert changes == before[1] + [(winner, 1, None, "Registered")]
+    assert len(notices) == 1 and notices[0][:2] == (winner, "N1")
+
+
+@pytest.mark.parametrize("previous", ["CancelledByUser", "RejectedFull"])
+def test_TC_31_new_cycle_preserves_change_numbers(engine, setup_event, previous):
+    service, event, [student], _ = setup_event()
+    initial = "Registered" if previous == "CancelledByUser" else "PendingConfirmation"
+    with Session(engine) as db, db.begin():
+        pair = Participation(
+            user_id=student.user_id,
+            event_id=event,
+            status=previous,
+            cycle_no=1,
+            requested_at=before_start(120),
+            changed_at=before_start(110),
+        )
+        db.add(pair)
+        db.flush()
+        for number, old, new in [(1, None, initial), (2, initial, previous)]:
+            db.add(
+                ParticipationChange(
+                    participation_id=pair.id,
+                    cycle_no=1,
+                    change_no=number,
+                    from_status=old,
+                    to_status=new,
+                    occurred_at=before_start(130 - 10 * number),
+                )
+            )
+        pair_id = pair.id
+    before = snapshot(engine, event)
+    result = service.request_participation(student, event)
+    assert result.cycle_no == 2 and result.remaining_seats == 0
+    pairs, changes, inbox = snapshot(engine, event)
+    assert len(pairs) == 2 and pairs[-1] == (student.user_id, "Registered", 2, NOW, NOW)
+    assert changes == before[1] + [(student.user_id, 3, previous, "Registered")]
+    assert inbox == [(student.user_id, "N1", f"participation:{pair_id}:2:3:N1")]
+
+
+@pytest.mark.parametrize("seconds", [0, 1])
+def test_TC_58_cutoff_no_writes(engine, setup_event, seconds):
+    service, event, [student], _ = setup_event()
+    before = snapshot(engine, event)
+    service.clock.set(before_start(72) + timedelta(seconds=seconds))
+    with pytest.raises(RegistrationError, match="Registration Closed"):
+        service.request_participation(student, event)
+    assert snapshot(engine, event) == before
+
+
+def test_TC_64_release_interruption_keeps_pending(engine, setup_event):
+    service, event, _, guest = setup_event(cutoff=48)
+    service.clock.set(before_start(72))
+    service.release.process_due.side_effect = RuntimeError("tick interrupted")
+    with pytest.raises(RuntimeError, match="tick interrupted"):
+        service.request_participation(guest, event)
+    pairs, changes, inbox = snapshot(engine, event)
+    assert pairs[-1][:3] == (guest.user_id, "PendingConfirmation", 1)
+    assert changes[-1] == (guest.user_id, 1, None, "PendingConfirmation")
+    assert not inbox

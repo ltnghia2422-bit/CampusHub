@@ -149,3 +149,14 @@
 - ⚠ LỆCH PA: không có. Ghi chú: PA3 gán việc xác thực JWT cho CMP-02 (`auth/`); code đặt phần nguyên thủy không cần DB ở `core/` (theo `Task_Asignment.md` §2.1) và để `auth/` gọi.
 - **Đề xuất issue mới:** tạo issue (nhãn `needs-triage`) cho lõi bảo mật này, hoặc gộp vào CH-102; CH-101…103 đang CLOSED dù chưa làm.
 - **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền: Trường Sơn xác nhận (a) đã tự chạy lại ruff, mypy, pytest trên máy mình; (b) đồng ý SHA-256 + NFKC và các định nghĩa chữ/số/ký tự cấm ở trên; (c) đo lại thời gian băm bcrypt trên môi trường Render.>
+
+### AI-007 · 2026-12-13 · CH-601 · PA5
+- **Thành viên:** Phạm Nhựt Anh
+- **Công cụ / model:** Codex
+- **Mục đích:** Triển khai request_participation trên PostgreSQL 15, kiểm replay, rollback, tranh ghế và release sau commit theo #101.
+- **Truy vết:** UC-10, FR-24/25/27/28, NFR-02/08, SD-01, TC-24-A/B, TC-27, TC-31, TC-58, TC-60, TC-64 và TC-95-A.
+- **Nhánh / PR:** feat/CH-601-registration, chưa mở PR. AI-006 thuộc PR #103.
+- **File chính thay đổi:** back-end/app/registrations/{service,schemas,repository}.py và test unit, integration tương ứng.
+- **Agent tự kiểm:** Ruff, format, mypy app đạt. 280 test backend đạt, coverage app.registrations 97%. TC-60 chạy 20 lượt mỗi mức 5/10 session. 8 test scripts đạt.
+- **Giới hạn:** Dùng Protocol cho Identity, Notifications và Release. Adapter test ghi N1 trong cùng Tx. Chờ #99, Auth, release thật và API contract. Chưa có HTTP endpoint hay nghiệm thu toàn hệ thống.
+- **Thành viên kiểm tra và chỉnh sửa:** Chờ review.
