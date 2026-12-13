@@ -34,6 +34,14 @@
 ## Ví dụ đã điền
 
 ```markdown
+### AI-007a · #109 · Phạm Nhựt Anh · Codex
+
+- Chia sẻ Tx khi Events hủy sự kiện. TC-106 và rollback N4 qua adapter PostgreSQL. Chờ Events nối repository thật và kiểm TC-71/89. Chờ thành viên rà soát.
+
+### AI-007b · CH-602 · Phạm Nhựt Anh · Codex
+
+- UC-11, FR-29–31. Hủy theo cycle và rút Pending qua service và router. 9 ca nghiệp vụ và 1 ca HTTP đạt local. Auth và N2 dùng adapter test, chờ tích hợp và review.
+
 ### AI-007 · 2026-12-05 · SCRUM-51 · PA5
 
 - **Thành viên:** Nguyễn Trường Sơn
@@ -149,6 +157,14 @@
 - ⚠ LỆCH PA: không có. Ghi chú: PA3 gán việc xác thực JWT cho CMP-02 (`auth/`); code đặt phần nguyên thủy không cần DB ở `core/` (theo `Task_Asignment.md` §2.1) và để `auth/` gọi.
 - **Đề xuất issue mới:** tạo issue (nhãn `needs-triage`) cho lõi bảo mật này, hoặc gộp vào CH-102; CH-101…103 đang CLOSED dù chưa làm.
 - **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền: Trường Sơn xác nhận (a) đã tự chạy lại ruff, mypy, pytest trên máy mình; (b) đồng ý SHA-256 + NFKC và các định nghĩa chữ/số/ký tự cấm ở trên; (c) đo lại thời gian băm bcrypt trên môi trường Render.>
+
+### AI-007a · #109 · Phạm Nhựt Anh · Codex
+
+- Chia sẻ Tx khi Events hủy sự kiện. TC-106 và rollback N4 qua adapter PostgreSQL. Chờ Events nối repository thật và kiểm TC-71/89. Chờ thành viên rà soát.
+
+### AI-007b · CH-602 · Phạm Nhựt Anh · Codex
+
+- UC-11, FR-29–31. Hủy theo cycle và rút Pending qua service và router. 9 ca nghiệp vụ và 1 ca HTTP đạt local. Auth và N2 dùng adapter test, chờ tích hợp và review.
 
 ### AI-007 · 2026-12-13 · CH-601 · PA5
 - **Thành viên:** Phạm Nhựt Anh
