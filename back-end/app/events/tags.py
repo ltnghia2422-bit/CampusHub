@@ -7,11 +7,14 @@ from datetime import datetime
 from typing import Protocol
 
 from app.events.schemas import (
+    TagCreate,
     TagDecisionRequest,
     TagRequestCreate,
     TagRequestResponse,
     TagRequestStatus,
     TagResponse,
+    TagSortBy,
+    TagUpdate,
 )
 
 DEFAULT_TAGS: tuple[str, ...] = (
@@ -107,14 +110,36 @@ class IdentityGuardProtocol(Protocol):
     def require_admin(self, principal: PrincipalProtocol) -> None: ...
 
 
+class TagNotificationServiceProtocol(Protocol):
+    """Transactional notification contract for tag proposals and decisions (ADR-002)."""
+
+    def record_tag_notification(
+        self,
+        *,
+        idempotency_key: str,
+        recipient_user_ids: list[int],
+        kind: str,
+        tag_request_id: int,
+        message: str,
+    ) -> None: ...
+
+
 class TagRepositoryProtocol(Protocol):
     """Persistence contract for tags and tag_requests tables."""
 
     def list_approved_tags(self) -> list[TagRecord]: ...
 
+    def get_tag_by_id(self, tag_id: int) -> TagRecord | None: ...
+
     def find_tag_by_normalized_name(self, normalized_name: str) -> TagRecord | None: ...
 
     def create_tag(self, name: str, created_at: datetime) -> TagRecord: ...
+
+    def update_tag(self, tag_id: int, *, name: str) -> TagRecord: ...
+
+    def delete_tag(self, tag_id: int) -> None: ...
+
+    def list_admin_user_ids(self) -> list[int]: ...
 
     def has_pending_request(
         self, proposer_id: int, normalized_name: str
@@ -154,10 +179,12 @@ class TagService:
         repository: TagRepositoryProtocol,
         identity: IdentityGuardProtocol,
         clock: ClockProtocol,
+        notifications: TagNotificationServiceProtocol | None = None,
     ) -> None:
         self._repo = repository
         self._identity = identity
         self._clock = clock
+        self._notifications = notifications
 
     def seed_default_tags(self) -> list[TagResponse]:
         """Idempotently seed the 10 default system tags."""
@@ -174,11 +201,82 @@ class TagService:
         self._repo.commit()
         return [TagResponse.model_validate(item) for item in seeded]
 
-    def list_approved_tags(self) -> list[TagResponse]:
-        """Return all approved tags sorted alphabetically by name."""
+    def list_approved_tags(
+        self,
+        *,
+        q: str | None = None,
+        sort_by: TagSortBy = TagSortBy.NAME_ASC,
+    ) -> list[TagResponse]:
+        """Return approved tags with optional search (#tag or keyword) and sorting."""
         records = self._repo.list_approved_tags()
-        records_sorted = sorted(records, key=lambda r: r.name.lower())
+
+        if q is not None:
+            cleaned = q.strip().lstrip("#").strip().lower()
+            if cleaned:
+                records = [r for r in records if cleaned in r.name.lower()]
+
+        if sort_by == TagSortBy.NAME_DESC:
+            records_sorted = sorted(records, key=lambda r: r.name.lower(), reverse=True)
+        elif sort_by == TagSortBy.CREATED_AT_DESC:
+            records_sorted = sorted(
+                records, key=lambda r: (r.created_at, r.id), reverse=True
+            )
+        else:
+            records_sorted = sorted(records, key=lambda r: r.name.lower())
+
         return [TagResponse.model_validate(item) for item in records_sorted]
+
+    def create_tag(
+        self, principal: PrincipalProtocol, payload: TagCreate
+    ) -> TagResponse:
+        """Allow an admin to directly add a new approved tag."""
+        self._identity.require_admin(principal)
+
+        cleaned_name = payload.name.strip()
+        if not cleaned_name:
+            raise TagValidationError("Tag name must not be blank.")
+
+        normalized = normalize_tag_name(cleaned_name)
+        if self._repo.find_tag_by_normalized_name(normalized) is not None:
+            raise TagConflictError("An approved tag with this name already exists.")
+
+        created = self._repo.create_tag(name=cleaned_name, created_at=self._clock.now())
+        self._repo.commit()
+        return TagResponse.model_validate(created)
+
+    def update_tag(
+        self, principal: PrincipalProtocol, tag_id: int, payload: TagUpdate
+    ) -> TagResponse:
+        """Allow an admin to rename an existing approved tag."""
+        self._identity.require_admin(principal)
+
+        cleaned_name = payload.name.strip()
+        if not cleaned_name:
+            raise TagValidationError("Tag name must not be blank.")
+
+        existing_tag = self._repo.get_tag_by_id(tag_id)
+        if existing_tag is None:
+            raise TagNotFoundError("Tag not found.")
+
+        normalized = normalize_tag_name(cleaned_name)
+        duplicate = self._repo.find_tag_by_normalized_name(normalized)
+        if duplicate is not None and duplicate.id != tag_id:
+            raise TagConflictError("An approved tag with this name already exists.")
+
+        updated = self._repo.update_tag(tag_id, name=cleaned_name)
+        self._repo.commit()
+        return TagResponse.model_validate(updated)
+
+    def delete_tag(self, principal: PrincipalProtocol, tag_id: int) -> None:
+        """Allow an admin to delete an approved tag."""
+        self._identity.require_admin(principal)
+
+        existing_tag = self._repo.get_tag_by_id(tag_id)
+        if existing_tag is None:
+            raise TagNotFoundError("Tag not found.")
+
+        self._repo.delete_tag(tag_id)
+        self._repo.commit()
 
     def request_tag(
         self, principal: PrincipalProtocol, payload: TagRequestCreate
@@ -204,6 +302,16 @@ class TagService:
             proposed_name=cleaned_name,
             submitted_at=self._clock.now(),
         )
+        if self._notifications is not None:
+            admin_ids = self._repo.list_admin_user_ids()
+            if admin_ids:
+                self._notifications.record_tag_notification(
+                    idempotency_key=f"tag_request_created:{record.id}",
+                    recipient_user_ids=admin_ids,
+                    kind="TagRequestSubmitted",
+                    tag_request_id=record.id,
+                    message=f"New tag proposal submitted: #{cleaned_name}",
+                )
         self._repo.commit()
         return TagRequestResponse.model_validate(record)
 
@@ -265,5 +373,17 @@ class TagService:
             decided_at=now,
             approved_tag_id=approved_tag_id,
         )
+        if self._notifications is not None:
+            outcome_label = "approved" if payload.approve else "rejected"
+            self._notifications.record_tag_notification(
+                idempotency_key=f"tag_request_decided:{request_id}:{new_status.value}",
+                recipient_user_ids=[request.proposer_id],
+                kind="TagRequestDecided",
+                tag_request_id=request_id,
+                message=(
+                    f"Your tag proposal #{request.proposed_name} was {outcome_label}. "
+                    f"Note: {note}"
+                ),
+            )
         self._repo.commit()
         return TagRequestResponse.model_validate(updated)

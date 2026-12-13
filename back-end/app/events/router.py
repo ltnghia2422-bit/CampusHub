@@ -19,16 +19,20 @@ from app.events.schemas import (
     EventDetailResponse,
     EventFilter,
     EventPageResponse,
+    EventSortBy,
     EventStatus,
     EventSubmitRequest,
     EventUpdate,
     MyEventsResponse,
     ReviewAttemptResponse,
+    TagCreate,
     TagDecisionRequest,
     TagRequestCreate,
     TagRequestResponse,
     TagRequestStatus,
     TagResponse,
+    TagSortBy,
+    TagUpdate,
 )
 from app.events.service import EventError, EventPrincipalProtocol, EventService
 from app.events.tags import TagError, TagService
@@ -82,6 +86,7 @@ def list_public_events(
     organizer_id: Annotated[int | None, Query(gt=0)] = None,
     available: bool | None = None,
     tag_ids: Annotated[list[int] | None, Query()] = None,
+    sort_by: EventSortBy = EventSortBy.STARTS_AT_ASC,
 ) -> EventPageResponse:
     try:
         filter_params = EventFilter(
@@ -91,6 +96,7 @@ def list_public_events(
             organizer_id=organizer_id,
             available=available,
             tag_ids=tag_ids or [],
+            sort_by=sort_by,
         )
         return service.discover(filter_params=filter_params, page=page)
     except ValueError as exc:
@@ -116,9 +122,11 @@ def get_public_event_detail(
 @router.get("/tags", response_model=list[TagResponse])
 def list_approved_tags(
     service: Annotated[TagService, Depends(get_tag_service)],
+    q: Annotated[str | None, Query(max_length=64)] = None,
+    sort_by: TagSortBy = TagSortBy.NAME_ASC,
 ) -> list[TagResponse]:
     try:
-        return service.list_approved_tags()
+        return service.list_approved_tags(q=q, sort_by=sort_by)
     except TagError as exc:
         raise _raise_http(exc) from exc
 
@@ -249,6 +257,47 @@ def list_tag_requests(
 ) -> list[TagRequestResponse]:
     try:
         return service.list_tag_requests(principal=principal, status=request_status)
+    except TagError as exc:
+        raise _raise_http(exc) from exc
+
+
+@router.post(
+    "/admin/tags",
+    response_model=TagResponse,
+    status_code=status.HTTP_201_CREATED,
+)
+def create_tag(
+    payload: TagCreate,
+    service: Annotated[TagService, Depends(get_tag_service)],
+    principal: Annotated[EventPrincipalProtocol, Depends(get_current_user)],
+) -> TagResponse:
+    try:
+        return service.create_tag(principal=principal, payload=payload)
+    except TagError as exc:
+        raise _raise_http(exc) from exc
+
+
+@router.put("/admin/tags/{tag_id}", response_model=TagResponse)
+def update_tag(
+    tag_id: int,
+    payload: TagUpdate,
+    service: Annotated[TagService, Depends(get_tag_service)],
+    principal: Annotated[EventPrincipalProtocol, Depends(get_current_user)],
+) -> TagResponse:
+    try:
+        return service.update_tag(principal=principal, tag_id=tag_id, payload=payload)
+    except TagError as exc:
+        raise _raise_http(exc) from exc
+
+
+@router.delete("/admin/tags/{tag_id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_tag(
+    tag_id: int,
+    service: Annotated[TagService, Depends(get_tag_service)],
+    principal: Annotated[EventPrincipalProtocol, Depends(get_current_user)],
+) -> None:
+    try:
+        service.delete_tag(principal=principal, tag_id=tag_id)
     except TagError as exc:
         raise _raise_http(exc) from exc
 
