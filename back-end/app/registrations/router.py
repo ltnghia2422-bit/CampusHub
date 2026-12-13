@@ -3,11 +3,11 @@
 from secrets import compare_digest
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, Header, HTTPException, Path, Query, Request
+from fastapi import APIRouter, Body, Depends, Header, HTTPException, Path, Query, Request
 from pydantic import SecretStr
 from pydantic_settings import BaseSettings
 
-from app.core.errors import ConflictError, ForbiddenError, NotFoundError
+from app.core.errors import AppError, ConflictError, ErrorResponse, ForbiddenError, NotFoundError
 from app.models.participation import ParticipationStatus
 from app.registrations.schemas import (
     CancellationRequest,
@@ -43,12 +43,34 @@ def cancel_participation(
     try:
         return service.cancel_participation(principal, event_id, payload.expected_cycle)
     except RegistrationError as exc:
-        reason = str(exc)
-        if reason == "Inactive account":
-            raise ForbiddenError(reason) from exc
-        if reason in ("Participation unavailable", "Event unavailable"):
-            raise NotFoundError(reason) from exc
-        raise ConflictError(reason, code=reason.lower().replace(" ", "_")) from exc
+        raise _registration_error(exc) from exc
+
+
+def _registration_error(exc: RegistrationError) -> AppError:
+    reason = str(exc)
+    if reason == "Inactive account":
+        return ForbiddenError(reason)
+    if reason in ("Participation unavailable", "Event unavailable"):
+        return NotFoundError(reason)
+    return ConflictError(reason, code=reason.lower().replace(" ", "_"))
+
+
+@router.post(
+    "/events/{eventId}",
+    response_model_by_alias=True,
+    responses={code: {"model": ErrorResponse} for code in (401, 403, 404, 409, 422, 503)},
+)
+def request_participation(
+    event_id: Annotated[int, Path(alias="eventId", gt=0, le=2**63 - 1)],
+    principal: Annotated[Principal, Depends(current_principal)],
+    service: Annotated[RegistrationService, Depends(registration_service)],
+    payload: Annotated[dict[str, object] | None, Body(max_length=0)] = None,
+) -> ParticipationOutcome:
+    """Request a seat for the current account. Omit the body or send an empty object."""
+    try:
+        return service.request_participation(principal, event_id)
+    except RegistrationError as exc:
+        raise _registration_error(exc) from exc
 
 
 class SchedulerSettings(BaseSettings):
