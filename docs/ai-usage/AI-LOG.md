@@ -190,6 +190,11 @@
 - UC-13, FR-36/37. Truy vấn lịch sử theo tài khoản có MSSV hiện tại, phân trang theo sự kiện, giữ chi tiết đã hủy và thứ tự chuyển trạng thái. TC-36/37 với HIS-01 và 11 sự kiện qua hai trang.
 - Backend 310 test đạt trên PostgreSQL 15.20, coverage registrations 96%. Ruff check, format, mypy và 8 test scripts đạt. Chờ Auth thật, SCR-06 và review.
 
+### AI-120 · 14/12/2026 · #120 · Phạm Nhựt Anh · Codex
+
+- CH-903 · Phân biệt mã FR với NFR trong script truy vết PA5. Thêm kiểm thử hồi quy và sinh lại bảng từ backlog.
+- Kiểm chứng bằng test thất bại trên mã cũ, 9 test scripts đạt sau sửa, hai lần sinh cho cùng SHA-256. Đối chiếu 18 liên kết bị loại với cột Truy vết của backlog. Còn đủ 53/53 FR Must có issue.
+
 ### AI-011 · CH-601 HTTP · Phạm Nhựt Anh · Codex
 
 - FR-24/25/27/28, UC-10. Thêm POST /api/registrations/events/{eventId}, ánh xạ lỗi dùng chung với hủy và kiểm tra OpenAPI. Chấp nhận body trống hoặc {}. Principal do dependency cung cấp.
