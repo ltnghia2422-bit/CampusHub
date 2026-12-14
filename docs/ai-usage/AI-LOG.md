@@ -180,3 +180,18 @@
 - **Tự kiểm:** PostgreSQL 15.20, 306 test backend đạt, coverage registrations 96%. Ruff, format, mypy và 8 test scripts đạt. Một cảnh báo Starlette về httpx.
 - **Giới hạn:** Events chưa có repository. TC-71 chưa chạy đủ luồng revision. TC-89 mới kiểm các thao tác tranh khóa phía đăng ký. Adapter test cho Auth và Notifications. Route hủy chưa nối dependency thật, startup cần truyền release_task và lịch gọi chờ CH-604. Chưa nghiệm thu deployment.
 - **Thành viên kiểm tra và chỉnh sửa:** Chờ review.
+
+### AI-009 · CH-701 · Phạm Nhựt Anh · Codex
+
+- UC-12, FR-33–35/37. Danh sách hiện tại, bộ lọc chính xác và thống kê toàn event. Hai test PostgreSQL/HTTP ROS-01 đạt cho TC-33/34/35/37. Chờ nối Auth, review và xác nhận SCR-10.
+
+### AI-010 · CH-702 · Phạm Nhựt Anh · Codex
+
+- UC-13, FR-36/37. Truy vấn lịch sử theo tài khoản có MSSV hiện tại, phân trang theo sự kiện, giữ chi tiết đã hủy và thứ tự chuyển trạng thái. TC-36/37 với HIS-01 và 11 sự kiện qua hai trang.
+- Backend 310 test đạt trên PostgreSQL 15.20, coverage registrations 96%. Ruff check, format, mypy và 8 test scripts đạt. Chờ Auth thật, SCR-06 và review.
+
+### AI-011 · CH-601 HTTP · Phạm Nhựt Anh · Codex
+
+- FR-24/25/27/28, UC-10. Thêm POST /api/registrations/events/{eventId}, ánh xạ lỗi dùng chung với hủy và kiểm tra OpenAPI. Chấp nhận body trống hoặc {}. Principal do dependency cung cấp.
+- Kiểm tra HTTP TC-24/27/28/58/61 trên PostgreSQL 15 với adapter. Toàn backend 312 test đạt, coverage registrations 97%. Ruff, format, mypy và 8 test scripts đạt. Chưa tích hợp Auth, Notifications hoặc bàn giao FE.
+- Bàn giao #110 · Đối chiếu bốn route và 14 schema với app.openapi(), bổ sung OpenAPI cùng ví dụ SCR-04/05/06/10 trong docs/design. Chờ Quân và Lead xác nhận CH-011.
