@@ -1,23 +1,37 @@
 """FastAPI application entry point."""
 
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI
+from starlette.concurrency import run_in_threadpool
 
 from app.auth.router import router as auth_router
 from app.core.errors import register_error_handlers
 from app.core.router import router as core_router
 from app.events.router import router as events_router
 from app.notifications.router import router as notifications_router
+from app.registrations.router import internal_router
 from app.registrations.router import router as registrations_router
+from app.registrations.service import PriorityReleaseTask
 
 
-def create_app() -> FastAPI:
-    application = FastAPI(title="CampusHub API")
+def create_app(*, release_task: PriorityReleaseTask | None = None) -> FastAPI:
+    @asynccontextmanager
+    async def lifespan(application: FastAPI) -> AsyncIterator[None]:
+        if release_task is not None:
+            await run_in_threadpool(release_task.tick)
+        yield
+
+    application = FastAPI(title="CampusHub API", lifespan=lifespan)
+    application.state.release_task = release_task
     register_error_handlers(application)
     for router in (
         core_router,
         auth_router,
         events_router,
         registrations_router,
+        internal_router,
         notifications_router,
     ):
         application.include_router(router)
