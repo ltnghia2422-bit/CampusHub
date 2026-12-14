@@ -195,3 +195,9 @@
 - FR-24/25/27/28, UC-10. Thêm POST /api/registrations/events/{eventId}, ánh xạ lỗi dùng chung với hủy và kiểm tra OpenAPI. Chấp nhận body trống hoặc {}. Principal do dependency cung cấp.
 - Kiểm tra HTTP TC-24/27/28/58/61 trên PostgreSQL 15 với adapter. Toàn backend 312 test đạt, coverage registrations 97%. Ruff, format, mypy và 8 test scripts đạt. Chưa tích hợp Auth, Notifications hoặc bàn giao FE.
 - Bàn giao #110 · Đối chiếu bốn route và 14 schema với app.openapi(), bổ sung OpenAPI cùng ví dụ SCR-04/05/06/10 trong docs/design. Chờ Quân và Lead xác nhận CH-011.
+
+### AI-012 · 14/12/2026 · #109 · Phạm Nhựt Anh · Codex
+
+- Phạm vi UC-09, FR-19, FR-38, ADR-002. Nối EventService.cancel_event với RegistrationService.cancel_for_event bằng Tx chung trên nhánh riêng từ back-end-events. Đọc giờ sau khóa, vô hiệu hóa revision mở, flush trước khi chuyển cặp và gửi N4. Bổ sung mapping SCR-04 đã được Lead xác nhận.
+- PostgreSQL 15.20, 331 test backend đạt, 19 ca mới gồm TC-19/68/69/70, rollback N4, tranh khóa TC-89/106 và quy tắc SCR-04. Ruff, format, mypy và 8 test scripts đạt. Coverage 97% chỉ đo app.registrations.
+- Giới hạn: dùng adapter cho Identity, ghi N4 và truy vấn đọc Event Details. Chờ #108/#111 nối dependency thật, CH-011 và kiểm duyệt revision TC-71/89. Chưa nghiệm thu deployment. Chờ Lead review.

@@ -2,7 +2,7 @@
 
 [OpenAPI 3.1](F04-F05-openapi.json) · Đề xuất CH-011 cho Hoàng Anh Quân · SCR-04/05/06/10
 
-Bản này mô tả bốn route hiện có trên nhánh HTTP CH-601. Tên trường JSON dùng camelCase. Không gửi userId, MSSV hoặc giờ máy khách để xác định người đăng ký. Auth và Notifications vẫn cần nối vào ứng dụng. Khi thiếu dependency, ứng dụng mặc định trả 503. Có thể dùng file JSON để chuẩn bị kiểu dữ liệu và mock trước khi deploy.
+Bản này mô tả bốn route Registrations đã vào main qua #112–118. Các route này dùng camelCase. Events hiện dùng snake_case, chờ Quân và Lead chốt CH-011. Không gửi userId, MSSV hoặc giờ máy khách để xác định người đăng ký. Auth và Notifications vẫn cần nối vào ứng dụng. Khi thiếu dependency, ứng dụng mặc định trả 503. Có thể dùng file JSON để chuẩn bị kiểu dữ liệu và mock trước khi deploy.
 
 ## SCR-04 và SCR-05 · Đăng ký
 
@@ -12,7 +12,20 @@ Gửi `POST /api/registrations/events/12` với body trống hoặc `{}`. Mã 20
 {"eventId":12,"cycleNo":1,"status":"PendingConfirmation","requestedAt":"2030-01-10T09:00:00+07:00","changedAt":"2030-01-10T09:00:00+07:00","remainingSeats":1}
 ```
 
-PendingConfirmation chưa giữ chỗ. Registered đã có chỗ. RejectedFull là yêu cầu từng được nhận nhưng đã hết chỗ khi xét. Sau mốc release, đọc trạng thái trả về sau xử lý FIFO. Nếu mất phản hồi, tải lại trạng thái trước khi thông báo thành công. Events phụ trách trạng thái cá nhân và hành động được phép trên màn hình chi tiết, cần thống nhất tại #110.
+PendingConfirmation chưa giữ chỗ. Registered đã có chỗ. RejectedFull là yêu cầu từng được nhận nhưng đã hết chỗ khi xét. Sau mốc release, đọc trạng thái trả về sau xử lý FIFO. Nếu mất phản hồi, tải lại trạng thái trước khi thông báo thành công. Đọc lại `GET /api/events/{event_id}` để lấy trạng thái cá nhân và hành động hiện tại sau khi Events nối dependency.
+
+### SCR-04 · Quy tắc đã xác nhận ngày 14/12
+
+Theo [phản hồi của Lead tại #110](https://github.com/ltnghia2422-bit/CampusHub/issues/110#issuecomment-7690482232), dùng `allowed_actions` từ Event Details để chọn nút hiển thị. Backend vẫn kiểm tra lại khi thực hiện thao tác.
+
+| Giá trị | Điều kiện phía Events | Thao tác |
+| --- | --- | --- |
+| register | Published, trước cutoff, còn chỗ, chưa có cặp hoặc cặp đã CancelledByUser/RejectedFull | POST đăng ký |
+| withdraw_pending | Published và PendingConfirmation chưa xử lý, kể cả sau cutoff | POST hủy với expectedCycle |
+| cancel | Published và Registered trước cutoff | POST hủy với expectedCycle |
+| Danh sách rỗng | Khách hoặc không còn hành động phù hợp | Không hiện nút thao tác đăng ký |
+
+Khi xuất phát từ SCR-04, lấy `my_participation.cycle_no` của Events làm `expectedCycle`. Khi xuất phát từ SCR-06, dùng `cycleNo` của Registrations. Không tự đoán cycle nếu thiếu dữ liệu. `remaining_seats` ở Events tương ứng `remainingSeats` ở Registrations. [Export roster ngoài MVP](https://github.com/ltnghia2422-bit/CampusHub/issues/101#issuecomment-7690484062).
 
 ## SCR-04 và SCR-06 · Hủy hoặc rút
 
@@ -44,4 +57,4 @@ Hai API danh sách đều trả items, page, pageSize và total. Trang bắt đ�
 | 422 | Xem error.fields và kiểm tra đầu vào |
 | 503 | Tích hợp chưa sẵn sàng, không hiển thị đăng ký thành công |
 
-Nhờ FE và Lead xác nhận tên trường camelCase, expectedCycle, tìm chính xác, phân trang và cách ánh xạ allowed_actions từ Events. Đây là tài liệu phối hợp, chưa phải xác nhận nghiệm thu CH-011.
+Nhờ FE và Lead xác nhận chuẩn tên trường, expectedCycle, tìm chính xác và phân trang 10 dòng. Đây là tài liệu phối hợp, chưa phải xác nhận nghiệm thu CH-011.

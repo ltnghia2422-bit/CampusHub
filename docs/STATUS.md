@@ -1,5 +1,11 @@
 # Trạng thái dự án
 
+## F04/F05 · 14/12/2026
+
+Chuỗi #112–118 và tài liệu #103 đã vào main. Lead xác nhận [điểm gọi hủy](https://github.com/ltnghia2422-bit/CampusHub/issues/109#issuecomment-7690480441) và [allowed_actions](https://github.com/ltnghia2422-bit/CampusHub/issues/110#issuecomment-7690482232).
+
+Nhánh tích hợp #109 bổ sung EventCancellationRepository và CancellationDependencies. Truyền cùng store, repository hủy và RegistrationService vào EventService. NotificationService.record_outcome phía Events cần nhận Tx làm đối số đầu tiên và chỉ ghi N4 trong giao dịch đó. Không tự commit. Chưa nối router thật, chờ #108 và #111. Chuẩn tên trường chờ FE xác nhận.
+
 ## F04/F05 · 12/12/2026
 
 [Bản đề xuất đăng ký và quản lý người tham gia](design/F04-F05-SPEC.md) được theo dõi tại #102. Nhóm cần chốt hợp đồng thông báo (#99), migration (#100) và API, nhánh tích hợp cùng quy tắc phối hợp Events (#101).
