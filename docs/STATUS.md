@@ -1,5 +1,11 @@
 # Trạng thái dự án
 
+## F04/F05 · 12/12/2026
+
+[Bản đề xuất đăng ký và quản lý người tham gia](design/F04-F05-SPEC.md) được theo dõi tại #102. Nhóm cần chốt hợp đồng thông báo (#99), migration (#100) và API, nhánh tích hợp cùng quy tắc phối hợp Events (#101).
+
+## Ghi nhận ngày 05/12/2026
+
 **Giai đoạn:** Phase 0, nền tảng repo (chờ nghiệm thu cổng G0)
 **Cập nhật:** 2026-12-05 · số liệu sống: `python scripts/status.py`
 

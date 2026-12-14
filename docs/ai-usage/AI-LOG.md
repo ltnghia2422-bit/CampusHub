@@ -149,3 +149,49 @@
 - ⚠ LỆCH PA: không có. Ghi chú: PA3 gán việc xác thực JWT cho CMP-02 (`auth/`); code đặt phần nguyên thủy không cần DB ở `core/` (theo `Task_Asignment.md` §2.1) và để `auth/` gọi.
 - **Đề xuất issue mới:** tạo issue (nhãn `needs-triage`) cho lõi bảo mật này, hoặc gộp vào CH-102; CH-101…103 đang CLOSED dù chưa làm.
 - **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền: Trường Sơn xác nhận (a) đã tự chạy lại ruff, mypy, pytest trên máy mình; (b) đồng ý SHA-256 + NFKC và các định nghĩa chữ/số/ký tự cấm ở trên; (c) đo lại thời gian băm bcrypt trên môi trường Render.>
+
+### AI-007a · #109 · Phạm Nhựt Anh · Codex
+
+- Chia sẻ Tx khi Events hủy sự kiện. TC-106 và rollback N4 qua adapter PostgreSQL. Chờ Events nối repository thật và kiểm TC-71/89. Chờ thành viên rà soát.
+
+### AI-007b · CH-602 · Phạm Nhựt Anh · Codex
+
+- UC-11, FR-29–31. Hủy theo cycle và rút Pending qua service và router. 9 ca nghiệp vụ và 1 ca HTTP đạt local. Auth và N2 dùng adapter test, chờ tích hợp và review.
+
+### AI-007 · 2026-12-13 · CH-601 · PA5
+- **Thành viên:** Phạm Nhựt Anh
+- **Công cụ / model:** Codex
+- **Mục đích:** Triển khai request_participation trên PostgreSQL 15, kiểm replay, rollback, tranh ghế và release sau commit theo #101.
+- **Truy vết:** UC-10, FR-24/25/27/28, NFR-02/08, SD-01, TC-24-A/B, TC-27, TC-31, TC-58, TC-60, TC-64 và TC-95-A.
+- **Nhánh / PR:** feat/CH-601-registration, chưa mở PR. AI-006 thuộc PR #103.
+- **File chính thay đổi:** back-end/app/registrations/{service,schemas,repository}.py và test unit, integration tương ứng.
+- **Agent tự kiểm:** Ruff, format, mypy app đạt. 280 test backend đạt, coverage app.registrations 97%. TC-60 chạy 20 lượt mỗi mức 5/10 session. 8 test scripts đạt.
+- **Giới hạn:** Dùng Protocol cho Identity, Notifications và Release. Adapter test ghi N1 trong cùng Tx. Chờ #99, Auth, release thật và API contract. Chưa có HTTP endpoint hay nghiệm thu toàn hệ thống.
+- **Thành viên kiểm tra và chỉnh sửa:** Chờ review.
+
+### AI-008 · 2026-12-13 · #109, CH-602, CH-603 · PA5
+
+- **Thành viên:** Phạm Nhựt Anh
+- **Công cụ / model:** Codex
+- **Mục đích:** Bổ sung cancel_for_event dùng chung Tx, hủy đúng cycle, rút Pending, FIFO và hai cách gọi tick.
+- **Truy vết:** UC-09/10/11, FR-19/25/26/29–31, ADR-002/005. TC-25/26/29/30/31/59/62–67/89/95-B/106/107/115.
+- **Nhánh local:** feat/CH-601-event-cancellation-109 → feat/CH-602-cancellation → feat/CH-603-priority-release. Chưa mở PR.
+- **File:** app/registrations, app/main.py, .env.example, tests/integration/test_registration.py.
+- **Tự kiểm:** PostgreSQL 15.20, 306 test backend đạt, coverage registrations 96%. Ruff, format, mypy và 8 test scripts đạt. Một cảnh báo Starlette về httpx.
+- **Giới hạn:** Events chưa có repository. TC-71 chưa chạy đủ luồng revision. TC-89 mới kiểm các thao tác tranh khóa phía đăng ký. Adapter test cho Auth và Notifications. Route hủy chưa nối dependency thật, startup cần truyền release_task và lịch gọi chờ CH-604. Chưa nghiệm thu deployment.
+- **Thành viên kiểm tra và chỉnh sửa:** Chờ review.
+
+### AI-009 · CH-701 · Phạm Nhựt Anh · Codex
+
+- UC-12, FR-33–35/37. Danh sách hiện tại, bộ lọc chính xác và thống kê toàn event. Hai test PostgreSQL/HTTP ROS-01 đạt cho TC-33/34/35/37. Chờ nối Auth, review và xác nhận SCR-10.
+
+### AI-010 · CH-702 · Phạm Nhựt Anh · Codex
+
+- UC-13, FR-36/37. Truy vấn lịch sử theo tài khoản có MSSV hiện tại, phân trang theo sự kiện, giữ chi tiết đã hủy và thứ tự chuyển trạng thái. TC-36/37 với HIS-01 và 11 sự kiện qua hai trang.
+- Backend 310 test đạt trên PostgreSQL 15.20, coverage registrations 96%. Ruff check, format, mypy và 8 test scripts đạt. Chờ Auth thật, SCR-06 và review.
+
+### AI-011 · CH-601 HTTP · Phạm Nhựt Anh · Codex
+
+- FR-24/25/27/28, UC-10. Thêm POST /api/registrations/events/{eventId}, ánh xạ lỗi dùng chung với hủy và kiểm tra OpenAPI. Chấp nhận body trống hoặc {}. Principal do dependency cung cấp.
+- Kiểm tra HTTP TC-24/27/28/58/61 trên PostgreSQL 15 với adapter. Toàn backend 312 test đạt, coverage registrations 97%. Ruff, format, mypy và 8 test scripts đạt. Chưa tích hợp Auth, Notifications hoặc bàn giao FE.
+- Bàn giao #110 · Đối chiếu bốn route và 14 schema với app.openapi(), bổ sung OpenAPI cùng ví dụ SCR-04/05/06/10 trong docs/design. Chờ Quân và Lead xác nhận CH-011.

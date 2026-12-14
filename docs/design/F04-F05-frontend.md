@@ -1,0 +1,47 @@
+# CampusHub · Bàn giao API đăng ký cho frontend
+
+[OpenAPI 3.1](F04-F05-openapi.json) · Đề xuất CH-011 cho Hoàng Anh Quân · SCR-04/05/06/10
+
+Bản này mô tả bốn route hiện có trên nhánh HTTP CH-601. Tên trường JSON dùng camelCase. Không gửi userId, MSSV hoặc giờ máy khách để xác định người đăng ký. Auth và Notifications vẫn cần nối vào ứng dụng. Khi thiếu dependency, ứng dụng mặc định trả 503. Có thể dùng file JSON để chuẩn bị kiểu dữ liệu và mock trước khi deploy.
+
+## SCR-04 và SCR-05 · Đăng ký
+
+Gửi `POST /api/registrations/events/12` với body trống hoặc `{}`. Mã 200 trả trạng thái hiện tại của chính người gọi. Khi gọi lại với cặp đang Registered hoặc PendingConfirmation, dùng kết quả trả về để cập nhật UI.
+
+```json
+{"eventId":12,"cycleNo":1,"status":"PendingConfirmation","requestedAt":"2030-01-10T09:00:00+07:00","changedAt":"2030-01-10T09:00:00+07:00","remainingSeats":1}
+```
+
+PendingConfirmation chưa giữ chỗ. Registered đã có chỗ. RejectedFull là yêu cầu từng được nhận nhưng đã hết chỗ khi xét. Sau mốc release, đọc trạng thái trả về sau xử lý FIFO. Nếu mất phản hồi, tải lại trạng thái trước khi thông báo thành công. Events phụ trách trạng thái cá nhân và hành động được phép trên màn hình chi tiết, cần thống nhất tại #110.
+
+## SCR-04 và SCR-06 · Hủy hoặc rút
+
+Gửi `POST /api/registrations/events/12/cancel` với `{"expectedCycle":1}`, lấy từ cycleNo vừa đọc. Mã 200 trả cùng cấu trúc với trạng thái CancelledByUser. Registered chỉ hủy trước cutoff. Pending chưa xử lý vẫn có thể rút sau cutoff. Khi nhận stale_cycle, tải lại và để người dùng xác nhận lại.
+
+## SCR-06 · Đăng ký của tôi
+
+`GET /api/registrations/me?page=1` dành cho Active có MSSV hiện tại, kể cả Organizer. Mỗi item có thông tin sự kiện, trạng thái hiện tại và history theo changeNo tăng dần xuyên các cycle. Khi CancelledByOrganizer, hiển thị cancellationReason và cancelledAt nếu có. Người thiếu MSSV xem yêu cầu riêng tại SCR-04.
+
+## SCR-10 · Danh sách tham gia
+
+`GET /api/registrations/events/12/registrants?q=Test%20STU-04&status=Registered&page=1` chỉ dành cho Organizer đang sở hữu sự kiện. q khớp chính xác tên hoặc MSSV sau khi bỏ khoảng trắng hai đầu. Điều kiện status áp dụng đồng thời. Hiển thị N/A nếu mssv là null. Sắp theo requestedAt mới nhất.
+
+Hai API danh sách đều trả items, page, pageSize và total. Trang bắt đầu từ 1, mỗi trang 10 dòng. Ở SCR-10, total áp dụng bộ lọc, summary luôn tính toàn sự kiện.
+
+```json
+{"items":[],"page":1,"pageSize":10,"total":0,"summary":{"capacity":5,"registered":2,"pending":1,"cancelledByUser":1,"cancelledByOrganizer":0,"rejectedFull":1}}
+```
+
+## Xử lý lỗi và các điểm cần xác nhận
+
+Đọc error.code và error.message từ envelope chung. Ví dụ `{"error":{"code":"event_full","message":"Event Full"}}`.
+
+| HTTP | Xử lý đề xuất |
+| --- | --- |
+| 401 / 403 | Yêu cầu đăng nhập hoặc báo thiếu quyền |
+| 404 | Tài nguyên không còn khả dụng |
+| 409 | Phân biệt event_full, registration_closed, event_cancelled và stale_cycle |
+| 422 | Xem error.fields và kiểm tra đầu vào |
+| 503 | Tích hợp chưa sẵn sàng, không hiển thị đăng ký thành công |
+
+Nhờ FE và Lead xác nhận tên trường camelCase, expectedCycle, tìm chính xác, phân trang và cách ánh xạ allowed_actions từ Events. Đây là tài liệu phối hợp, chưa phải xác nhận nghiệm thu CH-011.
