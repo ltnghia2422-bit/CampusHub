@@ -1,11 +1,12 @@
-"""UC-10 data access. The caller holds the event lock until store commit."""
+"""Participation queries and writes under the caller transaction."""
 
 from datetime import datetime
 
 from sqlalchemy import func, select
 
 from app.core.store import Tx
-from app.models.events import Event
+from app.models.events import Event, EventStatus
+from app.models.identity import User
 from app.models.participation import Participation, ParticipationChange, ParticipationStatus
 
 
@@ -98,3 +99,100 @@ class RegistrationRepository:
         )
         tx.session.flush()
         return change_no
+
+    def due_events(self, tx: Tx, latest_start: datetime) -> list[int]:
+        queued = (
+            select(Participation.id)
+            .where(
+                Participation.event_id == Event.id,
+                Participation.status == ParticipationStatus.PENDING_CONFIRMATION,
+            )
+            .exists()
+        )
+        stmt = (
+            select(Event.id)
+            .where(Event.status == EventStatus.PUBLISHED, Event.starts_at <= latest_start, queued)
+            .order_by(Event.starts_at, Event.id)
+        )
+        return list(tx.session.scalars(stmt))
+
+    def pending(self, tx: Tx, event_id: int) -> list[Participation]:
+        stmt = (
+            select(Participation)
+            .where(
+                Participation.event_id == event_id,
+                Participation.status == ParticipationStatus.PENDING_CONFIRMATION,
+            )
+            .order_by(Participation.requested_at, Participation.id)
+            .execution_options(populate_existing=True)
+        )
+        return list(tx.session.scalars(stmt))
+
+    def roster_event(self, tx: Tx, event_id: int) -> Event | None:
+        # Keep ownership, capacity and current-pair counts consistent across the page.
+        stmt = select(Event).where(Event.id == event_id).with_for_update(read=True)
+        return tx.session.scalar(stmt.execution_options(populate_existing=True))
+
+    def roster_counts(self, tx: Tx, event_id: int) -> dict[str, int]:
+        stmt = (
+            select(Participation.status, func.count())
+            .where(Participation.event_id == event_id)
+            .group_by(Participation.status)
+        )
+        return {state: count for state, count in tx.session.execute(stmt)}
+
+    def roster_page(
+        self,
+        tx: Tx,
+        event_id: int,
+        q: str,
+        status: ParticipationStatus | None,
+        offset: int,
+        limit: int,
+    ) -> tuple[int, list[tuple[Participation, User]]]:
+        stmt = (
+            select(Participation, User)
+            .join(User, User.id == Participation.user_id)
+            .where(Participation.event_id == event_id)
+        )
+        if q:
+            stmt = stmt.where((User.full_name == q) | (User.mssv == q))
+        if status is not None:
+            stmt = stmt.where(Participation.status == status)
+        total = tx.session.execute(select(func.count()).select_from(stmt.subquery())).scalar_one()
+        if offset >= total:
+            return total, []
+        page = (
+            stmt.order_by(Participation.requested_at.desc(), Participation.id.desc())
+            .offset(offset)
+            .limit(limit)
+        )
+        return total, [(pair, user) for pair, user in tx.session.execute(page)]
+
+    def history_page(
+        self, tx: Tx, user_id: int, offset: int, limit: int
+    ) -> tuple[int, list[tuple[Participation, Event, list[ParticipationChange]]]]:
+        scope = Participation.user_id == user_id
+        total = tx.session.execute(
+            select(func.count()).select_from(Participation).where(scope)
+        ).scalar_one()
+        if offset >= total:
+            return total, []
+        # Page current pairs before joining history. A new cycle never splits a pair across pages.
+        order = (Participation.changed_at.desc(), Participation.id.desc())
+        page = select(Participation.id).where(scope).order_by(*order).offset(offset).limit(limit)
+        stmt = (
+            select(Participation, Event, ParticipationChange)
+            .join(Event, Event.id == Participation.event_id)
+            .outerjoin(
+                ParticipationChange, ParticipationChange.participation_id == Participation.id
+            )
+            .where(scope, Participation.id.in_(page))
+            .order_by(*order, ParticipationChange.change_no)
+        )
+        result: dict[int, tuple[Participation, Event, list[ParticipationChange]]] = {}
+        for pair, event, change in tx.session.execute(stmt):
+            row = result.setdefault(pair.id, (pair, event, []))
+            if change is not None:
+                row[2].append(change)
+        return total, list(result.values())
