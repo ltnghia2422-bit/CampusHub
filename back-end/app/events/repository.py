@@ -185,7 +185,7 @@ class SqlAlchemyEventRepository:
         if filter_params.organizer_id is not None:
             stmt = stmt.where(Event.owner_id == filter_params.organizer_id)
 
-        if filter_params.available_only:
+        if filter_params.available:
             stmt = stmt.where(Event.cutoff_at > now, Event.capacity > reg_count_expr)
 
         for tag_id in filter_params.tag_ids:
@@ -468,9 +468,7 @@ class SqlAlchemyEventRepository:
 
     def count_owner_events(self, owner_id: int) -> int:
         return int(
-            self._session.scalar(
-                select(func.count(Event.id)).where(Event.owner_id == owner_id)
-            )
+            self._session.scalar(select(func.count(Event.id)).where(Event.owner_id == owner_id))
             or 0
         )
 
