@@ -1,6 +1,8 @@
 import { Attendance } from './registrations/Attendance';
 import { Route, Routes } from 'react-router-dom';
 
+import { Statistics } from './registrations/Statistics';
+
 function HomePlaceholder() {
   return (
     <main className="p-6">
@@ -12,6 +14,8 @@ function HomePlaceholder() {
 export function App() {
   return (
     <Routes>
+      <Route path="/organizer/stats" element={<Statistics />} />
+      <Route path="/organizer/events/:eventId/stats" element={<Statistics />} />
       <Route path="/" element={<HomePlaceholder />} />
       <Route path="/organizer/events/:eventId/attendance" element={<Attendance />} />
     </Routes>

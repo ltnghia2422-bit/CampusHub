@@ -215,3 +215,52 @@ class RegistrationRepository:
             if change is not None:
                 row[2].append(change)
         return total, list(result.values())
+
+    def organizer_totals(
+        self, tx: Tx, owner_id: int, event_id: int | None = None
+    ) -> tuple[dict[str, int], int, dict[str, int], int | None]:
+        # FR-55 ships independently of the optional FR-56 schema.
+        attendance = getattr(Participation, "attended_at", None)
+        scope = Event.owner_id == owner_id
+        if event_id is not None:
+            scope = scope & (Event.id == event_id)
+        # Aggregate before joining so a full event contributes its capacity just once.
+        per_event = (
+            select(
+                Participation.event_id,
+                Participation.status,
+                func.count().label("amount"),
+                func.count(attendance).label("present"),
+            )
+            .join(Event, Event.id == Participation.event_id)
+            .where(scope)
+            .group_by(Participation.event_id, Participation.status)
+            .subquery()
+        )
+        stmt = (
+            select(
+                Event.id,
+                Event.status,
+                Event.capacity,
+                per_event.c.status,
+                per_event.c.amount,
+                per_event.c.present,
+            )
+            .outerjoin(per_event, per_event.c.event_id == Event.id)
+            .where(scope)
+        )
+        events = {state.value: 0 for state in EventStatus}
+        seen: set[int] = set()
+        states: dict[str, int] = {}
+        capacity = 0
+        present = 0
+        for key, status, size, state, amount, marked in tx.session.execute(stmt):
+            if state == ParticipationStatus.REGISTERED:
+                present += marked
+            if key not in seen:
+                capacity += size
+                seen.add(key)
+                events[status] += 1
+            if state is not None:
+                states[state] = states.get(state, 0) + amount
+        return events, capacity, states, present if attendance is not None else None
