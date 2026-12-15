@@ -52,16 +52,22 @@ def milestone_code(issue: dict) -> str:
     return (issue.get("milestone") or {}).get("title", "").split(" ")[0]
 
 
+def completed(issue: dict) -> bool:
+    return issue["state"] == "CLOSED" and issue.get("stateReason") == "COMPLETED"
+
+
 def ready_issues(issues: list[dict]) -> list[dict]:
-    closed = {backlog_id(i["title"]) for i in issues if i["state"] == "CLOSED"}
-    open_milestones = {milestone_code(i) for i in issues if i["state"] == "OPEN"}
+    done_ids = {backlog_id(i["title"]) for i in issues if completed(i)}
+    known = {milestone_code(i) for i in issues}
+    unfinished = {milestone_code(i) for i in issues if not completed(i)}
+    done_milestones = known - unfinished - {""}
     ready = []
     for issue in issues:
         if issue["state"] != "OPEN" or "blocked" in labels(issue):
             continue
         match = re.search(r"Phụ thuộc:\**\s*([^\n]*)", issue["body"] or "")
         ids, milestones = dependency_ids(match.group(1) if match else "")
-        if set(ids) <= closed and not set(milestones) & open_milestones:
+        if set(ids) <= done_ids and set(milestones) <= done_milestones:
             ready.append(issue)
     return sorted(ready, key=lambda i: (milestone_code(i), i["number"]))
 
@@ -81,25 +87,32 @@ def ci_state(pull_request: dict) -> str:
 def print_progress(heading: str, issues: list[dict], keys) -> None:
     total: Counter = Counter()
     done: Counter = Counter()
+    skipped: Counter = Counter()
     for issue in issues:
         for key in keys(issue):
             total[key] += 1
-            done[key] += issue["state"] == "CLOSED"
+            done[key] += completed(issue)
+            if issue["state"] == "CLOSED" and issue.get("stateReason") == "NOT_PLANNED":
+                skipped[key] += 1
     print(f"\n{heading}")
     for key in sorted(total):
-        print(f"  {key}: {done[key]}/{total[key]} đóng")
+        print(
+            f"  {key}: {done[key]}/{total[key]} hoàn thành, {skipped[key]} đóng không làm"
+        )
 
 
 def main() -> None:
     stage = "không rõ (thiếu docs/STATUS.md)"
     if STATUS_FILE.exists():
-        match = re.search(r"Giai đoạn:\**\s*(.+)", STATUS_FILE.read_text(encoding="utf-8"))
+        match = re.search(
+            r"Giai đoạn:\**\s*(.+)", STATUS_FILE.read_text(encoding="utf-8")
+        )
         stage = match.group(1) if match else stage
     print(f"Giai đoạn: {stage}")
 
     issues = gh_json(
         "issue", "list", "-R", REPO, "--state", "all", "--limit", "500",
-        "--json", "number,title,state,labels,milestone,body",
+        "--json", "number,title,state,stateReason,labels,milestone,body",
     )  # fmt: skip
     print_progress(
         "Theo milestone:",
@@ -108,6 +121,10 @@ def main() -> None:
     )
     print_progress(
         "Theo epic:", issues, lambda i: [n for n in labels(i) if n.startswith("epic:")]
+    )
+
+    print(
+        "COMPLETED chỉ là trạng thái issue. Kiểm tra Acceptance Criteria qua PR và CI."
     )
 
     blocked = [i for i in issues if i["state"] == "OPEN" and "blocked" in labels(i)]
@@ -122,11 +139,13 @@ def main() -> None:
     )
     print("\nPR đang mở:")
     for pull_request in pull_requests:
-        print(f"  #{pull_request['number']} [{ci_state(pull_request)}] {pull_request['title']}")
+        print(
+            f"  #{pull_request['number']} [{ci_state(pull_request)}] {pull_request['title']}"
+        )
     if not pull_requests:
         print("  không có")
 
-    print("\nViệc kế tiếp (phụ thuộc đã đóng):")
+    print("\nViệc kế tiếp (phụ thuộc đã hoàn thành):")
     for issue in ready_issues(issues)[:10]:
         print(f"  #{issue['number']} {issue['title']}")
 
