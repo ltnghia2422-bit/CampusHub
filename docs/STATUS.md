@@ -1,5 +1,11 @@
 # Trạng thái dự án
 
+## CH-129 · 15/12/2026
+
+Mở rộng sau MVP. Trang /organizer/events/:eventId/attendance, GET /api/events/{event_id}/attendance và PATCH /api/events/{event_id}/participants/{user_id}/attendance. Chỉ chủ sự kiện Published và Registered, có expectedCycle. Bộ lọc và số liệu toàn sự kiện, tỷ lệ null khi chưa có điểm danh. Migration 0004_attendance từ 0003. Nhờ Sơn rà migration và thứ tự khóa. Chưa áp dụng vào DB nhóm.
+
+110 kiểm thử PostgreSQL gồm 4 ca mới và downgrade. Vitest 3/3, frontend build, lint, format và mypy đạt. Chưa có E2E với Auth thật.
+
 ## F04/F05 · CH-903 · 15/12/2026 · Kiểm thử local
 
 Trên nền c267275, thêm 33 ca unit cho UC-10–13 và các nhánh lỗi. Unit riêng đạt 173/173, gồm coverage service.py 163/163 câu lệnh và 58/58 nhánh. Toàn backend đạt 364/364 với PostgreSQL 15.20 và -W error. Đây là kết quả local với fixture. Cần xác minh lại trên RC sau khi ghép Events (#109), Auth (#111) và Notifications (#99, #108).

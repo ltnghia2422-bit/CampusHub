@@ -1,3 +1,4 @@
+import { Attendance } from './registrations/Attendance';
 import { Route, Routes } from 'react-router-dom';
 
 function HomePlaceholder() {
@@ -12,6 +13,7 @@ export function App() {
   return (
     <Routes>
       <Route path="/" element={<HomePlaceholder />} />
+      <Route path="/organizer/events/:eventId/attendance" element={<Attendance />} />
     </Routes>
   );
 }
