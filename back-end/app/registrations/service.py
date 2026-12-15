@@ -1,5 +1,6 @@
 """Registration, release and participant views (UC-10 through UC-13)."""
 
+from collections.abc import Collection
 from dataclasses import dataclass
 from datetime import timedelta
 from typing import Protocol
@@ -11,6 +12,7 @@ from app.models.events import Event, EventStatus
 from app.models.identity import AccountStatus
 from app.models.participation import NoticeKind, Participation
 from app.models.participation import ParticipationStatus as Status
+from app.notifications.service import NoticeData
 from app.registrations.repository import RegistrationRepository
 from app.registrations.schemas import (
     HistoryChange,
@@ -41,8 +43,20 @@ class Identity(Protocol):
 
 class Notifications(Protocol):
     def record_outcome(
-        self, tx: Tx, *, outcome_key: str, recipient_id: int, event_id: int, kind: NoticeKind
+        self, tx: Tx, outcome_key: str, recipients: Collection[int], notice: NoticeData
     ) -> None: ...
+
+
+def _notice(event: Event, kind: NoticeKind) -> NoticeData:
+    subject, body = {
+        NoticeKind.N1: ("Đăng ký thành công", f"Bạn đã đăng ký tham gia {event.title}."),
+        NoticeKind.N2: ("Đã hủy đăng ký", f"Bạn đã hủy đăng ký tham gia {event.title}."),
+        NoticeKind.PENDING_FULL_FAILURE: (
+            "Registration unsuccessful",
+            "Registration unsuccessful — Event full",
+        ),
+    }[kind]
+    return NoticeData(kind, subject, body, event.id)
 
 
 class Release(Protocol):
@@ -109,9 +123,8 @@ class RegistrationService:
                 self.notifications.record_outcome(
                     tx,
                     outcome_key=f"participation:{pair.id}:{pair.cycle_no}:{change_no}:N1",
-                    recipient_id=principal.user_id,
-                    event_id=event_id,
-                    kind=NoticeKind.N1,
+                    recipients={principal.user_id},
+                    notice=_notice(event, NoticeKind.N1),
                 )
                 return _outcome(pair, remaining - 1)
             result = _outcome(pair, remaining)
@@ -250,9 +263,8 @@ class RegistrationService:
             self.notifications.record_outcome(
                 tx,
                 outcome_key=f"participation:{pair.id}:{pair.cycle_no}:{change}:N2",
-                recipient_id=principal.user_id,
-                event_id=event_id,
-                kind=NoticeKind.N2,
+                recipients={principal.user_id},
+                notice=_notice(event, NoticeKind.N2),
             )
             return _outcome(pair, event.capacity - self.repo.registered(tx, event_id))
 
@@ -281,9 +293,8 @@ class RegistrationService:
             self.notifications.record_outcome(
                 tx,
                 outcome_key=f"participation:{pair.id}:{pair.cycle_no}:{change}:{kind}",
-                recipient_id=pair.user_id,
-                event_id=event.id,
-                kind=kind,
+                recipients={pair.user_id},
+                notice=_notice(event, kind),
             )
             results.append(_outcome(pair, remaining))
         return results

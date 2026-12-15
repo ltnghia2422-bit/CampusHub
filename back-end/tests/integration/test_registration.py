@@ -47,13 +47,15 @@ class Identity:
 
 
 class Notices:
-    def record_outcome(self, tx, *, outcome_key, recipient_id, event_id, kind):
+    def record_outcome(self, tx, outcome_key, recipients, notice):
+        (recipient_id,) = recipients
+        assert notice.subject.strip() and notice.body.strip() and notice.event_id
         msg = NotificationMessage(
             outcome_key=outcome_key,
-            kind=kind,
-            event_id=event_id,
-            subject="Registered",
-            body="Registered",
+            kind=notice.kind,
+            event_id=notice.event_id,
+            subject=notice.subject,
+            body=notice.body,
         )
         tx.session.add(msg)
         tx.session.flush()
@@ -650,7 +652,7 @@ def test_release_failure_rolls_back_batch_and_retries(engine, setup_event):
     class FailSecond(Notices):
         def record_outcome(self, tx, **kwargs):
             super().record_outcome(tx, **kwargs)
-            if kwargs["recipient_id"] == other.user_id:
+            if kwargs["recipients"] == {other.user_id}:
                 raise RuntimeError("notice failure")
 
     with pytest.raises(RuntimeError, match="notice failure"):
