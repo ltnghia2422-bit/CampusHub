@@ -20,6 +20,7 @@ from app.registrations.service import (
     PriorityReleaseTask,
     RegistrationError,
     RegistrationService,
+    _notice,
 )
 
 NOW = datetime.fromisoformat("2030-01-14T09:00:00+07:00")
@@ -84,7 +85,12 @@ def test_TC_24_A_student_allocates_once(svc, previous):
         tx,
         outcome_key="participation:17:2:1:N1",
         recipients={7},
-        notice=NoticeData(NoticeKind.N1, "Đăng ký thành công", "Bạn đã đăng ký tham gia Fair.", 12),
+        notice=NoticeData(
+            NoticeKind.N1,
+            "Registration confirmed: Fair",
+            "You are registered for 'Fair' starting at 2030-01-17 09:00 (UTC+07:00).",
+            12,
+        ),
     )
 
 
@@ -150,7 +156,10 @@ def test_release_fifo_and_capacity(svc):
             outcome_key="participation:18:2:3:N1",
             recipients={8},
             notice=NoticeData(
-                NoticeKind.N1, "Đăng ký thành công", "Bạn đã đăng ký tham gia Fair.", 12
+                NoticeKind.N1,
+                "Registration confirmed: Fair",
+                "You are registered for 'Fair' starting at 2030-01-17 09:00 (UTC+07:00).",
+                12,
             ),
         ),
         call(
@@ -210,7 +219,12 @@ def test_TC_29_cancel_then_replay(svc, status):
         svc.store.begin.return_value,
         outcome_key="participation:17:2:3:N2",
         recipients={7},
-        notice=NoticeData(NoticeKind.N2, "Đã hủy đăng ký", "Bạn đã hủy đăng ký tham gia Fair.", 12),
+        notice=NoticeData(
+            NoticeKind.N2,
+            "Registration cancelled: Fair",
+            "Your registration for 'Fair' was cancelled.",
+            12,
+        ),
     )
 
 
@@ -303,3 +317,21 @@ def test_history_scoped_to_student(svc, cancelled):
         event.cancellation_reason,
     )
     assert item.history[0].from_status == change.from_status
+
+
+def test_notice_midnight_conversion_and_title(svc):
+    event = svc.repo.lock_event.return_value
+    event.title = "Music & Art <Workshop>"
+    event.starts_at = datetime.fromisoformat("2030-01-17T17:05:00+00:00")
+    svc.repo.accept.return_value = pair(S.REGISTERED), 1
+    svc.request_participation(USER, 12)
+    notice = svc.notifications.record_outcome.call_args.kwargs["notice"]
+    assert notice.subject == "Registration confirmed: Music & Art <Workshop>"
+    assert notice.body == (
+        "You are registered for 'Music & Art <Workshop>' starting at 2030-01-18 00:05 (UTC+07:00)."
+    )
+
+
+def test_notice_rejects_kinds_owned_by_other_modules(svc):
+    with pytest.raises(ValueError, match="Unsupported registration notice: N4"):
+        _notice(svc.repo.lock_event.return_value, NoticeKind.N4)

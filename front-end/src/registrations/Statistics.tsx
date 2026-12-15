@@ -15,24 +15,24 @@ type Totals = {
   attendanceRate?: number | null;
 };
 const labels: Record<string, string> = {
-  Published: 'Đã đăng',
-  Draft: 'Bản nháp',
-  PendingApproval: 'Chờ duyệt',
-  Cancelled: 'Đã hủy',
-  Rejected: 'Từ chối',
+  Published: 'Published',
+  Draft: 'Draft',
+  PendingApproval: 'Pending approval',
+  Cancelled: 'Cancelled',
+  Rejected: 'Rejected',
 };
 export function EventStatsCards({ data }: { data: Totals }) {
   const series = [
-    ['Đã xác nhận', data.registered, 'bg-teal-700'],
-    ['Chờ xác nhận', data.pending, 'bg-amber-500'],
-    ['Đã hủy', data.cancelled, 'bg-slate-400'],
-    ['Hết chỗ', data.rejectedFull, 'bg-rose-400'],
+    ['Confirmed', data.registered, 'bg-teal-700'],
+    ['Pending confirmation', data.pending, 'bg-amber-500'],
+    ['Cancelled', data.cancelled, 'bg-slate-400'],
+    ['Full', data.rejectedFull, 'bg-rose-400'],
   ] as const;
   const total = series.reduce((sum, [, n]) => sum + n, 0);
   return (
     <section className="mx-auto max-w-4xl p-6 text-slate-900">
-      <p className="mb-2 text-sm font-semibold text-teal-800">CampusHub / Thống kê</p>
-      <h1 className="text-3xl font-bold">{data.title ?? 'Sự kiện của tôi'}</h1>
+      <p className="mb-2 text-sm font-semibold text-teal-800">CampusHub / Statistics</p>
+      <h1 className="text-3xl font-bold">{data.title ?? 'My events'}</h1>
       {data.events && (
         <div className="my-5 flex flex-wrap gap-4">
           {Object.entries(data.events).map(([key, count]) => (
@@ -50,7 +50,7 @@ export function EventStatsCards({ data }: { data: Totals }) {
           </div>
         ))}
       </div>
-      <h2 className="mt-8 font-semibold">Phân bổ {total} lượt đăng ký</h2>
+      <h2 className="mt-8 font-semibold">Registrations by status ({total})</h2>
       {total ? (
         <div className="my-3 flex h-4 overflow-hidden rounded-full" aria-hidden="true">
           {series.map(([key, n, color]) => (
@@ -58,15 +58,19 @@ export function EventStatsCards({ data }: { data: Totals }) {
           ))}
         </div>
       ) : (
-        <p>Chưa có lượt đăng ký</p>
+        <p>No registrations yet</p>
       )}
       <p className="mt-4">
-        Đã xác nhận {data.registered} / {data.capacity} chỗ · Còn {data.remaining} chỗ
+        Confirmed seats: {data.registered} / {data.capacity} · Available: {data.remaining}
       </p>
       <p className="mt-2 text-slate-600">
         {data.attendanceRate == null
-          ? 'Chưa có dữ liệu điểm danh'
-          : 'Đã đến ' + data.attendedCount + ' người · Tỷ lệ tham dự ' + data.attendanceRate + '%'}
+          ? 'No attendance data yet'
+          : 'Checked in: ' +
+            data.attendedCount +
+            ' · Attendance rate: ' +
+            data.attendanceRate +
+            '%'}
       </p>
     </section>
   );
@@ -87,14 +91,16 @@ export function Statistics() {
       .then(async (r) => {
         if (!r.ok)
           throw new Error(
-            r.status === 403 ? 'Bạn không có quyền xem thống kê.' : 'Chưa thể tải thống kê.',
+            r.status === 403
+              ? 'You do not have permission to view these statistics.'
+              : 'Could not load statistics.',
           );
         const result = await r.json();
         if (!controller.signal.aborted) setData(result);
       })
       .catch((e) => {
         if (!controller.signal.aborted)
-          setError(e instanceof Error ? e.message : 'Không thể kết nối.');
+          setError(e instanceof Error ? e.message : 'Could not connect.');
       });
     return () => controller.abort();
   }, [eventId]);
@@ -108,7 +114,7 @@ export function Statistics() {
     <EventStatsCards data={data} />
   ) : (
     <p role="status" className="p-6">
-      Đang tải thống kê…
+      Loading statistics…
     </p>
   );
 }

@@ -20,11 +20,11 @@ type Roster = {
 };
 const control = 'rounded-lg border border-slate-300 px-3 py-2 disabled:opacity-50';
 const states: Record<string, string> = {
-  Registered: 'Đã xác nhận',
-  PendingConfirmation: 'Đang chờ',
-  CancelledByOrganizer: 'Đã hủy',
-  CancelledByUser: 'Đã hủy',
-  RejectedFull: 'Hết chỗ',
+  Registered: 'Confirmed',
+  PendingConfirmation: 'Pending',
+  CancelledByOrganizer: 'Cancelled',
+  CancelledByUser: 'Cancelled',
+  RejectedFull: 'Full',
 };
 
 export function Attendance() {
@@ -51,7 +51,9 @@ function Register({ id }: { id: string }) {
       .then(async (r) => {
         if (!r.ok)
           throw new Error(
-            r.status === 403 ? 'Chỉ chủ sự kiện được xem danh sách.' : 'Không thể tải danh sách.',
+            r.status === 403
+              ? 'Only the event owner can view this list.'
+              : 'Could not load the participant list.',
           );
         const result: Roster = await r.json();
         if (ctl.signal.aborted) return;
@@ -59,7 +61,8 @@ function Register({ id }: { id: string }) {
         else setData(result);
       })
       .catch((err) => {
-        if (!ctl.signal.aborted) setProblem(err instanceof Error ? err.message : 'Lỗi kết nối.');
+        if (!ctl.signal.aborted)
+          setProblem(err instanceof Error ? err.message : 'Connection failed.');
       });
     return () => ctl.abort();
   }, [base, filter, page, query, version]);
@@ -75,13 +78,13 @@ function Register({ id }: { id: string }) {
       });
       setMessage(
         r.ok
-          ? 'Đã cập nhật điểm danh.'
+          ? 'Attendance updated.'
           : r.status === 409
-            ? 'Đăng ký đã thay đổi. Hãy kiểm tra lại danh sách.'
-            : 'Không thể lưu điểm danh.',
+            ? 'Registration changed. Please check the participant list again.'
+            : 'Could not save attendance.',
       );
     } catch {
-      setMessage('Mất kết nối. Kiểm tra lại danh sách trước khi thử tiếp.');
+      setMessage('Connection lost. Check the list before retrying.');
     } finally {
       setBusy(false);
       setData(undefined);
@@ -90,17 +93,17 @@ function Register({ id }: { id: string }) {
   }
   return (
     <main className="mx-auto max-w-5xl space-y-5 p-5 text-slate-900">
-      <p className="text-sm font-semibold text-teal-800">CampusHub / Điểm danh</p>
-      <h1 className="text-3xl font-bold">{data?.title ?? 'Danh sách người tham gia'}</h1>
+      <p className="text-sm font-semibold text-teal-800">CampusHub / Attendance</p>
+      <h1 className="text-3xl font-bold">{data?.title ?? 'Participant list'}</h1>
       {data && (
         <div className="rounded-2xl bg-teal-950 p-5 text-white">
           <div className="text-xl font-semibold">
-            {data.attendedCount} / {data.registered} người đã đến
+            {data.attendedCount} / {data.registered} checked in
           </div>
           <p className="text-teal-100">
             {data.attendanceRate == null
-              ? 'Chưa có dữ liệu điểm danh'
-              : 'Tỷ lệ tham dự ' + data.attendanceRate + '%'}
+              ? 'No attendance data yet'
+              : 'Attendance rate: ' + data.attendanceRate + '%'}
           </p>
         </div>
       )}
@@ -115,16 +118,16 @@ function Register({ id }: { id: string }) {
         <input
           className={control}
           name="q"
-          aria-label="Họ tên hoặc MSSV"
-          placeholder="Họ tên hoặc MSSV"
+          aria-label="Full name or student ID"
+          placeholder="Full name or student ID"
           maxLength={200}
           disabled={busy}
         />
         <button className={control} disabled={busy}>
-          Tìm
+          Search
         </button>
         <select
-          aria-label="Lọc điểm danh"
+          aria-label="Filter attendance"
           className={control}
           value={filter}
           disabled={busy}
@@ -133,9 +136,9 @@ function Register({ id }: { id: string }) {
             setPage(1);
           }}
         >
-          <option value="">Tất cả đăng ký</option>
-          <option value="true">Đã tham dự</option>
-          <option value="false">Chưa tham dự</option>
+          <option value="">All registrations</option>
+          <option value="true">Checked in</option>
+          <option value="false">Not checked in</option>
         </select>
       </form>
       <p role="status">{message}</p>
@@ -143,20 +146,20 @@ function Register({ id }: { id: string }) {
         <div role="alert">
           {problem}{' '}
           <button className={control} onClick={() => setVersion((n) => n + 1)}>
-            Thử lại
+            Retry
           </button>
         </div>
       ) : !data ? (
-        <p>Đang tải…</p>
+        <p>Loading…</p>
       ) : (
         <>
           <div className="overflow-x-auto">
             <table className="w-full text-left">
               <thead>
                 <tr className="bg-slate-100">
-                  <th className="p-3">Người tham gia</th>
-                  <th>Đăng ký</th>
-                  <th>Điểm danh</th>
+                  <th className="p-3">Participant</th>
+                  <th>Registration</th>
+                  <th>Attendance</th>
                 </tr>
               </thead>
               <tbody>
@@ -171,14 +174,14 @@ function Register({ id }: { id: string }) {
                       <input
                         type="checkbox"
                         className="size-5 accent-teal-700"
-                        aria-label={'Điểm danh ' + p.fullName}
+                        aria-label={'Check in ' + p.fullName}
                         checked={!!p.attendedAt}
                         disabled={busy || p.status !== 'Registered'}
                         onChange={() => void toggle(p)}
                       />
                       {p.attendedAt && (
                         <time dateTime={p.attendedAt} className="ml-2 text-sm">
-                          {new Date(p.attendedAt).toLocaleString('vi-VN', {
+                          {new Date(p.attendedAt).toLocaleString('en-GB', {
                             timeZone: 'Asia/Ho_Chi_Minh',
                           })}
                         </time>
@@ -189,24 +192,24 @@ function Register({ id }: { id: string }) {
               </tbody>
             </table>
           </div>
-          {!data.items.length && <p>Không có người tham gia phù hợp.</p>}
+          {!data.items.length && <p>No matching participants.</p>}
           <div className="flex items-center gap-3">
             <button
               className={control}
               disabled={busy || page === 1}
               onClick={() => setPage(page - 1)}
             >
-              Trang trước
+              Previous
             </button>
             <span>
-              Trang {page} · {data.total} kết quả
+              Page {page} · Results: {data.total}
             </span>
             <button
               className={control}
               disabled={busy || page * data.pageSize >= data.total}
               onClick={() => setPage(page + 1)}
             >
-              Trang sau
+              Next
             </button>
           </div>
         </>

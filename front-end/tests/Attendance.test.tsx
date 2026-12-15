@@ -7,7 +7,7 @@ afterEach(() => {
 });
 const row = { userId: 4, fullName: 'Mai', status: 'Registered', cycleNo: 2, attendedAt: null };
 const roster = {
-  title: 'Ngày hội',
+  title: 'Fair',
   registered: 1,
   attendedCount: 0,
   attendanceRate: null,
@@ -30,9 +30,9 @@ test('only confirmed participants can be checked in; reload after a stale cycle'
     );
   vi.stubGlobal('fetch', request);
   open();
-  expect(await screen.findByLabelText('Điểm danh Lan')).toBeDisabled();
-  fireEvent.click(screen.getByLabelText('Điểm danh Mai'));
-  expect(await screen.findByText(/Đăng ký đã thay đổi/)).toBeInTheDocument();
+  expect(await screen.findByLabelText('Check in Lan')).toBeDisabled();
+  fireEvent.click(screen.getByLabelText('Check in Mai'));
+  expect(await screen.findByText(/Registration changed/)).toBeInTheDocument();
   expect(request).toHaveBeenCalledWith(
     '/api/events/7/participants/4/attendance',
     expect.objectContaining({
@@ -40,8 +40,8 @@ test('only confirmed participants can be checked in; reload after a stale cycle'
       body: JSON.stringify({ attended: true, expectedCycle: 2 }),
     }),
   );
-  expect(await screen.findByLabelText('Điểm danh Mai')).not.toBeChecked();
-  fireEvent.change(screen.getByLabelText('Lọc điểm danh'), { target: { value: 'false' } });
+  expect(await screen.findByLabelText('Check in Mai')).not.toBeChecked();
+  fireEvent.change(screen.getByLabelText('Filter attendance'), { target: { value: 'false' } });
   await waitFor(() =>
     expect(request).toHaveBeenCalledWith(
       expect.stringContaining('attended=false'),
@@ -52,6 +52,6 @@ test('only confirmed participants can be checked in; reload after a stale cycle'
 test('permission refusal hides the roster', async () => {
   vi.stubGlobal('fetch', async () => new Response('', { status: 403 }));
   open();
-  expect(await screen.findByRole('alert')).toHaveTextContent('Chỉ chủ sự kiện');
+  expect(await screen.findByRole('alert')).toHaveTextContent('Only the event owner');
   expect(screen.queryByRole('checkbox')).not.toBeInTheDocument();
 });
