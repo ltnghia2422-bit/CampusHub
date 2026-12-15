@@ -211,3 +211,8 @@
 - FR-24/25/27/28, UC-10. Thêm POST /api/registrations/events/{eventId}, ánh xạ lỗi dùng chung với hủy và kiểm tra OpenAPI. Chấp nhận body trống hoặc {}. Principal do dependency cung cấp.
 - Kiểm tra HTTP TC-24/27/28/58/61 trên PostgreSQL 15 với adapter. Toàn backend 312 test đạt, coverage registrations 97%. Ruff, format, mypy và 8 test scripts đạt. Chưa tích hợp Auth, Notifications hoặc bàn giao FE.
 - Bàn giao #110 · Đối chiếu bốn route và 14 schema với app.openapi(), bổ sung OpenAPI cùng ví dụ SCR-04/05/06/10 trong docs/design. Chờ Quân và Lead xác nhận CH-011.
+
+### AI-CH903-unit · 15/12/2026 · CH-903 · PA5 · Phạm Nhựt Anh · Codex
+
+- Bổ sung 33 ca unit F04/F05, đo coverage trước và sau, rà cảnh báo. Dùng httpx2 trong dev vì Starlette 1.10 cảnh báo khi chuyển sang httpx. Gọi /health chưa xử lý hết khởi tạo router, nên chuẩn bị OpenAPI trước khi chạy các worker tranh ghế. Giữ nguyên barrier và kiểm tra DB.
+- Kiểm chứng trên c267275 cùng thay đổi local, PostgreSQL 15.20. Pytest -W error đạt 364/364, unit riêng 173/173. Ruff, format, mypy và 9 test scripts đạt. Chưa có review của thành viên cho phần thay đổi này.
