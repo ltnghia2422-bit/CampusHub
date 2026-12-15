@@ -966,3 +966,89 @@ def test_TC_28_TC_58_register_errors_http(engine, setup_event):
             cancelled.status_code == 409 and cancelled.json()["error"]["code"] == "event_cancelled"
         )
     assert snapshot(engine, event) == before
+
+
+def test_TC_06_disabled_account_cannot_replay_or_cancel(engine, setup_event):
+    from fastapi.testclient import TestClient
+
+    service, event, [student], _ = setup_event()
+    url = f"/api/registrations/events/{event}"
+    with TestClient(read_app(service, student)) as client:
+        assert client.post(url).status_code == 200
+        saved = snapshot(engine, event)
+        with Session(engine) as db, db.begin():
+            db.get_one(User, student.user_id).status = AccountStatus.DISABLED
+        assert client.post(url).status_code == 403
+        assert client.post(url + "/cancel", json={"expectedCycle": 1}).status_code == 403
+        assert snapshot(engine, event) == saved
+        with Session(engine) as db, db.begin():
+            db.get_one(User, student.user_id).status = AccountStatus.ACTIVE
+        assert client.post(url + "/cancel", json={"expectedCycle": 1}).status_code == 200
+
+
+def test_TC_06_TC_24_recheck_mssv_between_requests(engine, setup_event):
+    from fastapi.testclient import TestClient
+
+    service, event, _, guest = setup_event()
+    second = setup_event()[1]
+    service.clock.set(before_start(120))
+    with TestClient(read_app(service, guest)) as client:
+        url = "/api/registrations/events/"
+        assert client.post(url + str(event)).json()["status"] == "PendingConfirmation"
+        saved = snapshot(engine, event)
+        with Session(engine) as db, db.begin():
+            code = uuid4().hex
+            db.add(EligibleStudent(mssv=code))
+            db.flush()
+            db.get_one(User, guest.user_id).mssv = code
+        assert client.get("/api/registrations/me").status_code == 200
+        assert client.post(url + str(second)).json()["status"] == "Registered"
+        assert snapshot(engine, event) == saved
+        with Session(engine) as db, db.begin():
+            db.get_one(User, guest.user_id).mssv = None
+        assert client.get("/api/registrations/me").status_code == 403
+
+
+def test_TC_27_TC_31_outcome_keys_across_cycles(engine, setup_event):
+    service, event, [student], _ = setup_event()
+    service.clock.set(before_start(120))
+    service.request_participation(student, event)
+    service.cancel_participation(student, event, 1)
+    service.cancel_participation(student, event, 1)
+    service.clock.advance(timedelta(seconds=1))
+    service.request_participation(student, event)
+    service.request_participation(student, event)
+    with Session(engine) as db:
+        pair = db.scalars(
+            select(Participation).filter_by(event_id=event, user_id=student.user_id)
+        ).one()
+        prefix = f"participation:{pair.id}:"
+    assert sorted(snapshot(engine, event)[2]) == sorted(
+        [
+            (student.user_id, "N1", prefix + "1:1:N1"),
+            (student.user_id, "N2", prefix + "1:2:N2"),
+            (student.user_id, "N1", prefix + "2:3:N1"),
+        ]
+    )
+
+
+def test_TC_25_TC_62_release_outcome_keys_after_retry(engine, setup_event):
+    service, event, _, first = queued(setup_event)
+    second = another_guest(engine)
+    service.clock.advance(timedelta(seconds=1))
+    service.request_participation(second, event)
+    service.clock.set(before_start(72))
+    assert len(service.process_due(event)) == 2
+    assert not service.process_due(event)
+    with Session(engine) as db:
+        ids = dict(
+            db.execute(
+                select(Participation.user_id, Participation.id).filter_by(event_id=event)
+            ).all()
+        )
+    assert sorted(snapshot(engine, event)[2]) == sorted(
+        [
+            (user, kind, f"participation:{ids[user]}:1:2:{kind}")
+            for user, kind in [(first.user_id, "N1"), (second.user_id, "PendingFullFailure")]
+        ]
+    )
