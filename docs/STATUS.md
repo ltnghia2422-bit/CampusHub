@@ -4,6 +4,12 @@
 
 Trên nền c267275, thêm 33 ca unit cho UC-10–13 và các nhánh lỗi. Unit riêng đạt 173/173, gồm coverage service.py 163/163 câu lệnh và 58/58 nhánh. Toàn backend đạt 364/364 với PostgreSQL 15.20 và -W error. Đây là kết quả local với fixture. Cần xác minh lại trên RC sau khi ghép Events (#109), Auth (#111) và Notifications (#99, #108).
 
+## CH-903-99 · 15/12/2026
+
+UC-10/11 · Chuẩn hóa N1, N2 và PendingFullFailure theo #99. Caller truyền recipients và NoticeData qua tx hiện tại. Cần ghép provider #108 và Auth #111.
+
+Ghép thử backend với back-end-events 130965d, 422/422 kiểm tra local, gồm 27 ca hợp đồng, 12 ca F07 mô phỏng. Auth và Notifications dùng fixture. N4 còn adapter. Đã sửa body PendingFullFailure theo đặc tả.
+
 ## F04/F05 · 12/12/2026
 
 [Bản đề xuất đăng ký và quản lý người tham gia](design/F04-F05-SPEC.md) được theo dõi tại #102. Nhóm cần chốt hợp đồng thông báo (#99), migration (#100) và API, nhánh tích hợp cùng quy tắc phối hợp Events (#101).
@@ -41,9 +47,3 @@ Xem comment trên #3 và #78. Chưa bắt đầu issue sản phẩm nào.
 ## Truy vết PA5 · 14/12/2026
 
 [#120](https://github.com/ltnghia2422-bit/CampusHub/issues/120) · Đã sửa cách nhận diện mã FR trong `scripts/trace.py` và sinh lại [bảng truy vết](traceability.md). Đã loại 18 liên kết nhầm do mã NFR trên 12 dòng. Cả 53 FR Must vẫn có issue trong backlog.
-
-## CH-903-99 · 15/12/2026
-
-UC-10/11 · Chuẩn hóa N1, N2 và PendingFullFailure theo #99. Caller truyền recipients và NoticeData qua tx hiện tại. Cần ghép provider #108 và Auth #111.
-
-Ghép thử backend với back-end-events 130965d, 422/422 kiểm tra local, gồm 27 ca hợp đồng, 12 ca F07 mô phỏng. Auth và Notifications dùng fixture. N4 còn adapter. Đã sửa body PendingFullFailure theo đặc tả.
