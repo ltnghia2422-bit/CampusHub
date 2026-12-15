@@ -1,12 +1,12 @@
 # Trạng thái dự án
 
-## F04/F05 · 15/12/2026
-
-[#122](https://github.com/ltnghia2422-bit/CampusHub/issues/122) · Thêm kiểm thử hồi quy Registrations cho thay đổi trạng thái và MSSV giữa các request, khóa thông báo qua chu kỳ đăng ký và xử lý FIFO. Dùng PostgreSQL thật cùng fixture Identity và Notices của repo. Vẫn cần chạy tích hợp với #108 và #111 sau khi các service sẵn sàng.
-
 ## F04/F05 · 12/12/2026
 
 [Bản đề xuất đăng ký và quản lý người tham gia](design/F04-F05-SPEC.md) được theo dõi tại #102. Nhóm cần chốt hợp đồng thông báo (#99), migration (#100) và API, nhánh tích hợp cùng quy tắc phối hợp Events (#101).
+
+## F04/F05 · 15/12/2026
+
+[#122](https://github.com/ltnghia2422-bit/CampusHub/issues/122) · Thêm kiểm thử hồi quy Registrations cho thay đổi trạng thái và MSSV giữa các request, khóa thông báo qua chu kỳ đăng ký và xử lý FIFO. Dùng PostgreSQL thật cùng fixture Identity và Notices của repo. Vẫn cần chạy tích hợp với #108 và #111 sau khi các service sẵn sàng.
 
 ## Ghi nhận ngày 05/12/2026
 

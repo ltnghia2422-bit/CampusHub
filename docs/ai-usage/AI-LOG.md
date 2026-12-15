@@ -185,15 +185,16 @@
 
 - UC-12, FR-33–35/37. Danh sách hiện tại, bộ lọc chính xác và thống kê toàn event. Hai test PostgreSQL/HTTP ROS-01 đạt cho TC-33/34/35/37. Chờ nối Auth, review và xác nhận SCR-10.
 
-### AI-010 · CH-702 · Phạm Nhựt Anh · Codex
-
-- UC-13, FR-36/37. Truy vấn lịch sử theo tài khoản có MSSV hiện tại, phân trang theo sự kiện, giữ chi tiết đã hủy và thứ tự chuyển trạng thái. TC-36/37 với HIS-01 và 11 sự kiện qua hai trang.
-- Backend 310 test đạt trên PostgreSQL 15.20, coverage registrations 96%. Ruff check, format, mypy và 8 test scripts đạt. Chờ Auth thật, SCR-06 và review.
-
 ### CH-903 · 15/12/2026 · #122 · Phạm Nhựt Anh · Codex
 
 - TC-06/24/25/27/31/62. Tách bốn ca hồi quy Registrations dùng fixture hiện có trên main. Kiểm tra trạng thái DB và khóa thông báo sau khi gọi lặp.
 - Lượt đầu đặt lần đăng ký lại đúng cutoff nên bị từ chối. Đã sửa thời gian giả lập về trước cutoff, giữ nguyên quy tắc nghiệp vụ. Kiểm chứng bằng pytest trên PostgreSQL 15, Ruff và mypy.
+- Kiểm tra ghép với #119 và #121 trên bản sao cục bộ. Tách vị trí ghi nhật ký và trạng thái để giữ đủ nội dung ba nhánh.
+
+### AI-010 · CH-702 · Phạm Nhựt Anh · Codex
+
+- UC-13, FR-36/37. Truy vấn lịch sử theo tài khoản có MSSV hiện tại, phân trang theo sự kiện, giữ chi tiết đã hủy và thứ tự chuyển trạng thái. TC-36/37 với HIS-01 và 11 sự kiện qua hai trang.
+- Backend 310 test đạt trên PostgreSQL 15.20, coverage registrations 96%. Ruff check, format, mypy và 8 test scripts đạt. Chờ Auth thật, SCR-06 và review.
 
 ### AI-011 · CH-601 HTTP · Phạm Nhựt Anh · Codex
 
