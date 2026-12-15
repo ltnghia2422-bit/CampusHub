@@ -1054,3 +1054,23 @@ def test_TC_25_TC_62_release_outcome_keys_after_retry(engine, setup_event):
             for user, kind in [(first.user_id, "N1"), (second.user_id, "PendingFullFailure")]
         ]
     )
+
+
+def test_notice_text_survives_postgres_replay(engine, setup_event):
+    service, event, [student], _ = setup_event()
+    for _ in range(2):
+        service.request_participation(student, event)
+    for _ in range(2):
+        service.cancel_participation(student, event, 1)
+    with Session(engine) as db:
+        notices = db.scalars(
+            select(NotificationMessage).filter_by(event_id=event).order_by(NotificationMessage.id)
+        ).all()
+        assert [(n.kind, n.subject, n.body) for n in notices] == [
+            (
+                "N1",
+                "Registration confirmed: T",
+                "You are registered for 'T' starting at 2026-06-01 16:00 (UTC+07:00).",
+            ),
+            ("N2", "Registration cancelled: T", "Your registration for 'T' was cancelled."),
+        ]

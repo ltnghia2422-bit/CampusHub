@@ -1,5 +1,9 @@
 # Trạng thái dự án
 
+## CH-903 · Phản hồi sau merge · 15/12/2026
+
+[Nhận xét của Sơn trên #130](https://github.com/ltnghia2422-bit/CampusHub/pull/130#issuecomment-7736513682) · N1/N2 tiếng Anh, N1 có thời điểm bắt đầu tại Asia/Ho_Chi_Minh theo PA2 trang 39. Kiểm tra lưu và retry trên PostgreSQL UTC. FR-55/56 dùng tiếng Anh theo AGENTS §5. #99, #108 và #111 vẫn cần xác nhận hợp đồng và provider thật. 422 ca trên bản ghép cũ gồm fixture và mô phỏng, không phải kết quả của main.
+
 ## CH-129 · 15/12/2026
 
 Mở rộng sau MVP. Trang /organizer/events/:eventId/attendance, GET /api/events/{event_id}/attendance và PATCH /api/events/{event_id}/participants/{user_id}/attendance. Chỉ chủ sự kiện Published và Registered, có expectedCycle. Bộ lọc và số liệu toàn sự kiện, tỷ lệ null khi chưa có điểm danh. Migration 0004_attendance từ 0003. Nhờ Sơn rà migration và thứ tự khóa. Chưa áp dụng vào DB nhóm.

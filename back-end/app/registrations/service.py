@@ -48,14 +48,19 @@ class Notifications(Protocol):
 
 
 def _notice(event: Event, kind: NoticeKind) -> NoticeData:
-    subject, body = {
-        NoticeKind.N1: ("Đăng ký thành công", f"Bạn đã đăng ký tham gia {event.title}."),
-        NoticeKind.N2: ("Đã hủy đăng ký", f"Bạn đã hủy đăng ký tham gia {event.title}."),
-        NoticeKind.PENDING_FULL_FAILURE: (
-            "Registration unsuccessful",
-            "Registration unsuccessful — Event full",
-        ),
-    }[kind]
+    """Only N1, N2 and pending-full outcomes belong to Registrations (#99)."""
+    if kind == NoticeKind.N1:
+        start = event.starts_at.astimezone(APP_TIMEZONE).isoformat(sep=" ", timespec="minutes")
+        subject = f"Registration confirmed: {event.title}"
+        body = f"You are registered for '{event.title}' starting at {start[:-6]} (UTC{start[-6:]})."
+    elif kind == NoticeKind.N2:
+        subject = f"Registration cancelled: {event.title}"
+        body = f"Your registration for '{event.title}' was cancelled."
+    elif kind == NoticeKind.PENDING_FULL_FAILURE:
+        subject = "Registration unsuccessful"
+        body = "Registration unsuccessful — Event full"
+    else:
+        raise ValueError(f"Unsupported registration notice: {kind.value}")
     return NoticeData(kind, subject, body, event.id)
 
 
@@ -292,7 +297,7 @@ class RegistrationService:
             change = self.repo.transition(tx, pair, status, now)
             self.notifications.record_outcome(
                 tx,
-                outcome_key=f"participation:{pair.id}:{pair.cycle_no}:{change}:{kind}",
+                outcome_key=f"participation:{pair.id}:{pair.cycle_no}:{change}:{kind.value}",
                 recipients={pair.user_id},
                 notice=_notice(event, kind),
             )

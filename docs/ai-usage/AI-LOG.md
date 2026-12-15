@@ -1,5 +1,9 @@
 # AI Usage Log: CampusHub (nhật ký liên tục)
 
+### AI-CH903-review · Phạm Nhựt Anh · Codex · 15/12/2026
+
+Sửa nội dung N1/N2 và giao diện F08 sau góp ý #130. Đối chiếu PA2 trang 39, #99 và AGENTS §5. Tái hiện 7 lỗi kỳ vọng trước khi sửa, kiểm tra ngày giờ qua nửa đêm, khóa outcome, từ chối kind ngoài phạm vi và retry qua PostgreSQL. Sau sửa đạt 372/372 Pytest với -W error, 6/6 Vitest và 1 kịch bản Playwright với fixture. Test tiêu đề dạng markup ở F08 không chứng minh màn hình hộp thư F06 đã an toàn.
+
 ### AI-CH-129 · Phạm Nhựt Anh · Codex · 15/12/2026
 
 Mở rộng sau MVP. Trang /organizer/events/:eventId/attendance, GET /api/events/{event_id}/attendance và PATCH /api/events/{event_id}/participants/{user_id}/attendance. Chỉ chủ sự kiện Published và Registered, có expectedCycle. Bộ lọc và số liệu toàn sự kiện, tỷ lệ null khi chưa có điểm danh. Migration 0004_attendance từ 0003. Nhờ Sơn rà migration và thứ tự khóa. Chưa áp dụng vào DB nhóm.

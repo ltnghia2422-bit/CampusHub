@@ -11,8 +11,8 @@ const empty = {
 };
 test('empty organizer and attendance unavailable', () => {
   render(<EventStatsCards data={{ ...empty, events: { Published: 0 } }} />);
-  expect(screen.getByText('Chưa có lượt đăng ký')).toBeInTheDocument();
-  expect(screen.getByText('Chưa có dữ liệu điểm danh')).toBeInTheDocument();
+  expect(screen.getByText('No registrations yet')).toBeInTheDocument();
+  expect(screen.getByText('No attendance data yet')).toBeInTheDocument();
 });
 test('pending does not reserve a seat', () => {
   render(
@@ -20,6 +20,14 @@ test('pending does not reserve a seat', () => {
       data={{ ...empty, capacity: 3, registered: 1, pending: 1, remaining: 2, title: 'Workshop' }}
     />,
   );
-  expect(screen.getByText(/Còn 2 chỗ/)).toBeInTheDocument();
-  expect(screen.getByText(/Phân bổ 2 lượt/)).toBeInTheDocument();
+  expect(screen.getByText(/Available: 2/)).toBeInTheDocument();
+  expect(screen.getByText('Registrations by status (2)')).toBeInTheDocument();
+});
+
+test('organizer-provided event titles render as plain text', () => {
+  const title = '<b>Student fair</b>';
+  render(<EventStatsCards data={{ ...empty, title }} />);
+  const heading = screen.getByRole('heading', { name: title });
+  expect(heading).toHaveTextContent(title);
+  expect(heading.querySelector('b')).toBeNull();
 });
