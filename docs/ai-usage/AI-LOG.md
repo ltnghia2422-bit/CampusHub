@@ -234,3 +234,9 @@ Thống kê theo chủ sự kiện, chỉ đếm cặp hiện tại. GET /api/ev
 UC-10/11 · Chuẩn hóa N1, N2 và PendingFullFailure theo #99. Caller truyền recipients và NoticeData qua tx hiện tại. Cần ghép provider #108 và Auth #111.
 
 Ghép thử backend với back-end-events 130965d, 422/422 kiểm tra local, gồm 27 ca hợp đồng, 12 ca F07 mô phỏng. Auth và Notifications dùng fixture. N4 còn adapter. Đã sửa body PendingFullFailure theo đặc tả.
+
+### AI-CH-903-135 · Phạm Nhựt Anh · Codex · 15/12/2026
+
+#135 · Phân biệt COMPLETED và NOT_PLANNED khi tính tiến độ và xét phụ thuộc. Chỉ coi milestone đã biết có toàn bộ issue hoàn thành là đủ điều kiện. Cần đối chiếu AC với PR và CI.
+
+Bốn test hồi quy phát hiện lỗi trước sửa. Sau sửa 13/13 test scripts đạt, Ruff đạt. Đối chiếu GitHub cho F01 thấy 0/8 hoàn thành và 8 đóng không làm. Chưa có review độc lập.
