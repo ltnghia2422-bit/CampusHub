@@ -217,3 +217,8 @@
 - Phạm vi UC-09, FR-19, FR-38, ADR-002. Nối EventService.cancel_event với RegistrationService.cancel_for_event bằng Tx chung trên nhánh riêng từ back-end-events. Đọc giờ sau khóa, vô hiệu hóa revision mở, flush trước khi chuyển cặp và gửi N4. Bổ sung mapping SCR-04 đã được Lead xác nhận.
 - PostgreSQL 15.20, 331 test backend đạt, 19 ca mới gồm TC-19/68/69/70, rollback N4, tranh khóa TC-89/106 và quy tắc SCR-04. Ruff, format, mypy và 8 test scripts đạt. Coverage 97% chỉ đo app.registrations.
 - Giới hạn: dùng adapter cho Identity, ghi N4 và truy vấn đọc Event Details. Chờ #108/#111 nối dependency thật, CH-011 và kiểm duyệt revision TC-71/89. Chưa nghiệm thu deployment. Chờ Lead review.
+
+### AI-CH-903-139 · Phạm Nhựt Anh · Codex · 15/12/2026
+
+- FR-09, FR-11, UC-04. Tái hiện AttributeError khi truy vấn mặc định trên 47bac4a. Sửa tên bộ lọc ở repository và test double, đồng bộ unit test với API, thêm kiểm tra PostgreSQL cho thay đổi số chỗ.
+- 4 lỗi unit test trước sửa. Sau sửa 6 unit test và 3 ca PostgreSQL tập trung đạt. Ruff, format, mypy và 9 test scripts đạt. Kiểm tra ở mức repository, chưa kết luận PA4 hoặc E2E. Chờ Lead review.

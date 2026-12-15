@@ -43,3 +43,7 @@ Xem comment trên #3 và #78. Chưa bắt đầu issue sản phẩm nào.
 ## Truy vết PA5 · 14/12/2026
 
 [#120](https://github.com/ltnghia2422-bit/CampusHub/issues/120) · Đã sửa cách nhận diện mã FR trong `scripts/trace.py` và sinh lại [bảng truy vết](traceability.md). Đã loại 18 liên kết nhầm do mã NFR trên 12 dòng. Cả 53 FR Must vẫn có issue trong backlog.
+
+## Events · 15/12/2026 · #139
+
+Sửa bộ lọc available cho UC-04 trên back-end-events. Kiểm tra mặc định, hết chỗ, hủy lặp, đăng ký lại và xử lý pending trên PostgreSQL riêng. 6 unit test Events và 3 ca tích hợp tập trung đạt. Chưa nghiệm thu đầy đủ TC-09/11. Chờ Lead review.
