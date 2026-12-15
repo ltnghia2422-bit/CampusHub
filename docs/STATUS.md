@@ -9,6 +9,10 @@
 **Giai đoạn:** Phase 0, nền tảng repo (chờ nghiệm thu cổng G0)
 **Cập nhật:** 2026-12-05 · số liệu sống: `python scripts/status.py`
 
+## CH-801 · 15/12/2026
+
+[#124](https://github.com/ltnghia2422-bit/CampusHub/issues/124) · Kiểm thử đồng thời qua HTTP cho ghế cuối, yêu cầu lặp và rút Pending khi release. Mỗi cấu hình chạy ba lượt trên PostgreSQL 15. Còn chờ Auth, Notifications và luồng duyệt F07 để nghiệm thu đầy đủ TC-89.
+
 ## Milestone
 M0 đang làm; M1–M5 chưa bắt đầu.
 
