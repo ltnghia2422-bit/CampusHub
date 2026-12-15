@@ -8,6 +8,7 @@ from datetime import datetime, timedelta
 from typing import Protocol
 
 from app.core.errors import AppError
+from app.core.store import TransactionalStore, Tx, transaction
 from app.events.schemas import (
     EditOutcomeResponse,
     EventCardItem,
@@ -136,6 +137,7 @@ class NotificationServiceProtocol(Protocol):
 
     def record_outcome(
         self,
+        tx: Tx,
         *,
         idempotency_key: str,
         recipient_user_ids: list[int],
@@ -221,20 +223,6 @@ class EventRepositoryProtocol(Protocol):
 
     def mark_event_pending_approval(self, event_id: int, *, new_version: int) -> None: ...
 
-    def cancel_event_atomic(
-        self,
-        event_id: int,
-        *,
-        reason: str,
-        cancelled_at: datetime,
-        new_version: int,
-    ) -> tuple[EventRecord, list[int]]:
-        """Update event to Cancelled, invalidate open revisions, transition
-        Registered/PendingConfirmation participations to CancelledByOrganizer,
-        and return (updated_event, affected_user_ids) within the active transaction.
-        """
-        ...
-
     def delete_draft_event(self, event_id: int) -> None: ...
 
     def list_owner_events(
@@ -255,6 +243,25 @@ def resolve_and_validate_cutoff(starts_at: datetime, cutoff_at: datetime | None)
     return resolved
 
 
+class RegistrationCancellation(Protocol):
+    def cancel_for_event(self, tx: Tx, event_id: int) -> list[int]: ...
+
+
+class CancellationRepository(Protocol):
+    def lock_event(self, tx: Tx, event_id: int) -> EventRecord | None: ...
+
+    def mark_cancelled(
+        self, tx: Tx, event: EventRecord, reason: str, now: datetime
+    ) -> EventRecord: ...
+
+
+@dataclass(frozen=True)
+class CancellationDependencies:
+    store: TransactionalStore[Tx]
+    events: CancellationRepository
+    registrations: RegistrationCancellation
+
+
 class EventService:
     """Core business logic for F02 (Discovery) and F03 (Event Management)."""
 
@@ -264,7 +271,10 @@ class EventService:
         identity: EventIdentityServiceProtocol,
         notifications: NotificationServiceProtocol,
         clock: ClockProtocol,
+        *,
+        cancellation: CancellationDependencies | None = None,
     ) -> None:
+        self._cancellation = cancellation
         self._repo = repository
         self._identity = identity
         self._notifications = notifications
@@ -550,41 +560,35 @@ class EventService:
         if not cleaned_reason:
             raise EventValidationError("Cancellation reason must not be blank.")
 
-        now = self._clock.now()
-        event = self._repo.get_event_for_update(event_id)
-        if event is None:
-            raise EventNotFoundError()
-
-        self._identity.require_owner(principal, event.owner_id)
-
-        # Idempotent retry: already cancelled -> return current state without re-sending N4.
-        if event.status == EventStatus.CANCELLED:
-            return self._to_detail_response(event)
-
-        if event.status != EventStatus.PUBLISHED:
-            raise EventConflictError("Only Published events can be cancelled.")
-
-        if now > event.starts_at - MIN_CANCEL_LEAD_TIME:
-            raise EventValidationError(
-                "Published events can only be cancelled at least 24 hours before starts_at."
-            )
-
-        cancelled_event, affected_user_ids = self._repo.cancel_event_atomic(
-            event.id,
-            reason=cleaned_reason,
-            cancelled_at=now,
-            new_version=event.version + 1,
-        )
-        if affected_user_ids:
-            self._notifications.record_outcome(
-                idempotency_key=f"event_cancel:{event.id}",
-                recipient_user_ids=affected_user_ids,
-                kind="N4",
-                event_id=event.id,
-                message=f"Event '{event.title}' has been cancelled: {cleaned_reason}",
-            )
-        self._repo.commit()
-        return self._to_detail_response(cancelled_event)
+        deps = self._cancellation
+        if deps is None:
+            raise EventError("Cancellation integration unavailable.", 503, "service_unavailable")
+        with transaction(deps.store) as tx:
+            event = deps.events.lock_event(tx, event_id)
+            if event is None:
+                raise EventNotFoundError()
+            self._identity.require_owner(principal, event.owner_id)
+            if event.status == EventStatus.CANCELLED:
+                return self._to_detail_response(event)
+            if event.status != EventStatus.PUBLISHED:
+                raise EventConflictError("Only Published events can be cancelled.")
+            now = self._clock.now()
+            if now > event.starts_at - MIN_CANCEL_LEAD_TIME:
+                raise EventValidationError(
+                    "Published events can only be cancelled at least 24 hours before starts_at."
+                )
+            cancelled = deps.events.mark_cancelled(tx, event, cleaned_reason, now)
+            recipients = deps.registrations.cancel_for_event(tx, event.id)
+            if recipients:
+                self._notifications.record_outcome(
+                    tx,
+                    idempotency_key=f"event_cancel:{event.id}",
+                    recipient_user_ids=recipients,
+                    kind="N4",
+                    event_id=event.id,
+                    message=f"Event '{event.title}' has been cancelled: {cleaned_reason}",
+                )
+            return self._to_detail_response(cancelled)
 
     def delete_draft(self, principal: EventPrincipalProtocol, event_id: int) -> None:
         """Permanently delete an event only when its status is Draft."""
