@@ -11,6 +11,7 @@ type Totals = {
   rejectedFull: number;
   remaining: number;
   totalRegistrations?: number;
+  attendedCount?: number | null;
   attendanceRate?: number | null;
 };
 const labels: Record<string, string> = {
@@ -65,7 +66,7 @@ export function EventStatsCards({ data }: { data: Totals }) {
       <p className="mt-2 text-slate-600">
         {data.attendanceRate == null
           ? 'Chưa có dữ liệu điểm danh'
-          : 'Tỷ lệ tham dự ' + data.attendanceRate + '%'}
+          : 'Đã đến ' + data.attendedCount + ' người · Tỷ lệ tham dự ' + data.attendanceRate + '%'}
       </p>
     </section>
   );

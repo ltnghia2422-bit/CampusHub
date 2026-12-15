@@ -24,6 +24,8 @@ class Counts(BaseModel):
     cancelled: int
     rejected_full: int
     remaining: int
+    attended_count: int | None
+    attendance_rate: float | None
 
 
 class EventStats(Counts):
@@ -36,7 +38,7 @@ class Dashboard(Counts):
     total_registrations: int
 
 
-def counts(capacity: int, data: dict[str, int]) -> Counts:
+def counts(capacity: int, data: dict[str, int], present: int | None) -> Counts:
     registered = data.get(State.REGISTERED, 0)
     return Counts(
         capacity=capacity,
@@ -45,6 +47,8 @@ def counts(capacity: int, data: dict[str, int]) -> Counts:
         cancelled=data.get(State.CANCELLED_BY_USER, 0) + data.get(State.CANCELLED_BY_ORGANIZER, 0),
         rejected_full=data.get(State.REJECTED_FULL, 0),
         remaining=capacity - registered,
+        attended_count=present,
+        attendance_rate=round(present * 100 / registered, 2) if present and registered else None,
     )
 
 
@@ -65,7 +69,10 @@ def event_stats(
             raise NotFoundError("Event unavailable")
         if event.owner_id != principal.user_id:
             raise ForbiddenError("Event owner required")
-        summary = counts(event.capacity, service.repo.roster_counts(tx, event_id))
+        _, capacity, states, present = service.repo.organizer_totals(
+            tx, principal.user_id, event_id
+        )
+        summary = counts(capacity, states, present)
         return EventStats(event_id=event_id, title=event.title, **summary.model_dump())
 
 
@@ -73,8 +80,8 @@ def event_stats(
 def dashboard(principal: Actor, service: Service) -> Dashboard:
     with transaction(service.store) as tx:
         organizer(service, tx, principal)
-        events, capacity, states = service.repo.organizer_totals(tx, principal.user_id)
-        summary = counts(capacity, states)
+        events, capacity, states, present = service.repo.organizer_totals(tx, principal.user_id)
+        summary = counts(capacity, states, present)
         return Dashboard(
             events=events, total_registrations=sum(states.values()), **summary.model_dump()
         )

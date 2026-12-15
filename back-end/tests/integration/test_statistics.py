@@ -14,8 +14,10 @@ def test_FR_55_owner_scope_and_counts(engine, setup_event):
     url = f"/api/events/{event}/stats"
     with TestClient(read_app(service, owner)) as client:
         assert client.get(f"/api/events/{other}/stats").status_code == 403
+        assert client.get("/api/events/9223372036854775807/stats").status_code == 404
         service.request_participation(guest, event)
         data = client.get(url).json()
+        assert data["attendanceRate"] is None
         assert (data["registered"], data["pending"], data["remaining"]) == (1, 1, 1)
         service.request_participation(student, event)
         service.cancel_participation(student, event, 1)
