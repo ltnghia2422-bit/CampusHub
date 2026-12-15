@@ -217,3 +217,8 @@
 Thống kê theo chủ sự kiện, chỉ đếm cặp hiện tại. GET /api/events/{event_id}/stats và /api/organizers/me/stats. Hai trang /organizer/stats và /organizer/events/:eventId/stats hoạt động độc lập với điểm danh khi có Auth và service. Chờ ghép vào SCR-08, SCR-10.
 
 1 ca PostgreSQL với nhiều bước gồm kiểm tra 403, dữ liệu rỗng, hủy và đăng ký lại. 3 Vitest đạt, build, lint, format và mypy đạt. Dùng fixture Identity.
+
+### AI-CH903-unit · 15/12/2026 · CH-903 · PA5 · Phạm Nhựt Anh · Codex
+
+- Bổ sung 33 ca unit F04/F05, đo coverage trước và sau, rà cảnh báo. Dùng httpx2 trong dev vì Starlette 1.10 cảnh báo khi chuyển sang httpx. Gọi /health chưa xử lý hết khởi tạo router, nên chuẩn bị OpenAPI trước khi chạy các worker tranh ghế. Giữ nguyên barrier và kiểm tra DB.
+- Kiểm chứng trên c267275 cùng thay đổi local, PostgreSQL 15.20. Pytest -W error đạt 364/364, unit riêng 173/173. Ruff, format, mypy và 9 test scripts đạt. Chưa có review của thành viên cho phần thay đổi này.
