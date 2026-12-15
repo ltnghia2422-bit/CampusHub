@@ -63,8 +63,11 @@ def test_TC_60_TC_27_last_seat_http(engine, setup_event, count, repeat_user, tri
     if repeat_user:
         users = [users[0]] * count
 
-    # Build routes before starting threads. Isolate principal overrides, share the DB.
+    # FastAPI resolves included routers lazily. Build all route schemas serially
+    # so concurrent requests race on seats, not Pydantic field initialization.
     apps = [read_app(service, user) for user in users]
+    for app in apps:
+        app.openapi()
 
     def register(app):
         with TestClient(app) as client:
