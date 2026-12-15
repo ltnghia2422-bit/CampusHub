@@ -46,6 +46,12 @@ class StatusTest(unittest.TestCase):
 
 
 class TraceTest(unittest.TestCase):
+    def test_nfr_is_not_an_fr(self) -> None:
+        self.assertEqual(fr_trace.fr_numbers("NFR-02"), set())
+        self.assertEqual(fr_trace.fr_numbers("FR-02"), {2})
+        self.assertEqual(fr_trace.fr_numbers("FR-24,25,27,28; NFR-02"), {24, 25, 27, 28})
+        self.assertEqual(fr_trace.fr_numbers("NFR-05–07; FR-38; NFR-12,13"), {38})
+
     def test_lists_and_ranges(self) -> None:
         self.assertEqual(fr_trace.fr_numbers("UC-01; FR-01,02,08"), {1, 2, 8})
         self.assertEqual(fr_trace.fr_numbers("FR-33–35,37"), {33, 34, 35, 37})

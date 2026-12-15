@@ -4,10 +4,18 @@
 
 [Bản đề xuất đăng ký và quản lý người tham gia](design/F04-F05-SPEC.md) được theo dõi tại #102. Nhóm cần chốt hợp đồng thông báo (#99), migration (#100) và API, nhánh tích hợp cùng quy tắc phối hợp Events (#101).
 
+## F04/F05 · 15/12/2026
+
+[#122](https://github.com/ltnghia2422-bit/CampusHub/issues/122) · Thêm kiểm thử hồi quy Registrations cho thay đổi trạng thái và MSSV giữa các request, khóa thông báo qua chu kỳ đăng ký và xử lý FIFO. Dùng PostgreSQL thật cùng fixture Identity và Notices của repo. Vẫn cần chạy tích hợp với #108 và #111 sau khi các service sẵn sàng.
+
 ## Ghi nhận ngày 05/12/2026
 
 **Giai đoạn:** Phase 0, nền tảng repo (chờ nghiệm thu cổng G0)
 **Cập nhật:** 2026-12-05 · số liệu sống: `python scripts/status.py`
+
+## CH-801 · 15/12/2026
+
+[#124](https://github.com/ltnghia2422-bit/CampusHub/issues/124) · Kiểm thử đồng thời qua HTTP cho ghế cuối, yêu cầu lặp và rút Pending khi release. Mỗi cấu hình chạy ba lượt trên PostgreSQL 15. Còn chờ Auth, Notifications và luồng duyệt F07 để nghiệm thu đầy đủ TC-89.
 
 ## Milestone
 M0 đang làm; M1–M5 chưa bắt đầu.
@@ -25,3 +33,7 @@ CH-006 được làm trước khi G0 đạt theo yêu cầu của Sơn (nhánh c
 
 ## Bàn giao
 Xem comment trên #3 và #78. Chưa bắt đầu issue sản phẩm nào.
+
+## Truy vết PA5 · 14/12/2026
+
+[#120](https://github.com/ltnghia2422-bit/CampusHub/issues/120) · Đã sửa cách nhận diện mã FR trong `scripts/trace.py` và sinh lại [bảng truy vết](traceability.md). Đã loại 18 liên kết nhầm do mã NFR trên 12 dòng. Cả 53 FR Must vẫn có issue trong backlog.
