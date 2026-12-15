@@ -169,6 +169,11 @@
 - **Giới hạn:** Dùng Protocol cho Identity, Notifications và Release. Adapter test ghi N1 trong cùng Tx. Chờ #99, Auth, release thật và API contract. Chưa có HTTP endpoint hay nghiệm thu toàn hệ thống.
 - **Thành viên kiểm tra và chỉnh sửa:** Chờ review.
 
+### CH-801 · 15/12/2026 · #124 · Phạm Nhựt Anh · Codex
+
+- TC-27/60/65 và một phần TC-89. Chuyển năm kịch bản HTTP từ bộ QA local sang fixture có sẵn trên main. Tách ứng dụng theo người dùng khi tranh ghế, giữ chung DB, không thêm dependency hoặc mã ứng dụng.
+- Kiểm chứng bằng pytest và PostgreSQL 15. Đối chiếu PID, thứ tự lấy khóa, trạng thái HTTP, số ghế, lịch sử và thông báo. Identity và Notices dùng fixture kiểm thử.
+
 ### AI-008 · 2026-12-13 · #109, CH-602, CH-603 · PA5
 
 - **Thành viên:** Phạm Nhựt Anh
