@@ -196,3 +196,30 @@ class RegistrationRepository:
             if change is not None:
                 row[2].append(change)
         return total, list(result.values())
+
+    def organizer_totals(self, tx: Tx, owner_id: int) -> tuple[dict[str, int], int, dict[str, int]]:
+        # Aggregate before joining so a full event contributes its capacity just once.
+        per_event = (
+            select(Participation.event_id, Participation.status, func.count().label("amount"))
+            .join(Event, Event.id == Participation.event_id)
+            .where(Event.owner_id == owner_id)
+            .group_by(Participation.event_id, Participation.status)
+            .subquery()
+        )
+        stmt = (
+            select(Event.id, Event.status, Event.capacity, per_event.c.status, per_event.c.amount)
+            .outerjoin(per_event, per_event.c.event_id == Event.id)
+            .where(Event.owner_id == owner_id)
+        )
+        events = {state.value: 0 for state in EventStatus}
+        seen: set[int] = set()
+        states: dict[str, int] = {}
+        capacity = 0
+        for key, status, size, state, amount in tx.session.execute(stmt):
+            if key not in seen:
+                capacity += size
+                seen.add(key)
+                events[status] += 1
+            if state is not None:
+                states[state] = states.get(state, 0) + amount
+        return events, capacity, states
