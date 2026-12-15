@@ -11,6 +11,7 @@ from app.core.errors import ForbiddenError, NotFoundError
 from app.models.identity import AccountStatus
 from app.models.participation import NoticeKind
 from app.models.participation import ParticipationStatus as S
+from app.notifications.service import NoticeData
 from app.registrations.repository import RegistrationRepository
 from app.registrations.service import (
     Account,
@@ -53,6 +54,7 @@ def svc():
     repo = Mock(spec=RegistrationRepository)
     repo.lock_event.return_value = Row(
         id=12,
+        title="Fair",
         status="Published",
         owner_id=7,
         starts_at=NOW + timedelta(hours=72),
@@ -79,7 +81,10 @@ def test_TC_24_A_student_allocates_once(svc, previous):
     svc.repo.accept.assert_called_once_with(tx, 12, 7, old, S.REGISTERED, NOW)
     assert (result.status, result.remaining_seats) == (S.REGISTERED, 0)
     svc.notifications.record_outcome.assert_called_once_with(
-        tx, outcome_key="participation:17:2:1:N1", recipient_id=7, event_id=12, kind=NoticeKind.N1
+        tx,
+        outcome_key="participation:17:2:1:N1",
+        recipients={7},
+        notice=NoticeData(NoticeKind.N1, "Đăng ký thành công", "Bạn đã đăng ký tham gia Fair.", 12),
     )
 
 
@@ -143,16 +148,21 @@ def test_release_fifo_and_capacity(svc):
         call(
             tx,
             outcome_key="participation:18:2:3:N1",
-            recipient_id=8,
-            event_id=12,
-            kind=NoticeKind.N1,
+            recipients={8},
+            notice=NoticeData(
+                NoticeKind.N1, "Đăng ký thành công", "Bạn đã đăng ký tham gia Fair.", 12
+            ),
         ),
         call(
             tx,
             outcome_key="participation:17:2:3:PendingFullFailure",
-            recipient_id=7,
-            event_id=12,
-            kind=NoticeKind.PENDING_FULL_FAILURE,
+            recipients={7},
+            notice=NoticeData(
+                NoticeKind.PENDING_FULL_FAILURE,
+                "Registration unsuccessful",
+                "Registration unsuccessful — Event full",
+                12,
+            ),
         ),
     ]
 
@@ -199,9 +209,8 @@ def test_TC_29_cancel_then_replay(svc, status):
     svc.notifications.record_outcome.assert_called_once_with(
         svc.store.begin.return_value,
         outcome_key="participation:17:2:3:N2",
-        recipient_id=7,
-        event_id=12,
-        kind=NoticeKind.N2,
+        recipients={7},
+        notice=NoticeData(NoticeKind.N2, "Đã hủy đăng ký", "Bạn đã hủy đăng ký tham gia Fair.", 12),
     )
 
 
