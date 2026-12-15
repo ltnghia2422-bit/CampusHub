@@ -4,9 +4,10 @@ from datetime import datetime
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, Path, Query
-from pydantic import BaseModel, ConfigDict, Field, StrictBool
+from pydantic import BaseModel, ConfigDict, Field, StrictBool, field_validator
 from pydantic.alias_generators import to_camel
 
+from app.core.clock import APP_TIMEZONE
 from app.core.errors import ConflictError, ForbiddenError, NotFoundError
 from app.core.store import Tx, transaction
 from app.models.events import Event, EventStatus
@@ -32,6 +33,11 @@ class Result(BaseModel):
     user_id: int
     cycle_no: int
     attended_at: datetime | None
+
+    @field_validator("attended_at")
+    @classmethod
+    def local_time(cls, value: datetime | None) -> datetime | None:
+        return value.astimezone(APP_TIMEZONE) if value is not None else None
 
 
 class Entry(Result):

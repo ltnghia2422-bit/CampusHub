@@ -33,7 +33,7 @@ def test_FR_56_filter_undo_and_cycle_guard(engine, roster):
         assert client.get(url).json()["attendanceRate"] is None
         assert client.patch(endpoint, json={"attended": "false"}).status_code == 422
         first = client.patch(endpoint, json={"attended": True}).json()
-        assert first["attendedAt"]
+        assert first["attendedAt"].endswith("+07:00")
         service.clock.advance(timedelta(milliseconds=1))
         assert client.patch(endpoint, json={"attended": True}).json() == first
         with Session(engine) as db:
@@ -46,6 +46,7 @@ def test_FR_56_filter_undo_and_cycle_guard(engine, roster):
                 == owner.user_id
             )
         page = client.get(url, params={"attended": True}).json()
+        assert page["items"][0]["attendedAt"] == first["attendedAt"]
         assert (
             page["total"],
             page["registered"],
