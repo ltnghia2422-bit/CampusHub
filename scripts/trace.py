@@ -20,7 +20,7 @@ MUST_FR = [n for n in range(1, 55) if n != 44]
 def fr_numbers(cell: str) -> set[int]:
     """Expand 'FR-01,02,08' and 'FR-33–35,37' into numbers."""
     found: set[int] = set()
-    for group in re.findall(r"FR-(\d+(?:\s*[,–-]\s*(?:FR-)?\d+)*)", cell):
+    for group in re.findall(r"\bFR-(\d+(?:\s*[,–-]\s*(?:FR-)?\d+)*)", cell):
         for part in group.replace("FR-", "").split(","):
             bounds = [int(n) for n in re.findall(r"\d+", part)]
             found.update(range(bounds[0], bounds[-1] + 1))

@@ -33,3 +33,7 @@ CH-006 được làm trước khi G0 đạt theo yêu cầu của Sơn (nhánh c
 
 ## Bàn giao
 Xem comment trên #3 và #78. Chưa bắt đầu issue sản phẩm nào.
+
+## Truy vết PA5 · 14/12/2026
+
+[#120](https://github.com/ltnghia2422-bit/CampusHub/issues/120) · Đã sửa cách nhận diện mã FR trong `scripts/trace.py` và sinh lại [bảng truy vết](traceability.md). Đã loại 18 liên kết nhầm do mã NFR trên 12 dòng. Cả 53 FR Must vẫn có issue trong backlog.
