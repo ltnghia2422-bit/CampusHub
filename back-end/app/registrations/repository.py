@@ -84,6 +84,8 @@ class RegistrationRepository:
                 ParticipationChange.participation_id == current.id
             )
             change_no = tx.session.execute(last).scalar_one() + 1
+        current.attended_at = None
+        current.attended_by = None
         current.status = status
         current.changed_at = now
         tx.session.flush()
@@ -141,6 +143,14 @@ class RegistrationRepository:
         )
         return {state: count for state, count in tx.session.execute(stmt)}
 
+    def attendance_totals(self, tx: Tx, event_id: int) -> tuple[int, int]:
+        stmt = select(func.count(Participation.id), func.count(Participation.attended_at)).where(
+            Participation.event_id == event_id,
+            Participation.status == ParticipationStatus.REGISTERED,
+        )
+        registered, attended = tx.session.execute(stmt).one()
+        return registered, attended
+
     def roster_page(
         self,
         tx: Tx,
@@ -149,12 +159,21 @@ class RegistrationRepository:
         status: ParticipationStatus | None,
         offset: int,
         limit: int,
+        *,
+        attended: bool | None = None,
     ) -> tuple[int, list[tuple[Participation, User]]]:
         stmt = (
             select(Participation, User)
             .join(User, User.id == Participation.user_id)
             .where(Participation.event_id == event_id)
         )
+        if attended is not None:
+            stmt = stmt.where(
+                Participation.status == ParticipationStatus.REGISTERED,
+                Participation.attended_at.is_not(None)
+                if attended
+                else Participation.attended_at.is_(None),
+            )
         if q:
             stmt = stmt.where((User.full_name == q) | (User.mssv == q))
         if status is not None:

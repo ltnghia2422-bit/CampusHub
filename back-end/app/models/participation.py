@@ -50,6 +50,11 @@ class Participation(Base):
     __table_args__ = (
         # One current record per account and event, across all statuses.
         UniqueConstraint("user_id", "event_id", name="uq_participations_user_id_event_id"),
+        CheckConstraint(
+            "(attended_at IS NULL AND attended_by IS NULL) OR "
+            "(attended_at IS NOT NULL AND attended_by IS NOT NULL AND status = 'Registered')",
+            name="attendance_pair",
+        ),
         CheckConstraint("cycle_no >= 1", name="cycle_no_positive"),
         CheckConstraint(one_of("status", ParticipationStatus), name="status"),
         Index("ix_participations_event_state", "event_id", "status", "id"),
@@ -65,6 +70,8 @@ class Participation(Base):
     id: Mapped[int] = mapped_column(BigInteger, Identity(), primary_key=True)
     user_id: Mapped[int] = mapped_column(BigInteger, ForeignKey("users.id"))
     event_id: Mapped[int] = mapped_column(BigInteger, ForeignKey("events.id"))
+    attended_at: Mapped[datetime | None]
+    attended_by: Mapped[int | None] = mapped_column(BigInteger, ForeignKey("users.id"))
     cycle_no: Mapped[int]
     status: Mapped[str]
     requested_at: Mapped[datetime]
