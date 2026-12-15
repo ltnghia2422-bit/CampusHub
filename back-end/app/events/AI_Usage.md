@@ -62,3 +62,19 @@
   - Đã tạo trực tiếp 4 GitHub Issue (`#108`, `#109`, `#110`, `#111`) qua `gh` CLI gửi tới `@ntnghia1612`, `@AnhPham2710apg`, `@ltnghia2422-bit` (FE & Lead) và `@TruongSn`.
   - Liệt kê roadmap còn lại cho `back-end/app/events/` (`repository.py`, unit/integration tests, dependency wiring, seed tags).
 - **Gộp tài liệu:** Đã đối chiếu `Plan.md`, `Plan_v2.md`, `problem.md`, `issues_101.md`, gom toàn bộ nội dung còn giá trị vào `Plan_v3.md` và xóa 4 file cũ cho gọn thư mục.
+
+
+### Bước 7 — Review các issue còn tồn đọng, cập nhật GitHub Issues & hoàn thiện `repository.py` + Unit Tests (2026-12-15)
+- **Review các issue còn tồn đọng:** Rà soát toàn bộ 6 GitHub Issues đang mở (`#99`, `#101`, `#108`, `#109`, `#110`, `#111`) trên nhánh `back-end-events`, đối chiếu với PA1–PA4, `AGENTS.md`, `Plan_v3.md`, `readme.md`, `table.md`, `test_case.md`.
+- **Xử lý GitHub Issues qua `gh` CLI:**
+  - `#99`: Comment xác nhận thống nhất chữ ký `NotificationService.record_outcome(tx, outcome_key, recipients, notice)` với `NoticeData` và khóa `event_cancel:{event_id}` cho `N4`.
+  - `#108`: Bỏ qua (không tạo comment theo yêu cầu).
+  - `#111`: Comment trả lời `@TruongSn` xác nhận hướng Auth theo PA3 (`Principal` bất biến + đọc lại DB trong `tx`, phạm vi chỉ gồm dependency Auth cho Events/Registrations), xác nhận chưa cần migration `ON DELETE CASCADE` trên `review_tags` theo PA2/PA3, và làm rõ nhãn `blocked`.
+  - `#109`: Comment cập nhật đã merge PR `#119` vào `back-end-events` và ghi nhận các điểm tích hợp từ `@TruongSn`.
+  - `#110`: Comment nhắc FE (Hoàng Anh Quân) chốt chuẩn JSON (`camelCase` vs `snake_case`) cho `CH-011`.
+  - `#101`: Comment tổng kết và đóng issue `#101`.
+- **Hoàn thiện mã nguồn & kiểm thử (`back-end/app/events/`):**
+  - `back-end/app/events/repository.py`: Giữ nguyên `EventCancellationRepository` (từ PR `#119`) và triển khai đầy đủ `SqlAlchemyEventRepository` (`EventRepositoryProtocol`, có `SELECT ... FOR UPDATE`, lọc `AND`/`#tag`/`sort_by`/phân trang) cùng `SqlAlchemyTagRepository` (`TagRepositoryProtocol`).
+  - `back-end/tests/unit/test_events_service.py`: Thêm bộ unit test cho `EventService` (cutoff `24h–168h`, phân trang 10/trang, lọc `AND` & `#tag`, ngày ngược, `allowed_actions`, `PublishedRevision`, Former Organizer read-only).
+  - `back-end/tests/unit/test_tags_service.py`: Thêm bộ unit test cho `TagService` (seed 10 tag mặc định, luồng đề xuất/duyệt/từ chối tag, CRUD tag Admin, tìm kiếm `#tag` và sắp xếp theo `test_case.md`).
+- **Kiểm chứng:** `py_compile` đạt (exit code 0) cho cả 3 file mới/sửa; `ruff`, `mypy`, `pytest` chưa cài trong môi trường Python local (cần chạy lại trong venv/CI).
