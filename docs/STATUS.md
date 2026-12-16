@@ -1,5 +1,9 @@
 # Trạng thái dự án
 
+## CH-129 · Rà thứ tự khóa · 16/12/2026
+
+Không có lỗi chặn: mọi đường ghi participation khóa dòng `events` trước. Đề xuất và câu hỏi ở [PR #133](https://github.com/ltnghia2422-bit/CampusHub/pull/133#issuecomment-7758295459). Events chưa kiểm quyền trong `tx` khi hủy sự kiện, xem [PR #141](https://github.com/ltnghia2422-bit/CampusHub/pull/141#issuecomment-7758295909).
+
 ## CH-111 · Auth dependencies · 16/12/2026
 
 [#111](https://github.com/ltnghia2422-bit/CampusHub/issues/111) · `IdentityService`, `Principal` bất biến, dependency Bearer (bắt buộc/tùy chọn) và adapter cho Events, Registrations. Đọc lại trạng thái, MSSV, quyền và thu hồi token ở mỗi lần kiểm. Không migration (hạng mục `ON DELETE` đã được Lead chốt không làm). Chưa nối vào router: owner từng module tự thay placeholder theo `back-end/app/auth/readme.md` §5. Events cần thêm thuộc tính chỉ đọc ở hai Protocol và truyền `Tx` cho thao tác ghi. Chưa có đăng ký, đăng nhập, đăng xuất (F01).

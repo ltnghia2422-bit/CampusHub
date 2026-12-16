@@ -67,6 +67,36 @@ Mở rộng sau MVP. Trang /organizer/events/:eventId/attendance, GET /api/event
 
 <!-- Agent: thêm entry mới ngay dưới dòng này -->
 
+### AI-025 · 2026-12-16 · CH-802, CH-805, CH-807 (evidence), #14 · PA5
+
+- **Thành viên:** Nguyen Truong Son (người điều khiển Agent)
+- **Công cụ / model:** Claude Code (Claude Sonnet 5.5)
+- **Mục đích:** Chạy kiểm chứng độc lập trong lúc chờ duyệt F01; follow-up F01/CH-010.
+- **Truy vết:** NFR-03, NFR-05, NFR-06, NFR-07, NFR-10; PA4 M9B, TC-115; ba issue #60, #63, #65 đang đóng `not_planned`
+- **Nhánh / PR:** `docs/CH-129-review-log` (chỉ tài liệu); follow-up https://github.com/ltnghia2422-bit/CampusHub/issues/14#issuecomment-7758311154
+- **File chính thay đổi:** không sửa mã; evidence và probe để ngoài repo
+- **Agent tự kiểm:** `main` + #141 trên PostgreSQL 15: ma trận 10 tác nhân × 8 endpoint và secret scheduler; `alg=none`/HS512; 5 chuỗi injection; CORS; quét mẫu secret trên lịch sử git và bundle; ruff, format, mypy, 449 test; eslint, prettier, tsc, vitest 6/6, build; npm audit; pip-audit từ log CI.
+- **Kết quả:** không ô nào lệch kỳ vọng PA, không lộ dữ liệu; CORS chưa được cấu hình (chờ domain CH-901); Dependabot alerts đang tắt. Không mục CH-802/805/807 nào được coi là hoàn thành.
+- **Điều chỉnh trong phiên (theo chỉ đạo của người điều khiển hoặc tự sửa):** lần chạy frontend đầu lỗi cả 5 lệnh do chưa có `node_modules`; chạy `npm ci` theo lockfile rồi chạy lại.
+- ⚠ LỆCH PA: không có
+- **Đề xuất issue mới:** cấu hình CORS theo domain frontend (cùng CH-901)
+- **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>
+
+### AI-024 · 2026-12-16 · CH-129 (#129, PR #133), #141 · PA5
+
+- **Thành viên:** Nguyen Truong Son (người điều khiển Agent)
+- **Công cụ / model:** Claude Code (Claude Sonnet 5.5)
+- **Mục đích:** Rà thứ tự khóa CH-129 theo lời nhờ trong PR #133; ghép thử Auth với `EventService` thật.
+- **Truy vết:** FR-56, BR-19; NFR-04; PA3 ADR-002, ADR-003; TC-80 (M4)
+- **Nhánh / PR:** comment https://github.com/ltnghia2422-bit/CampusHub/pull/133#issuecomment-7758295459 và https://github.com/ltnghia2422-bit/CampusHub/pull/141#issuecomment-7758295909
+- **File chính thay đổi:** không sửa mã của người khác; probe và worktree tạm, đã dọn
+- **Agent tự kiểm:** đọc code `main` `375abb5` và `back-end-events` `cea686c`; probe PostgreSQL: 60 lượt điểm danh đồng thời hủy sự kiện, thu hồi quyền giữa request, deadlock `FOR UPDATE`/`FOR SHARE`; cây ghép 481 test.
+- **Kết quả:** không có lỗi chặn về thứ tự khóa; `expectedCycle` tùy chọn cho phép ghi nhầm chu kỳ; thu hồi quyền giữa request vẫn hủy được sự kiện cho tới khi Events kiểm trong `tx`.
+- **Điều chỉnh trong phiên (theo chỉ đạo của người điều khiển hoặc tự sửa):** probe đồng thời đầu tiên sai fixture (vượt sức chứa) và chỉ gặp một thứ tự; sửa và thêm độ trễ ngẫu nhiên. Đây là nhận xét có AI hỗ trợ, không phải human peer review.
+- ⚠ LỆCH PA: không có
+- **Đề xuất issue mới:** bắt buộc `expectedCycle` khi điểm danh (chờ Lead/tác giả)
+- **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>
+
 ### AI-023 · 2026-12-16 · #111 implementation · PA5
 
 - **Thành viên:** Nguyen Truong Son (người điều khiển Agent)
