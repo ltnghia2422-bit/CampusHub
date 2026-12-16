@@ -11,6 +11,8 @@ import pytest
 from sqlalchemy import Engine, func, insert, select, text
 from sqlalchemy.orm import Session
 from support import add_user, before_start, event_row
+from test_auth_dependencies import clock as clock
+from test_auth_dependencies import overrides as overrides
 
 from app.core.clock import FixedClock
 from app.core.database import build_session_factory
@@ -434,7 +436,7 @@ def test_TC_95_B_rollback(engine, setup_event):
     assert calls == ["N2"] and snapshot(engine, event) == before
 
 
-def test_TC_107_cancel_http(engine, setup_event):
+def test_TC_107_cancel_http(engine, setup_event, overrides):
     from fastapi.testclient import TestClient
 
     from app.main import create_app
@@ -445,8 +447,9 @@ def test_TC_107_cancel_http(engine, setup_event):
     app = create_app()
     url = f"/api/registrations/events/{event}/cancel"
     body = {"expectedCycle": 1}
+    app.dependency_overrides.update(overrides)
     with TestClient(app) as client:
-        assert client.post(url, json=body).status_code == 503
+        assert client.post(url, json=body).status_code == 401
         app.dependency_overrides[registration_service] = lambda: service
         app.dependency_overrides[current_principal] = lambda: guest
         before = snapshot(engine, event)
@@ -927,7 +930,7 @@ def test_TC_24_TC_27_TC_61_register_http(engine, setup_event):
     assert snapshot(engine, event) == saved
 
 
-def test_TC_28_TC_58_register_errors_http(engine, setup_event):
+def test_TC_28_TC_58_register_errors_http(engine, setup_event, overrides):
     from fastapi.testclient import TestClient
 
     from app.main import create_app
@@ -935,8 +938,10 @@ def test_TC_28_TC_58_register_errors_http(engine, setup_event):
     service, event, [student], _ = setup_event()
     url = f"/api/registrations/events/{event}"
     before = snapshot(engine, event)
-    with TestClient(create_app()) as client:
-        assert client.post(url).status_code == 503
+    app = create_app()
+    app.dependency_overrides.update(overrides)
+    with TestClient(app) as client:
+        assert client.post(url).status_code == 401
     with TestClient(read_app(service, None)) as client:
         assert client.post(url).status_code == 401
     with TestClient(read_app(service, student)) as client:

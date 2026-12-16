@@ -6,7 +6,7 @@ from datetime import timedelta
 from typing import Protocol
 
 from app.core.clock import APP_TIMEZONE, Clock
-from app.core.errors import ForbiddenError, NotFoundError
+from app.core.errors import AppError, ForbiddenError, NotFoundError
 from app.core.store import TransactionalStore, Tx, transaction
 from app.models.events import Event, EventStatus
 from app.models.identity import AccountStatus
@@ -70,6 +70,11 @@ class Release(Protocol):
         ...
 
 
+class NotificationsUnavailable(AppError):
+    status_code = 503
+    code = "service_unavailable"
+
+
 class RegistrationError(Exception):
     """A refused request. The store rolls back any open transaction."""
 
@@ -90,9 +95,15 @@ class RegistrationService:
     store: TransactionalStore[Tx]
     repo: RegistrationRepository
     identity: Identity
-    notifications: Notifications
+    notifications: Notifications | None
     release: Release | None
     clock: Clock
+
+    def _require_notifications(self) -> Notifications:
+        # A pending request can commit before release. Check before starting either write.
+        if self.notifications is None:
+            raise NotificationsUnavailable("Registration notifications unavailable")
+        return self.notifications
 
     def _published(self, tx: Tx, event_id: int) -> Event:
         event = self.repo.lock_event(tx, event_id)
@@ -103,6 +114,7 @@ class RegistrationService:
         return event
 
     def request_participation(self, principal: Principal, event_id: int) -> ParticipationOutcome:
+        notifications = self._require_notifications()
         with transaction(self.store) as tx:
             event = self._published(tx, event_id)
             account = self.identity.current_account(tx, principal)
@@ -125,7 +137,7 @@ class RegistrationService:
             status = Status.REGISTERED if account.mssv else Status.PENDING_CONFIRMATION
             pair, change_no = self.repo.accept(tx, event_id, principal.user_id, pair, status, now)
             if status == Status.REGISTERED:
-                self.notifications.record_outcome(
+                notifications.record_outcome(
                     tx,
                     outcome_key=f"participation:{pair.id}:{pair.cycle_no}:{change_no}:N1",
                     recipients={principal.user_id},
@@ -247,6 +259,7 @@ class RegistrationService:
         self, principal: Principal, event_id: int, expected_cycle: int
     ) -> ParticipationOutcome:
         """SD-02: withdrawal remains possible until a pending request is decided."""
+        notifications = self._require_notifications()
         with transaction(self.store) as tx:
             event = self._published(tx, event_id)
             if self.identity.current_account(tx, principal).status != AccountStatus.ACTIVE:
@@ -265,7 +278,7 @@ class RegistrationService:
             elif pair.status != Status.PENDING_CONFIRMATION:
                 raise RegistrationError("Participation unavailable")
             change = self.repo.transition(tx, pair, Status.CANCELLED_BY_USER, now)
-            self.notifications.record_outcome(
+            notifications.record_outcome(
                 tx,
                 outcome_key=f"participation:{pair.id}:{pair.cycle_no}:{change}:N2",
                 recipients={principal.user_id},
@@ -281,6 +294,7 @@ class RegistrationService:
             return self._process_locked(tx, event)
 
     def _process_locked(self, tx: Tx, event: Event) -> list[ParticipationOutcome]:
+        notifications = self._require_notifications()
         now = self.clock.now()
         if now < event.starts_at - timedelta(hours=72):
             return []
@@ -295,7 +309,7 @@ class RegistrationService:
                 status = Status.REJECTED_FULL
                 kind = NoticeKind.PENDING_FULL_FAILURE
             change = self.repo.transition(tx, pair, status, now)
-            self.notifications.record_outcome(
+            notifications.record_outcome(
                 tx,
                 outcome_key=f"participation:{pair.id}:{pair.cycle_no}:{change}:{kind.value}",
                 recipients={pair.user_id},

@@ -2,7 +2,9 @@
 
 [OpenAPI 3.1](F04-F05-openapi.json) · Đề xuất CH-011 cho Hoàng Anh Quân · SCR-04/05/06/10
 
-Bản này mô tả bốn route hiện có trên nhánh HTTP CH-601. Tên trường JSON dùng camelCase. Không gửi userId, MSSV hoặc giờ máy khách để xác định người đăng ký. Auth và Notifications vẫn cần nối vào ứng dụng. Khi thiếu dependency, ứng dụng mặc định trả 503. Có thể dùng file JSON để chuẩn bị kiểu dữ liệu và mock trước khi deploy.
+Bốn route Registrations và bốn route F08 dùng chung Auth của #141. Gửi `Authorization: Bearer <token>` qua HTTP client theo #142. Không gửi userId, MSSV hoặc giờ máy khách để xác định người đăng ký. Tên trường JSON dùng camelCase.
+
+Trên nhánh tích hợp, cấu hình DATABASE_URL và JWT_SECRET theo backend. Đọc lịch sử, danh sách, thống kê và điểm danh dùng IdentityService thật. Khi chưa có NotificationService #108, đăng ký và hủy trả 503 cho người đã xác thực trước khi ghi dữ liệu. Các ví dụ thành công bên dưới giả định đã nối provider. Bộ lập lịch nội bộ vẫn dùng X-Scheduler-Secret.
 
 ## SCR-04 và SCR-05 · Đăng ký
 
@@ -38,7 +40,8 @@ Hai API danh sách đều trả items, page, pageSize và total. Trang bắt đ�
 
 | HTTP | Xử lý đề xuất |
 | --- | --- |
-| 401 / 403 | Yêu cầu đăng nhập hoặc báo thiếu quyền |
+| 401 | not_authenticated hoặc invalid_token. Yêu cầu đăng nhập lại, không tự gửi lại lệnh ghi. |
+| 403 | account_disabled hoặc forbidden. Báo tài khoản bị khóa hoặc không đủ quyền. |
 | 404 | Tài nguyên không còn khả dụng |
 | 409 | Phân biệt event_full, registration_closed, event_cancelled và stale_cycle |
 | 422 | Xem error.fields và kiểm tra đầu vào |
