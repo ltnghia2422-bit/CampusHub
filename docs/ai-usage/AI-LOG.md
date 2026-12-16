@@ -73,7 +73,7 @@ Mở rộng sau MVP. Trang /organizer/events/:eventId/attendance, GET /api/event
 - **Công cụ / model:** Claude Code (Claude Sonnet 5.5)
 - **Mục đích:** Triển khai phần Auth của #111 theo kế hoạch Lead duyệt ngày 15/12 (comment 7737985879), TDD.
 - **Truy vết:** #111; FR-05, FR-06; NFR-03, NFR-04; UC-20; PA3 CMP-02, ADR-003; PA4 một phần TC-05, TC-06, TC-78, TC-79, TC-87; mã HTTP theo A9
-- **Nhánh / PR:** `feat/CH-111-auth-dependencies`; PR #141 (`Closes #111`). CI lần đầu: job `checks` đỏ vì mô tả PR thiếu `Closes #`, đã sửa; backend, frontend, CodeQL đạt
+- **Nhánh / PR:** `feat/CH-111-auth-dependencies`; PR #141 (`Closes #111`). CI lần đầu: job `checks` đỏ vì mô tả PR thiếu `Closes #`, đã sửa; backend, frontend, CodeQL đạt; lần hai 7/7 đạt. Bàn giao: https://github.com/ltnghia2422-bit/CampusHub/issues/111#issuecomment-7758073101; review yêu cầu Lead và Anh Phạm. Chưa có phê duyệt mới cho #14, #10, #67 nên không làm tiếp F01/CH-010
 - **File chính thay đổi:** `back-end/app/auth/{principal,repository,service,dependencies,adapters}.py`, `auth/readme.md`, `tests/unit/test_identity_service.py`, `tests/integration/{identity_support,test_identity,test_auth_dependencies}.py`, `docs/STATUS.md`
 - **Agent tự kiểm:** baseline `375abb5`: 372 passed, ruff, format, mypy, Alembic (gồm 0004) up/check/down/up, 13 test script. Sau thay đổi: 449 passed với `-W error` trên PostgreSQL 15; `app/auth` phủ 100% dòng và nhánh; ruff, format, mypy, Alembic sạch. Mutation: bỏ `populate_existing` làm 2 test đỏ. mypy xác nhận guard và Registrations khớp hợp đồng. Không chạy lại kiểm chứng frontend (không sửa frontend).
 - **Kết quả:** `IdentityService`, `Principal`, dependency và adapter; chưa nối router của Events/Registrations.
