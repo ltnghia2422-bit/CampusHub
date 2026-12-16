@@ -67,6 +67,21 @@ Mở rộng sau MVP. Trang /organizer/events/:eventId/attendance, GET /api/event
 
 <!-- Agent: thêm entry mới ngay dưới dòng này -->
 
+### AI-027 · 2026-12-16 · #111 (PR #141), CH-129 (đính chính), #14, #67 · PA5
+
+- **Thành viên:** Nguyen Truong Son (người điều khiển Agent)
+- **Công cụ / model:** Claude Code (Claude Sonnet 5.5)
+- **Mục đích:** Kiểm tra thay đổi cuối ngày, thông báo vấn đề tích hợp, đính chính nhận xét CH-129, chuẩn bị bàn giao.
+- **Truy vết:** #111, #129; PA2 FR-56, BR-19, NFR-04; PA3 §3.5, ADR-003
+- **Nhánh / PR:** `docs/CH-129-review-log` (chưa mở PR); không đổi mã của PR #141
+- **File chính thay đổi:** không sửa mã; `AI-LOG.md`, `docs/STATUS.md`; evidence và báo cáo bàn giao ngoài repo
+- **Kết quả:** không có review hay phê duyệt mới; `main` vẫn `375abb5`. Đã đăng: frontend không gửi Bearer token (https://github.com/ltnghia2422-bit/CampusHub/pull/141#issuecomment-7758569769), CORS/base URL và Dependabot (https://github.com/ltnghia2422-bit/CampusHub/issues/67#issuecomment-7758599364), phương án dự phòng tiến độ F01 (https://github.com/ltnghia2422-bit/CampusHub/issues/14#issuecomment-7758599772); sửa mục C3 của review CH-129 (https://github.com/ltnghia2422-bit/CampusHub/pull/133#issuecomment-7758295459).
+- **Agent tự kiểm:** bốn endpoint Registrations trả 503 trên mã `main` (TestClient, không token); 401 khi thiếu token lấy từ probe ma trận trên nhánh #141; dev server Vite trả 200 `text/html` cho `/api/organizers/me/stats`. Chưa chạy frontend trên trình duyệt với Auth thật. Không chạy lại bộ test vì mã không đổi.
+- **Điều chỉnh trong phiên (theo chỉ đạo của người điều khiển hoặc tự sửa):** (1) Agent đã viết sai ở review CH-129 rằng API cho điểm danh "từ 72 giờ trước sự kiện"; thực tế không có điều kiện thời gian, đã đính chính. (2) Tài liệu rà soát nêu proxy/rewrite là một phương án cho CORS; PA3 §3.5 đã định trình duyệt gọi thẳng API và giới hạn origin, đã sửa lại.
+- ⚠ LỆCH PA: hiện trạng chưa đáp ứng PA3 §3.5 (chưa giới hạn và cho phép origin frontend); đã báo Lead ở #67
+- **Đề xuất issue mới:** CORS và base URL API (chờ Lead quyết tracking)
+- **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>
+
 ### AI-026 · 2026-12-16 · #111 (PR #141), CH-129 (xuất tài liệu rà soát) · PA5
 
 - **Thành viên:** Nguyen Truong Son (người điều khiển Agent)

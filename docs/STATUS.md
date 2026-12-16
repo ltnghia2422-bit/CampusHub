@@ -1,5 +1,9 @@
 # Trạng thái dự án
 
+## Bàn giao cuối ngày · Sơn · 16/12/2026
+
+[PR #141](https://github.com/ltnghia2422-bit/CampusHub/pull/141) chờ review, chưa merge; `main` chưa có Auth. F01 và CH-010 chờ duyệt ([#14](https://github.com/ltnghia2422-bit/CampusHub/issues/14#issuecomment-7758599772)). Trước khi nghiệm thu MVP còn cần: frontend gửi Bearer token ([#141](https://github.com/ltnghia2422-bit/CampusHub/pull/141#issuecomment-7758569769)), CORS và base URL API ([#67](https://github.com/ltnghia2422-bit/CampusHub/issues/67#issuecomment-7758599364)). Nhánh `docs/CH-129-review-log` xếp trên #141, mở PR sau khi #141 merge và có issue phù hợp.
+
 ## CH-129 · Rà thứ tự khóa · 16/12/2026
 
 Không có lỗi chặn: mọi đường ghi participation khóa dòng `events` trước. Đề xuất và câu hỏi ở [PR #133](https://github.com/ltnghia2422-bit/CampusHub/pull/133#issuecomment-7758295459). Events chưa kiểm quyền trong `tx` khi hủy sự kiện, xem [PR #141](https://github.com/ltnghia2422-bit/CampusHub/pull/141#issuecomment-7758295909).
