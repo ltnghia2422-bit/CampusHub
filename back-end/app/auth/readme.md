@@ -20,12 +20,70 @@ Thư mục `auth/` triển khai phân hệ xác thực, phân quyền người d
 * **Quản lý quyền Organizer (`UC-03`, `UC-19`):**
   * Gửi yêu cầu cấp quyền Organizer, Admin duyệt/thu hồi quyền Organizer.
 
-## 4. Cấu trúc gợi ý
+## 4. Đã có (#111): xác thực và kiểm quyền
+
 ```text
 auth/
-├── __init__.py
-├── router.py         # FastAPI APIRouter cho /api/auth
-├── schemas.py        # Pydantic schemas (Login, Register, Token, UserResponse)
-├── service.py        # Nghiệp vụ xử lý xác thực & phân quyền
-└── dependencies.py   # Các dependency injection xác thực token & role
+├── principal.py      # Principal (bất biến, không chứa quyền), AccountView
+├── repository.py     # đọc users, token_revocations
+├── service.py        # IdentityService
+├── dependencies.py   # FastAPI dependency
+├── adapters.py       # khớp hợp đồng của events/ và registrations/
+└── router.py         # /api/auth (chưa có endpoint, thuộc F01)
 ```
+
+| Tình huống | HTTP | `error.code` |
+|---|---|---|
+| Không có header `Authorization` ở endpoint bắt buộc đăng nhập | 401 | `not_authenticated` |
+| Header sai dạng; token sai, hết hạn, đã thu hồi; user không còn | 401 | `invalid_token` |
+| Tài khoản Disabled | 403 | `account_disabled` |
+| Thiếu quyền hoặc không phải chủ | 403 | `forbidden` |
+
+Endpoint đăng nhập không bắt buộc: không có header là khách (`None`); có header nhưng token hỏng vẫn trả 401.
+
+## 5. Cách tích hợp
+
+### Quy tắc chung
+- Thao tác **ghi hoặc chuyển trạng thái**: gọi `IdentityService.require_active / require_organizer / require_owner / require_admin(tx, principal[, owner_id])` **bên trong** giao dịch nghiệp vụ, **sau** khi đã khóa dòng sự kiện. Các hàm này không commit.
+- Các hàm này đọc lại tài khoản và danh sách thu hồi mỗi lần gọi, nhưng **không khóa dòng `users`**: thay đổi quyền commit sau lần kiểm và trước khi giao dịch nghiệp vụ commit sẽ không bị chặn.
+- `require_owner` yêu cầu quyền Organizer hiện hành **và** là chủ sự kiện (PA3 C5). Đường chỉ đọc "My Events" của Organizer cũ không đi qua hàm này.
+
+### Registrations (`registrations/router.py`)
+```python
+from app.auth.adapters import RegistrationsIdentity
+from app.auth.dependencies import get_current_principal, get_identity_service
+
+current_principal = get_current_principal  # thay placeholder 503
+
+# trong registration_service():
+#   identity=RegistrationsIdentity(identity)  với identity lấy từ Depends(get_identity_service)
+```
+
+### Events (`events/router.py`)
+```python
+from app.auth.dependencies import (
+    get_event_identity,
+    get_event_principal,
+    get_optional_event_principal,
+)
+
+get_current_user = get_event_principal  # thay placeholder 501
+get_optional_user = get_optional_event_principal
+# EventService / TagService: identity=get_event_identity()
+```
+
+Để `mypy` chấp nhận, hai Protocol của Events cần khai báo thuộc tính **chỉ đọc**, vì `Principal` bất biến:
+
+```python
+# events/service.py, EventPrincipalProtocol
+    @property
+    def user_id(self) -> int: ...
+    @property
+    def student_id(self) -> str | None: ...
+
+# events/tags.py, PrincipalProtocol
+    @property
+    def user_id(self) -> int: ...
+```
+
+`get_event_identity()` kiểm trên ảnh chụp quyền lấy ở đầu request. Đủ cho đường đọc; đường ghi phải theo "Quy tắc chung" (Events truyền `Tx`). `EventPrincipal` cũng là một `Principal`, nên truyền thẳng vào `require_*(tx, …)` được.
