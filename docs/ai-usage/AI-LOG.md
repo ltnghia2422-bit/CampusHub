@@ -67,6 +67,27 @@ Mở rộng sau MVP. Trang /organizer/events/:eventId/attendance, GET /api/event
 
 <!-- Agent: thêm entry mới ngay dưới dòng này -->
 
+### AI-023 · 2026-12-16 · #111 implementation · PA5
+
+- **Thành viên:** Nguyen Truong Son (người điều khiển Agent)
+- **Công cụ / model:** Claude Code (Claude Sonnet 5.5)
+- **Mục đích:** Triển khai phần Auth của #111 theo kế hoạch Lead duyệt ngày 15/12 (comment 7737985879), TDD.
+- **Truy vết:** #111; FR-05, FR-06; NFR-03, NFR-04; UC-20; PA3 CMP-02, ADR-003; PA4 một phần TC-05, TC-06, TC-78, TC-79, TC-87; mã HTTP theo A9
+- **Nhánh / PR:** `feat/CH-111-auth-dependencies`; PR liên kết #111
+- **File chính thay đổi:** `back-end/app/auth/{principal,repository,service,dependencies,adapters}.py`, `auth/readme.md`, `tests/unit/test_identity_service.py`, `tests/integration/{identity_support,test_identity,test_auth_dependencies}.py`, `docs/STATUS.md`
+- **Agent tự kiểm:** baseline `375abb5`: 372 passed, ruff, format, mypy, Alembic (gồm 0004) up/check/down/up, 13 test script. Sau thay đổi: 449 passed với `-W error` trên PostgreSQL 15; `app/auth` phủ 100% dòng và nhánh; ruff, format, mypy, Alembic sạch. Mutation: bỏ `populate_existing` làm 2 test đỏ. mypy xác nhận guard và Registrations khớp hợp đồng. Không chạy lại kiểm chứng frontend (không sửa frontend).
+- **Kết quả:** `IdentityService`, `Principal`, dependency và adapter; chưa nối router của Events/Registrations.
+- **Điều chỉnh trong phiên (theo chỉ đạo của người điều khiển hoặc tự sửa):**
+  - Lần chạy baseline đầu hỏng vì kích hoạt venv trong Git Bash làm mất PATH; chạy lại bằng Python của venv.
+  - Test đọc lại dữ liệu lúc đầu không bắt được lỗi (identity map giữ tham chiếu yếu); sửa test rồi kiểm bằng mutation.
+  - `test_identity.py` viết sau service nên xanh ngay; chỉ test đọc lại dữ liệu được chứng minh bằng mutation.
+  - Tự rà thấy Swagger bỏ qua header `Authorization`; thêm khai báo Bearer (test đỏ trước).
+  - Một test gắn nhầm mã TC-107 (test đọc roster); đã đổi tên, không gán TC.
+- **Chưa kiểm chứng / giới hạn:** chưa nối Events (chưa có `EventService` thật); không khóa dòng `users` khi kiểm quyền; TC PA4 mới đạt một phần, chưa có test hệ thống.
+- ⚠ LỆCH PA: `require_owner` nhận `owner_id` thay vì `Event` (Lead đã duyệt); các hàm `require_*` trả `AccountView` thay vì `User` của PA3 C5 để không lộ `password_hash` và model cho module khác.
+- **Đề xuất issue mới:** `events/router.py::_raise_http` bọc lỗi hai lần (đã nêu trong kế hoạch #111, chờ Events owner xác nhận)
+- **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>
+
 ### AI-022 · 2026-12-16 · AI-LOG (chưa gắn issue) · PA5
 
 - **Thành viên:** Nguyen Truong Son (người điều khiển Agent)
