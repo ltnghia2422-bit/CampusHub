@@ -67,6 +67,156 @@ Mở rộng sau MVP. Trang /organizer/events/:eventId/attendance, GET /api/event
 
 <!-- Agent: thêm entry mới ngay dưới dòng này -->
 
+### AI-022 · 2026-12-16 · AI-LOG (chưa gắn issue) · PA5
+
+- **Thành viên:** Nguyen Truong Son (người điều khiển Agent)
+- **Công cụ / model:** Claude Code (Claude Sonnet 5.5)
+- **Mục đích:** Rà AI-LOG cho công việc 14–15/12 và bổ sung mục còn thiếu.
+- **Truy vết:** AGENTS §10; quy tắc ghi của file này
+- **Nhánh / PR:** `feat/CH-111-auth-dependencies` (fast-forward tới `375abb5`) / commit tài liệu riêng trong PR của #111 (chưa commit tại lúc bổ sung)
+- **File chính thay đổi:** `docs/ai-usage/AI-LOG.md`
+- **Agent tự kiểm:** đối chiếu transcript phiên 15/12, comment/PR/issue qua `gh`, bản nháp và evidence ngoài repo. Không chạy test (chỉ sửa tài liệu).
+- **Kết quả:** thêm AI-013…022, bổ sung cập nhật cho AI-002…005; phát hiện comment duyệt #111 ngày 15/12 14:17Z.
+- **Điều chỉnh trong phiên (theo chỉ đạo của người điều khiển hoặc tự sửa):** người điều khiển yêu cầu từ nay cập nhật AI-LOG song song với công việc.
+- ⚠ LỆCH PA: không có
+- **Đề xuất issue mới:** không có
+- **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>
+
+### AI-021 · 2026-12-15 · CH-006 (#6), CH-007 (#7–#9), CH-802 (#60), CH-805 (#63), CH-807 (#65) (ghi bổ sung ngày 16/12 từ lịch sử phiên và comment GitHub) · PA5
+
+- **Thành viên:** Nguyen Truong Son (người điều khiển Agent)
+- **Công cụ / model:** Claude Code (Claude Sonnet 5.5)
+- **Mục đích:** Chuẩn bị evidence PA5 phần của Sơn, ma trận phân quyền và checklist OWASP.
+- **Truy vết:** PA2 FR-03, FR-05, NFR-03…05, BR-13, BR-18; PA3 CMP-02, CMP-07, ADR-002…004; CH-802/805/807
+- **Nhánh / PR:** không có commit, không PR
+- **File chính thay đổi:** không có file trong repo; ngoài repo: `evidence-ch006-ch007.md`, `evidence-ch805-static-analysis.md`, `matrix-ch802-authorization.md`, `checklist-ch807-owasp.md`, `pa5-implementation-evidence-son.md`
+- **Agent tự kiểm:** đọc PR, commit, CI qua GitHub API và đọc code. Không chạy lại test trong bước này; số 331 passed là của lần chạy trước cùng ngày trên `c267275`.
+- **Kết quả:** có bản tổng hợp; CH-802/807 mới là tài liệu chuẩn bị, chưa thực hiện kiểm thử. Ghi nhận PR #81, #82, #104, #105 không có review của người và `main` từng đỏ CI sau khi merge.
+- **Điều chỉnh trong phiên (theo chỉ đạo của người điều khiển hoặc tự sửa):** người điều khiển yêu cầu ghi cả giới hạn kiểm chứng, không lập thêm kế hoạch F01.
+- ⚠ LỆCH PA: không có thay đổi mới
+- **Đề xuất issue mới:** không có
+- **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>
+
+### AI-020 · 2026-12-15 · #135 (ghi bổ sung ngày 16/12 từ lịch sử phiên và comment GitHub) · PA5
+
+- **Thành viên:** Nguyen Truong Son (người điều khiển Agent)
+- **Công cụ / model:** Claude Code (Claude Sonnet 5.5)
+- **Mục đích:** Ghi defect `scripts/status.py` tính issue CLOSED `not_planned` là đã xong.
+- **Truy vết:** P0-05 (`scripts/status.py`)
+- **Nhánh / PR:** issue #135; sửa do thành viên khác ở PR #138
+- **File chính thay đổi:** không có file trong repo
+- **Agent tự kiểm:** đọc `scripts/status.py`; không sửa mã, không tự kiểm bản sửa của PR #138.
+- **Kết quả:** đăng #135; issue đã CLOSED (COMPLETED) sau khi PR #138 merge.
+- **Điều chỉnh trong phiên (theo chỉ đạo của người điều khiển hoặc tự sửa):** người điều khiển yêu cầu chỉ đề xuất, không sửa ngoài phạm vi.
+- ⚠ LỆCH PA: không có
+- **Đề xuất issue mới:** #135
+- **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>
+
+### AI-019 · 2026-12-15 · PR #130, #99, #136 (ghi bổ sung ngày 16/12 từ lịch sử phiên và comment GitHub) · PA5
+
+- **Thành viên:** Nguyen Truong Son (người điều khiển Agent)
+- **Công cụ / model:** Claude Code (Claude Sonnet 5.5)
+- **Mục đích:** Pre-review PR #130 (NoticeData/recipients của Registrations) và tách lỗi còn lại.
+- **Truy vết:** #99, ADR-002, AGENTS §5; PA2 bảng thông báo (N1, N2)
+- **Nhánh / PR:** comment tại PR #130; issue #136; không commit
+- **File chính thay đổi:** không có file trong repo
+- **Agent tự kiểm:** đọc diff và file tại `2015b03`, đối chiếu #99/PA2, `git merge-tree` với `main`, xem CI. **Không chạy test của nhánh PR**; không phải approve.
+- **Kết quả:** nêu 2 điểm bắt buộc sửa (ngôn ngữ N1/N2, N1 thiếu giờ bắt đầu). PR merge lúc 13:26:20Z, ngay trước nhận xét, nên đã ghi #136; #136 đóng sau PR #137.
+- **Điều chỉnh trong phiên (theo chỉ đạo của người điều khiển hoặc tự sửa):** bổ sung comment nêu PR đã merge trước nhận xét và chuyển điểm sửa sang #136.
+- ⚠ LỆCH PA: không có
+- **Đề xuất issue mới:** #136
+- **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>
+
+### AI-018 · 2026-12-15 · CH-010 (#10), CH-901 (#67), CH-604 (ghi bổ sung ngày 16/12 từ lịch sử phiên và comment GitHub) · PA5
+
+- **Thành viên:** Nguyen Truong Son (người điều khiển Agent)
+- **Công cụ / model:** Claude Code (Claude Sonnet 5.5)
+- **Mục đích:** Lập kế hoạch seed (Admin đầu tiên, 10 tag, MSSV mẫu) và hỏi phạm vi cloud.
+- **Truy vết:** FR-08, FR-52, BR-17, D02, D06; PA3 §5.2.7
+- **Nhánh / PR:** comment tại #10 và #67; không commit
+- **File chính thay đổi:** không có file trong repo; bản nháp `draft-ch010-seed-plan.md` ngoài repo
+- **Agent tự kiểm:** đối chiếu PA2/PA3/PA4 cho danh sách tag; chưa viết hay chạy script seed.
+- **Kết quả:** đã đăng hai câu hỏi, chưa có trả lời tại thời điểm ghi; kế hoạch seed chưa đăng, chưa được duyệt.
+- **Điều chỉnh trong phiên (theo chỉ đạo của người điều khiển hoặc tự sửa):** CH-010 không bắt buộc chờ CH-103; không tự đặt 5 tên tag còn lại.
+- ⚠ LỆCH PA: không có
+- **Đề xuất issue mới:** không có
+- **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>
+
+### AI-017 · 2026-12-15 · F01: CH-101…106 (#14–#19), #134 (ghi bổ sung ngày 16/12 từ lịch sử phiên và comment GitHub) · PA5
+
+- **Thành viên:** Nguyen Truong Son (người điều khiển Agent)
+- **Công cụ / model:** Claude Code (Claude Sonnet 5.5)
+- **Mục đích:** Rà phân công chính thức, soạn kế hoạch gộp F01 và đề xuất hợp đồng API F01.
+- **Truy vết:** UC-01/02/03/19/20; FR-01…08, FR-50, FR-51; BR-01/02/03/18; CMP-02; SCR-01/02/13; PA4 TC-01…08, 50, 51, 78…80, 102
+- **Nhánh / PR:** comment tại #14 (kế hoạch, hợp đồng), #111 (liên kết), #134; không commit
+- **File chính thay đổi:** không có file trong repo; `draft-f01-plan.md`, `draft-f01-api-contract.md`, `draft-tracking-and-defect.md` ngoài repo
+- **Agent tự kiểm:** đối chiếu `Task_Asignment.md` (dòng 13, 26, 63), CODEOWNERS, backlog, PA2/PA3/PA4, models và migration 0001. Chưa có code nên chưa kiểm bằng test.
+- **Kết quả:** kế hoạch và hợp đồng đã đăng, chờ duyệt. CH-101…106 vẫn đóng, chưa khôi phục tracking.
+- **Điều chỉnh trong phiên (theo chỉ đạo của người điều khiển hoặc tự sửa):** **AI sai:** kết luận F01 chưa có người phụ trách và mở #134 khi chưa đọc `Task_Asignment.md`; người điều khiển phát hiện, #134 đã đính chính và đóng. Đổi thứ tự khóa thay đổi quyền Admin sang `pg_advisory_xact_lock` để tránh deadlock; bổ sung kiểm quyền trong `tx`, savepoint/IntegrityError.
+- ⚠ LỆCH PA: các mục ghi "ĐỀ XUẤT" (endpoint ngoài PA3 §4.3.5, mã lỗi dạng chuỗi, advisory lock, 422 cho `page` sai) chưa được duyệt, chưa triển khai.
+- **Đề xuất issue mới:** #134 (đã đóng, không thực hiện)
+- **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>
+
+### AI-016 · 2026-12-15 · #111 (ghi bổ sung ngày 16/12 từ lịch sử phiên và comment GitHub) · PA5
+
+- **Thành viên:** Nguyen Truong Son (người điều khiển Agent)
+- **Công cụ / model:** Claude Code (Claude Sonnet 5.5)
+- **Mục đích:** Lập kế hoạch kỹ thuật phần Auth của #111 và xin duyệt.
+- **Truy vết:** FR-06, NFR-03, NFR-04; PA3 CMP-02, ADR-002, ADR-003; PA4 TC liên quan phân quyền
+- **Nhánh / PR:** `feat/CH-111-auth-dependencies` / chưa có commit, chưa có PR
+- **File chính thay đổi:** không có file trong repo
+- **Agent tự kiểm:** đối chiếu issue, PA2/PA3/PA4, `core/`, interface của Events và Registrations. Chưa có code.
+- **Kết quả:** đăng kế hoạch 12:30Z; Lưu duyệt 14:17:47Z (4 điểm: kiểm quyền trong `tx`; `require_owner(tx, principal, owner_id)`; token hỏng → 401; chỉ đọc `token_revocations`).
+- **Điều chỉnh trong phiên (theo chỉ đạo của người điều khiển hoặc tự sửa):** người điều khiển yêu cầu phân tích rủi ro thu hồi quyền sau khi tạo snapshot, đối chiếu mã HTTP với contract, không mở rộng sang toàn bộ F01.
+- ⚠ LỆCH PA: `require_owner` nhận `owner_id` thay vì `Event` (Lead đồng ý, phải ghi trong PR).
+- **Đề xuất issue mới:** không có
+- **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>
+
+### AI-015 · 2026-12-15 · Audit repository, baseline môi trường (ghi bổ sung ngày 16/12 từ lịch sử phiên và comment GitHub) · PA5
+
+- **Thành viên:** Nguyen Truong Son (người điều khiển Agent)
+- **Công cụ / model:** Claude Code (Claude Sonnet 5.5)
+- **Mục đích:** Kiểm tra tiến độ, phân công và chất lượng trước khi làm #111; dựng môi trường test.
+- **Truy vết:** AGENTS §3, §7; PA1–PA4
+- **Nhánh / PR:** `feat/CH-111-auth-dependencies` tạo từ `c267275`
+- **File chính thay đổi:** không có file trong repo
+- **Agent tự kiểm:** trên worktree sạch: `ruff check`, `ruff format --check`, `mypy app` sạch; `pytest` không DB 140 passed, 191 skipped; 9 test scripts OK; Vitest 1 passed, build đạt. Với PostgreSQL 15 thật: hai lần đầu 140 passed, 191 errors (cấu hình kết nối test sai), sau khi sửa **331 passed**; Alembic `check` không có thay đổi.
+- **Kết quả:** baseline áp dụng cho `c267275` (migration 0001–0003); chưa gồm migration 0004 merge sau đó.
+- **Điều chỉnh trong phiên (theo chỉ đạo của người điều khiển hoặc tự sửa):** Cài Bun toàn cục (npm) và khởi động lại claude-mem; hook Stop/PostToolUse chưa kiểm chứng. Thư mục `.git/worktrees/wt-main` còn sót do Windows từ chối xóa.
+- ⚠ LỆCH PA: không có
+- **Đề xuất issue mới:** không có
+- **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>
+
+### AI-014 · 2026-12-14 · #109, PR #119 (ghi bổ sung ngày 16/12 từ lịch sử phiên và comment GitHub) · PA5
+
+- **Thành viên:** Nguyen Truong Son (người điều khiển Agent)
+- **Công cụ / model:** Claude Code (Claude Sonnet 5.5)
+- **Mục đích:** Rà tĩnh transaction và khóa khi hủy sự kiện.
+- **Truy vết:** UC-09; FR-19; ADR-002; TC-19/68/69/70/89/106
+- **Nhánh / PR:** comment tại #109; không commit, không submit review
+- **File chính thay đổi:** không có file trong repo
+- **Agent tự kiểm:** đọc diff tại `5083dde`, đối chiếu code Registrations và PA2/PA3/PA4. **Không chạy test**; số 331 pass là của tác giả PR.
+- **Kết quả:** không thấy lỗi chặn; nêu 3 điểm tích hợp (IdentityService, `record_outcome`, đường ghi sức chứa). PR #119 merge 15/12.
+- **Điều chỉnh trong phiên (theo chỉ đạo của người điều khiển hoặc tự sửa):** người điều khiển yêu cầu phân biệt nhận xét tĩnh với lỗi runtime, không approve.
+- ⚠ LỆCH PA: không có
+- **Đề xuất issue mới:** không có
+- **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>
+
+### AI-013 · 2026-12-14 · #100, #111 (ghi bổ sung ngày 16/12 từ lịch sử phiên và comment GitHub) · PA5
+
+- **Thành viên:** Nguyen Truong Son (người điều khiển Agent)
+- **Công cụ / model:** Claude Code (Claude Sonnet 5.5)
+- **Mục đích:** Điều tra repository (chỉ đọc), làm rõ phụ thuộc của #111 và hỏi tiếp #100.
+- **Truy vết:** PA2 FR-01…08, FR-52; PA3 CMP-02, §5.2; AGENTS §2, §6
+- **Nhánh / PR:** comment tại #111 và #100; không commit
+- **File chính thay đổi:** không có file trong repo (file tạm ngoài repo)
+- **Agent tự kiểm:** đọc issue/PR/code qua `gh`, trích PA2–PA4 bằng `pdftotext`; kiểm lại comment đã đăng khớp bản nháp. Không chạy test.
+- **Kết quả:** đăng 2 comment; #100 đã đóng. Phát hiện PA2/PA3 không có chức năng xóa tag (liên quan `ON DELETE` của #111).
+- **Điều chỉnh trong phiên (theo chỉ đạo của người điều khiển hoặc tự sửa):** không có
+- ⚠ LỆCH PA: yêu cầu `ON DELETE CASCADE` và endpoint xóa tag nằm ngoài PA2/PA3, đã hỏi Lead.
+- **Đề xuất issue mới:** không có
+- **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>
+
 ### AI-001 · 2026-12-05 · Phase 0 (#1–#4, #71–#79) · PA5
 
 - **Thành viên:** Nguyen Truong Son (người điều khiển Agent)
@@ -95,6 +245,7 @@ Mở rộng sau MVP. Trang /organizer/events/:eventId/attendance, GET /api/event
 - **File chính thay đổi:** `back-end/app/core/`, `back-end/tests/`
 - **Agent tự kiểm:** `ruff check`, `ruff format --check`, `mypy app` sạch; `pytest` local 21 passed, 3 skipped (test PostgreSQL chỉ chạy trên CI). Lần chạy đầu ruff và mypy mỗi lệnh báo 1 lỗi, đã sửa.
 - ⚠ LỆCH PA: không có. `TransactionalStore` mới có `begin/commit/rollback`.
+- **Cập nhật 16/12 (Agent, từ evidence 15/12):** PR #81 (`feat/CH-006-core`) merge `ad4034b`, tác giả tự merge, không có review của người. Phần test PostgreSQL bị skip cục bộ nay nằm trong lần chạy 331 passed trên `c267275` (AI-015).
 - **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>
 
 ### AI-003 · 2026-12-05 · CH-007a (#7) · PA5
@@ -107,6 +258,7 @@ Mở rộng sau MVP. Trang /organizer/events/:eventId/attendance, GET /api/event
 - **File chính thay đổi:** `back-end/app/models/`, `back-end/alembic/versions/0001_identity_tables.py`
 - **Agent tự kiểm:** `ruff check`, `ruff format --check`, `mypy app` sạch; `pytest` local 21 passed, 31 skipped (**test PostgreSQL chưa chạy cục bộ**, chỉ chạy trên CI). Ruff báo nhầm S106 ở dữ liệu test, đã đánh dấu `noqa`. AI để `.env.example` trỏ test vào database phát triển (test sẽ xóa dữ liệu), tự phát hiện và tách sang `campushub_test`.
 - ⚠ LỆCH PA: không có. Diễn giải do AI chọn: email chuẩn hóa = chữ thường, không khoảng trắng đầu/cuối; yêu cầu Pending không được có cột quyết định.
+- **Cập nhật 16/12 (Agent, từ evidence 15/12):** PR #82 merge `8939025`, tác giả tự merge, không có review của người. Test PostgreSQL chưa chạy cục bộ lúc đó nay nằm trong lần chạy 331 passed và Alembic up/down/`check` trên `c267275` (AI-015).
 - **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>
 
 ### AI-004 · 2026-12-13 · CH-007b (#8), CH-007c (#9) · PA5
@@ -136,6 +288,7 @@ Mở rộng sau MVP. Trang /organizer/events/:eventId/attendance, GET /api/event
   - Đợt đầu máy chưa bật Docker Desktop, `docker compose` không kết nối được daemon.
 - ⚠ LỆCH PA: không sửa PA; bổ sung và diễn giải cần reviewer xem: (1) `uq_tag_requests_pending` ngoài §5.3.2; (2) `decision_complete` chặt hơn PA3 (cột quyết định phải NULL khi còn mở); (3) `first_change_only`, `cycle_no >= 1`, `change_no >= 1` là diễn giải §5.2.14; (4) CHECK cutoff ở DB trong khi §5.2.18 nói backend áp dụng; (5) `event_reference` buộc mọi kind khác N9 phải có `event_id` (PA3 chỉ nói N9 không có); (6) không seed tag.
 - **Đề xuất issue mới:** CH-010 cần chốt 5 tên tag còn lại; xác nhận phiên bản PA3 gốc (PR #103 nhắc bản 139 trang, repo có 123 trang, người điều khiển báo bản docx và PDF khớp §5); #8 và #9 đang CLOSED dù PR #83/#84 chưa merge.
+- **Cập nhật 16/12 (Agent, từ evidence 15/12):** PR #104 merge `bc2dba6` (người merge `ltnghia2422-bit`), không có review của người. CI `backend` trên merge commit đỏ ở `ruff check`; `main` xanh lại từ `06bfc55`. Migration 0004 (PR #133, của thành viên khác) chưa được kiểm trong lần chạy 331 test.
 - **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền: Trường Sơn xác nhận (a) đã tự chạy lại alembic up/down/up và test trên máy của mình; (b) đồng ý 6 điểm ở mục LỆCH PA; (c) việc sửa `.env` ở trên là do mình làm.>
 
 ### AI-005 · 2026-12-13 · chưa có issue (đề xuất `feat/CH-006-security-core`) · PA5
@@ -158,6 +311,7 @@ Mở rộng sau MVP. Trang /organizer/events/:eventId/attendance, GET /api/event
   - Chưa làm / còn hạn chế: chưa push, chưa có CI; `auth/` còn phải tra `token_revocations`, đọc lại tài khoản, dựng `Principal`, dùng `dummy_hash` khi email không tồn tại; chưa có issue riêng cho phần việc này.
 - ⚠ LỆCH PA: không có. Ghi chú: PA3 gán việc xác thực JWT cho CMP-02 (`auth/`); code đặt phần nguyên thủy không cần DB ở `core/` (theo `Task_Asignment.md` §2.1) và để `auth/` gọi.
 - **Đề xuất issue mới:** tạo issue (nhãn `needs-triage`) cho lõi bảo mật này, hoặc gộp vào CH-102; CH-101…103 đang CLOSED dù chưa làm.
+- **Cập nhật 16/12 (Agent, từ evidence 15/12):** đã push và mở PR #105, merge `3289b2e` (người merge `ltnghia2422-bit`); thay cho dòng "chưa mở PR" và "chưa push, chưa có CI" ở trên. Các lần CI cuối của PR và merge commit có `backend` và `frontend` đỏ; `main` xanh lại từ `06bfc55`. Chỉ có review của bot; cảnh báo CodeQL #1 đã bị dismiss "false positive". bcrypt chưa đo trên Render.
 - **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền: Trường Sơn xác nhận (a) đã tự chạy lại ruff, mypy, pytest trên máy mình; (b) đồng ý SHA-256 + NFKC và các định nghĩa chữ/số/ký tự cấm ở trên; (c) đo lại thời gian băm bcrypt trên môi trường Render.>
 
 ### AI-007a · #109 · Phạm Nhựt Anh · Codex
