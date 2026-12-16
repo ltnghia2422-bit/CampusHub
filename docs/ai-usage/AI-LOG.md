@@ -67,6 +67,21 @@ Mở rộng sau MVP. Trang /organizer/events/:eventId/attendance, GET /api/event
 
 <!-- Agent: thêm entry mới ngay dưới dòng này -->
 
+### AI-026 · 2026-12-16 · #111 (PR #141), CH-129 (xuất tài liệu rà soát) · PA5
+
+- **Thành viên:** Nguyen Truong Son (người điều khiển Agent)
+- **Công cụ / model:** Claude Code (Claude Sonnet 5.5)
+- **Mục đích:** Xuất bộ tài liệu rà soát ra ngoài repo để người điều khiển kiểm tra.
+- **Truy vết:** #111, #129; AGENTS §10
+- **Nhánh / PR:** `docs/CH-129-review-log`; không đổi PR #141
+- **File chính thay đổi:** không sửa mã; 8 tài liệu và log thô ở thư mục `CampusHub-review-2026-12-16` ngoài repo
+- **Agent tự kiểm:** dựng lại cây ghép `5e03861` + `cea686c` (481 passed, ruff, mypy) và chạy lại các probe (3 + 6 + 2 đạt) để lưu log thô; worktree và test tạm đã dọn.
+- **Kết quả:** các kết quả trước tái lập được; không có phản hồi mới trên #141, #14, #10, #67 tại lúc xuất.
+- **Điều chỉnh trong phiên (theo chỉ đạo của người điều khiển hoặc tự sửa):** không có
+- ⚠ LỆCH PA: không có
+- **Đề xuất issue mới:** không có
+- **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>
+
 ### AI-025 · 2026-12-16 · CH-802, CH-805, CH-807 (evidence), #14 · PA5
 
 - **Thành viên:** Nguyen Truong Son (người điều khiển Agent)
