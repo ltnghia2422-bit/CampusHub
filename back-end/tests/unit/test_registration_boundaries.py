@@ -6,14 +6,18 @@ from unittest.mock import Mock
 
 from fastapi.testclient import TestClient
 
+from app.auth.dependencies import get_identity_service
+from app.core.database import get_store
 from app.main import create_app
 from app.registrations.repository import RegistrationRepository
 from app.registrations.router import current_principal
 
 
-def test_no_registration_provider_returns_service_unavailable():
+def test_no_notification_provider_returns_service_unavailable():
     app = create_app()
     app.dependency_overrides[current_principal] = lambda: SimpleNamespace(user_id=7)
+    app.dependency_overrides[get_store] = lambda: Mock()
+    app.dependency_overrides[get_identity_service] = lambda: Mock()
     with TestClient(app) as client:
         response = client.post("/api/registrations/events/12")
     assert response.status_code == 503

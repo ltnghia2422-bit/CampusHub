@@ -420,3 +420,9 @@ Ghép thử backend với back-end-events 130965d, 422/422 kiểm tra local, g�
 #135 · Phân biệt COMPLETED và NOT_PLANNED khi tính tiến độ và xét phụ thuộc. Chỉ coi milestone đã biết có toàn bộ issue hoàn thành là đủ điều kiện. Cần đối chiếu AC với PR và CI.
 
 Bốn test hồi quy phát hiện lỗi trước sửa. Sau sửa 13/13 test scripts đạt, Ruff đạt. Đối chiếu GitHub cho F01 thấy 0/8 hoàn thành và 8 đóng không làm. Chưa có review độc lập.
+
+### AI-CH-601-AUTH · Phạm Nhựt Anh · Codex · 16/12/2026
+
+- Sau #141, nối get_current_principal và RegistrationsIdentity cho UC-10–13 và F08. Cập nhật hợp đồng OpenAPI F04/F05 và hướng dẫn client #142. Không sửa Auth hoặc schema DB.
+- Năm ca mới phát hiện dependency tạm và hợp đồng thiếu Bearer trước sửa. Hai ca cũ cần fixture Auth và kỳ vọng 401 khi thiếu token. Sau sửa 454/454 test đạt. Ruff, format, mypy và scripts đạt.
+- Kiểm tra quyền, thu hồi phiên, không ghi dở khi thiếu #108. Một ca dùng mock thông báo để tạo dữ liệu, sau đó bỏ override để kiểm tra hủy. Smoke độc lập không thay dependency. Cần review và kiểm thử lại với provider thật.

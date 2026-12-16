@@ -69,3 +69,9 @@ Xem comment trên #3 và #78. Chưa bắt đầu issue sản phẩm nào.
 Thống kê theo chủ sự kiện, chỉ đếm cặp hiện tại. GET /api/events/{event_id}/stats và /api/organizers/me/stats. Hai trang /organizer/stats và /organizer/events/:eventId/stats hoạt động độc lập với điểm danh khi có Auth và service. Chờ ghép vào SCR-08, SCR-10.
 
 1 ca PostgreSQL với nhiều bước gồm kiểm tra 403, dữ liệu rỗng, hủy và đăng ký lại. 3 Vitest đạt, build, lint, format và mypy đạt. Dùng fixture Identity.
+
+## Registrations · 16/12/2026 · Tích hợp Auth sau #141
+
+Nhánh feat/CH-601-registrations-auth nối Bearer và RegistrationsIdentity cho tám API Registrations/F08. Đọc lịch sử, danh sách, điểm danh và thống kê dùng tài khoản hiện tại. Đăng ký và hủy trả 503 trước khi ghi khi chưa có NotificationService. Nối provider vào get_registration_notifications sau #108. Cần phối hợp frontend #142 và kiểm tra lại #109 với dịch vụ thật.
+
+PostgreSQL 15.20, 454/454 test đạt với -W error, 13 test script đạt. Smoke FastAPI dùng token ký trong môi trường test, không thay dependency, đạt. Chưa nghiệm thu đăng nhập từ trình duyệt.
