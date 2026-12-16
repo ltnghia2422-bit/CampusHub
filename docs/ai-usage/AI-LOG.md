@@ -83,7 +83,8 @@ Mở rộng sau MVP. Trang /organizer/events/:eventId/attendance, GET /api/event
   - `test_identity.py` viết sau service nên xanh ngay; chỉ test đọc lại dữ liệu được chứng minh bằng mutation.
   - Tự rà thấy Swagger bỏ qua header `Authorization`; thêm khai báo Bearer (test đỏ trước).
   - Một test gắn nhầm mã TC-107 (test đọc roster); đã đổi tên, không gán TC.
-- **Chưa kiểm chứng / giới hạn:** chưa nối Events (chưa có `EventService` thật); không khóa dòng `users` khi kiểm quyền; TC PA4 mới đạt một phần, chưa có test hệ thống.
+- **Sau khi mở PR (16/12):** ghép thử `main` + #141 + `back-end-events` `cea686c` trong worktree tạm với `EventService` thật: 481 passed; thu hồi quyền giữa request vẫn hủy được sự kiện cho tới khi Events gọi `require_owner(tx)`. Đính chính hướng dẫn: chỉ 2 thuộc tính cần `@property`, không phải 3. Comment: https://github.com/ltnghia2422-bit/CampusHub/pull/141#issuecomment-7758295909
+- **Chưa kiểm chứng / giới hạn:** chưa nối Events trên nhánh chính; không khóa dòng `users` khi kiểm quyền; TC PA4 mới đạt một phần, chưa có test hệ thống.
 - ⚠ LỆCH PA: `require_owner` nhận `owner_id` thay vì `Event` (Lead đã duyệt); các hàm `require_*` trả `AccountView` thay vì `User` của PA3 C5 để không lộ `password_hash` và model cho module khác.
 - **Đề xuất issue mới:** `events/router.py::_raise_http` bọc lỗi hai lần (đã nêu trong kế hoạch #111, chờ Events owner xác nhận)
 - **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>

@@ -72,18 +72,16 @@ get_optional_user = get_optional_event_principal
 # EventService / TagService: identity=get_event_identity()
 ```
 
-Để `mypy` chấp nhận, hai Protocol của Events cần khai báo thuộc tính **chỉ đọc**, vì `Principal` bất biến:
+Để `mypy` chấp nhận, Events cần khai báo **2** thuộc tính chỉ đọc, vì `Principal` bất biến (`EventPrincipalProtocol` kế thừa `user_id` từ `tags.PrincipalProtocol`):
 
 ```python
-# events/service.py, EventPrincipalProtocol
-    @property
-    def user_id(self) -> int: ...
-    @property
-    def student_id(self) -> str | None: ...
-
 # events/tags.py, PrincipalProtocol
     @property
     def user_id(self) -> int: ...
+
+# events/service.py, EventPrincipalProtocol
+    @property
+    def student_id(self) -> str | None: ...
 ```
 
-`get_event_identity()` kiểm trên ảnh chụp quyền lấy ở đầu request. Đủ cho đường đọc; đường ghi phải theo "Quy tắc chung" (Events truyền `Tx`). `EventPrincipal` cũng là một `Principal`, nên truyền thẳng vào `require_*(tx, …)` được.
+`get_event_identity()` kiểm trên ảnh chụp quyền lấy ở đầu request. Đủ cho đường đọc; đường ghi phải theo "Quy tắc chung" (Events truyền `Tx`). `cancel_event` đã có `Tx`; các đường ghi khác của Events đang tự `commit` trên session riêng, phải chuyển sang `transaction(store)` trước khi gọi được `require_*`. `EventPrincipal` cũng là một `Principal`, nên truyền thẳng vào `require_*(tx, …)` được.
