@@ -11,6 +11,8 @@ import pytest
 from sqlalchemy import Engine, func, insert, select, text
 from sqlalchemy.orm import Session
 from support import add_user, before_start, event_row
+from test_auth_dependencies import clock as clock
+from test_auth_dependencies import overrides as overrides
 
 from app.core.clock import FixedClock
 from app.core.database import build_session_factory
@@ -47,13 +49,15 @@ class Identity:
 
 
 class Notices:
-    def record_outcome(self, tx, *, outcome_key, recipient_id, event_id, kind):
+    def record_outcome(self, tx, outcome_key, recipients, notice):
+        (recipient_id,) = recipients
+        assert notice.subject.strip() and notice.body.strip() and notice.event_id
         msg = NotificationMessage(
             outcome_key=outcome_key,
-            kind=kind,
-            event_id=event_id,
-            subject="Registered",
-            body="Registered",
+            kind=notice.kind,
+            event_id=notice.event_id,
+            subject=notice.subject,
+            body=notice.body,
         )
         tx.session.add(msg)
         tx.session.flush()
@@ -432,7 +436,7 @@ def test_TC_95_B_rollback(engine, setup_event):
     assert calls == ["N2"] and snapshot(engine, event) == before
 
 
-def test_TC_107_cancel_http(engine, setup_event):
+def test_TC_107_cancel_http(engine, setup_event, overrides):
     from fastapi.testclient import TestClient
 
     from app.main import create_app
@@ -443,8 +447,9 @@ def test_TC_107_cancel_http(engine, setup_event):
     app = create_app()
     url = f"/api/registrations/events/{event}/cancel"
     body = {"expectedCycle": 1}
+    app.dependency_overrides.update(overrides)
     with TestClient(app) as client:
-        assert client.post(url, json=body).status_code == 503
+        assert client.post(url, json=body).status_code == 401
         app.dependency_overrides[registration_service] = lambda: service
         app.dependency_overrides[current_principal] = lambda: guest
         before = snapshot(engine, event)
@@ -650,7 +655,7 @@ def test_release_failure_rolls_back_batch_and_retries(engine, setup_event):
     class FailSecond(Notices):
         def record_outcome(self, tx, **kwargs):
             super().record_outcome(tx, **kwargs)
-            if kwargs["recipient_id"] == other.user_id:
+            if kwargs["recipients"] == {other.user_id}:
                 raise RuntimeError("notice failure")
 
     with pytest.raises(RuntimeError, match="notice failure"):
@@ -925,7 +930,7 @@ def test_TC_24_TC_27_TC_61_register_http(engine, setup_event):
     assert snapshot(engine, event) == saved
 
 
-def test_TC_28_TC_58_register_errors_http(engine, setup_event):
+def test_TC_28_TC_58_register_errors_http(engine, setup_event, overrides):
     from fastapi.testclient import TestClient
 
     from app.main import create_app
@@ -933,8 +938,10 @@ def test_TC_28_TC_58_register_errors_http(engine, setup_event):
     service, event, [student], _ = setup_event()
     url = f"/api/registrations/events/{event}"
     before = snapshot(engine, event)
-    with TestClient(create_app()) as client:
-        assert client.post(url).status_code == 503
+    app = create_app()
+    app.dependency_overrides.update(overrides)
+    with TestClient(app) as client:
+        assert client.post(url).status_code == 401
     with TestClient(read_app(service, None)) as client:
         assert client.post(url).status_code == 401
     with TestClient(read_app(service, student)) as client:
@@ -1052,3 +1059,23 @@ def test_TC_25_TC_62_release_outcome_keys_after_retry(engine, setup_event):
             for user, kind in [(first.user_id, "N1"), (second.user_id, "PendingFullFailure")]
         ]
     )
+
+
+def test_notice_text_survives_postgres_replay(engine, setup_event):
+    service, event, [student], _ = setup_event()
+    for _ in range(2):
+        service.request_participation(student, event)
+    for _ in range(2):
+        service.cancel_participation(student, event, 1)
+    with Session(engine) as db:
+        notices = db.scalars(
+            select(NotificationMessage).filter_by(event_id=event).order_by(NotificationMessage.id)
+        ).all()
+        assert [(n.kind, n.subject, n.body) for n in notices] == [
+            (
+                "N1",
+                "Registration confirmed: T",
+                "You are registered for 'T' starting at 2026-06-01 16:00 (UTC+07:00).",
+            ),
+            ("N2", "Registration cancelled: T", "Your registration for 'T' was cancelled."),
+        ]

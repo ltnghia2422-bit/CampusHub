@@ -1,4 +1,4 @@
-"""Registration endpoints. Bind current principal and service when Auth and CMP-05 land."""
+"""Registration endpoints with Bearer authentication and transactional account checks."""
 
 from secrets import compare_digest
 from typing import Annotated
@@ -7,8 +7,15 @@ from fastapi import APIRouter, Body, Depends, Header, HTTPException, Path, Query
 from pydantic import SecretStr
 from pydantic_settings import BaseSettings
 
+from app.auth.adapters import RegistrationsIdentity
+from app.auth.dependencies import get_current_principal, get_identity_service
+from app.auth.service import IdentityService
+from app.core.clock import Clock, get_clock
+from app.core.database import get_store
 from app.core.errors import AppError, ConflictError, ErrorResponse, ForbiddenError, NotFoundError
+from app.core.store import SQLAlchemyStore
 from app.models.participation import ParticipationStatus
+from app.registrations.repository import RegistrationRepository
 from app.registrations.schemas import (
     CancellationRequest,
     MyRegistrations,
@@ -16,24 +23,48 @@ from app.registrations.schemas import (
     RosterView,
 )
 from app.registrations.service import (
+    Notifications,
     Principal,
     PriorityReleaseTask,
     RegistrationError,
     RegistrationService,
 )
 
-router = APIRouter(prefix="/api/registrations", tags=["registrations"])
+router = APIRouter(
+    prefix="/api/registrations",
+    tags=["registrations"],
+    responses={code: {"model": ErrorResponse} for code in (401, 403, 422)},
+)
+write_errors: dict[int | str, dict[str, object]] = {
+    code: {"model": ErrorResponse} for code in (404, 409, 503)
+}
 
 
-def current_principal() -> Principal:
-    raise HTTPException(status_code=503, detail="Identity integration unavailable")
+current_principal = get_current_principal
 
 
-def registration_service() -> RegistrationService:
-    raise HTTPException(status_code=503, detail="Registration integration unavailable")
+def get_registration_notifications() -> Notifications | None:
+    """Bind the transactional notification provider here when #108 lands."""
+    return None
 
 
-@router.post("/events/{eventId}/cancel", response_model_by_alias=True)
+def registration_service(
+    store: Annotated[SQLAlchemyStore, Depends(get_store)],
+    identity: Annotated[IdentityService, Depends(get_identity_service)],
+    clock: Annotated[Clock, Depends(get_clock)],
+    notifications: Annotated[Notifications | None, Depends(get_registration_notifications)],
+) -> RegistrationService:
+    return RegistrationService(
+        store=store,
+        repo=RegistrationRepository(),
+        identity=RegistrationsIdentity(identity),
+        notifications=notifications,
+        release=None,
+        clock=clock,
+    )
+
+
+@router.post("/events/{eventId}/cancel", response_model_by_alias=True, responses=write_errors)
 def cancel_participation(
     event_id: Annotated[int, Path(alias="eventId", gt=0)],
     payload: CancellationRequest,
@@ -58,7 +89,7 @@ def _registration_error(exc: RegistrationError) -> AppError:
 @router.post(
     "/events/{eventId}",
     response_model_by_alias=True,
-    responses={code: {"model": ErrorResponse} for code in (401, 403, 404, 409, 422, 503)},
+    responses=write_errors,
 )
 def request_participation(
     event_id: Annotated[int, Path(alias="eventId", gt=0, le=2**63 - 1)],
@@ -95,7 +126,7 @@ def trigger_release(
     return {"processed": task.tick()}
 
 
-@router.get("/events/{eventId}/registrants")
+@router.get("/events/{eventId}/registrants", responses={404: {"model": ErrorResponse}})
 def registrants(
     event_id: Annotated[int, Path(alias="eventId", gt=0)],
     principal: Annotated[Principal, Depends(current_principal)],

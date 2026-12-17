@@ -11,9 +11,11 @@ from app.core.errors import register_error_handlers
 from app.core.router import router as core_router
 from app.events.router import router as events_router
 from app.notifications.router import router as notifications_router
+from app.registrations.attendance import router as attendance_router
 from app.registrations.router import internal_router
 from app.registrations.router import router as registrations_router
 from app.registrations.service import PriorityReleaseTask
+from app.registrations.statistics import router as stats_router
 
 
 def create_app(*, release_task: PriorityReleaseTask | None = None) -> FastAPI:
@@ -31,7 +33,9 @@ def create_app(*, release_task: PriorityReleaseTask | None = None) -> FastAPI:
         auth_router,
         events_router,
         registrations_router,
+        stats_router,
         internal_router,
+        attendance_router,
         notifications_router,
     ):
         application.include_router(router)

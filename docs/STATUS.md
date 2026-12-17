@@ -1,10 +1,30 @@
 # Trạng thái dự án
 
-## F04/F05 · 14/12/2026
+## CH-111 · Auth dependencies · 16/12/2026
 
-Chuỗi #112–118 và tài liệu #103 đã vào main. Lead xác nhận [điểm gọi hủy](https://github.com/ltnghia2422-bit/CampusHub/issues/109#issuecomment-7690480441) và [allowed_actions](https://github.com/ltnghia2422-bit/CampusHub/issues/110#issuecomment-7690482232).
+[#111](https://github.com/ltnghia2422-bit/CampusHub/issues/111) · `IdentityService`, `Principal` bất biến, dependency Bearer (bắt buộc/tùy chọn) và adapter cho Events, Registrations. Đọc lại trạng thái, MSSV, quyền và thu hồi token ở mỗi lần kiểm. Không migration (hạng mục `ON DELETE` đã được Lead chốt không làm). Chưa nối vào router: owner từng module tự thay placeholder theo `back-end/app/auth/readme.md` §5. Events cần thêm thuộc tính chỉ đọc ở hai Protocol và truyền `Tx` cho thao tác ghi. Chưa có đăng ký, đăng nhập, đăng xuất (F01).
 
-Nhánh tích hợp #109 bổ sung EventCancellationRepository và CancellationDependencies. Truyền cùng store, repository hủy và RegistrationService vào EventService. NotificationService.record_outcome phía Events cần nhận Tx làm đối số đầu tiên và chỉ ghi N4 trong giao dịch đó. Không tự commit. Chưa nối router thật, chờ #108 và #111. Chuẩn tên trường chờ FE xác nhận.
+Local trên PostgreSQL 15: 449 test đạt (372 trên `375abb5` + 77 mới), ruff, format, mypy, Alembic up/down/check sạch.
+
+## CH-903 · Phản hồi sau merge · 15/12/2026
+
+[Nhận xét của Sơn trên #130](https://github.com/ltnghia2422-bit/CampusHub/pull/130#issuecomment-7736513682) · N1/N2 tiếng Anh, N1 có thời điểm bắt đầu tại Asia/Ho_Chi_Minh theo PA2 trang 39. Kiểm tra lưu và retry trên PostgreSQL UTC. FR-55/56 dùng tiếng Anh theo AGENTS §5. #99, #108 và #111 vẫn cần xác nhận hợp đồng và provider thật. 422 ca trên bản ghép cũ gồm fixture và mô phỏng, không phải kết quả của main.
+
+## CH-129 · 15/12/2026
+
+Mở rộng sau MVP. Trang /organizer/events/:eventId/attendance, GET /api/events/{event_id}/attendance và PATCH /api/events/{event_id}/participants/{user_id}/attendance. Chỉ chủ sự kiện Published và Registered, có expectedCycle. Bộ lọc và số liệu toàn sự kiện, tỷ lệ null khi chưa có điểm danh. Migration 0004_attendance từ 0003. Nhờ Sơn rà migration và thứ tự khóa. Chưa áp dụng vào DB nhóm.
+
+110 kiểm thử PostgreSQL gồm 4 ca mới và downgrade. Vitest 3/3, frontend build, lint, format và mypy đạt. Chưa có E2E với Auth thật.
+
+## F04/F05 · CH-903 · 15/12/2026 · Kiểm thử local
+
+Trên nền c267275, thêm 33 ca unit cho UC-10–13 và các nhánh lỗi. Unit riêng đạt 173/173, gồm coverage service.py 163/163 câu lệnh và 58/58 nhánh. Toàn backend đạt 364/364 với PostgreSQL 15.20 và -W error. Đây là kết quả local với fixture. Cần xác minh lại trên RC sau khi ghép Events (#109), Auth (#111) và Notifications (#99, #108).
+
+## CH-903-99 · 15/12/2026
+
+UC-10/11 · Chuẩn hóa N1, N2 và PendingFullFailure theo #99. Caller truyền recipients và NoticeData qua tx hiện tại. Cần ghép provider #108 và Auth #111.
+
+Ghép thử backend với back-end-events 130965d, 422/422 kiểm tra local, gồm 27 ca hợp đồng, 12 ca F07 mô phỏng. Auth và Notifications dùng fixture. N4 còn adapter. Đã sửa body PendingFullFailure theo đặc tả.
 
 ## F04/F05 · 12/12/2026
 
@@ -24,9 +44,11 @@ Nhánh tích hợp #109 bổ sung EventCancellationRepository và CancellationDe
 [#124](https://github.com/ltnghia2422-bit/CampusHub/issues/124) · Kiểm thử đồng thời qua HTTP cho ghế cuối, yêu cầu lặp và rút Pending khi release. Mỗi cấu hình chạy ba lượt trên PostgreSQL 15. Còn chờ Auth, Notifications và luồng duyệt F07 để nghiệm thu đầy đủ TC-89.
 
 ## Milestone
+
 M0 đang làm; M1–M5 chưa bắt đầu.
 
 ## Đang chờ
+
 - PR #80 (Phase 0) chờ người khác duyệt và merge.
 - Team Lead (admin): ruleset cho `main`, secret scanning/push protection (CH-005).
 - `docker compose up` chưa chạy thử (máy làm Phase 0 hết chỗ ổ C).
@@ -34,12 +56,26 @@ M0 đang làm; M1–M5 chưa bắt đầu.
 - Quyết định không deploy cloud (ghi trong `01-danh-sach-issue.md`, chưa commit) cần đi qua change request.
 
 ## Bước tiếp theo (sau G0)
+
 CH-006 (PR #81) và CH-007a đang chờ review → CH-007b; CH-011 (hợp đồng API) làm song song.
 CH-006 được làm trước khi G0 đạt theo yêu cầu của Sơn (nhánh chồng lên PR #80).
 
 ## Bàn giao
+
 Xem comment trên #3 và #78. Chưa bắt đầu issue sản phẩm nào.
 
 ## Truy vết PA5 · 14/12/2026
 
 [#120](https://github.com/ltnghia2422-bit/CampusHub/issues/120) · Đã sửa cách nhận diện mã FR trong `scripts/trace.py` và sinh lại [bảng truy vết](traceability.md). Đã loại 18 liên kết nhầm do mã NFR trên 12 dòng. Cả 53 FR Must vẫn có issue trong backlog.
+
+## CH-128 · 15/12/2026
+
+Thống kê theo chủ sự kiện, chỉ đếm cặp hiện tại. GET /api/events/{event_id}/stats và /api/organizers/me/stats. Hai trang /organizer/stats và /organizer/events/:eventId/stats hoạt động độc lập với điểm danh khi có Auth và service. Chờ ghép vào SCR-08, SCR-10.
+
+1 ca PostgreSQL với nhiều bước gồm kiểm tra 403, dữ liệu rỗng, hủy và đăng ký lại. 3 Vitest đạt, build, lint, format và mypy đạt. Dùng fixture Identity.
+
+## Registrations · 16/12/2026 · Tích hợp Auth sau #141
+
+Nhánh feat/CH-601-registrations-auth nối Bearer và RegistrationsIdentity cho tám API Registrations/F08. Đọc lịch sử, danh sách, điểm danh và thống kê dùng tài khoản hiện tại. Đăng ký và hủy trả 503 trước khi ghi khi chưa có NotificationService. Nối provider vào get_registration_notifications sau #108. Cần phối hợp frontend #142 và kiểm tra lại #109 với dịch vụ thật.
+
+PostgreSQL 15.20, 454/454 test đạt với -W error, 13 test script đạt. Smoke FastAPI dùng token ký trong môi trường test, không thay dependency, đạt. Chưa nghiệm thu đăng nhập từ trình duyệt.
