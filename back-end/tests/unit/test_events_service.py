@@ -116,7 +116,7 @@ class FakeEventRepository:
             items = [e for e in items if e.starts_at.date() <= filter_params.end_date]
         if filter_params.organizer_id is not None:
             items = [e for e in items if e.owner_id == filter_params.organizer_id]
-        if filter_params.available_only:
+        if filter_params.available:
             items = [e for e in items if e.cutoff_at > now and e.registered_count < e.capacity]
         for tid in filter_params.tag_ids:
             items = [e for e in items if any(t.id == tid for t in e.tags)]
@@ -377,26 +377,26 @@ def test_details_allowed_actions_and_visibility() -> None:
     student = FakePrincipal(user_id=99, student_id="24120001", organizer=False)
 
     # Guest: no allowed actions
-    guest_detail = svc.details(event.id, principal=None)
+    guest_detail = svc.details(event_id=event.id, principal=None)
     assert guest_detail.allowed_actions == []
 
     # Eligible student without participation -> register
-    detail = svc.details(event.id, principal=student)
+    detail = svc.details(event_id=event.id, principal=student)
     assert detail.allowed_actions == ["register"]
 
     # PendingConfirmation -> withdraw_pending (even without student_id)
     repo.participations[(event.id, 99)] = ParticipationRecord(99, "PendingConfirmation", 1)
     no_mssv = FakePrincipal(user_id=99, student_id=None, organizer=False)
-    assert svc.details(event.id, principal=no_mssv).allowed_actions == ["withdraw_pending"]
+    assert svc.details(event_id=event.id, principal=no_mssv).allowed_actions == ["withdraw_pending"]
 
     # Registered before cutoff -> cancel
     repo.participations[(event.id, 99)] = ParticipationRecord(99, "Registered", 1)
-    assert svc.details(event.id, principal=student).allowed_actions == ["cancel"]
+    assert svc.details(event_id=event.id, principal=student).allowed_actions == ["cancel"]
 
     # Draft hidden from non-owner
     draft = repo.add_event(_sample_event(2, owner_id=10, status=EventStatus.DRAFT))
     with pytest.raises(EventNotFoundError):
-        svc.details(draft.id, principal=student)
+        svc.details(event_id=draft.id, principal=student)
 
 
 def test_create_edit_submit_delete_draft_and_published_revision() -> None:
@@ -419,14 +419,14 @@ def test_create_edit_submit_delete_draft_and_published_revision() -> None:
     assert created.status == EventStatus.DRAFT
     assert created.cutoff_at == starts - timedelta(hours=72)
 
-    # Edit published event: stale version -> 409, no-op -> 422, valid -> PublishedRevision
+    # Edit published event: stale version -> 409, no-op -> no revision, valid -> PublishedRevision
     pub = repo.add_event(_sample_event(50, owner_id=10, status=EventStatus.PUBLISHED))
     with pytest.raises(EventConflictError):
         svc.edit_event(
             org,
             pub.id,
             EventUpdate(
-                version=99,
+                expected_version=99,
                 title="Changed",
                 description=pub.description,
                 location=pub.location,
@@ -438,28 +438,32 @@ def test_create_edit_submit_delete_draft_and_published_revision() -> None:
             ),
         )
 
-    with pytest.raises(EventValidationError, match="No changes"):
-        svc.edit_event(
-            org,
-            pub.id,
-            EventUpdate(
-                version=pub.version,
-                title=pub.title,
-                description=pub.description,
-                location=pub.location,
-                starts_at=pub.starts_at,
-                ends_at=pub.ends_at,
-                capacity=pub.capacity,
-                cutoff_at=pub.cutoff_at,
-                tag_ids=[1],
-            ),
-        )
+    unchanged = svc.edit_event(
+        org,
+        pub.id,
+        EventUpdate(
+            expected_version=pub.version,
+            title=pub.title,
+            description=pub.description,
+            location=pub.location,
+            starts_at=pub.starts_at,
+            ends_at=pub.ends_at,
+            capacity=pub.capacity,
+            cutoff_at=pub.cutoff_at,
+            tag_ids=[1],
+        ),
+    )
+
+    assert unchanged.outcome == "no_op"
+    assert unchanged.review_id is None
+    assert unchanged.version == pub.version
+    assert not repo.reviews.get(pub.id)
 
     outcome = svc.edit_event(
         org,
         pub.id,
         EventUpdate(
-            version=pub.version,
+            expected_version=pub.version,
             title="Updated Title",
             description=pub.description,
             location=pub.location,
@@ -470,8 +474,10 @@ def test_create_edit_submit_delete_draft_and_published_revision() -> None:
             tag_ids=[1],
         ),
     )
-    assert outcome.review is not None
-    assert outcome.review.kind == ReviewKind.PUBLISHED_REVISION
+    assert outcome.outcome == "revision_created"
+    [review] = repo.reviews[pub.id]
+    assert outcome.review_id == review.id
+    assert review.kind == ReviewKind.PUBLISHED_REVISION
 
     # Second open revision rejected with 409
     with pytest.raises(EventConflictError):
@@ -479,7 +485,7 @@ def test_create_edit_submit_delete_draft_and_published_revision() -> None:
             org,
             pub.id,
             EventUpdate(
-                version=pub.version,
+                expected_version=pub.version,
                 title="Another Title",
                 description=pub.description,
                 location=pub.location,
@@ -498,7 +504,7 @@ def test_my_events_former_organizer_read_only() -> None:
     former = FakePrincipal(user_id=10, organizer=False)
 
     res = svc.my_events(former)
-    assert res.read_only is True
+    assert res.is_read_only is True
     assert len(res.items) == 1
 
     # Non-organizer with zero history -> 403

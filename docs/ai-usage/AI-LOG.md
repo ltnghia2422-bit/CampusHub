@@ -314,6 +314,7 @@ Mở rộng sau MVP. Trang /organizer/events/:eventId/attendance, GET /api/event
 - **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền: Trường Sơn xác nhận (a) đã tự chạy lại alembic up/down/up và test trên máy của mình; (b) đồng ý 6 điểm ở mục LỆCH PA; (c) việc sửa `.env` ở trên là do mình làm.>
 
 ### AI-005 · 2026-12-13 · chưa có issue (đề xuất `feat/CH-006-security-core`) · PA5
+
 - **Thành viên:** Nguyen Truong Son (người điều khiển Agent)
 - **Công cụ / model:** Claude Code (Claude Sonnet 5.5)
 - **Mục đích:** Lõi bảo mật trong `core/`: băm và kiểm tra mật khẩu bằng bcrypt, cấp và xác thực JWT, cấu hình bảo mật. Không làm API, `auth/service`, tra `token_revocations`, `Principal` hay khóa tài khoản sau 5 lần sai.
@@ -322,7 +323,7 @@ Mở rộng sau MVP. Trang /organizer/events/:eventId/attendance, GET /api/event
 - **Số thứ tự:** dùng AI-005 vì AI-004 đã dành cho PR #104 (nhánh DB) chưa merge.
 - **File chính thay đổi:** `back-end/app/core/passwords.py`, `back-end/app/core/tokens.py`, `back-end/app/core/config.py`, `back-end/pyproject.toml`, `.env.example`, `back-end/tests/unit/test_passwords.py`, `test_tokens.py`, `test_config.py`
 - **Quyết định đã chốt (người điều khiển duyệt kế hoạch):** nhánh trên; `bcrypt>=5.1,<6` và `PyJWT>=2.15,<3` (không passlib; PA3 không chỉ định thư viện); băm `bcrypt(base64(sha256(NFKC(mật khẩu))))`; `SecuritySettings` và `get_security_settings()` tách khỏi `Settings` để Alembic và test DB không cần `JWT_SECRET`; HS256 là hằng trong code, leeway 0, work factor 12, trần JWT 60 phút.
-- **Điểm PA không nói, lựa chọn của Agent (đã nêu trong kế hoạch):** HS256; SHA-256 trước bcrypt vì bcrypt 5 ném `ValueError` quá 72 byte mà BR-18 cho 64 *ký tự*; NFKC; "chữ" là `str.isalpha()`, "số" chỉ 0-9; cấm ký tự điều khiển, không cắt khoảng trắng; hết hạn khi `now >= exp`; mọi lỗi giải mã gom một `InvalidTokenError` thông điệp chung; `sub` chỉ nhận số thập phân chuẩn (không `007`, `+7`, chữ số không phải ASCII).
+- **Điểm PA không nói, lựa chọn của Agent (đã nêu trong kế hoạch):** HS256; SHA-256 trước bcrypt vì bcrypt 5 ném `ValueError` quá 72 byte mà BR-18 cho 64 _ký tự_; NFKC; "chữ" là `str.isalpha()`, "số" chỉ 0-9; cấm ký tự điều khiển, không cắt khoảng trắng; hết hạn khi `now >= exp`; mọi lỗi giải mã gom một `InvalidTokenError` thông điệp chung; `sub` chỉ nhận số thập phân chuẩn (không `007`, `+7`, chữ số không phải ASCII).
 - **Khác kế hoạch (ghi trung thực):**
   - Cấm cả ký tự thay thế đơn lẻ (surrogate, loại `Cs`) bên cạnh ký tự điều khiển: kế hoạch chỉ nêu ký tự điều khiển, nhưng chuỗi đó không mã hóa được UTF-8 và sẽ làm `hash` ném lỗi.
   - `JWT_SECRET` mẫu trong `.env.example` là `change-me`, cố ý ngắn hơn 32 ký tự: sao chép nguyên văn thì ứng dụng từ chối chạy cho tới khi thay, tránh một secret mẫu hợp lệ lọt vào môi trường thật.
@@ -345,6 +346,7 @@ Mở rộng sau MVP. Trang /organizer/events/:eventId/attendance, GET /api/event
 - UC-11, FR-29–31. Hủy theo cycle và rút Pending qua service và router. 9 ca nghiệp vụ và 1 ca HTTP đạt local. Auth và N2 dùng adapter test, chờ tích hợp và review.
 
 ### AI-007 · 2026-12-13 · CH-601 · PA5
+
 - **Thành viên:** Phạm Nhựt Anh
 - **Công cụ / model:** Codex
 - **Mục đích:** Triển khai request_participation trên PostgreSQL 15, kiểm replay, rollback, tranh ghế và release sau commit theo #101.
