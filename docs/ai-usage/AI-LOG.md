@@ -67,6 +67,22 @@ Mở rộng sau MVP. Trang /organizer/events/:eventId/attendance, GET /api/event
 
 <!-- Agent: thêm entry mới ngay dưới dòng này -->
 
+### AI-028 · 2026-12-17 · #109 (review Auth), PR #141/#144 (xác minh sau merge), #14, #10, #67 · PA5
+
+- **Thành viên:** Nguyen Truong Son (người điều khiển Agent)
+- **Công cụ / model:** Claude Code (Claude Sonnet 5.5)
+- **Mục đích:** Khôi phục trạng thái sau đêm, kiểm tra phản hồi Lead, xác minh Auth trên `main`, review phần Auth của bản sửa thử #109 theo lời nhờ của Anh Phạm.
+- **Truy vết:** FR-05, FR-06, NFR-04; PA3 ADR-003, C5 `IdentityService`; #111
+- **Nhánh / PR:** `docs/CH-129-review-log` (chưa mở PR: CI yêu cầu `Closes #` và không có issue mở phù hợp); không đổi mã
+- **File chính thay đổi:** không sửa mã; `AI-LOG.md`
+- **Kết quả:** PR #141 và #144 đã merge; `main` `aa960fa`, CI và CodeQL đạt. #14, #10, #67 vẫn đóng `not_planned`, Lead chưa phản hồi: F01 và CH-010 chưa được duyệt, chưa viết mã. Review phần Auth của #109: https://github.com/ltnghia2422-bit/CampusHub/issues/109#issuecomment-7792590112
+- **Agent tự kiểm:** đối chiếu patch #109 với `IdentityService` trên `origin/main`; kết quả CI của `main` lấy từ GitHub Actions. Không chạy lại bộ test cục bộ (Docker đang tắt).
+- **Điều chỉnh trong phiên (theo chỉ đạo của người điều khiển hoặc tự sửa):** không có
+- **Giới hạn kiểm chứng:** review #109 là đọc tĩnh, chưa áp dụng hay chạy patch; không có đánh giá dựa trên luồng login thật (F01 chưa có).
+- ⚠ LỆCH PA: không có
+- **Đề xuất issue mới:** issue mở để gắn PR cho nhánh docs AI-024–028 (chờ Lead quyết tracking)
+- **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>
+
 ### AI-027 · 2026-12-16 · #111 (PR #141), CH-129 (đính chính), #14, #67 · PA5
 
 - **Thành viên:** Nguyen Truong Son (người điều khiển Agent)
