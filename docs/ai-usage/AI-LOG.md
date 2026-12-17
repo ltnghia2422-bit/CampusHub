@@ -76,9 +76,9 @@ Mở rộng sau MVP. Trang /organizer/events/:eventId/attendance, GET /api/event
 - **Nhánh / PR:** `docs/CH-129-review-log` (chưa mở PR: CI yêu cầu `Closes #` và không có issue mở phù hợp); không đổi mã
 - **File chính thay đổi:** không sửa mã; `AI-LOG.md`
 - **Kết quả:** PR #141 và #144 đã merge; `main` `aa960fa`, CI và CodeQL đạt. #14, #10, #67 vẫn đóng `not_planned`, Lead chưa phản hồi: F01 và CH-010 chưa được duyệt, chưa viết mã. Review phần Auth của #109: https://github.com/ltnghia2422-bit/CampusHub/issues/109#issuecomment-7792590112
-- **Agent tự kiểm:** đối chiếu patch #109 với `IdentityService` trên `origin/main`; kết quả CI của `main` lấy từ GitHub Actions. Không chạy lại bộ test cục bộ (Docker đang tắt).
+- **Agent tự kiểm:** đối chiếu patch #109 với `IdentityService` trên `origin/main`; kết quả CI của `main` lấy từ GitHub Actions. Sau đó áp patch trong worktree tạm (`aa960fa` + `back-end-events` `cea686c`, lấy bản `main` cho 3 file docs xung đột) và chạy trên PostgreSQL 15 riêng với `-W error`: 490 passed (4 ca `test_cancel_identity`), ruff, format, mypy đạt; worktree và database tạm đã xóa. Kết quả: https://github.com/ltnghia2422-bit/CampusHub/issues/109#issuecomment-7792706927
 - **Điều chỉnh trong phiên (theo chỉ đạo của người điều khiển hoặc tự sửa):** không có
-- **Giới hạn kiểm chứng:** review #109 là đọc tĩnh, chưa áp dụng hay chạy patch; không có đánh giá dựa trên luồng login thật (F01 chưa có).
+- **Giới hạn kiểm chứng:** số 490 là bản ghép thử cục bộ, không phải CI của `main` hay `back-end-events`; Notifications là bộ ghi test (chưa có #108); chưa có luồng login thật (F01 chưa có).
 - ⚠ LỆCH PA: không có
 - **Đề xuất issue mới:** issue mở để gắn PR cho nhánh docs AI-024–028 (chờ Lead quyết tracking)
 - **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>
