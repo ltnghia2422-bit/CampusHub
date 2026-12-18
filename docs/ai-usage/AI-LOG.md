@@ -67,6 +67,23 @@ Mở rộng sau MVP. Trang /organizer/events/:eventId/attendance, GET /api/event
 
 <!-- Agent: thêm entry mới ngay dưới dòng này -->
 
+### AI-CH-F01-VERIFY · 2026-12-18 · F01 + CH-010 (#14–#19, #10), CH-802/807/604 (#60, #65, #53) · PA5
+
+- **Thành viên:** Nguyễn Trường Sơn (người điều khiển Agent)
+- **Công cụ / model:** Claude Code (Claude Sonnet 5.5)
+- **Mục đích:** Kiểm chứng tích hợp cô lập của 7 PR (#145–#151) và rà dependency CH-802/807/604. Không sửa mã sản xuất.
+- **Nhánh / PR:** worktree cục bộ `integration/f01-ch010-local` (= #151 + #148, không đẩy lên remote); entry này nằm trong PR #151
+- **Agent tự kiểm:**
+  - PR: cả 7 CI + CodeQL 7/7 xanh, MERGEABLE, chưa có review/comment. Mỗi PR đúng 1 commit riêng, phạm vi đúng. #148 xung đột `AI-LOG.md` với chuỗi (đã giải trong cây tích hợp, giữ cả hai mục).
+  - Cây tích hợp (không phải `main`): `pytest -q` 652 passed (PostgreSQL 15, cổng 5433); ruff, format, mypy sạch; Alembic up/down/up/check sạch (DB riêng `campushub_int_mig`, không có migration mới). Coverage `app.auth` + `app.seed` (có nhánh): 98% tổng. Chưa phủ: `repository.py` 139, 187 và `service.py` 230, 340, 359 (nhánh ràng buộc khác bị ném lại, người dùng/yêu cầu biến mất giữa chừng), `seed.py` 137-147, 151 (hàm `main()` của CLI, chỉ kiểm đường lỗi cấu hình bằng tay).
+  - Khóa: chỉ `change_account` ghi tập Admin và luôn qua `pg_advisory_xact_lock` khi đổi `isAdmin`/`status` hoặc đích là Admin; seed chỉ thêm Admin; `_grant_organizer` chỉ đổi cờ Organizer.
+  - Rà an ninh tĩnh (không cần cloud): không SQL dựng chuỗi, không secret cứng trong file theo dõi, không log bí mật, `.env` không trong git. Chưa chạy bandit/pip-audit (chưa cài).
+  - Phát hiện: toàn bộ route Events/Tag trả 501 "not wired" (cả main) nên ma trận CH-802 phần Events bị chặn; `create_app()` không truyền `release_task` nên `/api/internal/registrations/release` luôn 503 trên môi trường thật (chặn CH-604).
+  - Hạn chế: kiểm chứng đột biến chỉ làm cho CH-104; test đồng thời chạy hai luồng trong một tiến trình, chưa nhiều tiến trình; chưa có E2E với frontend.
+- ⚠ LỆCH PA: TC-80 P3d (403 so với 409) và seed tag không qua `TagService`: đã đăng phân tích trên #17 và #10, chờ Lead.
+- **Đề xuất issue mới:** nối `PriorityReleaseTask` vào `create_app` (Registrations); nối `EventService`/`TagService` (Events). Chưa tạo, chờ Lead phân công.
+- **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền: đã review gì, sửa gì, bỏ gì, chạy lại test nào>
+
 ### AI-CH-106 · 2026-12-18 · CH-106 (#19) · PA5
 
 - **Thành viên:** Nguyễn Trường Sơn (người điều khiển Agent)
