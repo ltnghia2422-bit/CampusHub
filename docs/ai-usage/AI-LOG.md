@@ -67,6 +67,23 @@ Mở rộng sau MVP. Trang /organizer/events/:eventId/attendance, GET /api/event
 
 <!-- Agent: thêm entry mới ngay dưới dòng này -->
 
+### AI-CH-103 · 2026-12-18 · CH-103 (#16) · PA5
+
+- **Thành viên:** Nguyễn Trường Sơn (người điều khiển Agent)
+- **Công cụ / model:** Claude Code (Claude Sonnet 5.5)
+- **Mục đích:** Cài đặt `POST /api/auth/logout` (UC-20): ghi thu hồi `jti`, idempotent. Không làm lại dependency phân quyền (đã có từ #141). Nhánh xếp trên `feat/CH-102-login`.
+- **Truy vết:** UC-20; FR-05, FR-06; NFR-03, NFR-04; TC-05, TC-78
+- **Nhánh / PR:** `feat/CH-103-logout` / PR mở sau commit này
+- **File chính thay đổi:** `back-end/app/auth/{repository,service,router}.py`, `back-end/tests/integration/test_logout.py`
+- **Agent tự kiểm:**
+  - TDD: 10 test viết trước, RED 9 failed + 1 passed (test không phụ thuộc endpoint), sau cài đặt 10 passed.
+  - Lệnh đã chạy (PostgreSQL 15, cổng 5433): `pytest -q` → 529 passed (CH-102: 519 + 10); `ruff check .`, `ruff format --check .`, `mypy app` → sạch.
+  - AC đã có test: một dòng `token_revocations` đúng `jti`, `user_id`, `exp` (TC-05); replay `/me` ở t0+120s và t0+3599s → 401 (TC-05 bước 4); replay logout → 401, không đổi dữ liệu; đăng nhập lại cấp `jti` khác dùng được; chỉ token được gọi bị thu hồi; không token / token hết hạn / token giả → 401 và không ghi (TC-78); ghi thu hồi lần hai không lỗi (nhánh ON CONFLICT DO NOTHING, test xác định).
+  - Chưa làm / còn hạn chế: test hai logout đồng thời chấp nhận 204 hoặc 401 cho yêu cầu đến sau (nếu yêu cầu kia hoàn tất trước khi nó xác thực thì 401 hợp lệ), chỉ khẳng định không 5xx và đúng một dòng. Nhánh `ON CONFLICT` được chứng minh bằng test xác định riêng, không bằng test đồng thời. Chưa có review và CI. Dependency `require_*` đã có test ở PR #141, không làm lại.
+- ⚠ LỆCH PA: không có
+- **Đề xuất issue mới:** không có
+- **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền: đã review gì, sửa gì, bỏ gì, chạy lại test nào>
+
 ### AI-CH-102 · 2026-12-18 · CH-102 (#15) · PA5
 
 - **Thành viên:** Nguyễn Trường Sơn (người điều khiển Agent)

@@ -1,8 +1,10 @@
 """Database access for auth; the only layer of this module that touches the database."""
 
 from sqlalchemy import insert, select
+from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.exc import IntegrityError
 
+from app.auth.principal import Principal
 from app.core.store import Tx
 from app.models.identity import TokenRevocation, User
 
@@ -50,3 +52,16 @@ class IdentityRepository:
                 raise EmailTakenError from error
             raise
         return user
+
+    def revoke(self, tx: Tx, principal: Principal) -> None:
+        """Record the token as revoked until it would have expired; idempotent per token."""
+        statement = (
+            pg_insert(TokenRevocation)
+            .values(
+                token_id=principal.token_id,
+                user_id=principal.user_id,
+                expires_at=principal.expires_at,
+            )
+            .on_conflict_do_nothing(index_elements=[TokenRevocation.token_id])
+        )
+        tx.session.execute(statement)

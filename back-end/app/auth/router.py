@@ -2,7 +2,7 @@
 
 from typing import Annotated
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Response
 
 from app.auth.dependencies import get_current_principal
 from app.auth.principal import Principal
@@ -66,3 +66,13 @@ def me(
 ) -> Me:
     """FR-06: the caller's current account, read again from the database."""
     return Me.of(service.me(principal.user_id))
+
+
+@router.post("/logout", status_code=204, responses={401: {"model": ErrorResponse}})
+def logout(
+    principal: Annotated[Principal, Depends(get_current_principal)],
+    service: Annotated[AuthService, Depends(get_auth_service)],
+) -> Response:
+    """UC-20: revoke the caller's token. Replaying it afterwards is a 401."""
+    service.logout(principal)
+    return Response(status_code=204)

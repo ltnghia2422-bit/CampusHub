@@ -166,3 +166,12 @@ class AuthService:
                 return self._repo.add_user(tx, email, full_name, password_hash)
             except EmailTakenError:
                 raise EmailTaken from None
+
+    def logout(self, principal: Principal) -> None:
+        """End this session (UC-20): its token stops working until it would have expired.
+
+        Writing the row again for a token already revoked is a no-op, so two simultaneous
+        logouts both succeed and leave one row.
+        """
+        with transaction(self._store) as tx:
+            self._repo.revoke(tx, principal)
