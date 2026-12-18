@@ -428,3 +428,9 @@ Bốn test hồi quy phát hiện lỗi trước sửa. Sau sửa 13/13 test scr
 - Sau #141, nối get_current_principal và RegistrationsIdentity cho UC-10–13 và F08. Cập nhật hợp đồng OpenAPI F04/F05 và hướng dẫn client #142. Không sửa Auth hoặc schema DB.
 - Năm ca mới phát hiện dependency tạm và hợp đồng thiếu Bearer trước sửa. Hai ca cũ cần fixture Auth và kỳ vọng 401 khi thiếu token. Sau sửa 454/454 test đạt. Ruff, format, mypy và scripts đạt.
 - Kiểm tra quyền, thu hồi phiên, không ghi dở khi thiếu #108. Một ca dùng mock thông báo để tạo dữ liệu, sau đó bỏ override để kiểm tra hủy. Smoke độc lập không thay dependency. Cần review và kiểm thử lại với provider thật.
+
+### AI-CH-109-TX · Phạm Nhựt Anh · Codex · 18/12/2026
+
+- Hỗ trợ rà soát quyền hủy sau khi khóa sự kiện, sửa adapter và kiểm tra hợp đồng N4 trong cùng giao dịch. Dùng get_event_principal cho fixture HTTP theo góp ý của Sơn.
+- Tái hiện thay đổi quyền sau khóa trên bản ghép. Bổ sung kiểm thử thu hồi quyền, gửi lại và rollback N4. Kiểm tra lại trên 8ffddbf bằng PostgreSQL 15, Ruff, mypy và bộ test scripts.
+- Test dùng bộ ghi thay thế. Cần đối chiếu với provider #108 và môi trường tích hợp trước khi kết luận nghiệm thu.
