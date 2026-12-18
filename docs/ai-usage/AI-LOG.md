@@ -561,3 +561,9 @@ Bốn test hồi quy phát hiện lỗi trước sửa. Sau sửa 13/13 test scr
   - AC đã có test: email chuẩn hóa và duy nhất (TC-02), mật khẩu 8–64 + chữ + số (TC-102, 9 mẫu PWD-01), từ chối mssv/quyền/trường lạ (TC-01, 422), User Active không MSSV không quyền, hash bcrypt không lộ, mật khẩu không bị echo/log, hai đăng ký đồng thời một email → 201 + 409.
   - Chưa làm / còn hạn chế: giới hạn độ dài `fullName`/email PA không quy định nên không đặt. Chưa có review của người khác, chưa có CI cho PR này. Test đồng thời hai luồng không bảo đảm luôn đi vào nhánh savepoint; nhánh đó có test xác định riêng.
 - ⚠ LỆCH PA: không có. `GET /me` và các mã `code` lỗi thuộc phần Lead đã duyệt ở #14 (ghi Deviations PA5 khi làm CH-102).
+
+### AI-CH-603-WIRING · Phạm Nhựt Anh · Codex · 18/12/2026
+
+- Hỗ trợ ghép PriorityReleaseTask vào vòng đời FastAPI và tái sử dụng đăng ký service hiện có. Giữ đường truyền tác vụ tường minh cho kiểm thử.
+- Kiểm chứng TC-26/115 trên PostgreSQL 15 với hai cấu hình. Khi có bộ ghi thử, startup xử lý Pending và lần gọi lại không ghi trùng. Khi thiếu provider, hàng chờ giữ nguyên. Không cấu hình secret trong Git.
+- 638/638 backend đạt với cảnh báo thành lỗi, Ruff và mypy đạt, 13/13 test script đạt. Chưa kiểm thử provider #108 và lịch chạy thật.

@@ -12,7 +12,7 @@ from app.core.router import router as core_router
 from app.events.router import router as events_router
 from app.notifications.router import router as notifications_router
 from app.registrations.attendance import router as attendance_router
-from app.registrations.router import internal_router
+from app.registrations.router import build_release_task, internal_router
 from app.registrations.router import router as registrations_router
 from app.registrations.service import PriorityReleaseTask
 from app.registrations.statistics import router as stats_router
@@ -21,9 +21,14 @@ from app.registrations.statistics import router as stats_router
 def create_app(*, release_task: PriorityReleaseTask | None = None) -> FastAPI:
     @asynccontextmanager
     async def lifespan(application: FastAPI) -> AsyncIterator[None]:
-        if release_task is not None:
-            await run_in_threadpool(release_task.tick)
-        yield
+        task = release_task if release_task is not None else build_release_task()
+        if task is not None:
+            await run_in_threadpool(task.tick)
+        application.state.release_task = task
+        try:
+            yield
+        finally:
+            application.state.release_task = None
 
     application = FastAPI(title="CampusHub API", lifespan=lifespan)
     application.state.release_task = release_task

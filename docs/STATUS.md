@@ -83,3 +83,7 @@ Thống kê theo chủ sự kiện, chỉ đếm cặp hiện tại. GET /api/ev
 Nhánh feat/CH-601-registrations-auth nối Bearer và RegistrationsIdentity cho tám API Registrations/F08. Đọc lịch sử, danh sách, điểm danh và thống kê dùng tài khoản hiện tại. Đăng ký và hủy trả 503 trước khi ghi khi chưa có NotificationService. Nối provider vào get_registration_notifications sau #108. Cần phối hợp frontend #142 và kiểm tra lại #109 với dịch vụ thật.
 
 PostgreSQL 15.20, 454/454 test đạt với -W error, 13 test script đạt. Smoke FastAPI dùng token ký trong môi trường test, không thay dependency, đạt. Chưa nghiệm thu đăng nhập từ trình duyệt.
+
+## 18/12/2026 · CH-603 · Nối tác vụ giải phóng ưu tiên cho #53
+
+Bản local dựa trên 20cdacd. Khi có provider #108, app khởi tạo PriorityReleaseTask, chạy khôi phục lúc khởi động và dùng lại tác vụ cho endpoint nội bộ. Khi thiếu provider, tác vụ không chạy và endpoint trả 503 với secret hợp lệ. Chờ kiểm thử provider thật và URL triển khai #67 trước khi Sơn bật lịch gọi 5 phút.
