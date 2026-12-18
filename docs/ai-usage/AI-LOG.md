@@ -577,3 +577,9 @@ Bốn test hồi quy phát hiện lỗi trước sửa. Sau sửa 13/13 test scr
 - ⚠ LỆCH PA: không có
 - **Đề xuất issue mới:** không có
 - **Thành viên kiểm tra và chỉnh sửa:** Tự chạy lại `npm run lint`, `typecheck`, `format:check`, `npm test` trên Windows (Node v24.19.0): đều đạt, 14 test. `format:check` ban đầu báo 3 file chưa đúng định dạng, đã chạy `npm run format` để sửa rồi chạy lại đạt. Tự tạo 3 file từ bản Claude soạn.
+
+### AI-CH-603-WIRING · Phạm Nhựt Anh · Codex · 18/12/2026
+
+- Hỗ trợ ghép PriorityReleaseTask vào vòng đời FastAPI và tái sử dụng đăng ký service hiện có. Giữ đường truyền tác vụ tường minh cho kiểm thử.
+- Kiểm chứng TC-26/115 trên PostgreSQL 15 với hai cấu hình. Khi có bộ ghi thử, startup xử lý Pending và lần gọi lại không ghi trùng. Khi thiếu provider, hàng chờ giữ nguyên. Không cấu hình secret trong Git.
+- 638/638 backend đạt với cảnh báo thành lỗi, Ruff và mypy đạt, 13/13 test script đạt. Chưa kiểm thử provider #108 và lịch chạy thật.

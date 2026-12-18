@@ -14,6 +14,7 @@ from app.core.clock import Clock, get_clock
 from app.core.database import get_store
 from app.core.errors import AppError, ConflictError, ErrorResponse, ForbiddenError, NotFoundError
 from app.core.store import SQLAlchemyStore
+from app.core.tokens import get_token_service
 from app.models.participation import ParticipationStatus
 from app.registrations.repository import RegistrationRepository
 from app.registrations.schemas import (
@@ -62,6 +63,17 @@ def registration_service(
         release=None,
         clock=clock,
     )
+
+
+def build_release_task() -> PriorityReleaseTask | None:
+    """Use the HTTP service wiring at startup, without opening a request session."""
+    notifications = get_registration_notifications()
+    if notifications is None:
+        return None
+    store = get_store()
+    clock = get_clock()
+    identity = get_identity_service(store, get_token_service(clock), clock)
+    return PriorityReleaseTask(registration_service(store, identity, clock, notifications))
 
 
 @router.post("/events/{eventId}/cancel", response_model_by_alias=True, responses=write_errors)
