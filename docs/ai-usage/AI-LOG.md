@@ -67,6 +67,23 @@ Mở rộng sau MVP. Trang /organizer/events/:eventId/attendance, GET /api/event
 
 <!-- Agent: thêm entry mới ngay dưới dòng này -->
 
+### AI-CH-106 · 2026-12-18 · CH-106 (#19) · PA5
+
+- **Thành viên:** Nguyễn Trường Sơn (người điều khiển Agent)
+- **Công cụ / model:** Claude Code (Claude Sonnet 5.5)
+- **Mục đích:** `GET /api/auth/accounts`, `/eligible-students`, `/organizer-requests` cho Admin (UC-19): tìm, lọc, phân trang 10 dòng. Nhánh xếp trên `feat/CH-105-organizer-requests`.
+- **Truy vết:** UC-19; FR-50, FR-51 (và FR-02/07/08 cho màn hình SCR-13); TC-50, TC-51
+- **Nhánh / PR:** `feat/CH-106-admin-lists` / PR mở sau commit này
+- **File chính thay đổi:** `back-end/app/auth/{schemas,repository,service,router}.py`, `back-end/tests/integration/test_admin_lists.py`, `docs/STATUS.md`
+- **Agent tự kiểm:**
+  - TDD: 33 test viết trước, RED 32 failed + 1 passed (test không phụ thuộc endpoint). Lần cài đặt đầu chưa qua mypy (8 lỗi kiểu) và ruff; sửa kiểu và định dạng, không sửa test; sau đó 33 passed.
+  - Lệnh đã chạy (PostgreSQL 15, cổng 5433): `pytest -q` → 636 passed (CH-105: 603 + 33); `ruff check .`, `ruff format --check .`, `mypy app` → sạch; `python -m unittest discover -s scripts/tests` → OK.
+  - AC đã có test: chỉ Admin (401, 403 cho Organizer và Admin Disabled) trên cả ba danh sách; tìm theo tên/email/MSSV không phân biệt hoa thường, `%` `_` `\` được hiểu theo nghĩa đen, q trống bị bỏ qua, không khớp → trang rỗng 200; lọc trạng thái và capability (student/organizer/admin) và kết hợp; hiển thị cờ `isStudent`/`canOrganize`/`canAdminister`, không lộ hash; phân trang 10 dòng theo id tăng dần, trang quá cuối rỗng; `page` ≤ 0, không phải số, `pageSize` và tham số lạ → 422; eligible-students chỉ MSSV chưa gán, kèm `schoolEmail` suy ra; organizer-requests có applicant, decidedBy, thứ tự `submittedAt, id`; gọi danh sách không ghi gì.
+  - Chưa làm / còn hạn chế: `ILIKE '%…%'` không dùng chỉ mục, chấp nhận với quy mô nhóm (chưa đo hiệu năng, NFR-01 chưa kiểm). Không có test cho `total` khi dữ liệu thay đổi giữa hai lần gọi. Chưa có review và CI. Hạng mục F01 còn lại ngoài issue này: frontend SCR-01/02/13 (Quân).
+- ⚠ LỆCH PA: `GET /eligible-students`, `GET /organizer-requests`, 422 cho `page` sai, thứ tự sắp xếp: PA chưa quy định, nằm trong danh sách Lead đã duyệt ở #14 (ghi Deviations PA5).
+- **Đề xuất issue mới:** không có
+- **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền: đã review gì, sửa gì, bỏ gì, chạy lại test nào>
+
 ### AI-CH-105 · 2026-12-18 · CH-105 (#18) · PA5
 
 - **Thành viên:** Nguyễn Trường Sơn (người điều khiển Agent)

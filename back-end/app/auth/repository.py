@@ -4,9 +4,10 @@ from collections.abc import Collection
 from datetime import datetime
 from typing import Any
 
-from sqlalchemy import func, insert, select, update
+from sqlalchemy import ColumnElement, Select, func, insert, select, update
 from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.exc import IntegrityError
+from sqlalchemy.orm import aliased
 
 from app.auth.principal import Principal
 from app.core.store import Tx
@@ -22,6 +23,7 @@ from app.models.identity import (
 EMAIL_UNIQUE = "uq_users_email"
 MSSV_UNIQUE = "uq_users_mssv"
 PENDING_UNIQUE = "uq_organizer_requests_pending"
+PAGE_SIZE = 10
 # Serializes every change to the set of Active Admins (PA3 ADR-002 does not name this; Lead
 # approved it on #14). The value is arbitrary but fixed: it is "CAMPADM1" read as a number.
 ADMIN_SET_LOCK = 0x43414D5041444D31
@@ -199,3 +201,80 @@ class IdentityRepository:
             .values(status=status, decided_by=admin_id, decision_note=note, decided_at=decided_at)
         )
         tx.session.refresh(request)
+
+    def search_accounts(
+        self,
+        tx: Tx,
+        q: str,
+        status: str | None,
+        capability: str | None,
+        page: int,
+    ) -> tuple[list[User], int]:
+        conditions: list[ColumnElement[bool]] = []
+        if q:
+            pattern = _like(q)
+            conditions.append(
+                User.full_name.ilike(pattern, escape="\\")
+                | User.email.ilike(pattern, escape="\\")
+                | func.coalesce(User.mssv, "").ilike(pattern, escape="\\")
+            )
+        if status is not None:
+            conditions.append(User.status == status)
+        if capability == "student":
+            conditions.append(User.mssv.is_not(None))
+        elif capability == "organizer":
+            conditions.append(User.organizer_enabled.is_(True))
+        elif capability == "admin":
+            conditions.append(User.admin_enabled.is_(True))
+        total = tx.session.scalar(select(func.count()).select_from(User).where(*conditions))
+        statement = select(User).where(*conditions).order_by(User.id)
+        users: list[User] = _page(tx, statement, page)
+        return users, int(total or 0)
+
+    def list_unassigned_students(self, tx: Tx, q: str, page: int) -> tuple[list[str], int]:
+        conditions: list[ColumnElement[bool]] = [
+            ~select(User.id).where(User.mssv == EligibleStudent.mssv).exists()
+        ]
+        if q:
+            conditions.append(EligibleStudent.mssv.ilike(_like(q), escape="\\"))
+        total = tx.session.scalar(
+            select(func.count()).select_from(EligibleStudent).where(*conditions)
+        )
+        statement = select(EligibleStudent.mssv).where(*conditions).order_by(EligibleStudent.mssv)
+        found: list[str] = _page(tx, statement, page)
+        return found, int(total or 0)
+
+    def list_requests(
+        self, tx: Tx, status: str | None, page: int
+    ) -> tuple[list[tuple[OrganizerRequest, User, User | None]], int]:
+        applicant, decider = aliased(User), aliased(User)
+        conditions: list[ColumnElement[bool]] = []
+        if status is not None:
+            conditions.append(OrganizerRequest.status == status)
+        total = tx.session.scalar(
+            select(func.count()).select_from(OrganizerRequest).where(*conditions)
+        )
+        statement = (
+            select(OrganizerRequest, applicant, decider)
+            .join(applicant, applicant.id == OrganizerRequest.applicant_id)
+            .outerjoin(decider, decider.id == OrganizerRequest.decided_by)
+            .where(*conditions)
+            .order_by(OrganizerRequest.submitted_at, OrganizerRequest.id)
+            .offset((page - 1) * PAGE_SIZE)
+            .limit(PAGE_SIZE)
+        )
+        rows: list[tuple[OrganizerRequest, User, User | None]] = [
+            (row[0], row[1], row[2]) for row in tx.session.execute(statement)
+        ]
+        return rows, int(total or 0)
+
+
+def _like(q: str) -> str:
+    """A contains-pattern in which `%`, `_` and the escape character stand for themselves."""
+    escaped = q.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+    return f"%{escaped}%"
+
+
+def _page(tx: Tx, statement: Select[Any], page: int) -> list[Any]:
+    paged = statement.offset((page - 1) * PAGE_SIZE).limit(PAGE_SIZE)
+    return list(tx.session.scalars(paged))

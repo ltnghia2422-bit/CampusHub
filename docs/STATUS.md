@@ -1,5 +1,13 @@
 # Trạng thái dự án
 
+## F01 + CH-010 · Bàn giao ngày 18/12/2026 · Sơn
+
+Lead duyệt gộp CH-101…106 và CH-010 lúc 17/12 15:59 ([#14](https://github.com/ltnghia2422-bit/CampusHub/issues/14), [#10](https://github.com/ltnghia2422-bit/CampusHub/issues/10)). Sáu PR chờ review của người khác, chưa merge, theo thứ tự xếp chồng: [#145](https://github.com/ltnghia2422-bit/CampusHub/pull/145) đăng ký → [#146](https://github.com/ltnghia2422-bit/CampusHub/pull/146) đăng nhập và `/me` → [#147](https://github.com/ltnghia2422-bit/CampusHub/pull/147) đăng xuất → [#149](https://github.com/ltnghia2422-bit/CampusHub/pull/149) Admin đổi MSSV/quyền/trạng thái → [#150](https://github.com/ltnghia2422-bit/CampusHub/pull/150) yêu cầu Organizer → PR danh sách Admin (CH-106). [#148](https://github.com/ltnghia2422-bit/CampusHub/pull/148) seed (CH-010) độc lập, tách từ `main`.
+
+Local trên PostgreSQL 15: 636 test đạt trên nhánh CH-106 (main `aa960fa`: 454), ruff, format, mypy sạch. CI xanh trên #145–#150 tại thời điểm kiểm tra.
+
+Chờ Lead: PA4 TC-80 P3d nêu yêu cầu thua nhận 409, mã trả 403 ([#17](https://github.com/ltnghia2422-bit/CampusHub/issues/17)); `TagService.seed_default_tags()` chưa gọi được vì chưa có repository SQL cho tag ([#10](https://github.com/ltnghia2422-bit/CampusHub/issues/10)). Còn lại ngoài F01: CORS và base URL API ([#67](https://github.com/ltnghia2422-bit/CampusHub/issues/67)), CH-604, CH-802, CH-807.
+
 ## CH-111 · Auth dependencies · 16/12/2026
 
 [#111](https://github.com/ltnghia2422-bit/CampusHub/issues/111) · `IdentityService`, `Principal` bất biến, dependency Bearer (bắt buộc/tùy chọn) và adapter cho Events, Registrations. Đọc lại trạng thái, MSSV, quyền và thu hồi token ở mỗi lần kiểm. Không migration (hạng mục `ON DELETE` đã được Lead chốt không làm). Chưa nối vào router: owner từng module tự thay placeholder theo `back-end/app/auth/readme.md` §5. Events cần thêm thuộc tính chỉ đọc ở hai Protocol và truyền `Tx` cho thao tác ghi. Chưa có đăng ký, đăng nhập, đăng xuất (F01).

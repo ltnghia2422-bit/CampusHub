@@ -2,6 +2,7 @@
 
 import re
 from datetime import datetime
+from enum import StrEnum
 from typing import Annotated
 
 from pydantic import AfterValidator, BaseModel, ConfigDict, StrictBool, StrictStr, model_validator
@@ -178,3 +179,26 @@ class DecidedBy(Schema):
 class OrganizerRequestAdminView(OrganizerRequestView):
     applicant: Me
     decided_by: DecidedBy | None
+
+
+class Capability(StrEnum):
+    STUDENT = "student"
+    ORGANIZER = "organizer"
+    ADMIN = "admin"
+
+
+class Page[T](Schema):
+    items: list[T]
+    page: int
+    page_size: int
+    total: int
+
+
+class EligibleStudentView(Schema):
+    mssv: str
+    school_email: str
+
+    @classmethod
+    def of(cls, mssv: str) -> "EligibleStudentView":
+        # Derived, not stored (PA2 D01, BR-01; PA3 §5.2.1).
+        return cls(mssv=mssv, school_email=f"{mssv}@hcmus.edu.vn")

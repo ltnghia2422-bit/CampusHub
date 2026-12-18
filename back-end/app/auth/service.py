@@ -6,6 +6,7 @@ from typing import Any
 
 from app.auth.principal import AccountView, Principal
 from app.auth.repository import (
+    PAGE_SIZE,
     EmailTakenError,
     IdentityRepository,
     MssvTakenError,
@@ -392,3 +393,53 @@ class AuthService:
 
 def _pick[T](requested: T | None, current: T) -> T:
     return current if requested is None else requested
+
+
+@dataclass(frozen=True, slots=True)
+class Listing[T]:
+    items: list[T]
+    page: int
+    total: int
+    page_size: int = PAGE_SIZE
+
+
+class AdminDirectory:
+    """Read-only lists for the Admin screen (UC-19). Each call re-checks the Admin."""
+
+    def __init__(
+        self, store: TransactionalStore[Tx], repo: IdentityRepository, identity: IdentityService
+    ) -> None:
+        self._store = store
+        self._repo = repo
+        self._identity = identity
+
+    def accounts(
+        self,
+        principal: Principal,
+        q: str,
+        status: AccountStatus | None,
+        capability: str | None,
+        page: int,
+    ) -> Listing[User]:
+        with transaction(self._store) as tx:
+            self._identity.require_admin(tx, principal)
+            users, total = self._repo.search_accounts(
+                tx, q.strip(), None if status is None else status.value, capability, page
+            )
+            return Listing(users, page, total)
+
+    def eligible_students(self, principal: Principal, q: str, page: int) -> Listing[str]:
+        with transaction(self._store) as tx:
+            self._identity.require_admin(tx, principal)
+            mssv, total = self._repo.list_unassigned_students(tx, q.strip(), page)
+            return Listing(mssv, page, total)
+
+    def organizer_requests(
+        self, principal: Principal, status: RequestStatus | None, page: int
+    ) -> Listing[tuple[OrganizerRequest, User, User | None]]:
+        with transaction(self._store) as tx:
+            self._identity.require_admin(tx, principal)
+            rows, total = self._repo.list_requests(
+                tx, None if status is None else status.value, page
+            )
+            return Listing(rows, page, total)
