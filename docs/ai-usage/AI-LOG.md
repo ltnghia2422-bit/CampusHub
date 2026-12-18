@@ -67,6 +67,19 @@ Mở rộng sau MVP. Trang /organizer/events/:eventId/attendance, GET /api/event
 
 <!-- Agent: thêm entry mới ngay dưới dòng này -->
 
+### AI-CH-F01-SYNC · 2026-12-18 · F01 + CH-010, CH-802/604, #153 · PA5
+
+- **Thành viên:** Nguyễn Trường Sơn (người điều khiển Agent)
+- **Công cụ / model:** Claude Code (Claude Sonnet 5.5)
+- **Mục đích:** Đồng bộ sau merge chuỗi F01 và #148; đọc phản hồi mới; không sửa mã sản xuất.
+- **Agent tự kiểm:**
+  - GitHub: #145–#151 merged lúc 04:17Z (#148 lúc 04:25Z, Lead tự đồng bộ `main` vào nhánh để giải xung đột AI-LOG, nên không cần rebase). CI 7/7 xanh trên cả bảy PR trước merge; không có review comment yêu cầu sửa.
+  - Quyết định: Lead giữ cách seed ở #10 (comment 04:22Z). Anh Phạm xác nhận Registrations sẽ nối `PriorityReleaseTask` (#53, 04:20Z) và nhờ Sơn làm workflow sau khi có URL và secret. Chưa có quyết định của Lead cho TC-80 P3d (#17), CH-802 (#60), CORS/cloud (#67).
+  - Hồi quy trên `main` `064a957`: `pytest -q` 652 passed (PostgreSQL 15, cổng 5433); `ruff check .`, `ruff format --check .`, `mypy app` sạch. Đây là kết quả trên `main`, khác với cây tích hợp tạm ở entry AI-CH-F01-VERIFY (cùng 652).
+  - Chưa làm: CH-802 (chưa được duyệt), CH-807, CH-604 (chờ bên ngoài). Tính năng nâng cao: không tìm thấy người phụ trách trong repo, đã mở #153 `needs-triage`, không bắt đầu.
+- ⚠ LỆCH PA: TC-80 P3d vẫn chờ Lead (xem #17).
+- **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền: đã review gì, sửa gì, bỏ gì, chạy lại test nào>
+
 - **Đề xuất issue mới:** không có
 - **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền: đã review gì, sửa gì, bỏ gì, chạy lại test nào>
 

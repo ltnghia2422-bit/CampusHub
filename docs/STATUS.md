@@ -1,12 +1,12 @@
 # Trạng thái dự án
 
-## F01 + CH-010 · Bàn giao ngày 18/12/2026 · Sơn
+## F01 + CH-010 · Đã merge · 18/12/2026 · Sơn
 
-Lead duyệt gộp CH-101…106 và CH-010 lúc 17/12 15:59 ([#14](https://github.com/ltnghia2422-bit/CampusHub/issues/14), [#10](https://github.com/ltnghia2422-bit/CampusHub/issues/10)). Sáu PR chờ review của người khác, chưa merge, theo thứ tự xếp chồng: [#145](https://github.com/ltnghia2422-bit/CampusHub/pull/145) đăng ký → [#146](https://github.com/ltnghia2422-bit/CampusHub/pull/146) đăng nhập và `/me` → [#147](https://github.com/ltnghia2422-bit/CampusHub/pull/147) đăng xuất → [#149](https://github.com/ltnghia2422-bit/CampusHub/pull/149) Admin đổi MSSV/quyền/trạng thái → [#150](https://github.com/ltnghia2422-bit/CampusHub/pull/150) yêu cầu Organizer → PR danh sách Admin (CH-106). [#148](https://github.com/ltnghia2422-bit/CampusHub/pull/148) seed (CH-010) độc lập, tách từ `main`.
+Lead duyệt gộp CH-101…106 và CH-010 lúc 17/12 15:59. Bảy PR đã merge vào `main` (`064a957`): [#145](https://github.com/ltnghia2422-bit/CampusHub/pull/145), [#146](https://github.com/ltnghia2422-bit/CampusHub/pull/146), [#147](https://github.com/ltnghia2422-bit/CampusHub/pull/147), [#149](https://github.com/ltnghia2422-bit/CampusHub/pull/149), [#150](https://github.com/ltnghia2422-bit/CampusHub/pull/150), [#151](https://github.com/ltnghia2422-bit/CampusHub/pull/151), [#148](https://github.com/ltnghia2422-bit/CampusHub/pull/148). Trên `main`: 652 test đạt (PostgreSQL 15), ruff, format, mypy sạch.
 
-Local trên PostgreSQL 15: 636 test đạt trên nhánh CH-106 (main `aa960fa`: 454), ruff, format, mypy sạch. CI xanh trên #145–#150 tại thời điểm kiểm tra.
+Lead xác nhận seed dùng `DEFAULT_TAGS` thay `TagService` ([#10](https://github.com/ltnghia2422-bit/CampusHub/issues/10)); phía Events sẽ sửa `seed_default_tags()` không tự commit. **Chưa có quyết định cho TC-80 P3d (403 hay 409) ở [#17](https://github.com/ltnghia2422-bit/CampusHub/issues/17)**; AC này chưa nghiệm thu dù issue đã đóng khi merge.
 
-Chờ Lead: PA4 TC-80 P3d nêu yêu cầu thua nhận 409, mã trả 403 ([#17](https://github.com/ltnghia2422-bit/CampusHub/issues/17)); `TagService.seed_default_tags()` chưa gọi được vì chưa có repository SQL cho tag ([#10](https://github.com/ltnghia2422-bit/CampusHub/issues/10)). Còn lại ngoài F01: CORS và base URL API ([#67](https://github.com/ltnghia2422-bit/CampusHub/issues/67)), CH-604, CH-802, CH-807.
+Còn chờ: CH-802 ([#60](https://github.com/ltnghia2422-bit/CampusHub/issues/60)) chờ Lead duyệt; CH-807 ([#65](https://github.com/ltnghia2422-bit/CampusHub/issues/65)) chờ #60 và CORS/cloud ([#67](https://github.com/ltnghia2422-bit/CampusHub/issues/67)); CH-604 ([#53](https://github.com/ltnghia2422-bit/CampusHub/issues/53)) chờ URL, secret và việc Registrations nối `PriorityReleaseTask`. Nâng cao: chưa có người phụ trách, đã đề xuất ở [#153](https://github.com/ltnghia2422-bit/CampusHub/issues/153).
 
 ## CH-111 · Auth dependencies · 16/12/2026
 
