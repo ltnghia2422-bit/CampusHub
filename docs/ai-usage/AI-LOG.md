@@ -67,6 +67,15 @@ Mở rộng sau MVP. Trang /organizer/events/:eventId/attendance, GET /api/event
 
 <!-- Agent: thêm entry mới ngay dưới dòng này -->
 
+### AI-CH-805-BE · 2026-12-18 · CH-805 phần Backend (#63) · PA5
+
+- **Thành viên:** Nguyễn Trường Sơn (người điều khiển Agent)
+- **Công cụ / model:** Claude Code (Claude Sonnet 5.5)
+- **Mục đích:** Chạy phân tích tĩnh Backend trên `main` `064a957` (backlog dòng 104: CH-805 là Q (FE), S (BE)). Không sửa mã.
+- **Agent tự kiểm:** `ruff check .` sạch; `ruff format --check .` 96 file sạch; `mypy app` (strict) 44 file sạch; `pip-audit` 45 gói: không có lỗ hổng đã biết; `bandit -r app` (cài ngoài repo): 0 High/Medium, 2 Low (B106 `token_type="Bearer"`, B101 `assert` ở `seed.py:100`). `mypy --strict tests` báo 311 lỗi thiếu type hint, ngoài yêu cầu CI. Kết quả đăng ở #63.
+- **Hạn chế:** bandit và pip-audit không thuộc CI nên chưa là cổng; chưa có ảnh chụp cho PA5; phần Frontend thuộc Quân.
+- **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền: đã review gì, sửa gì, bỏ gì, chạy lại test nào>
+
 ### AI-CH-F01-SYNC · 2026-12-18 · F01 + CH-010, CH-802/604, #153 · PA5
 
 - **Thành viên:** Nguyễn Trường Sơn (người điều khiển Agent)
