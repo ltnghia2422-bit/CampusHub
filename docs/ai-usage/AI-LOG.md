@@ -67,6 +67,23 @@ Mở rộng sau MVP. Trang /organizer/events/:eventId/attendance, GET /api/event
 
 <!-- Agent: thêm entry mới ngay dưới dòng này -->
 
+### AI-CH-101 · 2026-12-18 · CH-101 (#14) · PA5
+
+- **Thành viên:** Nguyễn Trường Sơn (người điều khiển Agent)
+- **Công cụ / model:** Claude Code (Claude Sonnet 5.5)
+- **Mục đích:** Cài đặt `POST /api/auth/register` (UC-01) sau khi Lead duyệt gộp #14–#19 và #10 lúc 17/12 15:59 ([comment](https://github.com/ltnghia2422-bit/CampusHub/issues/14)).
+- **Truy vết:** UC-01; FR-01, FR-02; BR-01, BR-03, BR-18; TC-01, TC-02, TC-102
+- **Nhánh / PR:** `feat/CH-101-register` / PR mở sau commit này
+- **File chính thay đổi:** `back-end/app/auth/{schemas,repository,service,router}.py`, `back-end/tests/integration/test_register.py`
+- **Agent tự kiểm:**
+  - TDD: viết 40 test trước, chạy RED (38 failed, 2 passed do không phụ thuộc endpoint), rồi cài đặt. Lần cài đặt đầu dùng `Session.begin_nested()` làm `CommitOutsideStoreError` (10 failed); đổi sang savepoint cấp Core `session.connection().begin_nested()` rồi 40 passed. Thêm 2 test nhánh savepoint (tổng 42).
+  - Lệnh đã chạy (PostgreSQL 15, cổng 5433): `pytest -q` → 496 passed (baseline main aa960fa: 454); `ruff check .`, `ruff format --check .`, `mypy app` → sạch; `python -m unittest discover -s scripts/tests` → OK.
+  - AC đã có test: email chuẩn hóa và duy nhất (TC-02), mật khẩu 8–64 + chữ + số (TC-102, 9 mẫu PWD-01), từ chối mssv/quyền/trường lạ (TC-01, 422), User Active không MSSV không quyền, hash bcrypt không lộ, mật khẩu không bị echo/log, hai đăng ký đồng thời một email → 201 + 409.
+  - Chưa làm / còn hạn chế: giới hạn độ dài `fullName`/email PA không quy định nên không đặt. Chưa có review của người khác, chưa có CI cho PR này. Test đồng thời hai luồng không bảo đảm luôn đi vào nhánh savepoint; nhánh đó có test xác định riêng.
+- ⚠ LỆCH PA: không có. `GET /me` và các mã `code` lỗi thuộc phần Lead đã duyệt ở #14 (ghi Deviations PA5 khi làm CH-102).
+- **Đề xuất issue mới:** không có
+- **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền: đã review gì, sửa gì, bỏ gì, chạy lại test nào>
+
 ### AI-023 · 2026-12-16 · #111 implementation · PA5
 
 - **Thành viên:** Nguyen Truong Son (người điều khiển Agent)
