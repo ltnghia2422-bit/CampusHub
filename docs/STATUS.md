@@ -79,3 +79,7 @@ Thống kê theo chủ sự kiện, chỉ đếm cặp hiện tại. GET /api/ev
 Nhánh feat/CH-601-registrations-auth nối Bearer và RegistrationsIdentity cho tám API Registrations/F08. Đọc lịch sử, danh sách, điểm danh và thống kê dùng tài khoản hiện tại. Đăng ký và hủy trả 503 trước khi ghi khi chưa có NotificationService. Nối provider vào get_registration_notifications sau #108. Cần phối hợp frontend #142 và kiểm tra lại #109 với dịch vụ thật.
 
 PostgreSQL 15.20, 454/454 test đạt với -W error, 13 test script đạt. Smoke FastAPI dùng token ký trong môi trường test, không thay dependency, đạt. Chưa nghiệm thu đăng nhập từ trình duyệt.
+
+## 18/12/2026 · #109 · Kiểm quyền khi hủy sự kiện
+
+Nhánh tích hợp back-end-events tại 8ffddbf đã có Auth. Bản sửa đọc lại quyền chủ sự kiện trong giao dịch sau khóa, ghi N4 theo #99 và kiểm tra hoàn tác. Chờ review, ghép router Events và provider #108. Giữ #109 mở cho TC-71, TC-89 và TC-106.

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import math
+from collections.abc import Collection
 from dataclasses import dataclass
 from datetime import datetime, timedelta
 from typing import Protocol
@@ -28,6 +29,8 @@ from app.events.schemas import (
     TagResponse,
 )
 from app.events.tags import ClockProtocol, PrincipalProtocol, TagRecord
+from app.models.participation import NoticeKind
+from app.notifications.service import NoticeData
 
 FIXED_PAGE_SIZE = 10
 DEFAULT_CUTOFF_OFFSET = timedelta(hours=72)
@@ -138,13 +141,14 @@ class NotificationServiceProtocol(Protocol):
     def record_outcome(
         self,
         tx: Tx,
-        *,
-        idempotency_key: str,
-        recipient_user_ids: list[int],
-        kind: str,
-        event_id: int,
-        message: str,
+        outcome_key: str,
+        recipients: Collection[int],
+        notice: NoticeData,
     ) -> None: ...
+
+
+class CancellationIdentityProtocol(Protocol):
+    def require_owner(self, tx: Tx, principal: object, owner_id: int) -> None: ...
 
 
 class EventRepositoryProtocol(Protocol):
@@ -260,6 +264,7 @@ class CancellationDependencies:
     store: TransactionalStore[Tx]
     events: CancellationRepository
     registrations: RegistrationCancellation
+    identity: CancellationIdentityProtocol
 
 
 class EventService:
@@ -567,7 +572,7 @@ class EventService:
             event = deps.events.lock_event(tx, event_id)
             if event is None:
                 raise EventNotFoundError()
-            self._identity.require_owner(principal, event.owner_id)
+            deps.identity.require_owner(tx, principal, event.owner_id)
             if event.status == EventStatus.CANCELLED:
                 return self._to_detail_response(event)
             if event.status != EventStatus.PUBLISHED:
@@ -582,11 +587,14 @@ class EventService:
             if recipients:
                 self._notifications.record_outcome(
                     tx,
-                    idempotency_key=f"event_cancel:{event.id}",
-                    recipient_user_ids=recipients,
-                    kind="N4",
-                    event_id=event.id,
-                    message=f"Event '{event.title}' has been cancelled: {cleaned_reason}",
+                    outcome_key=f"event_cancel:{event.id}",
+                    recipients=set(recipients),
+                    notice=NoticeData(
+                        kind=NoticeKind.N4,
+                        event_id=event.id,
+                        subject=f"Event cancelled: {event.title}",
+                        body=f"Event '{event.title}' has been cancelled: {cleaned_reason}",
+                    ),
                 )
             return self._to_detail_response(cancelled)
 

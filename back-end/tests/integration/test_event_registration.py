@@ -34,7 +34,7 @@ class Identity:
         if not principal.can_organize():
             raise EventForbiddenError()
 
-    def require_owner(self, principal, owner_id):
+    def require_owner(self, tx, principal, owner_id):
         if principal.user_id != owner_id:
             raise EventForbiddenError()
 
@@ -46,9 +46,10 @@ class Notices:
         self.calls = 0
         self.fail = fail
 
-    def record_outcome(self, tx, *, idempotency_key, recipient_user_ids, kind, event_id, message):
+    def record_outcome(self, tx, outcome_key, recipients, notice):
+        kind, event_id = notice.kind.value, notice.event_id
         self.calls += 1
-        assert kind == "N4" and idempotency_key == f"event_cancel:{event_id}"
+        assert kind == "N4" and outcome_key == f"event_cancel:{event_id}"
         assert tx.session.get_one(Event, event_id).status == "Cancelled"
         assert (
             tx.session.scalar(
@@ -62,17 +63,15 @@ class Notices:
             == 0
         )
         notice = NotificationMessage(
-            outcome_key=idempotency_key,
+            outcome_key=outcome_key,
             event_id=event_id,
             kind=kind,
-            subject="Cancelled",
-            body=message,
+            subject=notice.subject,
+            body=notice.body,
         )
         tx.session.add(notice)
         tx.session.flush()
-        tx.session.add_all(
-            [Notification(message_id=notice.id, recipient_id=i) for i in recipient_user_ids]
-        )
+        tx.session.add_all([Notification(message_id=notice.id, recipient_id=i) for i in recipients])
         tx.session.flush()
         if self.fail:
             raise RuntimeError("N4 after flush")
@@ -85,7 +84,7 @@ def assemble(service, notices, repo=None):
         notices,
         service.clock,
         cancellation=CancellationDependencies(
-            service.store, repo or EventCancellationRepository(), service
+            service.store, repo or EventCancellationRepository(), service, Identity()
         ),
     )
 

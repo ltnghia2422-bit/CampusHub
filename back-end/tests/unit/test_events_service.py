@@ -57,23 +57,14 @@ class FakeNotifications:
     def __init__(self) -> None:
         self.sent: list[dict[str, object]] = []
 
-    def record_outcome(
-        self,
-        tx: object,
-        *,
-        idempotency_key: str,
-        recipient_user_ids: list[int],
-        kind: str,
-        event_id: int,
-        message: str,
-    ) -> None:
+    def record_outcome(self, tx, outcome_key, recipients, notice) -> None:
         self.sent.append(
             {
-                "key": idempotency_key,
-                "recipients": list(recipient_user_ids),
-                "kind": kind,
-                "event_id": event_id,
-                "message": message,
+                "key": outcome_key,
+                "recipients": list(recipients),
+                "kind": notice.kind.value,
+                "event_id": notice.event_id,
+                "message": notice.body,
             }
         )
 
