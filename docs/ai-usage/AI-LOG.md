@@ -67,6 +67,23 @@ Mở rộng sau MVP. Trang /organizer/events/:eventId/attendance, GET /api/event
 
 <!-- Agent: thêm entry mới ngay dưới dòng này -->
 
+### AI-CH-010 · 2026-12-18 · CH-010 (#10) · PA5
+
+- **Thành viên:** Nguyễn Trường Sơn (người điều khiển Agent)
+- **Công cụ / model:** Claude Code (Claude Sonnet 5.5)
+- **Mục đích:** Script seed `python -m app.seed`: 10 tag mặc định, Admin đầu tiên từ biến môi trường, MSSV chỉ khi được yêu cầu. Theo quyết định Lead ở #10 (comment 17/12 15:59).
+- **Truy vết:** FR-08, FR-52; D02; BR-17
+- **Nhánh / PR:** `feat/CH-010-seed` (tách từ `main` aa960fa, độc lập với chuỗi CH-101…103) / PR mở sau commit này
+- **File chính thay đổi:** `back-end/app/seed.py`, `back-end/tests/integration/test_seed.py`, `.env.example`
+- **Agent tự kiểm:**
+  - TDD: 16 test viết trước, RED do chưa có `app.seed` (lỗi import khi thu thập test), sau cài đặt 16 passed.
+  - Lệnh đã chạy (PostgreSQL 15, cổng 5433): `pytest -q` → 470 passed (main 454 + 16); `ruff check .`, `ruff format --check .`, `mypy app` → sạch. Đường lỗi cấu hình của CLI chạy thật (`SEED_ADMIN_EMAIL` thiếu mật khẩu → thoát mã 2, không traceback). Chưa chạy seed thật trên DB đã migrate ngoài test.
+  - AC đã có test: đúng 10 tag lấy từ `DEFAULT_TAGS`, chạy lại nhiều lần không trùng và không đổi id/hash, tag có sẵn khác hoa thường/khoảng trắng không bị tạo thêm, Admin Active có `admin_enabled`, không MSSV/Organizer, tài khoản đã có email này không bị nâng quyền hay đổi mật khẩu, cấu hình sai dừng trước khi ghi, MSSV chỉ vào `eligible_students` và mặc định không seed, mật khẩu không xuất hiện trong báo cáo/lỗi.
+  - Chưa làm / còn hạn chế: hai lần chạy seed đồng thời chưa có test riêng (dựa vào `ON CONFLICT DO NOTHING`). Mã ngoài request nên đi thẳng vào bảng thay vì qua service module.
+- ⚠ LỆCH PA: danh sách tag lệch PA4 TAG-01 ba tên (Workshop, Seminar, Club Activity thay cho Culture, Sports, Community), Lead đã chọn dùng `DEFAULT_TAGS`. ⚠ LỆCH QUYẾT ĐỊNH #10: Lead yêu cầu gọi `TagService.seed_default_tags()`, nhưng trên `main` chưa có repository SQL cho `TagRepositoryProtocol` (router tag còn 501 "not wired"), nên script dùng `DEFAULT_TAGS` và `INSERT … ON CONFLICT DO NOTHING`. Đã hỏi Lead trong PR.
+- **Đề xuất issue mới:** không có
+- **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền: đã review gì, sửa gì, bỏ gì, chạy lại test nào>
+
 ### AI-023 · 2026-12-16 · #111 implementation · PA5
 
 - **Thành viên:** Nguyen Truong Son (người điều khiển Agent)
