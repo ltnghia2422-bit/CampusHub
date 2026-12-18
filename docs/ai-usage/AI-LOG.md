@@ -67,6 +67,23 @@ Mở rộng sau MVP. Trang /organizer/events/:eventId/attendance, GET /api/event
 
 <!-- Agent: thêm entry mới ngay dưới dòng này -->
 
+### AI-CH-105 · 2026-12-18 · CH-105 (#18) · PA5
+
+- **Thành viên:** Nguyễn Trường Sơn (người điều khiển Agent)
+- **Công cụ / model:** Claude Code (Claude Sonnet 5.5)
+- **Mục đích:** `POST /api/auth/organizer-requests` (gửi yêu cầu, idempotent khi còn Pending) và `POST /api/auth/organizer-requests/{id}/decision` (Admin duyệt/từ chối một lần, có lý do). Theo kế hoạch gộp mục 5.5, 5.6 đã được Lead duyệt ở #14. Nhánh xếp trên `feat/CH-104-admin-accounts`.
+- **Truy vết:** UC-03; FR-07, FR-08; BR-02, BR-03; TC-07
+- **Nhánh / PR:** `feat/CH-105-organizer-requests` / PR mở sau commit này
+- **File chính thay đổi:** `back-end/app/auth/{schemas,repository,service,router}.py`, `back-end/tests/integration/test_organizer_requests.py`
+- **Agent tự kiểm:**
+  - TDD: 31 test viết trước, RED 32 failed (đếm cả test smoke thừa mà tôi gỡ trước khi cài đặt), sau cài đặt còn 22 failed vì test gửi POST không có body bị 422. Contract ghi `{note?}` nên đã cho phép vắng body (`Body()` tùy chọn), rồi 31 passed ba lần liên tiếp.
+  - Lệnh đã chạy (PostgreSQL 15, cổng 5433): `pytest -q` → 603 passed (CH-104: 572 + 31); `ruff check .`, `ruff format --check .`, `mypy app` → sạch; `python -m unittest discover -s scripts/tests` → OK.
+  - AC đã có test: mỗi người ≤ 1 yêu cầu Pending (lặp lại → 200 cùng id; hai yêu cầu đồng thời 10 vòng → luôn 200 + 201, một dòng Pending; nhánh dự phòng `uq_organizer_requests_pending` bằng test xác định), duyệt và từ chối cần lý do không rỗng (422 cho cả hai, TC-07 P2a/P2b), quyết định một lần (409 `already_decided`), duyệt ghi `organizer_enabled` và đúng một `identity_actions` cùng giao dịch, từ chối không đổi quyền và không ghi audit, người đã là Organizer gửi lại → 409 `already_organizer`, gửi lại sau Rejected → 201 mới, hai Admin quyết định cùng một yêu cầu → 200 + 409, quyết định đồng thời với gửi yêu cầu không có 5xx (15 vòng), Admin bị thu hồi → 403, thu hồi Organizer về sau giữ sự kiện (BR-03).
+  - Chưa làm / còn hạn chế: không chạy kiểm chứng đột biến cho PR này (khác CH-104), nên chưa chứng minh được test đồng thời bắt được lỗi nếu bỏ khóa `users`. Test đồng thời hai luồng trong một tiến trình. `GET /organizer-requests` thuộc CH-106. Yêu cầu "không gỡ được Admin cuối" của AC đã được CH-104 bảo đảm ở `PATCH /accounts/{id}`; PR này không thể gỡ Admin. Chưa có review và CI.
+- ⚠ LỆCH PA: `409 already_organizer`, gửi lại sau Rejected, body tùy chọn: chưa được PA quy định, nằm trong danh sách Lead đã duyệt ở #14 (ghi Deviations PA5).
+- **Đề xuất issue mới:** không có
+- **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền: đã review gì, sửa gì, bỏ gì, chạy lại test nào>
+
 ### AI-CH-104 · 2026-12-18 · CH-104 (#17) · PA5
 
 - **Thành viên:** Nguyễn Trường Sơn (người điều khiển Agent)

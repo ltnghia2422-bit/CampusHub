@@ -7,8 +7,9 @@ from typing import Annotated
 from pydantic import AfterValidator, BaseModel, ConfigDict, StrictBool, StrictStr, model_validator
 from pydantic.alias_generators import to_camel
 
+from app.core.clock import APP_TIMEZONE
 from app.core.passwords import password_profile_errors
-from app.models.identity import AccountStatus, User
+from app.models.identity import AccountStatus, OrganizerRequest, RequestStatus, User
 
 _EMAIL = re.compile(r"[^@\s]+@[^@\s.]+(\.[^@\s.]+)+")
 
@@ -129,3 +130,51 @@ class ChangeAccountRequest(Schema):
         if not given & {"mssv", "is_organizer", "is_admin", "status"}:
             raise ValueError("Nothing to change.")
         return self
+
+
+def _optional_note(value: str | None) -> str | None:
+    if value is None:
+        return None
+    note = value.strip()
+    if not note:
+        raise ValueError("A note, if given, must not be blank.")
+    return note
+
+
+class OrganizerRequestCreate(Schema):
+    note: Annotated[StrictStr | None, AfterValidator(_optional_note)] = None
+
+
+class DecisionRequest(Schema):
+    approve: StrictBool
+    note: Annotated[StrictStr, AfterValidator(_nonblank_note)]
+
+
+class OrganizerRequestView(Schema):
+    id: int
+    status: RequestStatus
+    note: str | None
+    submitted_at: datetime
+    decision_note: str | None
+    decided_at: datetime | None
+
+    @classmethod
+    def of(cls, row: OrganizerRequest) -> "OrganizerRequestView":
+        return cls(
+            id=row.id,
+            status=RequestStatus(row.status),
+            note=row.request_note,
+            submitted_at=row.submitted_at.astimezone(APP_TIMEZONE),
+            decision_note=row.decision_note,
+            decided_at=None if row.decided_at is None else row.decided_at.astimezone(APP_TIMEZONE),
+        )
+
+
+class DecidedBy(Schema):
+    id: int
+    full_name: str
+
+
+class OrganizerRequestAdminView(OrganizerRequestView):
+    applicant: Me
+    decided_by: DecidedBy | None

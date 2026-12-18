@@ -1,6 +1,7 @@
 """Database access for auth; the only layer of this module that touches the database."""
 
 from collections.abc import Collection
+from datetime import datetime
 from typing import Any
 
 from sqlalchemy import func, insert, select, update
@@ -9,10 +10,18 @@ from sqlalchemy.exc import IntegrityError
 
 from app.auth.principal import Principal
 from app.core.store import Tx
-from app.models.identity import EligibleStudent, IdentityAction, TokenRevocation, User
+from app.models.identity import (
+    EligibleStudent,
+    IdentityAction,
+    OrganizerRequest,
+    RequestStatus,
+    TokenRevocation,
+    User,
+)
 
 EMAIL_UNIQUE = "uq_users_email"
 MSSV_UNIQUE = "uq_users_mssv"
+PENDING_UNIQUE = "uq_organizer_requests_pending"
 # Serializes every change to the set of Active Admins (PA3 ADR-002 does not name this; Lead
 # approved it on #14). The value is arbitrary but fixed: it is "CAMPADM1" read as a number.
 ADMIN_SET_LOCK = 0x43414D5041444D31
@@ -24,6 +33,10 @@ class EmailTakenError(Exception):
 
 class MssvTakenError(Exception):
     """The MSSV already belongs to another account (the `uq_users_mssv` constraint)."""
+
+
+class PendingRequestExistsError(Exception):
+    """The applicant already has a Pending request (`uq_organizer_requests_pending`)."""
 
 
 class IdentityRepository:
@@ -127,3 +140,62 @@ class IdentityRepository:
     def add_identity_action(self, tx: Tx, action: IdentityAction) -> None:
         tx.session.add(action)
         tx.session.flush()
+
+    def find_request(self, tx: Tx, request_id: int) -> OrganizerRequest | None:
+        return tx.session.get(OrganizerRequest, request_id, populate_existing=True)
+
+    def lock_request(self, tx: Tx, request_id: int) -> OrganizerRequest | None:
+        """Lock the request row and read it again. Always taken after the `users` rows."""
+        statement = (
+            select(OrganizerRequest)
+            .where(OrganizerRequest.id == request_id)
+            .with_for_update()
+            .execution_options(populate_existing=True)
+        )
+        return tx.session.scalar(statement)
+
+    def find_pending_request(self, tx: Tx, applicant_id: int) -> OrganizerRequest | None:
+        statement = select(OrganizerRequest).where(
+            OrganizerRequest.applicant_id == applicant_id,
+            OrganizerRequest.status == RequestStatus.PENDING,
+        )
+        return tx.session.scalar(statement.execution_options(populate_existing=True))
+
+    def add_request(
+        self, tx: Tx, applicant_id: int, note: str | None, submitted_at: datetime
+    ) -> OrganizerRequest:
+        """Insert a Pending request; raises PendingRequestExistsError if one already exists."""
+        statement = (
+            insert(OrganizerRequest)
+            .values(
+                applicant_id=applicant_id,
+                request_note=note,
+                status=RequestStatus.PENDING,
+                submitted_at=submitted_at,
+            )
+            .returning(OrganizerRequest)
+        )
+        try:
+            with tx.session.connection().begin_nested():
+                return tx.session.execute(statement).scalar_one()
+        except IntegrityError as error:
+            diag = getattr(error.orig, "diag", None)
+            if diag is not None and diag.constraint_name == PENDING_UNIQUE:
+                raise PendingRequestExistsError from error
+            raise
+
+    def decide_request(
+        self,
+        tx: Tx,
+        request: OrganizerRequest,
+        status: RequestStatus,
+        admin_id: int,
+        note: str,
+        decided_at: datetime,
+    ) -> None:
+        tx.session.execute(
+            update(OrganizerRequest)
+            .where(OrganizerRequest.id == request.id)
+            .values(status=status, decided_by=admin_id, decision_note=note, decided_at=decided_at)
+        )
+        tx.session.refresh(request)

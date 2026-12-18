@@ -5,7 +5,12 @@ from http import HTTPStatus
 from typing import Any
 
 from app.auth.principal import AccountView, Principal
-from app.auth.repository import EmailTakenError, IdentityRepository, MssvTakenError
+from app.auth.repository import (
+    EmailTakenError,
+    IdentityRepository,
+    MssvTakenError,
+    PendingRequestExistsError,
+)
 from app.core.clock import Clock
 from app.core.errors import (
     AppError,
@@ -17,7 +22,7 @@ from app.core.errors import (
 from app.core.passwords import PasswordHasher
 from app.core.store import TransactionalStore, Tx, transaction
 from app.core.tokens import InvalidTokenError, IssuedToken, TokenService
-from app.models.identity import AccountStatus, IdentityAction, User
+from app.models.identity import AccountStatus, IdentityAction, OrganizerRequest, RequestStatus, User
 
 
 class AccountDisabledError(ForbiddenError):
@@ -140,6 +145,27 @@ class MssvNotEligible(AppError):
         super().__init__("This MSSV is not in the eligible student list.")
 
 
+class AlreadyOrganizer(ConflictError):
+    code = "already_organizer"
+
+    def __init__(self) -> None:
+        super().__init__("This account already has Organizer permission.")
+
+
+class AlreadyDecided(ConflictError):
+    code = "already_decided"
+
+    def __init__(self) -> None:
+        super().__init__("This request has already been decided.")
+
+
+@dataclass(frozen=True, slots=True)
+class Decision:
+    request: OrganizerRequest
+    applicant: User
+    decided_by: User
+
+
 @dataclass(frozen=True, slots=True)
 class AccountChange:
     """An Admin's request; None means "leave as is" (for `mssv` see `mssv_given`)."""
@@ -172,12 +198,14 @@ class AuthService:
         hasher: PasswordHasher,
         tokens: TokenService,
         identity: IdentityService,
+        clock: Clock,
     ) -> None:
         self._store = store
         self._repo = repo
         self._hasher = hasher
         self._tokens = tokens
         self._identity = identity
+        self._clock = clock
 
     def login(self, email: str, password: str) -> SignedIn:
         """Check the password first, then the status (PA4 A10); read-only, nothing is written.
@@ -284,6 +312,82 @@ class AuthService:
             ),
         )
         return target
+
+    def request_organizer(
+        self, principal: Principal, note: str | None
+    ) -> tuple[OrganizerRequest, bool]:
+        """UC-03: ask for Organizer permission. Returns the request and whether it is new.
+
+        The applicant's row is locked first, so two simultaneous submissions take turns: the
+        second finds the first one's Pending request and returns it. The unique index remains
+        the last line of defence.
+        """
+        user_id = principal.user_id
+        with transaction(self._store) as tx:
+            applicant = self._repo.lock_users(tx, {user_id})
+            self._identity.require_active(tx, principal)
+            if applicant[user_id].organizer_enabled:
+                raise AlreadyOrganizer
+            pending = self._repo.find_pending_request(tx, user_id)
+            if pending is not None:
+                return pending, False
+            try:
+                return self._repo.add_request(tx, user_id, note, self._clock.now()), True
+            except PendingRequestExistsError:
+                existing = self._repo.find_pending_request(tx, user_id)
+                if existing is None:
+                    raise
+                return existing, False
+
+    def decide_organizer_request(
+        self, principal: Principal, request_id: int, approve: bool, note: str
+    ) -> Decision:
+        """UC-03: an Admin approves or rejects a Pending request, once.
+
+        Lock order, the same on every path: `users` rows by ascending id, then the request.
+        """
+        with transaction(self._store) as tx:
+            self._identity.require_admin(tx, principal)  # early, so outsiders never wait
+            known = self._repo.find_request(tx, request_id)
+            if known is None:
+                raise NotFoundError("Request not found.")
+            users = self._repo.lock_users(tx, {principal.user_id, known.applicant_id})
+            request = self._repo.lock_request(tx, request_id)
+            self._identity.require_admin(tx, principal)  # again: it may have just been revoked
+            if request is None:
+                raise NotFoundError("Request not found.")
+            if request.status != RequestStatus.PENDING:
+                raise AlreadyDecided
+            applicant, admin = users[request.applicant_id], users[principal.user_id]
+            status = RequestStatus.APPROVED if approve else RequestStatus.REJECTED
+            self._repo.decide_request(tx, request, status, admin.id, note, self._clock.now())
+            if approve and not applicant.organizer_enabled:
+                self._grant_organizer(tx, admin.id, applicant, note)
+            return Decision(request, applicant, admin)
+
+    def _grant_organizer(self, tx: Tx, admin_id: int, applicant: User, note: str) -> None:
+        before = {
+            "mssv": applicant.mssv,
+            "admin": applicant.admin_enabled,
+            "status": applicant.status,
+        }
+        self._repo.change_user(tx, applicant, {"organizer_enabled": True})
+        self._repo.add_identity_action(
+            tx,
+            IdentityAction(
+                admin_id=admin_id,
+                target_user_id=applicant.id,
+                note=note,
+                before_mssv=before["mssv"],
+                after_mssv=applicant.mssv,
+                before_organizer=False,
+                after_organizer=True,
+                before_admin=before["admin"],
+                after_admin=applicant.admin_enabled,
+                before_status=before["status"],
+                after_status=applicant.status,
+            ),
+        )
 
 
 def _pick[T](requested: T | None, current: T) -> T:

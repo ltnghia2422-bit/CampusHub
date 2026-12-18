@@ -2,13 +2,25 @@
 
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, Response
+from fastapi import APIRouter, Body, Depends, Response
 
 from app.auth.dependencies import get_current_principal, get_identity_service
 from app.auth.principal import Principal
 from app.auth.repository import IdentityRepository
-from app.auth.schemas import ChangeAccountRequest, LoginRequest, LoginResponse, Me, RegisterRequest
+from app.auth.schemas import (
+    ChangeAccountRequest,
+    DecidedBy,
+    DecisionRequest,
+    LoginRequest,
+    LoginResponse,
+    Me,
+    OrganizerRequestAdminView,
+    OrganizerRequestCreate,
+    OrganizerRequestView,
+    RegisterRequest,
+)
 from app.auth.service import AccountChange, AuthService, IdentityService
+from app.core.clock import Clock, get_clock
 from app.core.database import get_store
 from app.core.errors import ErrorResponse
 from app.core.passwords import PasswordHasher, get_password_hasher
@@ -23,8 +35,9 @@ def get_auth_service(
     hasher: Annotated[PasswordHasher, Depends(get_password_hasher)],
     tokens: Annotated[TokenService, Depends(get_token_service)],
     identity: Annotated[IdentityService, Depends(get_identity_service)],
+    clock: Annotated[Clock, Depends(get_clock)],
 ) -> AuthService:
-    return AuthService(store, IdentityRepository(), hasher, tokens, identity)
+    return AuthService(store, IdentityRepository(), hasher, tokens, identity, clock)
 
 
 @router.post(
@@ -100,3 +113,45 @@ def change_account(
         status=request.status,
     )
     return Me.of(service.change_account(principal, account_id, change))
+
+
+@router.post(
+    "/organizer-requests",
+    status_code=201,
+    responses={code: {"model": ErrorResponse} for code in (401, 403, 409, 422)},
+)
+def request_organizer(
+    response: Response,
+    principal: Annotated[Principal, Depends(get_current_principal)],
+    service: Annotated[AuthService, Depends(get_auth_service)],
+    request: Annotated[OrganizerRequestCreate | None, Body()] = None,
+) -> OrganizerRequestView:
+    """UC-03: ask for Organizer permission. 201 for a new request, 200 for the pending one.
+
+    The body is optional: no body and `{}` both mean "no note".
+    """
+    row, created = service.request_organizer(principal, None if request is None else request.note)
+    response.status_code = 201 if created else 200
+    return OrganizerRequestView.of(row)
+
+
+@router.post(
+    "/organizer-requests/{request_id}/decision",
+    responses={code: {"model": ErrorResponse} for code in (401, 403, 404, 409, 422)},
+)
+def decide_organizer_request(
+    request_id: int,
+    request: DecisionRequest,
+    principal: Annotated[Principal, Depends(get_current_principal)],
+    service: Annotated[AuthService, Depends(get_auth_service)],
+) -> OrganizerRequestAdminView:
+    """UC-03 (Admin only): approve or reject a pending request, with a note, once."""
+    decision = service.decide_organizer_request(
+        principal, request_id, request.approve, request.note
+    )
+    base = OrganizerRequestView.of(decision.request)
+    return OrganizerRequestAdminView(
+        **base.model_dump(),
+        applicant=Me.of(decision.applicant),
+        decided_by=DecidedBy(id=decision.decided_by.id, full_name=decision.decided_by.full_name),
+    )
