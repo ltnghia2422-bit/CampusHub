@@ -530,6 +530,44 @@ def test_TC_64_post_release_joins_fifo(engine, setup_event):
     ]
 
 
+@pytest.mark.parametrize("available", [False, True])
+def test_TC_26_TC_115_release_wiring(engine, setup_event, monkeypatch, available):
+    from fastapi.testclient import TestClient
+    from identity_support import tokens_for
+
+    from app.main import create_app
+    from app.registrations import router
+
+    service, event, _, guest = queued(setup_event, 96)
+    service.clock.set(before_start(71))
+    before = snapshot(engine, event)
+    monkeypatch.setattr(
+        router, "get_registration_notifications", lambda: Notices() if available else None
+    )
+    monkeypatch.setattr(router, "get_store", lambda: service.store)
+    monkeypatch.setattr(router, "get_clock", lambda: service.clock)
+    monkeypatch.setattr(router, "get_token_service", tokens_for)
+    value = uuid4().hex
+    monkeypatch.setenv("SCHEDULER_SECRET", value)
+    headers = {"X-Scheduler-Secret": value}
+    url = "/api/internal/registrations/release"
+    app = create_app()
+    with TestClient(app) as client:
+        assert client.post(url).status_code == 403
+        if not available:
+            assert client.post(url, headers=headers).status_code == 503
+            assert snapshot(engine, event) == before
+            return
+        assert snapshot(engine, event)[2][0][:2] == (guest.user_id, "N1")
+        _, second, _, other = queued(setup_event, 96)
+        assert client.post(url, headers=headers).json() == {"processed": 1}
+        after = snapshot(engine, second)
+        assert after[2][0][:2] == (other.user_id, "N1")
+        assert client.post(url, headers=headers).json() == {"processed": 0}
+        assert snapshot(engine, second) == after
+    assert app.state.release_task is None
+
+
 def test_TC_26_TC_115_startup_and_webhook(engine, setup_event, monkeypatch):
     from fastapi.testclient import TestClient
 
