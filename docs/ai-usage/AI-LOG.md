@@ -446,6 +446,7 @@ Bốn test hồi quy phát hiện lỗi trước sửa. Sau sửa 13/13 test scr
   - AC đã có test: đúng 10 tag lấy từ `DEFAULT_TAGS`, chạy lại nhiều lần không trùng và không đổi id/hash, tag có sẵn khác hoa thường/khoảng trắng không bị tạo thêm, Admin Active có `admin_enabled`, không MSSV/Organizer, tài khoản đã có email này không bị nâng quyền hay đổi mật khẩu, cấu hình sai dừng trước khi ghi, MSSV chỉ vào `eligible_students` và mặc định không seed, mật khẩu không xuất hiện trong báo cáo/lỗi.
   - Chưa làm / còn hạn chế: hai lần chạy seed đồng thời chưa có test riêng (dựa vào `ON CONFLICT DO NOTHING`). Mã ngoài request nên đi thẳng vào bảng thay vì qua service module.
 - ⚠ LỆCH PA: danh sách tag lệch PA4 TAG-01 ba tên (Workshop, Seminar, Club Activity thay cho Culture, Sports, Community), Lead đã chọn dùng `DEFAULT_TAGS`. ⚠ LỆCH QUYẾT ĐỊNH #10: Lead yêu cầu gọi `TagService.seed_default_tags()`, nhưng trên `main` chưa có repository SQL cho `TagRepositoryProtocol` (router tag còn 501 "not wired"), nên script dùng `DEFAULT_TAGS` và `INSERT … ON CONFLICT DO NOTHING`. Đã hỏi Lead trong PR.
+
 ### AI-CH-F01-VERIFY · 2026-12-18 · F01 + CH-010 (#14–#19, #10), CH-802/807/604 (#60, #65, #53) · PA5
 
 - **Thành viên:** Nguyễn Trường Sơn (người điều khiển Agent)
