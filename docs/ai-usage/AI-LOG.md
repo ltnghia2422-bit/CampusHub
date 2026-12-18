@@ -583,3 +583,10 @@ Bốn test hồi quy phát hiện lỗi trước sửa. Sau sửa 13/13 test scr
 - Hỗ trợ ghép PriorityReleaseTask vào vòng đời FastAPI và tái sử dụng đăng ký service hiện có. Giữ đường truyền tác vụ tường minh cho kiểm thử.
 - Kiểm chứng TC-26/115 trên PostgreSQL 15 với hai cấu hình. Khi có bộ ghi thử, startup xử lý Pending và lần gọi lại không ghi trùng. Khi thiếu provider, hàng chờ giữ nguyên. Không cấu hình secret trong Git.
 - 638/638 backend đạt với cảnh báo thành lỗi, Ruff và mypy đạt, 13/13 test script đạt. Chưa kiểm thử provider #108 và lịch chạy thật.
+
+### AI-F08-142 · Phạm Nhựt Anh · Codex · 18/12/2026
+
+- Mục tiêu #142 trên `feat/F08-api-client-142` · nối hai màn hình F08 với API Client của Quân và bổ sung F08Session.test.tsx. Giữ nguyên client dùng chung.
+- Khi PATCH trả 401 hoặc 403, xóa dữ liệu hiển thị, tránh GET lại và không phát lại thao tác ghi. Giữ hành vi làm mới sau xung đột 409.
+- Agent kiểm tra lint, định dạng, TypeScript, build, 22 Vitest và 5 ca Edge trên backend ghép thử Events. Kiểm tra 401 khi hết hạn và sau logout, 403, điểm danh và hoàn tác. Chưa kiểm tra màn hình đăng nhập. Node 22.15.0 có cảnh báo engine khi cài đặt.
+- Thành viên cần đối chiếu trước khi tạo PR. Không thay đổi PA gốc.

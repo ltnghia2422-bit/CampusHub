@@ -1,3 +1,4 @@
+import { apiFetch, ApiError } from '../api/client';
 import { useState, useEffect } from 'react';
 import { useParams } from 'react-router-dom';
 
@@ -47,22 +48,19 @@ function Register({ id }: { id: string }) {
     setData(undefined);
     const params = new URLSearchParams({ page: String(page), q: query });
     if (filter) params.set('attended', filter);
-    fetch(base + '/attendance?' + params, { signal: ctl.signal, credentials: 'same-origin' })
-      .then(async (r) => {
-        if (!r.ok)
-          throw new Error(
-            r.status === 403
-              ? 'Only the event owner can view this list.'
-              : 'Could not load the participant list.',
-          );
-        const result: Roster = await r.json();
+    apiFetch<Roster>(base + '/attendance?' + params, { signal: ctl.signal })
+      .then((result) => {
         if (ctl.signal.aborted) return;
         if (page > 1 && !result.items.length) setPage(page - 1);
         else setData(result);
       })
       .catch((err) => {
         if (!ctl.signal.aborted)
-          setProblem(err instanceof Error ? err.message : 'Connection failed.');
+          setProblem(
+            err instanceof ApiError && err.status === 403
+              ? 'Only the event owner can view this list.'
+              : 'Could not load the participant list.',
+          );
       });
     return () => ctl.abort();
   }, [base, filter, page, query, version]);
@@ -70,26 +68,32 @@ function Register({ id }: { id: string }) {
     setBusy(true);
     setMessage('');
     try {
-      const r = await fetch(base + '/participants/' + p.userId + '/attendance', {
+      await apiFetch(base + '/participants/' + p.userId + '/attendance', {
         method: 'PATCH',
-        credentials: 'same-origin',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ attended: !p.attendedAt, expectedCycle: p.cycleNo }),
+        json: { attended: !p.attendedAt, expectedCycle: p.cycleNo },
       });
+      setMessage('Attendance updated.');
+    } catch (err) {
+      if (err instanceof ApiError && (err.status === 401 || err.status === 403)) {
+        setProblem(
+          err.status === 401
+            ? 'Session expired. Please sign in again.'
+            : 'You do not have permission to update attendance.',
+        );
+        return;
+      }
       setMessage(
-        r.ok
-          ? 'Attendance updated.'
-          : r.status === 409
-            ? 'Registration changed. Please check the participant list again.'
-            : 'Could not save attendance.',
+        err instanceof ApiError && err.status === 409
+          ? 'Registration changed. Please check the participant list again.'
+          : err instanceof ApiError && err.status
+            ? 'Could not save attendance.'
+            : 'Connection lost. Check the list before retrying.',
       );
-    } catch {
-      setMessage('Connection lost. Check the list before retrying.');
     } finally {
       setBusy(false);
       setData(undefined);
-      setVersion((n) => n + 1);
     }
+    setVersion((n) => n + 1);
   }
   return (
     <main className="mx-auto max-w-5xl space-y-5 p-5 text-slate-900">
