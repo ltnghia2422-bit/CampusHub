@@ -15,7 +15,7 @@ from sqlalchemy import Engine, delete, func, insert, select
 from sqlalchemy.exc import IntegrityError
 
 from app.auth.repository import IdentityRepository
-from app.auth.service import AuthService, EmailTaken
+from app.auth.service import AuthService, EmailTaken, IdentityService
 from app.core.clock import FixedClock
 from app.core.config import get_security_settings
 from app.core.database import build_session_factory, get_store
@@ -265,7 +265,10 @@ def test_two_simultaneous_signups_of_one_email_create_one_user(
 def service(engine: Engine) -> AuthService:
     store = SQLAlchemyStore(build_session_factory(engine))
     tokens = TokenService(SecretStr("x" * 40), FixedClock(datetime(2030, 1, 10, tzinfo=UTC)))
-    return AuthService(store, IdentityRepository(), HASHER, tokens)
+    identity = IdentityService(
+        store, IdentityRepository(), tokens, FixedClock(datetime(2030, 1, 10, tzinfo=UTC))
+    )
+    return AuthService(store, IdentityRepository(), HASHER, tokens, identity)
 
 
 def test_a_duplicate_that_passes_the_fast_check_is_still_a_conflict(

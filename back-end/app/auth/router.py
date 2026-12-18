@@ -4,11 +4,11 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, Response
 
-from app.auth.dependencies import get_current_principal
+from app.auth.dependencies import get_current_principal, get_identity_service
 from app.auth.principal import Principal
 from app.auth.repository import IdentityRepository
-from app.auth.schemas import LoginRequest, LoginResponse, Me, RegisterRequest
-from app.auth.service import AuthService
+from app.auth.schemas import ChangeAccountRequest, LoginRequest, LoginResponse, Me, RegisterRequest
+from app.auth.service import AccountChange, AuthService, IdentityService
 from app.core.database import get_store
 from app.core.errors import ErrorResponse
 from app.core.passwords import PasswordHasher, get_password_hasher
@@ -22,8 +22,9 @@ def get_auth_service(
     store: Annotated[SQLAlchemyStore, Depends(get_store)],
     hasher: Annotated[PasswordHasher, Depends(get_password_hasher)],
     tokens: Annotated[TokenService, Depends(get_token_service)],
+    identity: Annotated[IdentityService, Depends(get_identity_service)],
 ) -> AuthService:
-    return AuthService(store, IdentityRepository(), hasher, tokens)
+    return AuthService(store, IdentityRepository(), hasher, tokens, identity)
 
 
 @router.post(
@@ -76,3 +77,26 @@ def logout(
     """UC-20: revoke the caller's token. Replaying it afterwards is a 401."""
     service.logout(principal)
     return Response(status_code=204)
+
+
+@router.patch(
+    "/accounts/{account_id}",
+    responses={code: {"model": ErrorResponse} for code in (401, 403, 404, 409, 422)},
+)
+def change_account(
+    account_id: int,
+    request: ChangeAccountRequest,
+    principal: Annotated[Principal, Depends(get_current_principal)],
+    service: Annotated[AuthService, Depends(get_auth_service)],
+) -> Me:
+    """UC-03 (Admin only): change MSSV, Organizer, Admin or status; each change is audited."""
+    given = request.model_fields_set
+    change = AccountChange(
+        note=request.note,
+        mssv_given="mssv" in given,
+        mssv=request.mssv,
+        is_organizer=request.is_organizer,
+        is_admin=request.is_admin,
+        status=request.status,
+    )
+    return Me.of(service.change_account(principal, account_id, change))

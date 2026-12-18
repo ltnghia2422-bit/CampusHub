@@ -1,18 +1,29 @@
 """Database access for auth; the only layer of this module that touches the database."""
 
-from sqlalchemy import insert, select
+from collections.abc import Collection
+from typing import Any
+
+from sqlalchemy import func, insert, select, update
 from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.exc import IntegrityError
 
 from app.auth.principal import Principal
 from app.core.store import Tx
-from app.models.identity import TokenRevocation, User
+from app.models.identity import EligibleStudent, IdentityAction, TokenRevocation, User
 
 EMAIL_UNIQUE = "uq_users_email"
+MSSV_UNIQUE = "uq_users_mssv"
+# Serializes every change to the set of Active Admins (PA3 ADR-002 does not name this; Lead
+# approved it on #14). The value is arbitrary but fixed: it is "CAMPADM1" read as a number.
+ADMIN_SET_LOCK = 0x43414D5041444D31
 
 
 class EmailTakenError(Exception):
     """The email is already registered (the `uq_users_email` constraint)."""
+
+
+class MssvTakenError(Exception):
+    """The MSSV already belongs to another account (the `uq_users_mssv` constraint)."""
 
 
 class IdentityRepository:
@@ -65,3 +76,54 @@ class IdentityRepository:
             .on_conflict_do_nothing(index_elements=[TokenRevocation.token_id])
         )
         tx.session.execute(statement)
+
+    def lock_admin_set(self, tx: Tx) -> None:
+        """Wait for, then hold until the transaction ends, the lock on the Admin set."""
+        tx.session.execute(select(func.pg_advisory_xact_lock(ADMIN_SET_LOCK)))
+
+    def lock_users(self, tx: Tx, user_ids: Collection[int]) -> dict[int, User]:
+        """Lock the rows in ascending id order, whoever asks, so two requests cannot wait on
+        each other, and read them again (the session may hold stale copies)."""
+        statement = (
+            select(User)
+            .where(User.id.in_(user_ids))
+            .order_by(User.id)
+            .with_for_update()
+            .execution_options(populate_existing=True)
+        )
+        return {user.id: user for user in tx.session.scalars(statement)}
+
+    def is_eligible(self, tx: Tx, mssv: str) -> bool:
+        statement = select(EligibleStudent.mssv).where(EligibleStudent.mssv == mssv)
+        return tx.session.scalar(statement) is not None
+
+    def mssv_owner(self, tx: Tx, mssv: str) -> int | None:
+        return tx.session.scalar(select(User.id).where(User.mssv == mssv))
+
+    def count_active_admins_except(self, tx: Tx, user_id: int) -> int:
+        statement = (
+            select(func.count())
+            .select_from(User)
+            .where(User.id != user_id, User.status == "Active", User.admin_enabled)
+        )
+        return int(tx.session.scalar(statement) or 0)
+
+    def change_user(self, tx: Tx, user: User, values: dict[str, Any]) -> None:
+        """Update the columns and refresh `user`; a taken MSSV raises MssvTakenError.
+
+        The update runs in a Core savepoint, so the failed statement does not poison the
+        transaction (and the Session's own savepoint would fire the store's commit guard).
+        """
+        try:
+            with tx.session.connection().begin_nested():
+                tx.session.execute(update(User).where(User.id == user.id).values(**values))
+        except IntegrityError as error:
+            diag = getattr(error.orig, "diag", None)
+            if diag is not None and diag.constraint_name == MSSV_UNIQUE:
+                raise MssvTakenError from error
+            raise
+        tx.session.refresh(user)
+
+    def add_identity_action(self, tx: Tx, action: IdentityAction) -> None:
+        tx.session.add(action)
+        tx.session.flush()

@@ -67,6 +67,24 @@ Mở rộng sau MVP. Trang /organizer/events/:eventId/attendance, GET /api/event
 
 <!-- Agent: thêm entry mới ngay dưới dòng này -->
 
+### AI-CH-104 · 2026-12-18 · CH-104 (#17) · PA5
+
+- **Thành viên:** Nguyễn Trường Sơn (người điều khiển Agent)
+- **Công cụ / model:** Claude Code (Claude Sonnet 5.5)
+- **Mục đích:** `PATCH /api/auth/accounts/{id}`: Admin đổi MSSV, quyền Organizer/Admin, trạng thái; ghi `identity_actions`; giữ ≥ 1 Admin Active. Theo kế hoạch gộp mục 5.4 và khóa tư vấn Lead đã duyệt ở #14. Nhánh xếp trên `feat/CH-103-logout`.
+- **Truy vết:** UC-03; FR-02, FR-07, FR-08; BR-02, BR-03; TC-08, TC-80
+- **Nhánh / PR:** `feat/CH-104-admin-accounts` / PR mở sau commit này
+- **File chính thay đổi:** `back-end/app/auth/{schemas,repository,service,router}.py`, `back-end/tests/integration/test_admin_accounts.py`
+- **Agent tự kiểm:**
+  - TDD: 43 test viết trước, RED 40 failed + 1 passed + 2 skipped (hai skip là đoạn `pytest.skip` vụng của chính tôi trong bảng body không hợp lệ, đã gỡ). Sau cài đặt: 42 passed, 1 failed do test so sánh sai (sắp xếp theo `str`), sửa test, 43 passed ba lần liên tiếp.
+  - Lệnh đã chạy (PostgreSQL 15, cổng 5433): `pytest -q` → 572 passed (CH-103: 529 + 43); `ruff check .`, `ruff format --check .`, `mypy app` → sạch.
+  - Kiểm chứng đột biến: tạm biến `lock_admin_set` thành no-op thì `test_TC_80_two_sole_admins_stepping_down_at_once_leave_one` **hỏng** (hai Admin tự hạ quyền cùng lúc, cả hai thành công), nên khóa tư vấn là cần thiết. Nhưng hai test "thu hồi lẫn nhau" (P3d) vẫn **đạt** khi không có khóa tư vấn, vì khóa dòng theo thứ tự id đã tuần tự hóa chúng; hai test đó không chứng minh được khóa tư vấn. Đã khôi phục mã và chạy lại: đạt.
+  - AC đã có test: chỉ Admin (401/403, Disabled, bị thu hồi giữa chừng, đích không tồn tại 404, người ngoài nhận 403 kể cả khi đích không tồn tại), MSSV phải có trong `eligible_students` (422), chưa dùng (409 `mssv_taken`, kể cả hai Admin cùng gán một MSSV: 200 + 409, một dòng audit), thu hồi MSSV bằng null, một dòng `identity_actions` cho mỗi yêu cầu với before/after đủ cột, note trống 422, no-op không ghi audit, last Admin tuần tự (P3a, P3b, P3c) và đồng thời (20 vòng, không deadlock), thu hồi Organizer không xóa sự kiện (BR-03), Disabled và thu hồi MSSV có hiệu lực ở yêu cầu kế.
+  - Chưa làm / còn hạn chế: `GET /accounts`, `/eligible-students`, `/organizer-requests` thuộc CH-105/106. Test đồng thời chạy qua TestClient trong cùng tiến trình (hai luồng, hai session), chưa chạy trên nhiều tiến trình. Chưa có review và CI.
+- ⚠ LỆCH PA: PA4 TC-80 P3d nêu yêu cầu thua nhận 409; mã hiện trả **403**: người thắng đã thu hồi quyền Admin của người thua, và một actor không còn là Admin phải bị từ chối (PA3 ADR-003, kế hoạch mục 5.4 bước 3). Kết quả bất biến vẫn đúng (≤ 1 thành công, còn đúng 1 Admin Active). Cần Lead xác nhận hoặc đổi kỳ vọng PA4. Khóa tư vấn `pg_advisory_xact_lock`: ADR-002 chưa nêu, Lead đã duyệt ở #14.
+- **Đề xuất issue mới:** không có
+- **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền: đã review gì, sửa gì, bỏ gì, chạy lại test nào>
+
 ### AI-CH-103 · 2026-12-18 · CH-103 (#16) · PA5
 
 - **Thành viên:** Nguyễn Trường Sơn (người điều khiển Agent)

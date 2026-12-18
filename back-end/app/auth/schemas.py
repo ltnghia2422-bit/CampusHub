@@ -4,7 +4,7 @@ import re
 from datetime import datetime
 from typing import Annotated
 
-from pydantic import AfterValidator, BaseModel, ConfigDict, StrictStr
+from pydantic import AfterValidator, BaseModel, ConfigDict, StrictBool, StrictStr, model_validator
 from pydantic.alias_generators import to_camel
 
 from app.core.passwords import password_profile_errors
@@ -25,6 +25,13 @@ def _nonblank_name(value: str) -> str:
     if not name:
         raise ValueError("Full name must not be blank.")
     return name
+
+
+def _nonblank_note(value: str) -> str:
+    note = value.strip()
+    if not note:
+        raise ValueError("A note is required.")
+    return note
 
 
 def _lookup_email(value: str) -> str:
@@ -97,3 +104,28 @@ class LoginResponse(Schema):
     token_type: str
     expires_at: datetime
     user: Me
+
+
+class ChangeAccountRequest(Schema):
+    """What an Admin changes on one account. An absent field is left alone; `mssv: null`
+    revokes the MSSV; `null` for any other field is an error."""
+
+    mssv: StrictStr | None = None
+    is_organizer: StrictBool | None = None
+    is_admin: StrictBool | None = None
+    status: AccountStatus | None = None
+    note: Annotated[StrictStr, AfterValidator(_nonblank_note)]
+
+    @model_validator(mode="after")
+    def _check_fields(self) -> "ChangeAccountRequest":
+        given = self.model_fields_set
+        for name in ("is_organizer", "is_admin", "status"):
+            if name in given and getattr(self, name) is None:
+                raise ValueError(f"{name} must not be null.")
+        if "mssv" in given and self.mssv is not None:
+            self.mssv = self.mssv.strip()
+            if not self.mssv:
+                raise ValueError("MSSV must not be blank; send null to revoke it.")
+        if not given & {"mssv", "is_organizer", "is_admin", "status"}:
+            raise ValueError("Nothing to change.")
+        return self
