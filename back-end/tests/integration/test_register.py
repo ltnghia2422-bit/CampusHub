@@ -4,19 +4,24 @@
 import logging
 from collections.abc import Iterator
 from concurrent.futures import ThreadPoolExecutor
+from datetime import UTC, datetime
 from threading import Barrier
 from typing import Any
 
 import pytest
 from fastapi.testclient import TestClient
+from pydantic import SecretStr
 from sqlalchemy import Engine, delete, func, insert, select
 from sqlalchemy.exc import IntegrityError
 
 from app.auth.repository import IdentityRepository
 from app.auth.service import AuthService, EmailTaken
+from app.core.clock import FixedClock
+from app.core.config import get_security_settings
 from app.core.database import build_session_factory, get_store
 from app.core.passwords import PasswordHasher, get_password_hasher
 from app.core.store import SQLAlchemyStore
+from app.core.tokens import TokenService
 from app.main import create_app
 from app.models import EligibleStudent, User
 
@@ -25,7 +30,9 @@ HASHER = PasswordHasher(4)
 
 
 @pytest.fixture
-def client(engine: Engine) -> Iterator[TestClient]:
+def client(engine: Engine, monkeypatch: pytest.MonkeyPatch) -> Iterator[TestClient]:
+    monkeypatch.setenv("JWT_SECRET", "x" * 40)
+    get_security_settings.cache_clear()
     with engine.begin() as db:
         db.execute(delete(User))
     store = SQLAlchemyStore(build_session_factory(engine))
@@ -33,6 +40,7 @@ def client(engine: Engine) -> Iterator[TestClient]:
     app.dependency_overrides[get_store] = lambda: store
     app.dependency_overrides[get_password_hasher] = lambda: HASHER
     yield TestClient(app, raise_server_exceptions=False)
+    get_security_settings.cache_clear()
 
 
 def body(**values: Any) -> dict[str, Any]:
@@ -255,7 +263,9 @@ def test_two_simultaneous_signups_of_one_email_create_one_user(
 
 
 def service(engine: Engine) -> AuthService:
-    return AuthService(SQLAlchemyStore(build_session_factory(engine)), IdentityRepository(), HASHER)
+    store = SQLAlchemyStore(build_session_factory(engine))
+    tokens = TokenService(SecretStr("x" * 40), FixedClock(datetime(2030, 1, 10, tzinfo=UTC)))
+    return AuthService(store, IdentityRepository(), HASHER, tokens)
 
 
 def test_a_duplicate_that_passes_the_fast_check_is_still_a_conflict(

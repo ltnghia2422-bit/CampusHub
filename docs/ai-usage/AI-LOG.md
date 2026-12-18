@@ -67,6 +67,23 @@ Mở rộng sau MVP. Trang /organizer/events/:eventId/attendance, GET /api/event
 
 <!-- Agent: thêm entry mới ngay dưới dòng này -->
 
+### AI-CH-102 · 2026-12-18 · CH-102 (#15) · PA5
+
+- **Thành viên:** Nguyễn Trường Sơn (người điều khiển Agent)
+- **Công cụ / model:** Claude Code (Claude Sonnet 5.5)
+- **Mục đích:** Cài đặt `POST /api/auth/login` (UC-02) và `GET /api/auth/me` theo kế hoạch gộp đã được Lead duyệt ở #14. Nhánh xếp trên `feat/CH-101-register` (PR #145) vì cùng sửa `auth/service.py`, `router.py`, `schemas.py`.
+- **Truy vết:** UC-02; FR-03, FR-04, FR-06; NFR-04, NFR-05; TC-03, TC-04, TC-79
+- **Nhánh / PR:** `feat/CH-102-login` / PR mở sau commit này
+- **File chính thay đổi:** `back-end/app/auth/{schemas,repository,service,router}.py`, `back-end/tests/integration/test_login.py`
+- **Agent tự kiểm:**
+  - TDD: viết 23 test trước, RED 22 failed + 1 passed (test không phụ thuộc endpoint), rồi cài đặt, 23 passed. `AuthService` thêm tham số `tokens` nên cập nhật fixture của test CH-101 (cần `JWT_SECRET` vì router đăng ký giờ phụ thuộc `TokenService`).
+  - Lệnh đã chạy (PostgreSQL 15, cổng 5433): `pytest -q` → 519 passed (496 của CH-101 + 23); `ruff check .`, `ruff format --check .`, `mypy app` → sạch; `python -m unittest discover -s scripts/tests` → OK.
+  - AC đã có test: JWT ≤ 60 phút và `expiresAt` +07:00 (TC-03), hiệu lực ở 3599s và hết ở 3600s (TC-79), sai mật khẩu / email lạ / Disabled + sai mật khẩu cùng 401 `invalid_credentials` (TC-04), Disabled + đúng mật khẩu 403 `account_disabled`, trống/thiếu/trường lạ 422, mật khẩu được kiểm trước trạng thái, email lạ vẫn băm giả một lần, không lộ hash/secret/mật khẩu trong response và log, không ghi `users`/`token_revocations`.
+  - Chưa làm / còn hạn chế: khóa sau 5 lần sai không làm (PA4 loại khỏi MVP). Chưa đo thời gian thực tế giữa email lạ và email đúng, chỉ kiểm có gọi `verify` với dummy hash. `GET /me` đưa vào CH-102 để TC-03 bước 3 có thao tác đọc được bảo vệ; đã nằm trong hợp đồng Lead duyệt. Chưa có review của người khác và CI.
+- ⚠ LỆCH PA: `GET /me` và mã lỗi `invalid_credentials` ngoài danh sách thao tác PA3 §4.3.5, đã được Lead duyệt tại #14 (ghi Deviations PA5).
+- **Đề xuất issue mới:** không có
+- **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền: đã review gì, sửa gì, bỏ gì, chạy lại test nào>
+
 ### AI-CH-101 · 2026-12-18 · CH-101 (#14) · PA5
 
 - **Thành viên:** Nguyễn Trường Sơn (người điều khiển Agent)

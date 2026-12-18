@@ -4,13 +4,16 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends
 
+from app.auth.dependencies import get_current_principal
+from app.auth.principal import Principal
 from app.auth.repository import IdentityRepository
-from app.auth.schemas import Me, RegisterRequest
+from app.auth.schemas import LoginRequest, LoginResponse, Me, RegisterRequest
 from app.auth.service import AuthService
 from app.core.database import get_store
 from app.core.errors import ErrorResponse
 from app.core.passwords import PasswordHasher, get_password_hasher
 from app.core.store import SQLAlchemyStore
+from app.core.tokens import TokenService, get_token_service
 
 router = APIRouter(prefix="/api/auth", tags=["auth"])
 
@@ -18,8 +21,9 @@ router = APIRouter(prefix="/api/auth", tags=["auth"])
 def get_auth_service(
     store: Annotated[SQLAlchemyStore, Depends(get_store)],
     hasher: Annotated[PasswordHasher, Depends(get_password_hasher)],
+    tokens: Annotated[TokenService, Depends(get_token_service)],
 ) -> AuthService:
-    return AuthService(store, IdentityRepository(), hasher)
+    return AuthService(store, IdentityRepository(), hasher, tokens)
 
 
 @router.post(
@@ -32,3 +36,33 @@ def register(
 ) -> Me:
     """UC-01: public sign-up. Creates an Active account; no token is issued."""
     return Me.of(service.register(request.email, request.full_name, request.password))
+
+
+@router.post(
+    "/login",
+    responses={
+        401: {"model": ErrorResponse},
+        403: {"model": ErrorResponse},
+        422: {"model": ErrorResponse},
+    },
+)
+def login(
+    request: LoginRequest, service: Annotated[AuthService, Depends(get_auth_service)]
+) -> LoginResponse:
+    """UC-02: sign in with email and password; returns a Bearer token of at most 60 minutes."""
+    signed_in = service.login(request.email, request.password)
+    return LoginResponse(
+        access_token=signed_in.token.token,
+        token_type="Bearer",  # noqa: S106 (an OAuth token type, not a secret)
+        expires_at=signed_in.token.claims.expires_at,
+        user=Me.of(signed_in.user),
+    )
+
+
+@router.get("/me", responses={401: {"model": ErrorResponse}, 403: {"model": ErrorResponse}})
+def me(
+    principal: Annotated[Principal, Depends(get_current_principal)],
+    service: Annotated[AuthService, Depends(get_auth_service)],
+) -> Me:
+    """FR-06: the caller's current account, read again from the database."""
+    return Me.of(service.me(principal.user_id))

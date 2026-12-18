@@ -1,6 +1,7 @@
 """Pydantic request/response schemas for auth (JSON is camelCase; unknown fields are rejected)."""
 
 import re
+from datetime import datetime
 from typing import Annotated
 
 from pydantic import AfterValidator, BaseModel, ConfigDict, StrictStr
@@ -24,6 +25,21 @@ def _nonblank_name(value: str) -> str:
     if not name:
         raise ValueError("Full name must not be blank.")
     return name
+
+
+def _lookup_email(value: str) -> str:
+    # Sign-in does not judge the syntax: an unknown or odd address is a 401, not a 422.
+    email = value.strip().lower()
+    if not email:
+        raise ValueError("Email must not be blank.")
+    return email
+
+
+def _nonblank_password(value: str) -> str:
+    # Only presence is checked: a password outside BR-18 is simply wrong (401), not invalid.
+    if not value:
+        raise ValueError("Password must not be empty.")
+    return value
 
 
 def _acceptable_password(value: str) -> str:
@@ -69,3 +85,15 @@ class Me(Schema):
             can_organize=active and user.organizer_enabled,
             can_administer=active and user.admin_enabled,
         )
+
+
+class LoginRequest(Schema):
+    email: Annotated[StrictStr, AfterValidator(_lookup_email)]
+    password: Annotated[StrictStr, AfterValidator(_nonblank_password)]
+
+
+class LoginResponse(Schema):
+    access_token: str
+    token_type: str
+    expires_at: datetime
+    user: Me

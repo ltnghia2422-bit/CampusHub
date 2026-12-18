@@ -22,6 +22,9 @@ class IdentityRepository:
         statement = select(TokenRevocation.token_id).where(TokenRevocation.token_id == token_id)
         return tx.session.scalar(statement) is not None
 
+    def find_user_by_email(self, tx: Tx, email: str) -> User | None:
+        return tx.session.scalar(select(User).where(User.email == email))
+
     def email_exists(self, tx: Tx, email: str) -> bool:
         return tx.session.scalar(select(User.id).where(User.email == email)) is not None
 
