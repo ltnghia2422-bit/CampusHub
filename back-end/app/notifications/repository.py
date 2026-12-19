@@ -1,8 +1,9 @@
 """Database access for notifications; the only layer of this module that touches the database."""
 
 from datetime import datetime
+from typing import Any
 
-from sqlalchemy import delete, func, select, update
+from sqlalchemy import CursorResult, delete, func, select, update
 from sqlalchemy.dialects.postgresql import insert as pg_insert
 
 from app.core.store import Tx
@@ -17,6 +18,8 @@ from app.models.participation import (
     ParticipationStatus,
 )
 
+_RECIPIENT_BATCH_SIZE = 5000
+
 
 class NotificationRepository:
     """SQLAlchemy persistence for notification messages and deliveries.
@@ -25,10 +28,49 @@ class NotificationRepository:
     """
 
     def find_message_by_outcome_key(self, tx: Tx, outcome_key: str) -> NotificationMessage | None:
-        statement = select(NotificationMessage).where(
-            NotificationMessage.outcome_key == outcome_key
+        statement = (
+            select(NotificationMessage)
+            .where(NotificationMessage.outcome_key == outcome_key)
+            .execution_options(populate_existing=True)
         )
         return tx.session.scalar(statement)
+
+    def insert_message_with_created_flag(
+        self,
+        tx: Tx,
+        *,
+        outcome_key: str,
+        kind: NoticeKind,
+        event_id: int | None,
+        sender_id: int | None,
+        subject: str,
+        body: str,
+        created_at: datetime | None = None,
+    ) -> tuple[NotificationMessage, bool]:
+        """Insert a message if absent and return ``(stored_row, was_created)``."""
+        values: dict[str, object] = {
+            "outcome_key": outcome_key,
+            "kind": kind.value,
+            "event_id": event_id,
+            "sender_id": sender_id,
+            "subject": subject,
+            "body": body,
+        }
+        if created_at is not None:
+            values["created_at"] = created_at
+        statement = (
+            pg_insert(NotificationMessage)
+            .values(**values)
+            .on_conflict_do_nothing(index_elements=[NotificationMessage.outcome_key])
+            .returning(NotificationMessage)
+        )
+        inserted = tx.session.scalars(statement).one_or_none()
+        if inserted is not None:
+            return inserted, True
+        stored = self.find_message_by_outcome_key(tx, outcome_key)
+        if stored is None:
+            raise RuntimeError(f"Notification message missing after insert: {outcome_key}")
+        return stored, False
 
     def insert_message_if_absent(
         self,
@@ -40,28 +82,28 @@ class NotificationRepository:
         sender_id: int | None,
         subject: str,
         body: str,
+        created_at: datetime | None = None,
     ) -> NotificationMessage:
         """Insert a message if its ``outcome_key`` does not exist, then return the stored row."""
-        statement = (
-            pg_insert(NotificationMessage)
-            .values(
-                outcome_key=outcome_key,
-                kind=kind.value,
-                event_id=event_id,
-                sender_id=sender_id,
-                subject=subject,
-                body=body,
-            )
-            .on_conflict_do_nothing(index_elements=[NotificationMessage.outcome_key])
-            .returning(NotificationMessage)
+        stored, _ = self.insert_message_with_created_flag(
+            tx,
+            outcome_key=outcome_key,
+            kind=kind,
+            event_id=event_id,
+            sender_id=sender_id,
+            subject=subject,
+            body=body,
+            created_at=created_at,
         )
-        inserted = tx.session.scalars(statement).one_or_none()
-        if inserted is not None:
-            return inserted
-        stored = self.find_message_by_outcome_key(tx, outcome_key)
-        if stored is None:
-            raise RuntimeError(f"Notification message missing after insert: {outcome_key}")
         return stored
+
+    def count_deliveries_for_message(self, tx: Tx, message_id: int) -> int:
+        statement = (
+            select(func.count())
+            .select_from(Notification)
+            .where(Notification.message_id == message_id)
+        )
+        return int(tx.session.scalar(statement) or 0)
 
     def insert_recipients_ignore_duplicates(
         self,
@@ -72,17 +114,21 @@ class NotificationRepository:
         """Insert recipient delivery rows, ignoring duplicates for the same message."""
         if not recipient_ids:
             return 0
-        rows = [{"message_id": message_id, "recipient_id": uid} for uid in sorted(recipient_ids)]
-        statement = (
-            pg_insert(Notification)
-            .values(rows)
-            .on_conflict_do_nothing(
-                index_elements=[Notification.message_id, Notification.recipient_id]
+        ordered = sorted(recipient_ids)
+        inserted_total = 0
+        for start in range(0, len(ordered), _RECIPIENT_BATCH_SIZE):
+            batch = ordered[start : start + _RECIPIENT_BATCH_SIZE]
+            rows = [{"message_id": message_id, "recipient_id": uid} for uid in batch]
+            statement = (
+                pg_insert(Notification)
+                .values(rows)
+                .on_conflict_do_nothing(
+                    index_elements=[Notification.message_id, Notification.recipient_id]
+                )
             )
-            .returning(Notification.id)
-        )
-        inserted = tx.session.execute(statement).scalars().all()
-        return len(inserted)
+            result: CursorResult[Any] = tx.session.execute(statement)  # type: ignore[assignment]
+            inserted_total += int(result.rowcount or 0)
+        return inserted_total
 
     def inbox_page(
         self,
@@ -93,25 +139,16 @@ class NotificationRepository:
         limit: int,
     ) -> tuple[list[tuple[Notification, NotificationMessage]], int, int]:
         """Return newest-first inbox items, total count, and unread count for one user."""
-        total = int(
-            tx.session.scalar(
-                select(func.count())
-                .select_from(Notification)
-                .where(Notification.recipient_id == recipient_id)
+        counts = tx.session.execute(
+            select(
+                func.count(),
+                func.count().filter(Notification.read_at.is_(None)),
             )
-            or 0
-        )
-        unread = int(
-            tx.session.scalar(
-                select(func.count())
-                .select_from(Notification)
-                .where(
-                    Notification.recipient_id == recipient_id,
-                    Notification.read_at.is_(None),
-                )
-            )
-            or 0
-        )
+            .select_from(Notification)
+            .where(Notification.recipient_id == recipient_id)
+        ).one()
+        total = int(counts[0] or 0)
+        unread = int(counts[1] or 0)
         statement = (
             select(Notification, NotificationMessage)
             .join(NotificationMessage, Notification.message_id == NotificationMessage.id)
@@ -163,14 +200,17 @@ class NotificationRepository:
                 Notification.read_at.is_(None),
             )
             .values(read_at=read_at)
-            .returning(Notification.id)
         )
-        updated = tx.session.execute(statement).scalars().all()
-        tx.session.flush()
-        return len(updated)
+        result: CursorResult[Any] = tx.session.execute(statement)  # type: ignore[assignment]
+        return int(result.rowcount or 0)
 
     def lock_event(self, tx: Tx, event_id: int) -> Event | None:
-        statement = select(Event).where(Event.id == event_id).with_for_update()
+        statement = (
+            select(Event)
+            .where(Event.id == event_id)
+            .with_for_update()
+            .execution_options(populate_existing=True)
+        )
         return tx.session.scalar(statement)
 
     def registered_participant_ids(self, tx: Tx, event_id: int) -> set[int]:
@@ -204,7 +244,6 @@ class NotificationRepository:
             .on_conflict_do_nothing(index_elements=[Follow.follower_id, Follow.organizer_id])
         )
         tx.session.execute(statement)
-        tx.session.flush()
 
     def remove_follow(self, tx: Tx, follower_id: int, organizer_id: int) -> None:
         statement = delete(Follow).where(
@@ -212,7 +251,6 @@ class NotificationRepository:
             Follow.organizer_id == organizer_id,
         )
         tx.session.execute(statement)
-        tx.session.flush()
 
     def list_following(self, tx: Tx, follower_id: int) -> list[tuple[User, datetime]]:
         statement = (

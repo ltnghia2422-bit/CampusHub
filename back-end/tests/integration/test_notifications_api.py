@@ -8,12 +8,13 @@ from sqlalchemy import Engine, delete, insert, select
 from sqlalchemy.orm import Session
 from support import before_start, event_row
 
-from app.core.clock import FixedClock, get_clock
+from app.core.clock import APP_TIMEZONE, FixedClock, get_clock
 from app.core.database import build_session_factory, get_store
 from app.core.store import SQLAlchemyStore, transaction
 from app.core.tokens import get_token_service
 from app.main import create_app
 from app.models.events import Event, EventStatus
+from app.models.identity import AccountStatus, User
 from app.models.participation import (
     Follow,
     NoticeKind,
@@ -97,6 +98,7 @@ def test_inbox_returns_only_own_newest_first_with_unread_count_and_pagination(
     owner_id = account(engine, organizer_enabled=True)
     user_a = account(engine, student=True)
     user_b = account(engine, student=True)
+    empty_user = account(engine, student=True)
     event_id = _published_event(engine, owner_id)
 
     clock = FixedClock(T0)
@@ -104,6 +106,7 @@ def test_inbox_returns_only_own_newest_first_with_unread_count_and_pagination(
     tokens = ctx["tokens"]
     headers_a = _bearer(tokens.issue(user_a).token)  # type: ignore[attr-defined]
     headers_b = _bearer(tokens.issue(user_b).token)  # type: ignore[attr-defined]
+    headers_empty = _bearer(tokens.issue(empty_user).token)  # type: ignore[attr-defined]
 
     for idx in range(1, 4):
         _seed_automatic_notice(
@@ -145,6 +148,16 @@ def test_inbox_returns_only_own_newest_first_with_unread_count_and_pagination(
         assert inbox_b.status_code == 200
         assert [item["subject"] for item in inbox_b.json()["items"]] == ["Private B"]
 
+        empty_res = client.get("/api/notifications", headers=headers_empty)
+        assert empty_res.status_code == 200
+        assert empty_res.json() == {
+            "items": [],
+            "unreadCount": 0,
+            "total": 0,
+            "page": 1,
+            "pageSize": 20,
+        }
+
         change(engine, user_a, status="Disabled")
         assert client.get("/api/notifications", headers=headers_a).status_code == 403
 
@@ -174,6 +187,11 @@ def test_mark_read_updates_once_and_hides_other_users_notifications(engine: Engi
         denied = client.post(f"/api/notifications/{notif_id}/read", headers=headers_b)
         assert denied.status_code == 404
 
+        before_a = client.get("/api/notifications", headers=headers_a).json()
+        assert before_a["unreadCount"] == 1
+        assert before_a["items"][0]["isRead"] is False
+        assert before_a["items"][0]["readAt"] is None
+
         first = client.post(f"/api/notifications/{notif_id}/read", headers=headers_a)
         assert first.status_code == 200
         first_body = first.json()
@@ -194,15 +212,18 @@ def test_mark_all_read_updates_unread_only_and_is_idempotent(engine: Engine) -> 
     _clear_tables(engine)
     owner_id = account(engine, organizer_enabled=True)
     user_a = account(engine, student=True)
+    user_b = account(engine, student=True)
     event_id = _published_event(engine, owner_id)
 
     clock = FixedClock(T0)
     client, store, ctx = _make_client(engine, clock)
     tokens = ctx["tokens"]
     headers_a = _bearer(tokens.issue(user_a).token)  # type: ignore[attr-defined]
+    headers_b = _bearer(tokens.issue(user_b).token)  # type: ignore[attr-defined]
 
     for idx in range(1, 4):
         _seed_automatic_notice(store, key=f"all:{idx}", event_id=event_id, recipients={user_a})
+    _seed_automatic_notice(store, key="all:b:1", event_id=event_id, recipients={user_b})
 
     with client:
         first_id = client.get("/api/notifications", headers=headers_a).json()["items"][0]["id"]
@@ -221,6 +242,11 @@ def test_mark_all_read_updates_unread_only_and_is_idempotent(engine: Engine) -> 
         assert all(item["isRead"] is True for item in items)
         by_id = {item["id"]: item for item in items}
         assert by_id[first_id]["readAt"] == first_read["readAt"]
+
+        # Another user's unread notifications are untouched by User A's read-all (TC-41).
+        inbox_b = client.get("/api/notifications", headers=headers_b).json()
+        assert inbox_b["unreadCount"] == 1
+        assert inbox_b["items"][0]["isRead"] is False
 
 
 def _seed_participation(
@@ -252,6 +278,8 @@ def test_send_n8_delivers_only_to_registered_participants_and_checks_owner(
     reg_non_student = account(engine, student=False)
     pending_user = account(engine, student=False)
     cancelled_user = account(engine, student=True)
+    rejected_user = account(engine, student=False)
+    cancelled_by_org_user = account(engine, student=True)
     event_id = _published_event(engine, owner_id)
 
     _seed_participation(
@@ -272,6 +300,18 @@ def test_send_n8_delivers_only_to_registered_participants_and_checks_owner(
         event_id=event_id,
         status=ParticipationStatus.CANCELLED_BY_USER,
     )
+    _seed_participation(
+        engine,
+        user_id=rejected_user,
+        event_id=event_id,
+        status=ParticipationStatus.REJECTED_FULL,
+    )
+    _seed_participation(
+        engine,
+        user_id=cancelled_by_org_user,
+        event_id=event_id,
+        status=ParticipationStatus.CANCELLED_BY_ORGANIZER,
+    )
 
     clock = FixedClock(T0)
     client, _, ctx = _make_client(engine, clock)
@@ -287,18 +327,32 @@ def test_send_n8_delivers_only_to_registered_participants_and_checks_owner(
         assert res.status_code == 200
         assert res.json() == {"recipientCount": 2}
 
+        expected_created = T0.astimezone(APP_TIMEZONE).isoformat()
         for uid in (reg_student, reg_non_student):
-            inbox = client.get(
-                "/api/notifications",
-                headers=_bearer(tokens.issue(uid).token),  # type: ignore[attr-defined]
-            ).json()
+            user_headers = _bearer(tokens.issue(uid).token)  # type: ignore[attr-defined]
+            inbox = client.get("/api/notifications", headers=user_headers).json()
             assert len(inbox["items"]) == 1
-            assert inbox["items"][0]["kind"] == "N8"
-            assert inbox["items"][0]["eventId"] == event_id
-            assert inbox["items"][0]["subject"] == "Room changed"
-            assert inbox["items"][0]["body"] == "Moved to Hall B."
+            item = inbox["items"][0]
+            assert item["kind"] == "N8"
+            assert item["eventId"] == event_id
+            assert item["subject"] == "Room changed"
+            assert item["body"] == "Moved to Hall B."
+            assert item["createdAt"] == expected_created
 
-        for uid in (pending_user, cancelled_user):
+        # Marking read later produces readAt > createdAt deterministically via Clock.
+        clock.set(T0 + timedelta(minutes=5))
+        reg_headers = _bearer(tokens.issue(reg_student).token)  # type: ignore[attr-defined]
+        notif_id = client.get("/api/notifications", headers=reg_headers).json()["items"][0]["id"]
+        read_item = client.post(f"/api/notifications/{notif_id}/read", headers=reg_headers).json()
+        assert read_item["readAt"] > read_item["createdAt"]
+
+        for uid in (
+            owner_id,
+            pending_user,
+            cancelled_user,
+            rejected_user,
+            cancelled_by_org_user,
+        ):
             inbox = client.get(
                 "/api/notifications",
                 headers=_bearer(tokens.issue(uid).token),  # type: ignore[attr-defined]
@@ -310,6 +364,7 @@ def test_send_n8_delivers_only_to_registered_participants_and_checks_owner(
         assert msg is not None
         assert msg.sender_id == owner_id
         assert msg.event_id == event_id
+        assert msg.created_at == T0
 
 
 def test_send_n8_rejects_empty_recipients_non_owner_revoked_organizer_and_invalid_body(
@@ -397,7 +452,15 @@ def test_broadcast_n9_delivers_to_all_active_users_only_and_requires_admin(
     admin_id = account(engine, admin_enabled=True)
     active_1 = account(engine, student=True)
     active_2 = account(engine, organizer_enabled=True)
+    dual_role = account(engine, student=True, organizer_enabled=True)
     disabled_user = account(engine, student=True, status="Disabled")
+
+    with Session(engine) as db:
+        expected_active_ids = set(
+            db.scalars(select(User.id).where(User.status == AccountStatus.ACTIVE.value)).all()
+        )
+    assert {admin_id, active_1, active_2, dual_role}.issubset(expected_active_ids)
+    assert disabled_user not in expected_active_ids
 
     clock = FixedClock(T0)
     client, _, ctx = _make_client(engine, clock)
@@ -424,23 +487,24 @@ def test_broadcast_n9_delivers_to_all_active_users_only_and_requires_admin(
 
         res = client.post("/api/notifications/broadcast", headers=admin_headers, json=payload)
         assert res.status_code == 200
-        # All currently Active users in DB receive exactly 1 N9 delivery; disabled_user receives 0.
+        # Every Active user receives exactly 1 N9 delivery (dual-role deduplicated); Disabled 0.
         count = res.json()["recipientCount"]
-        assert count >= 3
+        assert count == len(expected_active_ids)
 
         with Session(engine) as db:
             msg = db.scalar(select(NotificationMessage).where(NotificationMessage.kind == "N9"))
             assert msg is not None
             assert msg.event_id is None
             assert msg.sender_id == admin_id
-            recipient_ids = set(
+            assert msg.created_at == T0
+            deliveries = list(
                 db.scalars(
                     select(Notification.recipient_id).where(Notification.message_id == msg.id)
                 ).all()
             )
-        assert {admin_id, active_1, active_2}.issubset(recipient_ids)
-        assert disabled_user not in recipient_ids
-        assert len(recipient_ids) == count
+        assert len(deliveries) == count
+        assert set(deliveries) == expected_active_ids
+        assert disabled_user not in deliveries
 
         change(engine, admin_id, status="Disabled")
         assert (
@@ -457,11 +521,13 @@ def test_follow_and_unfollow_idempotent_for_student_and_creates_no_notifications
     _clear_tables(engine)
     organizer_id = account(engine, organizer_enabled=True, full_name="Tech Club")
     student_id = account(engine, student=True)
+    organizer_student_id = account(engine, student=True, organizer_enabled=True)
 
     clock = FixedClock(T0)
     client, _, ctx = _make_client(engine, clock)
     tokens = ctx["tokens"]
     student_headers = _bearer(tokens.issue(student_id).token)  # type: ignore[attr-defined]
+    org_student_headers = _bearer(tokens.issue(organizer_student_id).token)  # type: ignore[attr-defined]
 
     with client:
         for _ in range(2):
@@ -473,6 +539,22 @@ def test_follow_and_unfollow_idempotent_for_student_and_creates_no_notifications
             assert res.status_code == 200
             assert res.json() == {"organizerId": organizer_id, "following": True}
 
+        # An Organizer who also holds a verified MSSV retains student follow capabilities (TC-08).
+        org_follow = client.put(
+            f"/api/notifications/organizers/{organizer_id}/follow",
+            headers=org_student_headers,
+            json={"following": True},
+        )
+        assert org_follow.status_code == 200
+        assert (
+            len(
+                client.get("/api/notifications/following", headers=org_student_headers).json()[
+                    "items"
+                ]
+            )
+            == 1
+        )
+
         listing = client.get("/api/notifications/following", headers=student_headers)
         assert listing.status_code == 200
         items = listing.json()["items"]
@@ -482,7 +564,7 @@ def test_follow_and_unfollow_idempotent_for_student_and_creates_no_notifications
         assert items[0]["followedAt"].endswith("+07:00")
 
         with Session(engine) as db:
-            assert len(db.scalars(select(Follow.follower_id)).all()) == 1
+            assert len(db.scalars(select(Follow.follower_id)).all()) == 2
             assert db.scalars(select(Notification.id)).all() == []
 
         for _ in range(2):
@@ -495,6 +577,18 @@ def test_follow_and_unfollow_idempotent_for_student_and_creates_no_notifications
             assert unfollow.json() == {"organizerId": organizer_id, "following": False}
 
         assert client.get("/api/notifications/following", headers=student_headers).json() == {
+            "items": []
+        }
+
+        # Unfollowing still succeeds even if the target organizer was later disabled/revoked.
+        change(engine, organizer_id, status="Disabled", organizer_enabled=False)
+        unfollow_disabled = client.put(
+            f"/api/notifications/organizers/{organizer_id}/follow",
+            headers=org_student_headers,
+            json={"following": False},
+        )
+        assert unfollow_disabled.status_code == 200
+        assert client.get("/api/notifications/following", headers=org_student_headers).json() == {
             "items": []
         }
 
@@ -665,4 +759,175 @@ def test_mark_read_atomic_update_never_overwrites_concurrent_read_at(engine: Eng
     with Session(engine) as db:
         stored_read_at = db.scalar(select(Notification.read_at).where(Notification.id == notif_id))
     assert stored_read_at == earlier
+    assert item.read_at is not None
     assert item.read_at == earlier.astimezone(item.read_at.tzinfo)
+
+
+def test_send_n8_idempotency_key_replays_without_duplicates_and_rejects_mismatch(
+    engine: Engine,
+) -> None:
+    _clear_tables(engine)
+    owner_id = account(engine, organizer_enabled=True)
+    reg_1 = account(engine, student=True)
+    reg_2 = account(engine, student=True)
+    late_reg = account(engine, student=True)
+    event_id = _published_event(engine, owner_id)
+    _seed_participation(
+        engine, user_id=reg_1, event_id=event_id, status=ParticipationStatus.REGISTERED
+    )
+    _seed_participation(
+        engine, user_id=reg_2, event_id=event_id, status=ParticipationStatus.REGISTERED
+    )
+
+    clock = FixedClock(T0)
+    client, _, ctx = _make_client(engine, clock)
+    tokens = ctx["tokens"]
+    owner_headers = _bearer(tokens.issue(owner_id).token)  # type: ignore[attr-defined]
+    payload = {"subject": "Gate update", "body": "Use Gate 2."}
+
+    with client:
+        first = client.post(
+            f"/api/notifications/events/{event_id}/send",
+            headers={**owner_headers, "Idempotency-Key": "n8-retry-1"},
+            json=payload,
+        )
+        assert first.status_code == 200
+        assert first.json() == {"recipientCount": 2}
+
+        # Even if roster changes later, replaying the same Idempotency-Key adds 0 rows.
+        _seed_participation(
+            engine, user_id=late_reg, event_id=event_id, status=ParticipationStatus.REGISTERED
+        )
+        replay = client.post(
+            f"/api/notifications/events/{event_id}/send",
+            headers={**owner_headers, "Idempotency-Key": "  n8-retry-1  "},
+            json=payload,
+        )
+        assert replay.status_code == 200
+        assert replay.json() == {"recipientCount": 2}
+
+        conflict = client.post(
+            f"/api/notifications/events/{event_id}/send",
+            headers={**owner_headers, "Idempotency-Key": "n8-retry-1"},
+            json={"subject": "Gate update", "body": "Different body."},
+        )
+        assert conflict.status_code == 409
+        assert conflict.json()["error"]["code"] == "outcome_key_conflict"
+
+        blank_key = client.post(
+            f"/api/notifications/events/{event_id}/send",
+            headers={**owner_headers, "Idempotency-Key": "   "},
+            json=payload,
+        )
+        assert blank_key.status_code == 422
+
+    with Session(engine) as db:
+        messages = list(
+            db.scalars(select(NotificationMessage).where(NotificationMessage.kind == "N8")).all()
+        )
+        assert len(messages) == 1
+        deliveries = list(
+            db.scalars(
+                select(Notification.recipient_id).where(Notification.message_id == messages[0].id)
+            ).all()
+        )
+        assert set(deliveries) == {reg_1, reg_2}
+
+
+def test_broadcast_n9_idempotency_key_replays_without_duplicates_and_rejects_mismatch(
+    engine: Engine,
+) -> None:
+    _clear_tables(engine)
+    admin_id = account(engine, admin_enabled=True)
+    user_1 = account(engine, student=True)
+
+    clock = FixedClock(T0)
+    client, _, ctx = _make_client(engine, clock)
+    tokens = ctx["tokens"]
+    admin_headers = _bearer(tokens.issue(admin_id).token)  # type: ignore[attr-defined]
+    payload = {"subject": "System notice", "body": "All services normal."}
+
+    with Session(engine) as db:
+        initial_active = len(
+            db.scalars(select(User.id).where(User.status == AccountStatus.ACTIVE.value)).all()
+        )
+    assert initial_active >= 2
+
+    with client:
+        first = client.post(
+            "/api/notifications/broadcast",
+            headers={**admin_headers, "Idempotency-Key": "n9-retry-1"},
+            json=payload,
+        )
+        assert first.status_code == 200
+        assert first.json() == {"recipientCount": initial_active}
+
+        # Creating a new active user before replay must not duplicate or expand the replayed N9.
+        late_user = account(engine, student=True)
+        replay = client.post(
+            "/api/notifications/broadcast",
+            headers={**admin_headers, "Idempotency-Key": "n9-retry-1"},
+            json=payload,
+        )
+        assert replay.status_code == 200
+        assert replay.json() == {"recipientCount": initial_active}
+
+        conflict = client.post(
+            "/api/notifications/broadcast",
+            headers={**admin_headers, "Idempotency-Key": "n9-retry-1"},
+            json={"subject": "Changed subject", "body": "All services normal."},
+        )
+        assert conflict.status_code == 409
+        assert conflict.json()["error"]["code"] == "outcome_key_conflict"
+
+        blank_key = client.post(
+            "/api/notifications/broadcast",
+            headers={**admin_headers, "Idempotency-Key": "   "},
+            json=payload,
+        )
+        assert blank_key.status_code == 422
+
+    with Session(engine) as db:
+        messages = list(
+            db.scalars(select(NotificationMessage).where(NotificationMessage.kind == "N9")).all()
+        )
+        assert len(messages) == 1
+        deliveries = list(
+            db.scalars(
+                select(Notification.recipient_id).where(Notification.message_id == messages[0].id)
+            ).all()
+        )
+        assert len(deliveries) == initial_active
+        assert user_1 in deliveries
+        assert late_user not in deliveries
+
+
+def test_notifications_reject_out_of_range_ids_and_page_with_422(engine: Engine) -> None:
+    _clear_tables(engine)
+    user_id = account(engine, student=True, organizer_enabled=True)
+
+    clock = FixedClock(T0)
+    client, _, ctx = _make_client(engine, clock)
+    tokens = ctx["tokens"]
+    headers = _bearer(tokens.issue(user_id).token)  # type: ignore[attr-defined]
+    huge_id = 99_999_999_999_999_999_999
+
+    with client:
+        assert client.get("/api/notifications?page=100001", headers=headers).status_code == 422
+        assert client.post(f"/api/notifications/{huge_id}/read", headers=headers).status_code == 422
+        assert (
+            client.post(
+                f"/api/notifications/events/{huge_id}/send",
+                headers=headers,
+                json={"subject": "Hi", "body": "Body"},
+            ).status_code
+            == 422
+        )
+        assert (
+            client.put(
+                f"/api/notifications/organizers/{huge_id}/follow",
+                headers=headers,
+                json={"following": True},
+            ).status_code
+            == 422
+        )

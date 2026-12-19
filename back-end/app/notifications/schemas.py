@@ -11,9 +11,10 @@ from app.models.participation import NoticeKind
 
 MAX_CUSTOM_SUBJECT_LENGTH = 120
 MAX_CUSTOM_BODY_LENGTH = 2000
+MAX_IDEMPOTENCY_KEY_LENGTH = 128
 
 
-def _trimmed_subject(value: str) -> str:
+def normalize_custom_subject(value: str) -> str:
     cleaned = value.strip()
     if not cleaned:
         raise ValueError("Subject must not be blank.")
@@ -22,7 +23,7 @@ def _trimmed_subject(value: str) -> str:
     return cleaned
 
 
-def _trimmed_body(value: str) -> str:
+def normalize_custom_body(value: str) -> str:
     cleaned = value.strip()
     if not cleaned:
         raise ValueError("Body must not be blank.")
@@ -87,8 +88,8 @@ class MarkAllReadResponse(Schema):
 
 
 class CustomNoticeRequest(Schema):
-    subject: Annotated[StrictStr, AfterValidator(_trimmed_subject)]
-    body: Annotated[StrictStr, AfterValidator(_trimmed_body)]
+    subject: Annotated[StrictStr, AfterValidator(normalize_custom_subject)]
+    body: Annotated[StrictStr, AfterValidator(normalize_custom_body)]
 
 
 class SendNoticeResponse(Schema):

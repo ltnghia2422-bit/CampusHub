@@ -2,7 +2,7 @@
 
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, Path, Query
+from fastapi import APIRouter, Depends, Header, Path, Query
 
 from app.auth.dependencies import get_current_principal, get_identity_service
 from app.auth.principal import Principal
@@ -41,13 +41,17 @@ def get_notification_api_service(
 
 NotificationApi = Annotated[NotificationApplicationService, Depends(get_notification_api_service)]
 CurrentUser = Annotated[Principal, Depends(get_current_principal)]
+IdempotencyHeader = Annotated[str | None, Header(alias="Idempotency-Key")]
+
+_MAX_BIGINT = 2**63 - 1
+_MAX_PAGE = 100_000
 
 
 @router.get("", response_model=NotificationInboxResponse)
 def get_inbox(
     principal: CurrentUser,
     service: NotificationApi,
-    page: Annotated[int, Query(ge=1)] = 1,
+    page: Annotated[int, Query(ge=1, le=_MAX_PAGE)] = 1,
     page_size: Annotated[int, Query(alias="pageSize", ge=1, le=50)] = 20,
 ) -> NotificationInboxResponse:
     """UC-14: list personal notifications newest-first with unread count."""
@@ -60,7 +64,7 @@ def get_inbox(
     responses={404: {"model": ErrorResponse}},
 )
 def mark_notification_read(
-    notification_id: Annotated[int, Path(alias="notificationId", gt=0)],
+    notification_id: Annotated[int, Path(alias="notificationId", gt=0, le=_MAX_BIGINT)],
     principal: CurrentUser,
     service: NotificationApi,
 ) -> NotificationItemResponse:
@@ -83,23 +87,40 @@ def mark_all_notifications_read(
     responses={404: {"model": ErrorResponse}, 409: {"model": ErrorResponse}},
 )
 def send_event_notice(
-    event_id: Annotated[int, Path(alias="eventId", gt=0)],
+    event_id: Annotated[int, Path(alias="eventId", gt=0, le=_MAX_BIGINT)],
     payload: CustomNoticeRequest,
     principal: CurrentUser,
     service: NotificationApi,
+    idempotency_key: IdempotencyHeader = None,
 ) -> SendNoticeResponse:
     """UC-15: send Organizer custom notice (N8) to Registered participants."""
-    return service.send_to_participants(principal, event_id, payload.subject, payload.body)
+    return service.send_to_participants(
+        principal,
+        event_id,
+        payload.subject,
+        payload.body,
+        idempotency_key=idempotency_key,
+    )
 
 
-@router.post("/broadcast", response_model=SendNoticeResponse)
+@router.post(
+    "/broadcast",
+    response_model=SendNoticeResponse,
+    responses={409: {"model": ErrorResponse}},
+)
 def broadcast_notice(
     payload: CustomNoticeRequest,
     principal: CurrentUser,
     service: NotificationApi,
+    idempotency_key: IdempotencyHeader = None,
 ) -> SendNoticeResponse:
     """UC-16: send Admin system-wide broadcast (N9) to all Active accounts."""
-    return service.broadcast(principal, payload.subject, payload.body)
+    return service.broadcast(
+        principal,
+        payload.subject,
+        payload.body,
+        idempotency_key=idempotency_key,
+    )
 
 
 @router.put(
@@ -108,7 +129,7 @@ def broadcast_notice(
     responses={404: {"model": ErrorResponse}, 409: {"model": ErrorResponse}},
 )
 def set_organizer_follow(
-    organizer_id: Annotated[int, Path(alias="organizerId", gt=0)],
+    organizer_id: Annotated[int, Path(alias="organizerId", gt=0, le=_MAX_BIGINT)],
     payload: FollowRequest,
     principal: CurrentUser,
     service: NotificationApi,
