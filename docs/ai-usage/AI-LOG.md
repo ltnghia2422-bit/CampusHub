@@ -583,3 +583,13 @@ Bốn test hồi quy phát hiện lỗi trước sửa. Sau sửa 13/13 test scr
 - ⚠ LỆCH PA: không có.
 - **Đề xuất issue mới:** không có
 - **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền: đã review gì, sửa gì, bỏ gì, chạy lại test nào>
+
+### AI-REVIEW-PR158 · 2026-12-19 · Review PR #158 (CH-401, #22, refs #108)
+
+- **Thành viên:** Nguyễn Trường Sơn (người điều khiển Agent)
+- **Công cụ / model:** Claude Code (Claude Sonnet 5.5)
+- **Mục đích:** Review PR của Trung Nghĩa (NotificationService) theo yêu cầu review; không sửa code của PR.
+- **Agent tự kiểm:** worktree riêng tại 8faa5fb, PostgreSQL 15 (cổng 5433): `pytest -q -W error` → 669 passed; `ruff check`, `ruff format --check`, `mypy app` sạch. Đọc repository/service/router đối chiếu Protocol `Notifications` và hợp đồng #99.
+- **Chưa làm:** chưa chạy tranh chấp hai giao dịch song song cùng `outcome_key`; chưa kiểm TC-26/115 với provider thật (thuộc #109).
+- ⚠ LỆCH PA: không có.
+- **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>
