@@ -50,6 +50,7 @@ class EventReviewRepository:
         status: ReviewStatus | None,
         kind: ReviewKind | None,
         include_invalidated: bool,
+        include_decided: bool,
         offset: int,
         limit: int,
     ) -> tuple[list[tuple[EventReview, Event, User]], int]:
@@ -58,6 +59,8 @@ class EventReviewRepository:
             filters.append(EventReview.invalidated_at.is_(None))
         if status is not None:
             filters.append(EventReview.status == status.value)
+        elif not include_decided:
+            filters.append(EventReview.status.in_(tuple(_OPEN_REVIEW_STATUSES)))
         if kind is not None:
             filters.append(EventReview.kind == kind.value)
 
@@ -240,6 +243,7 @@ class EventReviewService:
         status: ReviewStatus | None = None,
         kind: ReviewKind | None = None,
         include_invalidated: bool = False,
+        include_decided: bool = False,
         page: int = 1,
         page_size: int = 10,
     ) -> ReviewQueueResponse:
@@ -252,6 +256,7 @@ class EventReviewService:
                 status=status,
                 kind=kind,
                 include_invalidated=include_invalidated,
+                include_decided=include_decided,
                 offset=offset,
                 limit=page_size,
             )

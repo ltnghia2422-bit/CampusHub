@@ -55,15 +55,17 @@ def list_review_queue(
     review_status: Annotated[ReviewStatus | None, Query(alias="status")] = None,
     kind: ReviewKind | None = None,
     include_invalidated: Annotated[bool, Query(alias="includeInvalidated")] = False,
+    include_decided: Annotated[bool, Query(alias="includeDecided")] = False,
     page: Annotated[int, Query(ge=1, le=100_000)] = 1,
     page_size: Annotated[int, Query(alias="pageSize", ge=1, le=50)] = 10,
 ) -> ReviewQueueResponse:
-    """UC-18 / FR-45: Admin event review queue."""
+    """UC-18 / FR-45: Admin event review queue (defaults to open PendingReview/InReview)."""
     return service.review_queue(
         principal,
         status=review_status,
         kind=kind,
         include_invalidated=include_invalidated,
+        include_decided=include_decided,
         page=page,
         page_size=page_size,
     )

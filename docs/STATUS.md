@@ -1,5 +1,14 @@
 # Trạng thái dự án
 
+## F07 Admin Event Reviews (`#40–#42`, `Closes #26, #108`) · 19/12/2026 · Ngô Trung Nghĩa
+
+Triển khai đầy đủ backend F07 trong `back-end/app/events/{review_schemas,reviews,review_router}.py` và mount `/api/admin/reviews` trong `back-end/app/main.py` (cô lập hoàn toàn với `events/{service,router,repository,tags}.py` của Lead; xếp chồng trên PR `#159`):
+- `CH-301` (`#40`, FR-45, FR-46): `GET /api/admin/reviews` (mặc định lọc hàng đợi mở `PendingReview`/`InReview` chưa invalidated theo FIFO khớp partial index `ix_event_reviews_queue`, hỗ trợ `status`, `kind`, `includeDecided`, `includeInvalidated`), `GET /api/admin/reviews/{reviewId}` (so sánh dữ liệu đã duyệt hiện tại + đề xuất kèm tag + lịch sử; `markInReview=true` không khóa độc quyền và không tăng `version`).
+- `CH-302` (`#41`, FR-47..49, BR-05, `#108` mục 2): `POST /api/admin/reviews/{reviewId}/decision` khóa đúng thứ tự `events -> event_reviews` (`FOR UPDATE`), kiểm lại `identity.require_admin` **sau khóa**, đọc `clock.now()` sau khóa, chặn revision khi `proposed_capacity < Registered` (`PendingConfirmation` không chặn) hoặc quá cutoff, thay `event_tags` từ `review_tags`, ghi đủ 3 cột `decision_complete` và ghi `N5`/`N6`/`N7` (chỉ lần đăng đầu, đóng `#26`)/`N3` trong cùng `Tx`.
+- `CH-303` (`#42`, FR-51, NFR-03): ma trận phân quyền 6 vai trò trên cả 3 endpoint `/api/admin/reviews/*` (mở khóa `#60` `CH-802` cho Sơn).
+
+Local: `ruff check`, `ruff format --check`, `mypy` sạch; `scripts/tests` đạt 13/13; `pytest -v -W error tests/unit/test_review_schemas.py tests/integration/test_admin_reviews.py` đạt **14/14** trên PostgreSQL 17 cục bộ (gồm race 2 Admin đồng thời bằng `Barrier(2)` và thu hồi quyền Admin sau khóa), độ bao phủ F07 đạt **97%** (`review_router` 100%, `review_schemas` 100%, `reviews` 95%).
+
 ## F06 APIs (`#23–#25`, `Refs #26`) · 19/12/2026 · Ngô Trung Nghĩa
 
 Triển khai toàn bộ 7 HTTP API cho F06 trong `back-end/app/notifications/{schemas,repository,service,router}.py` (xếp chồng trên PR `#158`):

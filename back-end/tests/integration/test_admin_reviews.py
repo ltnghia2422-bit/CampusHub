@@ -527,6 +527,9 @@ def test_approve_published_revision_updates_fields_and_tags_sends_n5_and_n3_with
     assert ev.description == "Updated description"
     assert ev.location == "New Auditorium"
     assert ev.capacity == 2
+    assert ev.starts_at == START + timedelta(hours=1)
+    assert ev.ends_at == START + timedelta(hours=3)
+    assert ev.cutoff_at == before_start(48)
     assert ev.image_url == "https://cdn.example.com/updated.png"
     assert ev_tags == [t_new]
 
@@ -587,6 +590,7 @@ def test_decide_review_rejects_capacity_cutoff_invalidated_and_stale_version(
             json={"expectedVersion": 2, "approve": True, "note": "ok"},
         )
         assert stale.status_code == 409
+        assert stale.json()["error"]["code"] == "review_conflict"
 
         # Capacity below registered -> 409
         cap_err = client.post(
@@ -597,13 +601,15 @@ def test_decide_review_rejects_capacity_cutoff_invalidated_and_stale_version(
         assert cap_err.status_code == 409
         assert cap_err.json()["error"]["code"] == "capacity_below_registered"
 
-        # Invalidated revision -> 409
-        inv_err = client.post(
-            f"/api/admin/reviews/{r_inv}/decision",
-            headers=headers,
-            json={"expectedVersion": 1, "approve": True, "note": "late"},
-        )
-        assert inv_err.status_code == 409
+        # Invalidated revision -> 409 (both approve and reject)
+        for approve in (True, False):
+            inv_err = client.post(
+                f"/api/admin/reviews/{r_inv}/decision",
+                headers=headers,
+                json={"expectedVersion": 1, "approve": approve, "note": "late"},
+            )
+            assert inv_err.status_code == 409
+            assert inv_err.json()["error"]["code"] == "review_invalidated"
 
         # Cutoff passed -> 409 (re-issue token after advancing clock by 24h)
         clock.set(before_start(72))
@@ -616,6 +622,14 @@ def test_decide_review_rejects_capacity_cutoff_invalidated_and_stale_version(
         assert cut_err.status_code == 409
         assert cut_err.json()["error"]["code"] == "cutoff_passed"
 
+    with Session(engine) as db:
+        assert db.get_one(Event, e_cap).capacity == 10
+        assert db.get_one(Event, e_cut).status == EventStatus.PENDING_APPROVAL.value
+        for rev_id in (r_cap, r_cut, r_inv):
+            rev = db.get_one(EventReview, rev_id)
+            assert rev.status == ReviewStatus.PENDING_REVIEW.value
+            assert rev.version == 1
+            assert rev.reviewer_id is None
     assert _notice_rows(engine) == []
 
 
@@ -752,3 +766,185 @@ def test_CH_303_admin_reviews_auth_matrix(engine: Engine) -> None:
             ).status_code
             == 200
         )
+
+
+def test_review_queue_defaults_to_open_reviews_excluding_old_decided_rows(engine: Engine) -> None:
+    _clear_tables(engine)
+    admin_id = account(engine, admin_enabled=True)
+    owner_id = account(engine, organizer_enabled=True)
+
+    e_decided = _seed_event(engine, owner_id, status=EventStatus.PUBLISHED, title="Old Approved")
+    e_open = _seed_event(engine, owner_id, status=EventStatus.PENDING_APPROVAL, title="New Open")
+    e_inv = _seed_event(engine, owner_id, status=EventStatus.PUBLISHED, title="Invalidated")
+
+    r_old = _seed_review(
+        engine,
+        e_decided,
+        kind=ReviewKind.INITIAL_SUBMISSION,
+        status=ReviewStatus.APPROVED,
+        submitted_at=T_REVIEW - timedelta(days=2),
+        reviewer_id=admin_id,
+        decision_note="Done long ago",
+        decided_at=T_REVIEW - timedelta(days=1),
+    )
+    r_open = _seed_review(
+        engine,
+        e_open,
+        kind=ReviewKind.INITIAL_SUBMISSION,
+        status=ReviewStatus.PENDING_REVIEW,
+        submitted_at=T_REVIEW,
+    )
+    r_inv = _seed_review(
+        engine,
+        e_inv,
+        kind=ReviewKind.PUBLISHED_REVISION,
+        status=ReviewStatus.PENDING_REVIEW,
+        submitted_at=T_REVIEW - timedelta(hours=1),
+        invalidated_at=T_REVIEW,
+    )
+
+    clock = FixedClock(T_REVIEW + timedelta(hours=1))
+    client, _, tokens = _make_client(engine, clock)
+    headers = _bearer(tokens.issue(admin_id).token)
+
+    with client:
+        default_res = client.get("/api/admin/reviews", headers=headers)
+        assert default_res.status_code == 200
+        assert [item["id"] for item in default_res.json()["items"]] == [r_open]
+
+        with_decided = client.get("/api/admin/reviews?includeDecided=true", headers=headers)
+        assert with_decided.status_code == 200
+        assert [item["id"] for item in with_decided.json()["items"]] == [r_old, r_open]
+
+        with_inv = client.get("/api/admin/reviews?includeInvalidated=true", headers=headers)
+        assert with_inv.status_code == 200
+        assert [item["id"] for item in with_inv.json()["items"]] == [r_inv, r_open]
+
+        only_approved = client.get("/api/admin/reviews?status=Approved", headers=headers)
+        assert only_approved.status_code == 200
+        assert [item["id"] for item in only_approved.json()["items"]] == [r_old]
+
+
+def test_mark_in_review_allows_subsequent_decision_and_ignores_finalized_rows(
+    engine: Engine,
+) -> None:
+    _clear_tables(engine)
+    admin_id = account(engine, admin_enabled=True)
+    owner_id = account(engine, organizer_enabled=True)
+
+    e1 = _seed_event(engine, owner_id, status=EventStatus.PENDING_APPROVAL)
+    r_open = _seed_review(engine, e1, kind=ReviewKind.INITIAL_SUBMISSION)
+
+    e2 = _seed_event(engine, owner_id, status=EventStatus.PUBLISHED)
+    r_done = _seed_review(
+        engine,
+        e2,
+        kind=ReviewKind.INITIAL_SUBMISSION,
+        status=ReviewStatus.APPROVED,
+        reviewer_id=admin_id,
+        decision_note="Already approved",
+        decided_at=T_REVIEW,
+    )
+
+    clock = FixedClock(before_start(96))
+    client, _, tokens = _make_client(engine, clock)
+    headers = _bearer(tokens.issue(admin_id).token)
+
+    with client:
+        marked = client.get(f"/api/admin/reviews/{r_open}?markInReview=true", headers=headers)
+        assert marked.status_code == 200
+        assert marked.json()["status"] == "InReview"
+        assert marked.json()["version"] == 1
+
+        decided = client.post(
+            f"/api/admin/reviews/{r_open}/decision",
+            headers=headers,
+            json={"expectedVersion": 1, "approve": True, "note": "Approved after review"},
+        )
+        assert decided.status_code == 200
+        assert decided.json()["reviewStatus"] == "Approved"
+
+        # Deciding again returns 409 review_conflict
+        again = client.post(
+            f"/api/admin/reviews/{r_open}/decision",
+            headers=headers,
+            json={"expectedVersion": 2, "approve": False, "note": "Cannot redo"},
+        )
+        assert again.status_code == 409
+        assert again.json()["error"]["code"] == "review_conflict"
+
+        # markInReview on finalized review leaves status unchanged
+        still_done = client.get(f"/api/admin/reviews/{r_done}?markInReview=true", headers=headers)
+        assert still_done.status_code == 200
+        assert still_done.json()["status"] == "Approved"
+
+
+def test_published_revision_cutoff_and_event_state_conflict_preserve_db_rows(
+    engine: Engine,
+) -> None:
+    _clear_tables(engine)
+    admin_id = account(engine, admin_enabled=True)
+    owner_id = account(engine, organizer_enabled=True)
+
+    # Case A: event.cutoff_at passed while proposed_cutoff_at is still in future
+    e_old_cut = _seed_event(
+        engine, owner_id, status=EventStatus.PUBLISHED, cutoff_at=before_start(96)
+    )
+    r_old_cut = _seed_review(
+        engine,
+        e_old_cut,
+        kind=ReviewKind.PUBLISHED_REVISION,
+        proposed_cutoff_at=before_start(48),
+    )
+
+    # Case B: proposed_cutoff_at passed while event.cutoff_at is still in future
+    e_new_cut = _seed_event(
+        engine, owner_id, status=EventStatus.PUBLISHED, cutoff_at=before_start(48)
+    )
+    r_new_cut = _seed_review(
+        engine,
+        e_new_cut,
+        kind=ReviewKind.PUBLISHED_REVISION,
+        proposed_cutoff_at=before_start(96),
+    )
+
+    # Case C: Cancelled event cannot approve or reject revision
+    e_cancelled = _seed_event(
+        engine,
+        owner_id,
+        status=EventStatus.CANCELLED,
+        cancelled_at=T_REVIEW,
+        cancellation_reason="Storm",
+    )
+    r_cancelled = _seed_review(engine, e_cancelled, kind=ReviewKind.PUBLISHED_REVISION)
+
+    clock = FixedClock(before_start(90))
+    client, _, tokens = _make_client(engine, clock)
+    headers = _bearer(tokens.issue(admin_id).token)
+
+    with client:
+        for rev_id in (r_old_cut, r_new_cut):
+            res = client.post(
+                f"/api/admin/reviews/{rev_id}/decision",
+                headers=headers,
+                json={"expectedVersion": 1, "approve": True, "note": "Late revision"},
+            )
+            assert res.status_code == 409
+            assert res.json()["error"]["code"] == "cutoff_passed"
+
+        for approve in (True, False):
+            res = client.post(
+                f"/api/admin/reviews/{r_cancelled}/decision",
+                headers=headers,
+                json={"expectedVersion": 1, "approve": approve, "note": "Cancelled event"},
+            )
+            assert res.status_code == 409
+            assert res.json()["error"]["code"] == "event_state_conflict"
+
+    with Session(engine) as db:
+        for rev_id in (r_old_cut, r_new_cut, r_cancelled):
+            rev = db.get_one(EventReview, rev_id)
+            assert rev.status == ReviewStatus.PENDING_REVIEW.value
+            assert rev.version == 1
+            assert rev.reviewer_id is None
+    assert _notice_rows(engine) == []
