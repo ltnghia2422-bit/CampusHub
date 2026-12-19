@@ -1,5 +1,7 @@
 """PostgreSQL integration tests for NotificationService.record_outcome (#22, #99, #108)."""
 
+import threading
+from concurrent.futures import ThreadPoolExecutor
 from datetime import timedelta
 from uuid import uuid4
 
@@ -16,19 +18,30 @@ from app.core.store import SQLAlchemyStore, transaction
 from app.core.tokens import get_token_service
 from app.main import create_app
 from app.models.events import Event, EventStatus
-from app.models.participation import NoticeKind, Notification, NotificationMessage
+from app.models.participation import (
+    NoticeKind,
+    Notification,
+    NotificationMessage,
+    Participation,
+    ParticipationChange,
+)
 from app.notifications.service import (
     NoticeData,
     OutcomeKeyConflictError,
     build_notification_service,
 )
-from app.registrations import router as registrations_router
 
 
 def _clear_notifications(engine: Engine) -> None:
     with engine.begin() as db:
         db.execute(delete(Notification))
         db.execute(delete(NotificationMessage))
+
+
+def _clear_participations(engine: Engine) -> None:
+    with engine.begin() as db:
+        db.execute(delete(ParticipationChange))
+        db.execute(delete(Participation))
 
 
 def _seed_users_and_event(engine: Engine, suffix: str) -> tuple[int, int, int]:
@@ -51,7 +64,11 @@ def test_record_outcome_persists_automatic_kinds_and_deduplicates_recipients(
     cases = [
         ("participation:1:1:1:N1", NoticeKind.N1, "Confirmed", "Registered for event."),
         ("participation:1:1:2:N2", NoticeKind.N2, "Cancelled", "Cancelled registration."),
+        ("event_update:persist:1:N3", NoticeKind.N3, "Event updated", "Event schedule updated."),
         ("event_cancel:persist", NoticeKind.N4, "Event cancelled", "Organizer cancelled."),
+        ("event_reminder:persist:N5", NoticeKind.N5, "Reminder", "Event starts soon."),
+        ("organizer_decision:persist:N6", NoticeKind.N6, "Approved", "Organizer request approved."),
+        ("event_review:persist:N7", NoticeKind.N7, "Event approved", "Event review completed."),
         (
             "participation:2:1:2:PendingFullFailure",
             NoticeKind.PENDING_FULL_FAILURE,
@@ -190,6 +207,104 @@ def test_record_outcome_mismatch_raises_conflict_and_rolls_back_caller_writes(
     assert keys == ["event_cancel:mismatch"]
 
 
+def test_record_outcome_concurrent_same_key_same_and_mismatched_payload(engine: Engine) -> None:
+    _clear_notifications(engine)
+    event_id, user_a, user_b = _seed_users_and_event(engine, "concurrent")
+    store = SQLAlchemyStore(build_session_factory(engine))
+    service = build_notification_service()
+
+    # 1. Identical payload racing in two threads: both commit, 1 message, 2 unique deliveries.
+    same_barrier = threading.Barrier(2)
+    same_notice = NoticeData(
+        kind=NoticeKind.N1,
+        event_id=event_id,
+        subject="Confirmed",
+        body="Parallel identical payload.",
+    )
+
+    def run_same(recipients: set[int]) -> str:
+        with transaction(store) as tx:
+            same_barrier.wait(timeout=5)
+            service.record_outcome(tx, "concurrent:same:N1", recipients, same_notice)
+        return "ok"
+
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        same_futures = [pool.submit(run_same, {user_a}), pool.submit(run_same, {user_a, user_b})]
+        assert [f.result(timeout=10) for f in same_futures] == ["ok", "ok"]
+
+    with Session(engine) as db:
+        same_messages = db.scalars(
+            select(NotificationMessage).where(
+                NotificationMessage.outcome_key == "concurrent:same:N1"
+            )
+        ).all()
+        assert len(same_messages) == 1
+        same_deliveries = db.scalars(
+            select(Notification.recipient_id)
+            .where(Notification.message_id == same_messages[0].id)
+            .order_by(Notification.recipient_id)
+        ).all()
+        assert same_deliveries == sorted([user_a, user_b])
+
+    # 2. Mismatched payload racing in two threads: 1 commits, 1 raises conflict & rolls back.
+    mismatch_barrier = threading.Barrier(2)
+
+    def run_mismatch(label: str, recipient: int) -> str:
+        try:
+            with transaction(store) as tx:
+                mismatch_barrier.wait(timeout=5)
+                service.record_outcome(
+                    tx,
+                    f"concurrent:sibling:{label}",
+                    {recipient},
+                    NoticeData(
+                        kind=NoticeKind.N2,
+                        event_id=event_id,
+                        subject="Sibling",
+                        body=f"Sibling {label}",
+                    ),
+                )
+                service.record_outcome(
+                    tx,
+                    "concurrent:mismatch:N4",
+                    {recipient},
+                    NoticeData(
+                        kind=NoticeKind.N4,
+                        event_id=event_id,
+                        subject="Cancelled",
+                        body=f"Reason {label}",
+                    ),
+                )
+            return f"ok:{label}"
+        except OutcomeKeyConflictError:
+            return f"conflict:{label}"
+
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        mismatch_futures = [
+            pool.submit(run_mismatch, "A", user_a),
+            pool.submit(run_mismatch, "B", user_b),
+        ]
+        outcomes = [f.result(timeout=10) for f in mismatch_futures]
+
+    ok_outcomes = [o for o in outcomes if o.startswith("ok:")]
+    conflict_outcomes = [o for o in outcomes if o.startswith("conflict:")]
+    assert len(ok_outcomes) == 1
+    assert len(conflict_outcomes) == 1
+    winner = ok_outcomes[0].split(":", 1)[1]
+
+    with Session(engine) as db:
+        stored_keys = db.scalars(
+            select(NotificationMessage.outcome_key)
+            .where(NotificationMessage.outcome_key.like("concurrent:%"))
+            .order_by(NotificationMessage.outcome_key)
+        ).all()
+        assert stored_keys == [
+            "concurrent:mismatch:N4",
+            "concurrent:same:N1",
+            f"concurrent:sibling:{winner}",
+        ]
+
+
 def _bearer(token: str) -> dict[str, str]:
     return {"Authorization": f"Bearer {token}"}
 
@@ -213,7 +328,6 @@ def _published_event(engine: Engine, owner_id: int, *, capacity: int, cutoff_hou
 
 def test_registrations_register_and_cancel_write_real_n1_n2_notifications(
     engine: Engine,
-    monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     _clear_notifications(engine)
     owner_id = account(engine, organizer_enabled=True)
@@ -224,10 +338,6 @@ def test_registrations_register_and_cancel_write_real_n1_n2_notifications(
     store = SQLAlchemyStore(build_session_factory(engine))
     tokens = tokens_for(clock)
     headers = _bearer(tokens.issue(student_id).token)
-
-    monkeypatch.setattr(registrations_router, "get_store", lambda: store)
-    monkeypatch.setattr(registrations_router, "get_clock", lambda: clock)
-    monkeypatch.setattr(registrations_router, "get_token_service", lambda _: tokens)
 
     app = create_app()
     app.dependency_overrides[get_store] = lambda: store
@@ -269,6 +379,7 @@ def test_priority_release_endpoint_uses_real_notification_provider(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     _clear_notifications(engine)
+    _clear_participations(engine)
     owner_id = account(engine, organizer_enabled=True)
     user_first = account(engine, student=False)
     user_second = account(engine, student=False)
@@ -280,9 +391,6 @@ def test_priority_release_endpoint_uses_real_notification_provider(
     secret = uuid4().hex
 
     monkeypatch.setenv("SCHEDULER_SECRET", secret)
-    monkeypatch.setattr(registrations_router, "get_store", lambda: store)
-    monkeypatch.setattr(registrations_router, "get_clock", lambda: clock)
-    monkeypatch.setattr(registrations_router, "get_token_service", lambda _: tokens)
 
     app = create_app()
     app.dependency_overrides[get_store] = lambda: store

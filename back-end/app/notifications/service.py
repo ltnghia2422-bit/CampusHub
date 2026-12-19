@@ -69,9 +69,9 @@ class NotificationService:
             raise NotificationValidationError("Notification subject must not be blank.")
         if not notice.body.strip():
             raise NotificationValidationError("Notification body must not be blank.")
-        if notice.kind not in _AUTOMATIC_KINDS:
+        if not isinstance(notice.kind, NoticeKind) or notice.kind not in _AUTOMATIC_KINDS:
             raise NotificationValidationError(
-                f"Notice kind {notice.kind.value!r} is not an automatic outcome."
+                f"Notice kind {notice.kind!r} is not an automatic outcome."
             )
         if notice.event_id is None:
             raise NotificationValidationError("Automatic notifications require an event_id.")

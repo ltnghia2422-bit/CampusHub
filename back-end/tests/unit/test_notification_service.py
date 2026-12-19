@@ -34,6 +34,8 @@ def _notice(**overrides: object) -> NoticeData:
         ("k:3", _notice(event_id=None)),
         ("k:4", _notice(kind=NoticeKind.N8)),
         ("k:5", _notice(kind=NoticeKind.N9, event_id=None)),
+        ("k:6", _notice(kind="N1")),
+        ("k:7", _notice(kind="N8")),
     ],
 )
 def test_record_outcome_rejects_invalid_inputs(outcome_key: str, notice: NoticeData) -> None:
@@ -71,7 +73,16 @@ def test_record_outcome_deduplicates_recipients_and_accepts_positional_or_keywor
     repo.insert_recipients_ignore_duplicates.assert_called_once_with(tx, 42, {5, 7})
 
 
-def test_record_outcome_raises_conflict_on_payload_mismatch() -> None:
+@pytest.mark.parametrize(
+    "overrides",
+    [
+        {"kind": NoticeKind.N2},
+        {"event_id": 99},
+        {"subject": "Different subject"},
+        {"body": "Different body"},
+    ],
+)
+def test_record_outcome_raises_conflict_on_payload_mismatch(overrides: dict[str, object]) -> None:
     tx = Mock()
     repo = Mock()
     repo.insert_message_if_absent.return_value = SimpleNamespace(
@@ -84,8 +95,14 @@ def test_record_outcome_raises_conflict_on_payload_mismatch() -> None:
         body="Original body",
     )
     service = NotificationService(repo)
+    payload: dict[str, object] = {
+        "subject": "Original subject",
+        "body": "Original body",
+        **overrides,
+    }
+    requested = _notice(**payload)
     with pytest.raises(OutcomeKeyConflictError) as caught:
-        service.record_outcome(tx, "participation:1:1:1:N1", {1}, _notice(body="Different body"))
+        service.record_outcome(tx, "participation:1:1:1:N1", {1}, requested)
     assert caught.value.status_code == 409
     assert caught.value.code == "outcome_key_conflict"
     repo.insert_recipients_ignore_duplicates.assert_not_called()

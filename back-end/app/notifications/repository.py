@@ -42,9 +42,11 @@ class NotificationRepository:
                 body=body,
             )
             .on_conflict_do_nothing(index_elements=[NotificationMessage.outcome_key])
+            .returning(NotificationMessage)
         )
-        tx.session.execute(statement)
-        tx.session.flush()
+        inserted = tx.session.scalars(statement).one_or_none()
+        if inserted is not None:
+            return inserted
         stored = self.find_message_by_outcome_key(tx, outcome_key)
         if stored is None:
             raise RuntimeError(f"Notification message missing after insert: {outcome_key}")
@@ -69,5 +71,4 @@ class NotificationRepository:
             .returning(Notification.id)
         )
         inserted = tx.session.execute(statement).scalars().all()
-        tx.session.flush()
         return len(inserted)

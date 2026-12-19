@@ -21,7 +21,11 @@ from app.registrations.statistics import router as stats_router
 def create_app(*, release_task: PriorityReleaseTask | None = None) -> FastAPI:
     @asynccontextmanager
     async def lifespan(application: FastAPI) -> AsyncIterator[None]:
-        task = release_task if release_task is not None else build_release_task()
+        task = (
+            release_task
+            if release_task is not None
+            else build_release_task(application.dependency_overrides)
+        )
         if task is not None:
             await run_in_threadpool(task.tick)
         application.state.release_task = task
