@@ -114,3 +114,7 @@ PostgreSQL 15.20, 454/454 test đạt với -W error, 13 test script đạt. Smo
 ## 18/12/2026 · CH-603 · Nối tác vụ giải phóng ưu tiên cho #53
 
 Bản local dựa trên 20cdacd. Khi có provider #108, app khởi tạo PriorityReleaseTask, chạy khôi phục lúc khởi động và dùng lại tác vụ cho endpoint nội bộ. Khi thiếu provider, tác vụ không chạy và endpoint trả 503 với secret hợp lệ. Chờ kiểm thử provider thật và URL triển khai #67 trước khi Sơn bật lịch gọi 5 phút.
+
+## #171 · Frontend · 19/12/2026 · Phạm Nhựt Anh
+
+Khôi phục TypeScript ~5.9 (khóa 5.9.3) do typescript-eslint 8.74.0 yêu cầu <6.1.0. Checkout riêng từ ba2ea95 trên Node 24.22.3 đạt npm ci từ cache, lint, format, typecheck, 6/6 Vitest và build. Chưa thay đổi mã nghiệp vụ.
