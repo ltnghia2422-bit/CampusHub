@@ -449,3 +449,146 @@ def test_broadcast_n9_delivers_to_all_active_users_only_and_requires_admin(
             ).status_code
             == 403
         )
+
+
+def test_follow_and_unfollow_idempotent_for_student_and_creates_no_notifications(
+    engine: Engine,
+) -> None:
+    _clear_tables(engine)
+    organizer_id = account(engine, organizer_enabled=True, full_name="Tech Club")
+    student_id = account(engine, student=True)
+
+    clock = FixedClock(T0)
+    client, _, ctx = _make_client(engine, clock)
+    tokens = ctx["tokens"]
+    student_headers = _bearer(tokens.issue(student_id).token)  # type: ignore[attr-defined]
+
+    with client:
+        for _ in range(2):
+            res = client.put(
+                f"/api/notifications/organizers/{organizer_id}/follow",
+                headers=student_headers,
+                json={"following": True},
+            )
+            assert res.status_code == 200
+            assert res.json() == {"organizerId": organizer_id, "following": True}
+
+        listing = client.get("/api/notifications/following", headers=student_headers)
+        assert listing.status_code == 200
+        items = listing.json()["items"]
+        assert len(items) == 1
+        assert items[0]["organizerId"] == organizer_id
+        assert items[0]["fullName"] == "Tech Club"
+        assert items[0]["followedAt"].endswith("+07:00")
+
+        with Session(engine) as db:
+            assert len(db.scalars(select(Follow.follower_id)).all()) == 1
+            assert db.scalars(select(Notification.id)).all() == []
+
+        for _ in range(2):
+            unfollow = client.put(
+                f"/api/notifications/organizers/{organizer_id}/follow",
+                headers=student_headers,
+                json={"following": False},
+            )
+            assert unfollow.status_code == 200
+            assert unfollow.json() == {"organizerId": organizer_id, "following": False}
+
+        assert client.get("/api/notifications/following", headers=student_headers).json() == {
+            "items": []
+        }
+
+
+def test_follow_rejects_non_student_and_ineligible_targets(engine: Engine) -> None:
+    _clear_tables(engine)
+    organizer_id = account(engine, organizer_enabled=True)
+    disabled_org = account(engine, organizer_enabled=True, status="Disabled")
+    non_org = account(engine, student=True, organizer_enabled=False)
+    regular_user = account(engine, student=False)
+    student_id = account(engine, student=True)
+
+    clock = FixedClock(T0)
+    client, _, ctx = _make_client(engine, clock)
+    tokens = ctx["tokens"]
+    regular_headers = _bearer(tokens.issue(regular_user).token)  # type: ignore[attr-defined]
+    student_headers = _bearer(tokens.issue(student_id).token)  # type: ignore[attr-defined]
+
+    with client:
+        assert (
+            client.put(
+                f"/api/notifications/organizers/{organizer_id}/follow",
+                json={"following": True},
+            ).status_code
+            == 401
+        )
+        # User without MSSV -> 403 on follow & listing
+        assert (
+            client.put(
+                f"/api/notifications/organizers/{organizer_id}/follow",
+                headers=regular_headers,
+                json={"following": True},
+            ).status_code
+            == 403
+        )
+        assert (
+            client.get("/api/notifications/following", headers=regular_headers).status_code == 403
+        )
+
+        # Unknown organizer -> 404
+        assert (
+            client.put(
+                "/api/notifications/organizers/999999/follow",
+                headers=student_headers,
+                json={"following": True},
+            ).status_code
+            == 404
+        )
+        # Non-organizer or Disabled organizer -> 409
+        for target_id in (non_org, disabled_org):
+            res = client.put(
+                f"/api/notifications/organizers/{target_id}/follow",
+                headers=student_headers,
+                json={"following": True},
+            )
+            assert res.status_code == 409
+            assert res.json()["error"]["code"] == "organizer_unavailable"
+
+        # Disabled student -> 403
+        change(engine, student_id, status="Disabled")
+        assert (
+            client.put(
+                f"/api/notifications/organizers/{organizer_id}/follow",
+                headers=student_headers,
+                json={"following": True},
+            ).status_code
+            == 403
+        )
+
+
+def test_eligible_follower_ids_filters_active_students_with_mssv(engine: Engine) -> None:
+    _clear_tables(engine)
+    organizer_id = account(engine, organizer_enabled=True)
+    eligible = account(engine, student=True)
+    lost_mssv = account(engine, student=True)
+    disabled = account(engine, student=True)
+
+    clock = FixedClock(T0)
+    client, store, ctx = _make_client(engine, clock)
+    tokens = ctx["tokens"]
+
+    with client:
+        for uid in (eligible, lost_mssv, disabled):
+            res = client.put(
+                f"/api/notifications/organizers/{organizer_id}/follow",
+                headers=_bearer(tokens.issue(uid).token),  # type: ignore[attr-defined]
+                json={"following": True},
+            )
+            assert res.status_code == 200
+
+    change(engine, lost_mssv, mssv=None)
+    change(engine, disabled, status="Disabled")
+
+    service = build_notification_service()
+    with transaction(store) as tx:
+        result = service.eligible_follower_ids(tx, organizer_id)
+    assert result == {eligible}

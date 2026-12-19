@@ -8,11 +8,15 @@ from uuid import uuid4
 from app.auth.principal import Principal
 from app.auth.service import IdentityService
 from app.core.clock import Clock
-from app.core.errors import AppError, ConflictError, NotFoundError
+from app.core.errors import AppError, ConflictError, ForbiddenError, NotFoundError
 from app.core.store import SQLAlchemyStore, Tx, transaction
+from app.models.identity import AccountStatus
 from app.models.participation import NoticeKind, Notification, NotificationMessage
 from app.notifications.repository import NotificationRepository
 from app.notifications.schemas import (
+    FollowedOrganizerItem,
+    FollowingListResponse,
+    FollowStatusResponse,
     MarkAllReadResponse,
     NotificationInboxResponse,
     NotificationItemResponse,
@@ -91,9 +95,9 @@ class NotificationService:
             raise NotificationValidationError("Notification subject must not be blank.")
         if not notice.body.strip():
             raise NotificationValidationError("Notification body must not be blank.")
-        if notice.kind not in _AUTOMATIC_KINDS:
+        if not isinstance(notice.kind, NoticeKind) or notice.kind not in _AUTOMATIC_KINDS:
             raise NotificationValidationError(
-                f"Notice kind {notice.kind.value!r} is not an automatic outcome."
+                f"Notice kind {notice.kind!r} is not an automatic outcome."
             )
         if notice.event_id is None:
             raise NotificationValidationError("Automatic notifications require an event_id.")
@@ -131,6 +135,10 @@ class NotificationService:
             )
 
         self._repo.insert_recipients_ignore_duplicates(tx, stored.id, recipient_ids)
+
+    def eligible_follower_ids(self, tx: Tx, organizer_id: int) -> set[int]:
+        """Return Active followers with a verified MSSV for first-publish N7 (PA3 §4.3.8)."""
+        return self._repo.eligible_follower_ids(tx, organizer_id)
 
 
 class NotificationApplicationService:
@@ -249,6 +257,55 @@ class NotificationApplicationService:
             )
             self._repo.insert_recipients_ignore_duplicates(tx, message.id, recipient_ids)
         return SendNoticeResponse(recipient_count=len(recipient_ids))
+
+    def set_following(
+        self,
+        principal: Principal,
+        organizer_id: int,
+        *,
+        following: bool,
+    ) -> FollowStatusResponse:
+        """UC-23 (FR-53, BR-16): Student with verified MSSV follows/unfollows an Organizer."""
+        with transaction(self._store) as tx:
+            account = self._identity.require_active(tx, principal)
+            if account.mssv is None:
+                raise ForbiddenError(
+                    "Only eligible students with a verified MSSV can follow organizers."
+                )
+            if following:
+                target = self._repo.find_user(tx, organizer_id)
+                if target is None:
+                    raise NotFoundError("Organizer not found.")
+                if target.status != AccountStatus.ACTIVE.value or not target.organizer_enabled:
+                    raise ConflictError(
+                        "Target account is not an active organizer.",
+                        code="organizer_unavailable",
+                    )
+                self._repo.add_follow_if_absent(
+                    tx, principal.user_id, organizer_id, self._clock.now()
+                )
+            else:
+                self._repo.remove_follow(tx, principal.user_id, organizer_id)
+        return FollowStatusResponse(organizer_id=organizer_id, following=following)
+
+    def list_following(self, principal: Principal) -> FollowingListResponse:
+        """UC-23: list Organizers followed by the current eligible Student."""
+        with transaction(self._store) as tx:
+            account = self._identity.require_active(tx, principal)
+            if account.mssv is None:
+                raise ForbiddenError(
+                    "Only eligible students with a verified MSSV can view followed organizers."
+                )
+            rows = self._repo.list_following(tx, principal.user_id)
+            items = [
+                FollowedOrganizerItem.of(
+                    organizer_id=user.id,
+                    full_name=user.full_name,
+                    followed_at=followed_at,
+                )
+                for user, followed_at in rows
+            ]
+        return FollowingListResponse(items=items)
 
 
 def build_notification_service() -> NotificationService:

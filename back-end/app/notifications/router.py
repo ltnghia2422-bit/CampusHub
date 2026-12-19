@@ -14,6 +14,9 @@ from app.core.store import SQLAlchemyStore
 from app.notifications.repository import NotificationRepository
 from app.notifications.schemas import (
     CustomNoticeRequest,
+    FollowingListResponse,
+    FollowRequest,
+    FollowStatusResponse,
     MarkAllReadResponse,
     NotificationInboxResponse,
     NotificationItemResponse,
@@ -97,3 +100,27 @@ def broadcast_notice(
 ) -> SendNoticeResponse:
     """UC-16: send Admin system-wide broadcast (N9) to all Active accounts."""
     return service.broadcast(principal, payload.subject, payload.body)
+
+
+@router.put(
+    "/organizers/{organizerId}/follow",
+    response_model=FollowStatusResponse,
+    responses={404: {"model": ErrorResponse}, 409: {"model": ErrorResponse}},
+)
+def set_organizer_follow(
+    organizer_id: Annotated[int, Path(alias="organizerId", gt=0)],
+    payload: FollowRequest,
+    principal: CurrentUser,
+    service: NotificationApi,
+) -> FollowStatusResponse:
+    """UC-23: Student with verified MSSV follows or unfollows an active Organizer."""
+    return service.set_following(principal, organizer_id, following=payload.following)
+
+
+@router.get("/following", response_model=FollowingListResponse)
+def get_following(
+    principal: CurrentUser,
+    service: NotificationApi,
+) -> FollowingListResponse:
+    """UC-23: list Organizers currently followed by the signed-in Student."""
+    return service.list_following(principal)

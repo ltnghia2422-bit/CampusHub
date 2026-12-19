@@ -2,13 +2,14 @@
 
 from datetime import datetime
 
-from sqlalchemy import func, select, update
+from sqlalchemy import delete, func, select, update
 from sqlalchemy.dialects.postgresql import insert as pg_insert
 
 from app.core.store import Tx
 from app.models.events import Event
 from app.models.identity import AccountStatus, User
 from app.models.participation import (
+    Follow,
     NoticeKind,
     Notification,
     NotificationMessage,
@@ -52,9 +53,11 @@ class NotificationRepository:
                 body=body,
             )
             .on_conflict_do_nothing(index_elements=[NotificationMessage.outcome_key])
+            .returning(NotificationMessage)
         )
-        tx.session.execute(statement)
-        tx.session.flush()
+        inserted = tx.session.scalars(statement).one_or_none()
+        if inserted is not None:
+            return inserted
         stored = self.find_message_by_outcome_key(tx, outcome_key)
         if stored is None:
             raise RuntimeError(f"Notification message missing after insert: {outcome_key}")
@@ -79,7 +82,6 @@ class NotificationRepository:
             .returning(Notification.id)
         )
         inserted = tx.session.execute(statement).scalars().all()
-        tx.session.flush()
         return len(inserted)
 
     def inbox_page(
@@ -167,4 +169,56 @@ class NotificationRepository:
 
     def active_user_ids(self, tx: Tx) -> set[int]:
         statement = select(User.id).where(User.status == AccountStatus.ACTIVE.value)
+        return set(tx.session.scalars(statement).all())
+
+    def find_user(self, tx: Tx, user_id: int) -> User | None:
+        return tx.session.get(User, user_id)
+
+    def add_follow_if_absent(
+        self,
+        tx: Tx,
+        follower_id: int,
+        organizer_id: int,
+        created_at: datetime,
+    ) -> None:
+        statement = (
+            pg_insert(Follow)
+            .values(
+                follower_id=follower_id,
+                organizer_id=organizer_id,
+                created_at=created_at,
+            )
+            .on_conflict_do_nothing(index_elements=[Follow.follower_id, Follow.organizer_id])
+        )
+        tx.session.execute(statement)
+        tx.session.flush()
+
+    def remove_follow(self, tx: Tx, follower_id: int, organizer_id: int) -> None:
+        statement = delete(Follow).where(
+            Follow.follower_id == follower_id,
+            Follow.organizer_id == organizer_id,
+        )
+        tx.session.execute(statement)
+        tx.session.flush()
+
+    def list_following(self, tx: Tx, follower_id: int) -> list[tuple[User, datetime]]:
+        statement = (
+            select(User, Follow.created_at)
+            .join(Follow, Follow.organizer_id == User.id)
+            .where(Follow.follower_id == follower_id)
+            .order_by(Follow.created_at.desc(), User.id.asc())
+        )
+        return [(row[0], row[1]) for row in tx.session.execute(statement).all()]
+
+    def eligible_follower_ids(self, tx: Tx, organizer_id: int) -> set[int]:
+        """Return Active followers with a verified MSSV for first-publish N7 (BR-16)."""
+        statement = (
+            select(Follow.follower_id)
+            .join(User, User.id == Follow.follower_id)
+            .where(
+                Follow.organizer_id == organizer_id,
+                User.status == AccountStatus.ACTIVE.value,
+                User.mssv.is_not(None),
+            )
+        )
         return set(tx.session.scalars(statement).all())
