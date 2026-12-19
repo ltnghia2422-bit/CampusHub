@@ -16,6 +16,7 @@ from app.core.errors import AppError, ConflictError, ErrorResponse, ForbiddenErr
 from app.core.store import SQLAlchemyStore
 from app.core.tokens import get_token_service
 from app.models.participation import ParticipationStatus
+from app.notifications.service import build_notification_service
 from app.registrations.repository import RegistrationRepository
 from app.registrations.schemas import (
     CancellationRequest,
@@ -45,8 +46,8 @@ current_principal = get_current_principal
 
 
 def get_registration_notifications() -> Notifications | None:
-    """Bind the transactional notification provider here when #108 lands."""
-    return None
+    """Bind the transactional notification provider (#22, #99, #108)."""
+    return build_notification_service()
 
 
 def registration_service(

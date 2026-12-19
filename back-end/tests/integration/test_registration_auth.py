@@ -55,6 +55,9 @@ def test_TC_06_current_account(client, engine, signed_in):
 
 @pytest.mark.parametrize("student", [False, True])
 def test_no_partial_request_without_notifications(client, engine, signed_in, student):
+    from app.registrations.router import get_registration_notifications
+
+    client.app.dependency_overrides[get_registration_notifications] = lambda: None
     owner, _ = signed_in(organizer_enabled=True)
     event = published_event(engine, owner)
     _, token = signed_in(student=student)
@@ -78,7 +81,7 @@ def test_TC_87_and_f08_recheck_owner(client, engine, signed_in):
     path = f"/api/registrations/events/{event}"
     assert client.post(path, headers=bearer(ticket.token)).status_code == 200
     notices.record_outcome.assert_called_once()
-    client.app.dependency_overrides.pop(get_registration_notifications)
+    client.app.dependency_overrides[get_registration_notifications] = lambda: None
     root = f"/api/events/{event}"
     mark = root + f"/participants/{student}/attendance"
     headers = bearer(token.token)
