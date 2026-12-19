@@ -67,6 +67,22 @@ Mở rộng sau MVP. Trang /organizer/events/:eventId/attendance, GET /api/event
 
 <!-- Agent: thêm entry mới ngay dưới dòng này -->
 
+### AI-025 · 2026-12-19 · F06 APIs: CH-402..405 (#23, #24, #25, Refs #26) · PA5
+
+- **Thành viên:** Ngô Trung Nghĩa (người điều khiển Agent)
+- **Công cụ / model:** Antigravity (Gemini)
+- **Mục đích:** Triển khai đầy đủ API F06: hộp thư & đánh dấu đọc (`CH-402`), tin tùy chỉnh Organizer `N8` (`CH-403`), phát sóng hệ thống Admin `N9` (`CH-404`), và Follow/Unfollow Organizer + `eligible_follower_ids` chuẩn bị cho `N7` (`CH-405`).
+- **Truy vết:** UC-14, UC-15, UC-16, UC-23; FR-39, FR-40, FR-41, FR-43, FR-53, FR-54; BR-16, BR-20; NFR-03, NFR-09, NFR-10; PA3 CMP-05 (§4.3.8, §5.2.15–5.2.17, ADR-002, ADR-003); `#23`, `#24`, `#25`, `#26`
+- **Nhánh / PR:** `feat/CH-402-405-notifications-api` / PR #2 (`Closes #23`, `Closes #24`, `Closes #25`, `Refs #26`)
+- **File chính thay đổi:** `back-end/app/notifications/{schemas,repository,service,router}.py`, `back-end/tests/unit/test_notification_schemas.py`, `back-end/tests/integration/test_notifications_api.py`, `docs/STATUS.md`, `docs/ai-usage/AI-LOG.md`
+- **Agent tự kiểm:**
+  - Lệnh đã chạy: `ruff check .` → sạch; `ruff format --check .` → 100 file sạch; `mypy app` → 0 lỗi (44 file); `python -m unittest discover -s scripts/tests` → 13/13 đạt; `pytest -q -W error tests/unit/ tests/integration/test_notifications_record_outcome.py tests/integration/test_notifications_api.py --cov=app.notifications --cov-branch` → 243 passed trên PostgreSQL 17 cục bộ, độ bao phủ `app/notifications` **98%** (`router` 100%, `schemas` 100%, `service` 99%, `repository` 95%).
+  - Lưu ý trung thực: Trong Task 4, chạy toàn bộ `tests/unit/` phát hiện bản ghi đè Task 2 vô tình bỏ kiểm tra `isinstance(notice.kind, NoticeKind)` và `.returning(NotificationMessage)` từ commit `5ee2126`; đã khôi phục đầy đủ và chạy lại 243/243 xanh.
+  - Chưa làm / còn hạn chế: Phần phát `N7` khi Admin duyệt lần đầu thuộc `CH-302` (`#41`, PR #3), nên giữ `Refs #26` ở PR này và đóng `#26` ở PR #3.
+- ⚠ LỆCH PA: không có. Giữ nguyên schema DB và chuẩn JSON `camelCase` + múi giờ `Asia/Ho_Chi_Minh` đồng bộ với `auth` và `registrations`.
+- **Đề xuất issue mới:** không có (mở lại `#23–#26`).
+- **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền: đã review gì, sửa gì, bỏ gì, chạy lại test nào>
+
 ### AI-024 · 2026-12-19 · CH-401 (#22, Refs #108) · PA5
 
 - **Thành viên:** Ngô Trung Nghĩa (người điều khiển Agent)

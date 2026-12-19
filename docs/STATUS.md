@@ -1,5 +1,15 @@
 # Trạng thái dự án
 
+## F06 APIs (`#23–#25`, `Refs #26`) · 19/12/2026 · Ngô Trung Nghĩa
+
+Triển khai toàn bộ 7 HTTP API cho F06 trong `back-end/app/notifications/{schemas,repository,service,router}.py` (xếp chồng trên PR `#158`):
+- `CH-402` (`#23`, UC-14): `GET /api/notifications` (mới nhất trước, phân trang, `unreadCount`), `POST /api/notifications/{notificationId}/read` (404 khi chạm tin người khác, idempotent), `POST /api/notifications/read-all`.
+- `CH-403` (`#24`, UC-15): `POST /api/notifications/events/{eventId}/send` (`N8`, khóa `events` trước khi kiểm `require_owner`, chỉ gửi `Registered`, tiêu đề ≤ 120, nội dung ≤ 2000).
+- `CH-404` (`#25`, UC-16): `POST /api/notifications/broadcast` (`N9`, chỉ Admin, gửi toàn bộ tài khoản `Active` loại trùng).
+- `CH-405` (`#26`, UC-23): `PUT /api/notifications/organizers/{organizerId}/follow`, `GET /api/notifications/following` (chỉ Student có MSSV, idempotent) và `NotificationService.eligible_follower_ids(tx, organizer_id)` cho `N7` ở F07 (PR #3).
+
+Local: `ruff check .`, `ruff format --check .` (100 file), `mypy app` (44 file) sạch; `scripts/tests` đạt 13/13; `pytest -q -W error` đạt 243/243 (`tests/unit/` + `test_notifications_record_outcome.py` + `test_notifications_api.py` trên PostgreSQL 17 cục bộ), coverage `app/notifications` đạt **98%** (`router` 100%, `schemas` 100%, `service` 99%, `repository` 95%).
+
 ## CH-401 (`#22`, `Refs #108`) · 19/12/2026 · Ngô Trung Nghĩa
 
 Triển khai `NotificationService.record_outcome` (PA3 CMP-05, ADR-002, hợp đồng `#99`) trong `back-end/app/notifications/{repository,service}.py` và nối provider thật `build_notification_service()` vào `get_registration_notifications()` trong `back-end/app/registrations/router.py`. `POST /api/registrations/events/{eventId}`, `.../cancel`, startup catch-up và `POST /api/internal/registrations/release` đã hết 503 khi dùng provider thật.
