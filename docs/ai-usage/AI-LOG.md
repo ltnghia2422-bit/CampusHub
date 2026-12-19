@@ -567,3 +567,19 @@ Bốn test hồi quy phát hiện lỗi trước sửa. Sau sửa 13/13 test scr
 - Hỗ trợ ghép PriorityReleaseTask vào vòng đời FastAPI và tái sử dụng đăng ký service hiện có. Giữ đường truyền tác vụ tường minh cho kiểm thử.
 - Kiểm chứng TC-26/115 trên PostgreSQL 15 với hai cấu hình. Khi có bộ ghi thử, startup xử lý Pending và lần gọi lại không ghi trùng. Khi thiếu provider, hàng chờ giữ nguyên. Không cấu hình secret trong Git.
 - 638/638 backend đạt với cảnh báo thành lỗi, Ruff và mypy đạt, 13/13 test script đạt. Chưa kiểm thử provider #108 và lịch chạy thật.
+
+### AI-CH-604-PREP · 2026-12-19 · CH-604 (#53) · PA5
+
+- **Thành viên:** Nguyễn Trường Sơn (người điều khiển Agent)
+- **Công cụ / model:** Claude Code (Claude Sonnet 5.5)
+- **Mục đích:** Chuẩn bị phần không phụ thuộc môi trường của CH-604 sau khi #154 vào `main` (ff998f1): workflow gọi `POST /api/internal/registrations/release`, lịch 5 phút **chưa bật**.
+- **Truy vết:** ADR-005; PA4 B06, TC-26/115
+- **Nhánh / PR:** `feat/CH-604-release-workflow` / PR mở sau commit này (refs #53, không đóng issue)
+- **File chính thay đổi:** `.github/workflows/release-tick.yml`, `scripts/release_tick.py`, `scripts/tests/test_release_tick.py`
+- **Agent tự kiểm:**
+  - Lệnh đã chạy (gốc repo): `python -m unittest discover -s scripts/tests` → 24 OK (15 cũ + 9 mới, gồm kiểm workflow không có `schedule`/`cron` đang hoạt động); `mypy --strict scripts/release_tick.py` sạch; `ruff format` đã áp dụng cho hai file mới.
+  - Kiểm bằng máy chủ HTTP giả trên 127.0.0.1: header `X-Scheduler-Secret` được gửi, 403/503/500, thân sai, chuyển hướng 307 (không theo), không kết nối được → đều thoát mã ≠ 0 và không in secret.
+  - Chưa làm / chưa kiểm: **chưa** chạy workflow trên GitHub (chưa có trên `main`), **chưa** gọi endpoint thật, **chưa** có URL, `SCHEDULER_SECRET`, provider #108. AC "cron chạy trên nhánh mặc định" và "ghi log để đo độ trễ" mới đạt phần log trong mã; phần cron đang tắt có chủ ý.
+- ⚠ LỆCH PA: không có.
+- **Đề xuất issue mới:** không có
+- **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền: đã review gì, sửa gì, bỏ gì, chạy lại test nào>
