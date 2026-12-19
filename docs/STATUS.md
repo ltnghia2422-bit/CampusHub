@@ -1,5 +1,13 @@
 # Trạng thái dự án
 
+## CH-401 (`#22`, `Refs #108`) · 19/12/2026 · Ngô Trung Nghĩa
+
+Triển khai `NotificationService.record_outcome` (PA3 CMP-05, ADR-002, hợp đồng `#99`) trong `back-end/app/notifications/{repository,service}.py` và nối provider thật `build_notification_service()` vào `get_registration_notifications()` trong `back-end/app/registrations/router.py`. `POST /api/registrations/events/{eventId}`, `.../cancel`, startup catch-up và `POST /api/internal/registrations/release` đã hết 503 khi dùng provider thật.
+
+Local: `ruff check .`, `ruff format --check .`, `mypy app` (44 file) sạch; `scripts/tests` đạt 13/13; 131/131 test `notifications` + `registrations` + `attendance` + `statistics` + HTTP concurrency đạt với `-W error` trên PostgreSQL 17 cục bộ (`app/notifications` phủ 95%, `service.py` phủ 100% câu lệnh và nhánh; CI sẽ chạy toàn bộ trên PostgreSQL 15).
+
+Giữ nguyên schema `notification_messages` chuẩn PA2/PA3 (`N1`–`N9`, `PendingFullFailure`, `(kind = 'N9') = (event_id IS NULL)`). Còn lại của Trung Nghĩa: F06 APIs (`#23–#26`), F07 Admin Reviews (`#40–#42`), và chờ Lead chốt hướng xử lý `record_tag_notification` trên `#108`.
+
 ## F01 + CH-010 · Bàn giao ngày 18/12/2026 · Sơn
 
 Lead duyệt gộp CH-101…106 và CH-010 lúc 17/12 15:59 ([#14](https://github.com/ltnghia2422-bit/CampusHub/issues/14), [#10](https://github.com/ltnghia2422-bit/CampusHub/issues/10)). Sáu PR chờ review của người khác, chưa merge, theo thứ tự xếp chồng: [#145](https://github.com/ltnghia2422-bit/CampusHub/pull/145) đăng ký → [#146](https://github.com/ltnghia2422-bit/CampusHub/pull/146) đăng nhập và `/me` → [#147](https://github.com/ltnghia2422-bit/CampusHub/pull/147) đăng xuất → [#149](https://github.com/ltnghia2422-bit/CampusHub/pull/149) Admin đổi MSSV/quyền/trạng thái → [#150](https://github.com/ltnghia2422-bit/CampusHub/pull/150) yêu cầu Organizer → PR danh sách Admin (CH-106). [#148](https://github.com/ltnghia2422-bit/CampusHub/pull/148) seed (CH-010) độc lập, tách từ `main`.
