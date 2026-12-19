@@ -184,16 +184,15 @@ class NotificationApplicationService:
         principal: Principal,
         notification_id: int,
     ) -> NotificationItemResponse:
-        """UC-14: mark one own notification read (idempotent, hides others with 404)."""
+        """UC-14: mark one own notification read (atomic, idempotent, hides others with 404)."""
         with transaction(self._store) as tx:
             self._identity.require_active(tx, principal)
-            found = self._repo.get_delivery_for_recipient(tx, notification_id, principal.user_id)
+            found = self._repo.mark_read_for_recipient(
+                tx, notification_id, principal.user_id, self._clock.now()
+            )
             if found is None:
                 raise NotFoundError("Notification not found.")
             delivery, message = found
-            if delivery.read_at is None:
-                delivery.read_at = self._clock.now()
-                tx.session.flush()
             return _to_item(delivery, message)
 
     def mark_all_read(self, principal: Principal) -> MarkAllReadResponse:
@@ -212,6 +211,7 @@ class NotificationApplicationService:
     ) -> SendNoticeResponse:
         """UC-15 (FR-39, BR-20): Organizer custom notice N8 to Registered participants."""
         with transaction(self._store) as tx:
+            self._identity.require_organizer(tx, principal)
             event = self._repo.lock_event(tx, event_id)
             if event is None:
                 raise NotFoundError("Event not found.")

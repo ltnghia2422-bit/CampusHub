@@ -123,12 +123,24 @@ class NotificationRepository:
         rows = [(row[0], row[1]) for row in tx.session.execute(statement).all()]
         return rows, total, unread
 
-    def get_delivery_for_recipient(
+    def mark_read_for_recipient(
         self,
         tx: Tx,
         notification_id: int,
         recipient_id: int,
+        read_at: datetime,
     ) -> tuple[Notification, NotificationMessage] | None:
+        """Atomically set ``read_at`` if still NULL, then return the delivery and message."""
+        update_stmt = (
+            update(Notification)
+            .where(
+                Notification.id == notification_id,
+                Notification.recipient_id == recipient_id,
+                Notification.read_at.is_(None),
+            )
+            .values(read_at=read_at)
+        )
+        tx.session.execute(update_stmt)
         statement = (
             select(Notification, NotificationMessage)
             .join(NotificationMessage, Notification.message_id == NotificationMessage.id)
@@ -136,6 +148,7 @@ class NotificationRepository:
                 Notification.id == notification_id,
                 Notification.recipient_id == recipient_id,
             )
+            .execution_options(populate_existing=True)
         )
         row = tx.session.execute(statement).one_or_none()
         if row is None:

@@ -8,7 +8,7 @@ Triển khai toàn bộ 7 HTTP API cho F06 trong `back-end/app/notifications/{sc
 - `CH-404` (`#25`, UC-16): `POST /api/notifications/broadcast` (`N9`, chỉ Admin, gửi toàn bộ tài khoản `Active` loại trùng).
 - `CH-405` (`#26`, UC-23): `PUT /api/notifications/organizers/{organizerId}/follow`, `GET /api/notifications/following` (chỉ Student có MSSV, idempotent) và `NotificationService.eligible_follower_ids(tx, organizer_id)` cho `N7` ở F07 (PR #3).
 
-Local: `ruff check .`, `ruff format --check .` (100 file), `mypy app` (44 file) sạch; `scripts/tests` đạt 13/13; `pytest -q -W error` đạt 243/243 (`tests/unit/` + `test_notifications_record_outcome.py` + `test_notifications_api.py` trên PostgreSQL 17 cục bộ), coverage `app/notifications` đạt **98%** (`router` 100%, `schemas` 100%, `service` 99%, `repository` 95%).
+Local: `ruff check .`, `ruff format --check .` (100 file), `mypy app` (44 file) sạch; `scripts/tests` đạt 13/13; `pytest -q -W error` đạt 245/245 (`tests/unit/` + `test_notifications_record_outcome.py` + `test_notifications_api.py` trên PostgreSQL 17 cục bộ), coverage `app/notifications` đạt **98%** (`router` 100%, `schemas` 100%, `service` 99%, `repository` 95%).
 
 ## CH-401 (`#22`, `Refs #108`) · 19/12/2026 · Ngô Trung Nghĩa
 

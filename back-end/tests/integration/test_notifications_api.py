@@ -592,3 +592,77 @@ def test_eligible_follower_ids_filters_active_students_with_mssv(engine: Engine)
     with transaction(store) as tx:
         result = service.eligible_follower_ids(tx, organizer_id)
     assert result == {eligible}
+
+
+def test_send_n8_rejects_non_organizer_and_disabled_with_403_on_unknown_event(
+    engine: Engine,
+) -> None:
+    _clear_tables(engine)
+    student = account(engine, student=True)
+    disabled_org = account(engine, organizer_enabled=True, status="Disabled")
+
+    clock = FixedClock(T0)
+    client, _, ctx = _make_client(engine, clock)
+    tokens = ctx["tokens"]
+    payload = {"subject": "Hello", "body": "Details"}
+
+    with client:
+        for uid in (student, disabled_org):
+            res = client.post(
+                "/api/notifications/events/999999/send",
+                headers=_bearer(tokens.issue(uid).token),  # type: ignore[attr-defined]
+                json=payload,
+            )
+            assert res.status_code == 403
+
+
+def test_mark_read_atomic_update_never_overwrites_concurrent_read_at(engine: Engine) -> None:
+    _clear_tables(engine)
+    owner_id = account(engine, organizer_enabled=True)
+    user_a = account(engine, student=True)
+    event_id = _published_event(engine, owner_id)
+
+    clock = FixedClock(T0)
+    _, store, _ = _make_client(engine, clock)
+    _seed_automatic_notice(store, key="race:read:1", event_id=event_id, recipients={user_a})
+
+    with Session(engine) as db:
+        notif_id = db.scalar(select(Notification.id).where(Notification.recipient_id == user_a))
+    assert notif_id is not None
+
+    from sqlalchemy import update as sa_update
+
+    from app.auth.repository import IdentityRepository
+    from app.auth.service import IdentityService
+    from app.notifications.repository import NotificationRepository
+    from app.notifications.service import NotificationApplicationService
+
+    earlier = T0
+    later = T0 + timedelta(minutes=10)
+    principal = tokens_for(clock).issue(user_a)
+    caller = principal.claims
+
+    class _RacingRepo(NotificationRepository):
+        def mark_read_for_recipient(self, tx, notification_id, recipient_id, read_at):
+            with engine.begin() as other_db:
+                other_db.execute(
+                    sa_update(Notification)
+                    .where(Notification.id == notification_id)
+                    .values(read_at=earlier)
+                )
+            return super().mark_read_for_recipient(tx, notification_id, recipient_id, read_at)
+
+    from app.auth.principal import Principal
+
+    later_clock = FixedClock(later)
+    identity = IdentityService(store, IdentityRepository(), tokens_for(later_clock), later_clock)
+    app_service = NotificationApplicationService(store, _RacingRepo(), identity, later_clock)
+    item = app_service.mark_read(
+        Principal(caller.user_id, caller.token_id, caller.expires_at),
+        notif_id,
+    )
+
+    with Session(engine) as db:
+        stored_read_at = db.scalar(select(Notification.read_at).where(Notification.id == notif_id))
+    assert stored_read_at == earlier
+    assert item.read_at == earlier.astimezone(item.read_at.tzinfo)
