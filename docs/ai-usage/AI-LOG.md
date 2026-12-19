@@ -635,9 +635,17 @@ Bốn test hồi quy phát hiện lỗi trước sửa. Sau sửa 13/13 test scr
 - Kiểm chứng TC-26/115 trên PostgreSQL 15 với hai cấu hình. Khi có bộ ghi thử, startup xử lý Pending và lần gọi lại không ghi trùng. Khi thiếu provider, hàng chờ giữ nguyên. Không cấu hình secret trong Git.
 - 638/638 backend đạt với cảnh báo thành lỗi, Ruff và mypy đạt, 13/13 test script đạt. Chưa kiểm thử provider #108 và lịch chạy thật.
 
+### AI-CH-171 · Phạm Nhựt Anh · Codex · 19/12/2026
+
+Phân tích ERESOLVE ở run 50492120612, đối chiếu peer range với phiên bản trước #169. Giữ các cập nhật khác, kiểm tra diff lockfile và cài sạch không dùng force hoặc legacy-peer-deps. Lint, Prettier, typecheck, 6 Vitest và build đạt trên nhánh độc lập.
+
 ### AI-F08-142 · Phạm Nhựt Anh · Codex · 18/12/2026
 
 - Mục tiêu #142 trên `feat/F08-api-client-142` · nối hai màn hình F08 với API Client của Quân và bổ sung F08Session.test.tsx. Giữ nguyên client dùng chung.
 - Khi PATCH trả 401 hoặc 403, xóa dữ liệu hiển thị, tránh GET lại và không phát lại thao tác ghi. Giữ hành vi làm mới sau xung đột 409.
 - Agent kiểm tra lint, định dạng, TypeScript, build, 22 Vitest và 5 ca Edge trên backend ghép thử Events. Kiểm tra 401 khi hết hạn và sau logout, 403, điểm danh và hoàn tác. Chưa kiểm tra màn hình đăng nhập. Node 22.15.0 có cảnh báo engine khi cài đặt.
 - Thành viên cần đối chiếu trước khi tạo PR. Không thay đổi PA gốc.
+
+### AI-F08-142 · Phạm Nhựt Anh · Codex · 19/12/2026
+
+Đồng bộ #155 với ba2ea95 và commit f4d5514 của #172. Giữ nội dung của các thành viên trong STATUS và AI-LOG. Đối chiếu cây mã nguồn với bản thử 7e80a4d, kiểm tra 22 Vitest cùng luồng API và Edge. Kịch bản ban đầu dùng sự kiện quá hạn khiến startup xử lý Pending. Đã đổi fixture sang ngày tương lai và kiểm tra trạng thái trước thao tác. Chưa nghiệm thu giao diện đăng ký và hủy.

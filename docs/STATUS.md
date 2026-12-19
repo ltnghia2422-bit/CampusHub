@@ -27,6 +27,10 @@ Local: `ruff check .`, `ruff format --check .`, `mypy app` (44 file) sạch; `sc
 
 Giữ nguyên schema `notification_messages` chuẩn PA2/PA3 (`N1`–`N9`, `PendingFullFailure`, `(kind = 'N9') = (event_id IS NULL)`). Còn lại của Trung Nghĩa: F06 APIs (`#23–#26`), F07 Admin Reviews (`#40–#42`), và chờ Lead chốt hướng xử lý `record_tag_notification` trên `#108`.
 
+## F08 · Kiểm tra tích hợp #155 · 19/12/2026 · Phạm Nhựt Anh
+
+Ghép main ba2ea95 và bản sửa công cụ #172. Đã kiểm tra 22/22 Vitest và 5/5 ca Edge cho F08. Đăng ký, roster và lịch sử chạy qua API với Auth và Notifications thật. Chưa nghiệm thu luồng giao diện F04/F05. Đề nghị duyệt #172 trước #155.
+
 ## F08 · API client #142 · 18/12/2026 · Phạm Nhựt Anh
 
 Nhánh local `feat/F08-api-client-142` ghép `main` ff998f1 với client 4448fe0 của Quân. Attendance và Statistics dùng apiFetch. PATCH bị từ chối sẽ ẩn danh sách và không tự gửi lại. 22/22 Vitest và 5/5 ca Edge đạt, gồm JWT hết hạn sau một phút. Đã kiểm tra URL chuyển hướng, còn chờ giao diện đăng nhập và tích hợp #108. Chưa phát hành.
@@ -118,3 +122,7 @@ PostgreSQL 15.20, 454/454 test đạt với -W error, 13 test script đạt. Smo
 ## 18/12/2026 · CH-603 · Nối tác vụ giải phóng ưu tiên cho #53
 
 Bản local dựa trên 20cdacd. Khi có provider #108, app khởi tạo PriorityReleaseTask, chạy khôi phục lúc khởi động và dùng lại tác vụ cho endpoint nội bộ. Khi thiếu provider, tác vụ không chạy và endpoint trả 503 với secret hợp lệ. Chờ kiểm thử provider thật và URL triển khai #67 trước khi Sơn bật lịch gọi 5 phút.
+
+## #171 · Frontend · 19/12/2026 · Phạm Nhựt Anh
+
+Khôi phục TypeScript ~5.9 (khóa 5.9.3) do typescript-eslint 8.74.0 yêu cầu <6.1.0. Checkout riêng từ ba2ea95 trên Node 24.22.3 đạt npm ci từ cache, lint, format, typecheck, 6/6 Vitest và build. Chưa thay đổi mã nghiệp vụ.
