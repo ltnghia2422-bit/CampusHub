@@ -14,6 +14,7 @@ from app.models.identity import AccountStatus
 from app.models.participation import NoticeKind, Notification, NotificationMessage
 from app.notifications.repository import NotificationRepository
 from app.notifications.schemas import (
+    MAX_IDEMPOTENCY_KEY_LENGTH,
     FollowedOrganizerItem,
     FollowingListResponse,
     FollowStatusResponse,
@@ -21,6 +22,8 @@ from app.notifications.schemas import (
     NotificationInboxResponse,
     NotificationItemResponse,
     SendNoticeResponse,
+    normalize_custom_body,
+    normalize_custom_subject,
 )
 
 _AUTOMATIC_KINDS: frozenset[NoticeKind] = frozenset(
@@ -70,6 +73,55 @@ def _to_item(delivery: Notification, message: NotificationMessage) -> Notificati
     )
 
 
+def _normalize_custom_notice(subject: str, body: str) -> tuple[str, str]:
+    try:
+        return normalize_custom_subject(subject), normalize_custom_body(body)
+    except ValueError as exc:
+        raise NotificationValidationError(str(exc)) from exc
+
+
+def _normalize_idempotency_key(idempotency_key: str | None) -> str | None:
+    if idempotency_key is None:
+        return None
+    cleaned = idempotency_key.strip()
+    if not cleaned:
+        raise NotificationValidationError("Idempotency-Key must not be blank.")
+    if len(cleaned) > MAX_IDEMPOTENCY_KEY_LENGTH:
+        raise NotificationValidationError(
+            f"Idempotency-Key must be at most {MAX_IDEMPOTENCY_KEY_LENGTH} characters."
+        )
+    return cleaned
+
+
+def _assert_same_message_payload(
+    stored: NotificationMessage,
+    *,
+    kind: NoticeKind,
+    event_id: int | None,
+    sender_id: int | None,
+    subject: str,
+    body: str,
+) -> None:
+    stored_payload = (
+        stored.kind,
+        stored.event_id,
+        stored.sender_id,
+        stored.subject,
+        stored.body,
+    )
+    requested_payload = (
+        kind.value,
+        event_id,
+        sender_id,
+        subject,
+        body,
+    )
+    if stored_payload != requested_payload:
+        raise OutcomeKeyConflictError(
+            "Outcome key already exists with a different notification payload."
+        )
+
+
 class NotificationService:
     """Transactional notification service (PA3 CMP-05, ADR-002)."""
 
@@ -115,24 +167,14 @@ class NotificationService:
             subject=notice.subject,
             body=notice.body,
         )
-        stored_payload = (
-            stored.kind,
-            stored.event_id,
-            stored.sender_id,
-            stored.subject,
-            stored.body,
+        _assert_same_message_payload(
+            stored,
+            kind=notice.kind,
+            event_id=notice.event_id,
+            sender_id=None,
+            subject=notice.subject,
+            body=notice.body,
         )
-        requested_payload = (
-            notice.kind.value,
-            notice.event_id,
-            None,
-            notice.subject,
-            notice.body,
-        )
-        if stored_payload != requested_payload:
-            raise OutcomeKeyConflictError(
-                "Outcome key already exists with a different notification payload."
-            )
 
         self._repo.insert_recipients_ignore_duplicates(tx, stored.id, recipient_ids)
 
@@ -208,29 +250,63 @@ class NotificationApplicationService:
         event_id: int,
         subject: str,
         body: str,
+        *,
+        idempotency_key: str | None = None,
     ) -> SendNoticeResponse:
-        """UC-15 (FR-39, BR-20): Organizer custom notice N8 to Registered participants."""
+        """UC-15 (FR-39, FR-42, BR-20): Organizer custom notice N8 to Registered participants."""
+        clean_subject, clean_body = _normalize_custom_notice(subject, body)
+        clean_key = _normalize_idempotency_key(idempotency_key)
         with transaction(self._store) as tx:
             self._identity.require_organizer(tx, principal)
             event = self._repo.lock_event(tx, event_id)
             if event is None:
                 raise NotFoundError("Event not found.")
             self._identity.require_owner(tx, principal, event.owner_id)
+            outcome_key = (
+                f"custom:N8:{event.id}:{principal.user_id}:{clean_key}"
+                if clean_key is not None
+                else f"custom:N8:{event.id}:{uuid4()}"
+            )
+            if clean_key is not None:
+                existing = self._repo.find_message_by_outcome_key(tx, outcome_key)
+                if existing is not None:
+                    _assert_same_message_payload(
+                        existing,
+                        kind=NoticeKind.N8,
+                        event_id=event.id,
+                        sender_id=principal.user_id,
+                        subject=clean_subject,
+                        body=clean_body,
+                    )
+                    count = self._repo.count_deliveries_for_message(tx, existing.id)
+                    return SendNoticeResponse(recipient_count=count)
             recipient_ids = self._repo.registered_participant_ids(tx, event.id)
             if not recipient_ids:
                 raise ConflictError(
                     "No registered participants to notify.",
                     code="no_recipients",
                 )
-            message = self._repo.insert_message_if_absent(
+            message, created = self._repo.insert_message_with_created_flag(
                 tx,
-                outcome_key=f"custom:N8:{event.id}:{uuid4()}",
+                outcome_key=outcome_key,
                 kind=NoticeKind.N8,
                 event_id=event.id,
                 sender_id=principal.user_id,
-                subject=subject,
-                body=body,
+                subject=clean_subject,
+                body=clean_body,
+                created_at=self._clock.now(),
             )
+            if not created:
+                _assert_same_message_payload(
+                    message,
+                    kind=NoticeKind.N8,
+                    event_id=event.id,
+                    sender_id=principal.user_id,
+                    subject=clean_subject,
+                    body=clean_body,
+                )
+                count = self._repo.count_deliveries_for_message(tx, message.id)
+                return SendNoticeResponse(recipient_count=count)
             self._repo.insert_recipients_ignore_duplicates(tx, message.id, recipient_ids)
         return SendNoticeResponse(recipient_count=len(recipient_ids))
 
@@ -239,22 +315,56 @@ class NotificationApplicationService:
         principal: Principal,
         subject: str,
         body: str,
+        *,
+        idempotency_key: str | None = None,
     ) -> SendNoticeResponse:
-        """UC-16 (FR-40): Admin system-wide broadcast N9 to all Active accounts."""
+        """UC-16 (FR-40, FR-42): Admin system-wide broadcast N9 to all Active accounts."""
+        clean_subject, clean_body = _normalize_custom_notice(subject, body)
+        clean_key = _normalize_idempotency_key(idempotency_key)
         with transaction(self._store) as tx:
             self._identity.require_admin(tx, principal)
+            outcome_key = (
+                f"broadcast:N9:{principal.user_id}:{clean_key}"
+                if clean_key is not None
+                else f"broadcast:N9:{uuid4()}"
+            )
+            if clean_key is not None:
+                existing = self._repo.find_message_by_outcome_key(tx, outcome_key)
+                if existing is not None:
+                    _assert_same_message_payload(
+                        existing,
+                        kind=NoticeKind.N9,
+                        event_id=None,
+                        sender_id=principal.user_id,
+                        subject=clean_subject,
+                        body=clean_body,
+                    )
+                    count = self._repo.count_deliveries_for_message(tx, existing.id)
+                    return SendNoticeResponse(recipient_count=count)
             recipient_ids = self._repo.active_user_ids(tx)
             if not recipient_ids:
                 return SendNoticeResponse(recipient_count=0)
-            message = self._repo.insert_message_if_absent(
+            message, created = self._repo.insert_message_with_created_flag(
                 tx,
-                outcome_key=f"broadcast:N9:{uuid4()}",
+                outcome_key=outcome_key,
                 kind=NoticeKind.N9,
                 event_id=None,
                 sender_id=principal.user_id,
-                subject=subject,
-                body=body,
+                subject=clean_subject,
+                body=clean_body,
+                created_at=self._clock.now(),
             )
+            if not created:
+                _assert_same_message_payload(
+                    message,
+                    kind=NoticeKind.N9,
+                    event_id=None,
+                    sender_id=principal.user_id,
+                    subject=clean_subject,
+                    body=clean_body,
+                )
+                count = self._repo.count_deliveries_for_message(tx, message.id)
+                return SendNoticeResponse(recipient_count=count)
             self._repo.insert_recipients_ignore_duplicates(tx, message.id, recipient_ids)
         return SendNoticeResponse(recipient_count=len(recipient_ids))
 
