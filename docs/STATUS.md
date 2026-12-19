@@ -27,6 +27,14 @@ Local: `ruff check .`, `ruff format --check .`, `mypy app` (44 file) sạch; `sc
 
 Giữ nguyên schema `notification_messages` chuẩn PA2/PA3 (`N1`–`N9`, `PendingFullFailure`, `(kind = 'N9') = (event_id IS NULL)`). Còn lại của Trung Nghĩa: F06 APIs (`#23–#26`), F07 Admin Reviews (`#40–#42`), và chờ Lead chốt hướng xử lý `record_tag_notification` trên `#108`.
 
+## F08 · Kiểm tra tích hợp #155 · 19/12/2026 · Phạm Nhựt Anh
+
+Ghép main ba2ea95 và bản sửa công cụ #172. Đã kiểm tra 22/22 Vitest và 5/5 ca Edge cho F08. Đăng ký, roster và lịch sử chạy qua API với Auth và Notifications thật. Chưa nghiệm thu luồng giao diện F04/F05. Đề nghị duyệt #172 trước #155.
+
+## F08 · API client #142 · 18/12/2026 · Phạm Nhựt Anh
+
+Nhánh local `feat/F08-api-client-142` ghép `main` ff998f1 với client 4448fe0 của Quân. Attendance và Statistics dùng apiFetch. PATCH bị từ chối sẽ ẩn danh sách và không tự gửi lại. 22/22 Vitest và 5/5 ca Edge đạt, gồm JWT hết hạn sau một phút. Đã kiểm tra URL chuyển hướng, còn chờ giao diện đăng nhập và tích hợp #108. Chưa phát hành.
+
 ## F01 + CH-010 · Bàn giao ngày 18/12/2026 · Sơn
 
 Lead duyệt gộp CH-101…106 và CH-010 lúc 17/12 15:59 ([#14](https://github.com/ltnghia2422-bit/CampusHub/issues/14), [#10](https://github.com/ltnghia2422-bit/CampusHub/issues/10)). Sáu PR chờ review của người khác, chưa merge, theo thứ tự xếp chồng: [#145](https://github.com/ltnghia2422-bit/CampusHub/pull/145) đăng ký → [#146](https://github.com/ltnghia2422-bit/CampusHub/pull/146) đăng nhập và `/me` → [#147](https://github.com/ltnghia2422-bit/CampusHub/pull/147) đăng xuất → [#149](https://github.com/ltnghia2422-bit/CampusHub/pull/149) Admin đổi MSSV/quyền/trạng thái → [#150](https://github.com/ltnghia2422-bit/CampusHub/pull/150) yêu cầu Organizer → PR danh sách Admin (CH-106). [#148](https://github.com/ltnghia2422-bit/CampusHub/pull/148) seed (CH-010) độc lập, tách từ `main`.

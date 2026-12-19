@@ -613,6 +613,22 @@ Bốn test hồi quy phát hiện lỗi trước sửa. Sau sửa 13/13 test scr
   - Chưa làm / còn hạn chế: giới hạn độ dài `fullName`/email PA không quy định nên không đặt. Chưa có review của người khác, chưa có CI cho PR này. Test đồng thời hai luồng không bảo đảm luôn đi vào nhánh savepoint; nhánh đó có test xác định riêng.
 - ⚠ LỆCH PA: không có. `GET /me` và các mã `code` lỗi thuộc phần Lead đã duyệt ở #14 (ghi Deviations PA5 khi làm CH-102).
 
+### AI-CH-012 · 2026-12-18 · CH-012 (#142) API client · PA5
+
+- **Thành viên:** Hoàng Anh Quân (người điều khiển Agent)
+- **Công cụ / model:** Claude (Sonnet 5.5)
+- **Mục đích:** Soạn HTTP client Bearer chung cho frontend (`apiFetch`, `ApiError`, lưu token) và 8 test cho #142.
+- **Truy vết:** CH-012 (phần API client); UC-20; FR-05, FR-06; NFR-03; PA4 TC-05, TC-06
+- **Nhánh / PR:** `feat/api-client` / PR mở sau commit này
+- **File chính thay đổi:** `front-end/src/api/client.ts`, `front-end/src/api/tokenStorage.ts`, `front-end/tests/client.test.ts`
+- **Agent tự kiểm:**
+  - Lệnh đã chạy trong môi trường của Claude (Node 22): `eslint`, `tsc --noEmit`, `prettier --check`, `vitest run` đều đạt, 14 test.
+  - Hành vi đã có test: Bearer qua header, 401 xóa phiên và không gửi lại, 403 giữ phiên, 503/422, mất mạng, 204, lỗi không phải JSON.
+  - Chưa làm / còn hạn chế: chưa nối `LoginPage` và `AuthContext` (chờ #14), chưa nối `Attendance.tsx` và `Statistics.tsx`, chưa gọi `setUnauthenticatedHandler` trong `App.tsx`. Token lưu `localStorage` (rủi ro XSS đọc được token, chưa xử lý). PR chỉ là phần API client của CH-012, chưa có router, route guard và trạng thái đăng nhập.
+- ⚠ LỆCH PA: không có
+- **Đề xuất issue mới:** không có
+- **Thành viên kiểm tra và chỉnh sửa:** Tự chạy lại `npm run lint`, `typecheck`, `format:check`, `npm test` trên Windows (Node v24.19.0): đều đạt, 14 test. `format:check` ban đầu báo 3 file chưa đúng định dạng, đã chạy `npm run format` để sửa rồi chạy lại đạt. Tự tạo 3 file từ bản Claude soạn.
+
 ### AI-CH-603-WIRING · Phạm Nhựt Anh · Codex · 18/12/2026
 
 - Hỗ trợ ghép PriorityReleaseTask vào vòng đời FastAPI và tái sử dụng đăng ký service hiện có. Giữ đường truyền tác vụ tường minh cho kiểm thử.
@@ -622,3 +638,14 @@ Bốn test hồi quy phát hiện lỗi trước sửa. Sau sửa 13/13 test scr
 ### AI-CH-171 · Phạm Nhựt Anh · Codex · 19/12/2026
 
 Phân tích ERESOLVE ở run 50492120612, đối chiếu peer range với phiên bản trước #169. Giữ các cập nhật khác, kiểm tra diff lockfile và cài sạch không dùng force hoặc legacy-peer-deps. Lint, Prettier, typecheck, 6 Vitest và build đạt trên nhánh độc lập.
+
+### AI-F08-142 · Phạm Nhựt Anh · Codex · 18/12/2026
+
+- Mục tiêu #142 trên `feat/F08-api-client-142` · nối hai màn hình F08 với API Client của Quân và bổ sung F08Session.test.tsx. Giữ nguyên client dùng chung.
+- Khi PATCH trả 401 hoặc 403, xóa dữ liệu hiển thị, tránh GET lại và không phát lại thao tác ghi. Giữ hành vi làm mới sau xung đột 409.
+- Agent kiểm tra lint, định dạng, TypeScript, build, 22 Vitest và 5 ca Edge trên backend ghép thử Events. Kiểm tra 401 khi hết hạn và sau logout, 403, điểm danh và hoàn tác. Chưa kiểm tra màn hình đăng nhập. Node 22.15.0 có cảnh báo engine khi cài đặt.
+- Thành viên cần đối chiếu trước khi tạo PR. Không thay đổi PA gốc.
+
+### AI-F08-142 · Phạm Nhựt Anh · Codex · 19/12/2026
+
+Đồng bộ #155 với ba2ea95 và commit f4d5514 của #172. Giữ nội dung của các thành viên trong STATUS và AI-LOG. Đối chiếu cây mã nguồn với bản thử 7e80a4d, kiểm tra 22 Vitest cùng luồng API và Edge. Kịch bản ban đầu dùng sự kiện quá hạn khiến startup xử lý Pending. Đã đổi fixture sang ngày tương lai và kiểm tra trạng thái trước thao tác. Chưa nghiệm thu giao diện đăng ký và hủy.

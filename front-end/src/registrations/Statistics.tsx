@@ -1,3 +1,4 @@
+import { apiFetch, ApiError } from '../api/client';
 import { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
 
@@ -87,20 +88,17 @@ export function Statistics() {
     const url = eventId
       ? '/api/events/' + encodeURIComponent(eventId) + '/stats'
       : '/api/organizers/me/stats';
-    fetch(url, { signal: controller.signal, credentials: 'same-origin' })
-      .then(async (r) => {
-        if (!r.ok)
-          throw new Error(
-            r.status === 403
-              ? 'You do not have permission to view these statistics.'
-              : 'Could not load statistics.',
-          );
-        const result = await r.json();
+    apiFetch<NonNullable<typeof data>>(url, { signal: controller.signal })
+      .then((result) => {
         if (!controller.signal.aborted) setData(result);
       })
       .catch((e) => {
         if (!controller.signal.aborted)
-          setError(e instanceof Error ? e.message : 'Could not connect.');
+          setError(
+            e instanceof ApiError && e.status === 403
+              ? 'You do not have permission to view these statistics.'
+              : 'Could not load statistics.',
+          );
       });
     return () => controller.abort();
   }, [eventId]);
