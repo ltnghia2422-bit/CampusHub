@@ -1,0 +1,75 @@
+import { clearToken, getToken } from './tokenStorage';
+
+export class ApiError extends Error {
+  readonly status: number;
+  readonly code: string;
+  readonly fields?: Record<string, string>;
+
+  constructor(status: number, code: string, message: string, fields?: Record<string, string>) {
+    super(message);
+    this.name = 'ApiError';
+    this.status = status;
+    this.code = code;
+    this.fields = fields;
+  }
+}
+
+type ApiInit = Omit<RequestInit, 'body' | 'credentials'> & { json?: unknown };
+
+let onUnauthenticated: () => void = () => {
+  if (window.location.pathname === '/login') return;
+  const back = encodeURIComponent(window.location.pathname + window.location.search);
+  window.location.assign('/login?returnTo=' + back);
+};
+
+/** Lets the app route to the login page without a hard reload (for example via react-router). */
+export function setUnauthenticatedHandler(handler: () => void): void {
+  onUnauthenticated = handler;
+}
+
+export async function apiFetch<T = unknown>(path: string, init: ApiInit = {}): Promise<T> {
+  const { json, headers, ...rest } = init;
+  const h = new Headers(headers);
+  const token = getToken();
+  if (token) h.set('Authorization', 'Bearer ' + token);
+  if (json !== undefined) h.set('Content-Type', 'application/json');
+
+  let res: Response;
+  try {
+    res = await fetch(path, {
+      ...rest,
+      headers: h,
+      credentials: 'omit',
+      body: json === undefined ? undefined : JSON.stringify(json),
+    });
+  } catch (err) {
+    if (err instanceof DOMException && err.name === 'AbortError') throw err;
+    throw new ApiError(
+      0,
+      'network_error',
+      'Connection lost. Check the current state before retrying.',
+    );
+  }
+
+  if (res.ok) return (res.status === 204 ? undefined : await res.json()) as T;
+
+  let code = 'unknown_error';
+  let message = 'Request failed.';
+  let fields: Record<string, string> | undefined;
+  try {
+    const body = await res.json();
+    code = body?.error?.code ?? code;
+    message = body?.error?.message ?? message;
+    fields = body?.error?.fields;
+  } catch {
+    /* non-JSON error body */
+  }
+
+  // 401: the session is gone. Clear it and ask for a new sign-in. Never resend the request:
+  // a write may be replayed against a new session without the user knowing.
+  if (res.status === 401) {
+    clearToken();
+    onUnauthenticated();
+  }
+  throw new ApiError(res.status, code, message, fields);
+}

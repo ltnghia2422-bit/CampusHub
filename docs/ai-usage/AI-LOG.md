@@ -67,6 +67,57 @@ Mở rộng sau MVP. Trang /organizer/events/:eventId/attendance, GET /api/event
 
 <!-- Agent: thêm entry mới ngay dưới dòng này -->
 
+### AI-026 · 2026-12-19 · F07 Admin Reviews: CH-301..303 (#40, #41, #42, Closes #26, #108) · PA5
+
+- **Thành viên:** Ngô Trung Nghĩa (người điều khiển Agent)
+- **Công cụ / model:** Antigravity (Gemini)
+- **Mục đích:** Triển khai đầy đủ F07 Admin Event Reviews (`reviewQueue`, `reviewDetails`, `decideReview` với khóa `events -> event_reviews` và thông báo `N5`/`N6`/`N7`/`N3`), đóng `#26` (`N7` lần đăng đầu) và `#108`, mở khóa `#60` (`CH-802`).
+- **Truy vết:** UC-18, UC-23; FR-45..49, FR-51, FR-54; BR-05, BR-16; NFR-03; PA3 CMP-03 (§4.3.6, §5.2.9–5.2.12, ADR-002, ADR-003); `#40`, `#41`, `#42`, `#26`, `#108`
+- **Nhánh / PR:** `feat/CH-301-303-admin-reviews` / PR #3 (`Closes #40`, `Closes #41`, `Closes #42`, `Closes #26`, `Closes #108`)
+- **File chính thay đổi:** `back-end/app/events/{review_schemas,reviews,review_router}.py`, `back-end/app/main.py`, `back-end/tests/unit/test_review_schemas.py`, `back-end/tests/integration/test_admin_reviews.py`, `docs/STATUS.md`, `docs/ai-usage/AI-LOG.md`
+- **Agent tự kiểm:**
+  - Lệnh đã chạy: `ruff check`, `ruff format --check`, `mypy` sạch trên toàn bộ file F07 + `app/main.py`; `python -m unittest discover -s scripts/tests` → 13/13 đạt; `pytest -v -W error tests/unit/test_review_schemas.py tests/integration/test_admin_reviews.py --cov=app.events.reviews --cov=app.events.review_router --cov=app.events.review_schemas --cov-branch` → **14/14 đạt** trên PostgreSQL 17 cục bộ (gồm race 2 Admin bằng `Barrier(2)` và thu hồi quyền Admin sau khóa), độ bao phủ F07 **97%** (`review_router` 100%, `review_schemas` 100%, `reviews` 95%).
+  - Lưu ý trung thực: Review độc lập cuối nhánh phát hiện 2 lỗi Important: (1) hàng đợi mặc định `GET /api/admin/reviews` không lọc trạng thái mở khiến các bản ghi `Approved`/`Rejected` cũ lấn trang 1 và không tận dụng partial index `ix_event_reviews_queue` — đã sửa mặc định lọc `PendingReview`/`InReview` (thêm tùy chọn `includeDecided=true`); (2) bổ sung kiểm thử còn thiếu cho hạn cutoff `PublishedRevision` (cả `event.cutoff_at` và `proposed_cutoff_at`), quyết định sau `markInReview`, `event_state_conflict`, và kiểm tra DB không biến đổi khi trả 409.
+  - Chưa làm / còn hạn chế: Không sửa `events/{service,router,repository,tags}.py` để tránh xung đột nhánh `back-end-events` của Lead; toàn bộ bộ test PostgreSQL 15 đầy đủ được xác minh trên CI của PR.
+- ⚠ LỆCH PA: không có. Đặt file F07 trong `back-end/app/events/` đúng PA3 CMP-03 (`docs/ARCHITECTURE.md`) và giữ nguyên schema DB.
+- **Đề xuất issue mới:** không có (mở lại `#40–#42`).
+- **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền: đã review gì, sửa gì, bỏ gì, chạy lại test nào>
+
+### AI-025 · 2026-12-19 · F06 APIs: CH-402..405 (#23, #24, #25, Refs #26) · PA5
+
+- **Thành viên:** Ngô Trung Nghĩa (người điều khiển Agent)
+- **Công cụ / model:** Antigravity (Gemini)
+- **Mục đích:** Triển khai đầy đủ API F06: hộp thư & đánh dấu đọc (`CH-402`), tin tùy chỉnh Organizer `N8` (`CH-403`), phát sóng hệ thống Admin `N9` (`CH-404`), và Follow/Unfollow Organizer + `eligible_follower_ids` chuẩn bị cho `N7` (`CH-405`).
+- **Truy vết:** UC-14, UC-15, UC-16, UC-23; FR-39, FR-40, FR-41, FR-42, FR-43, FR-53, FR-54; BR-16, BR-20; NFR-03, NFR-09, NFR-10; PA3 CMP-05 (§4.3.8, §5.2.15–5.2.17, ADR-002, ADR-003); `#23`, `#24`, `#25`, `#26`
+- **Nhánh / PR:** `feat/CH-402-405-notifications-api` / PR #159 (`Closes #23`, `Closes #24`, `Closes #25`, `Refs #26`)
+- **File chính thay đổi:** `back-end/app/notifications/{schemas,repository,service,router}.py`, `back-end/tests/unit/test_notification_schemas.py`, `back-end/tests/integration/test_notifications_api.py`, `docs/STATUS.md`, `docs/ai-usage/AI-LOG.md`
+- **Agent tự kiểm:**
+  - Lệnh đã chạy (đợt 1): `ruff check .` → sạch; `ruff format --check .` → 100 file sạch; `mypy app` → 0 lỗi (44 file); `python -m unittest discover -s scripts/tests` → 13/13 đạt; `pytest -q -W error tests/unit/ tests/integration/test_notifications_record_outcome.py tests/integration/test_notifications_api.py --cov=app.notifications --cov-branch` → 245 passed trên PostgreSQL 17 cục bộ, độ bao phủ `app/notifications` **98%** (`router` 100%, `schemas` 100%, `service` 99%, `repository` 95%).
+  - Lưu ý trung thực: Trong Task 4, chạy toàn bộ `tests/unit/` phát hiện bản ghi đè Task 2 vô tình bỏ kiểm tra `isinstance(notice.kind, NoticeKind)` và `.returning(NotificationMessage)` từ commit `5ee2126`; đã khôi phục đầy đủ. Review độc lập đợt 1 phát hiện thêm 2 lỗi Important (`mark_read` ghi đè `read_at` khi tranh chấp đồng thời + gọi `tx.session.flush()` ở `service.py`, và `send_to_participants` khóa `events`/trả 404 trước khi kiểm `require_organizer`); đã sửa theo TDD RED→GREEN và chạy lại 245/245 xanh.
+  - Sửa sau review đợt 2 (`PR #159`): bổ sung header `Idempotency-Key` tùy chọn cho `N8`/`N9` (tránh lặp thông báo FR-42 / PA4 TC-40, TC-42; trả 409 `outcome_key_conflict` khi trùng khóa khác nội dung, 422 khi khóa rỗng/quá dài); truyền `created_at=self._clock.now()` khi ghi `N8`/`N9` (đảm bảo `readAt >= createdAt` theo `Clock`); giới hạn `le=2**63-1` cho các path ID và `le=100_000` cho `page` tránh 500 tràn `BIGINT`; bổ sung kiểm tra BR-20 ở tầng service, gộp truy vấn đếm `total`/`unread` trong `inbox_page`, dùng `rowcount` trong `mark_all_read`, thêm `populate_existing=True` cho `lock_event`, chia lô `insert_recipients_ignore_duplicates`, và bổ sung 6 unit test + các ca integration test còn thiếu.
+  - Kiểm chứng cục bộ sau sửa đợt 2: `ruff check .` → sạch; `ruff format --check .` → 100 file sạch; `mypy app` → 0 lỗi (44 file); `pytest -q -W error tests/unit/` → 233 passed; `python -m unittest discover -s scripts/tests` → 13/13 đạt. **Chưa chạy lại 21 ca integration PostgreSQL cục bộ ở đợt 2** vì biến môi trường `TEST_DATABASE_URL` chưa đặt trong phiên shell hiện tại; cần chạy lại với `TEST_DATABASE_URL` hoặc xác nhận xanh trên CI PostgreSQL 15 của PR #159.
+  - Chưa làm / còn hạn chế: Phần phát `N7` khi Admin duyệt lần đầu thuộc `CH-302` (`#41`, PR #3), nên giữ `Refs #26` ở PR này và đóng `#26` ở PR #3.
+- ⚠ LỆCH PA: Trả HTTP `404` (thay vì `403` ở PA2 UC-14 E1) khi đánh dấu đã đọc thông báo của người khác nhằm tránh rò rỉ sự tồn tại bản ghi theo NFR-10 và phù hợp PA4 `TC-43` (*"403/404 as designed"*). Giữ nguyên schema DB và chuẩn JSON `camelCase` + múi giờ `Asia/Ho_Chi_Minh` đồng bộ với `auth` và `registrations`.
+- **Đề xuất issue mới:** không có (mở lại `#23–#26`).
+- **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền: đã review gì, sửa gì, bỏ gì, chạy lại test nào>
+
+### AI-024 · 2026-12-19 · CH-401 (#22, Refs #108) · PA5
+
+- **Thành viên:** Ngô Trung Nghĩa (người điều khiển Agent)
+- **Công cụ / model:** Antigravity (Gemini)
+- **Mục đích:** Triển khai `NotificationService.record_outcome` gắn transaction dùng chung theo hợp đồng `#99` và nối provider thật vào `Registrations` & `PriorityReleaseTask` để mở khóa `#53` (`CH-604`) và `#108`/`#109`.
+- **Truy vết:** UC-17; FR-38, FR-42; BR-11, BR-12; NFR-08; PA3 CMP-05, §4.3.8, §5.2.16–5.2.17, ADR-002; `#22`, `#99`, `#108`
+- **Nhánh / PR:** `feat/CH-401-notification-service` / PR #158 (`Closes #22`, `Refs #108`)
+- **File chính thay đổi:** `back-end/app/main.py`, `back-end/app/notifications/{repository,service}.py`, `back-end/app/registrations/router.py`, `back-end/tests/unit/{test_notification_service,test_registration_boundaries}.py`, `back-end/tests/integration/{test_notifications_record_outcome,test_registration_auth,test_registration}.py`, `docs/STATUS.md`, `docs/ai-usage/AI-LOG.md`
+- **Agent tự kiểm:**
+  - Lệnh đã chạy: `ruff check .` → sạch; `ruff format --check .` → 98 file sạch; `mypy app` → 0 lỗi (44 file); `python -m unittest discover -s scripts/tests` → 13/13 đạt; `pytest -q -W error` trên toàn bộ nhóm `notifications` + `registrations` + `attendance` + `statistics` + HTTP concurrency (PostgreSQL 17 cục bộ) → 131 passed, `app/notifications` coverage 95% (`service.py` 100% câu lệnh và nhánh).
+  - Lưu ý trung thực: lần chạy toàn bộ 669 ca trên PostgreSQL 17 cục bộ trước khi cập nhật helper `read_app()` và `test_registration_boundaries.py` phát hiện 26 ca dùng `read_app()` lỗi thiếu `JWT_SECRET` (do `build_release_task()` chạy khi có provider thật), 1 ca `test_no_notification_provider_returns_service_unavailable` cần `dependency_overrides` ngoài `monkeypatch`, và 1 ca `test_database_is_postgresql_15` đòi đúng bản PostgreSQL 15 (sẽ kiểm chứng lại đầy đủ trên CI GitHub Actions chạy `postgres:15`).
+  - Chưa làm / còn hạn chế: chưa làm API hộp thư/N8/N9/Follow (`#23–#26`) và F07 Admin Reviews (`#40–#42`) — tách sang PR #2 và PR #3; chưa nối `N4` vào `events/router.py` (đã có placeholder `501` trên `main`, chờ nhánh Events nối hợp đồng `#99`).
+  - Rà soát sau review nội bộ PR #158: truyền `application.dependency_overrides` vào `build_release_task()` trong lifespan để tránh rò rỉ `_engine()` / `SystemClock()` ở các test HTTP; tối ưu `insert_message_if_absent` dùng `.returning(NotificationMessage)` giảm 1 vòng `SELECT` và bỏ `flush()` thừa; bổ sung kiểm tra `isinstance(notice.kind, NoticeKind)`, mở rộng unit/integration tests cho đủ 8 loại thông báo tự động + 4 trường mismatch + test đồng thời 2 luồng trên PostgreSQL.
+- ⚠ LỆCH PA: không có. Giữ nguyên schema `notification_messages` chuẩn PA2 §5.3 / PA3 §5.2.16 (`record_tag_notification` nằm ngoài PA2/PA3 nên không đổi DB trong PR này, báo Lead chốt trên `#108`).
+- **Đề xuất issue mới:** không có (mở lại issue gốc `#22` cho PR #1).
+- **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền: đã review gì, sửa gì, bỏ gì, chạy lại test nào>
+
 - **Đề xuất issue mới:** không có
 - **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền: đã review gì, sửa gì, bỏ gì, chạy lại test nào>
 
@@ -562,6 +613,22 @@ Bốn test hồi quy phát hiện lỗi trước sửa. Sau sửa 13/13 test scr
   - Chưa làm / còn hạn chế: giới hạn độ dài `fullName`/email PA không quy định nên không đặt. Chưa có review của người khác, chưa có CI cho PR này. Test đồng thời hai luồng không bảo đảm luôn đi vào nhánh savepoint; nhánh đó có test xác định riêng.
 - ⚠ LỆCH PA: không có. `GET /me` và các mã `code` lỗi thuộc phần Lead đã duyệt ở #14 (ghi Deviations PA5 khi làm CH-102).
 
+### AI-CH-012 · 2026-12-18 · CH-012 (#142) API client · PA5
+
+- **Thành viên:** Hoàng Anh Quân (người điều khiển Agent)
+- **Công cụ / model:** Claude (Sonnet 5.5)
+- **Mục đích:** Soạn HTTP client Bearer chung cho frontend (`apiFetch`, `ApiError`, lưu token) và 8 test cho #142.
+- **Truy vết:** CH-012 (phần API client); UC-20; FR-05, FR-06; NFR-03; PA4 TC-05, TC-06
+- **Nhánh / PR:** `feat/api-client` / PR mở sau commit này
+- **File chính thay đổi:** `front-end/src/api/client.ts`, `front-end/src/api/tokenStorage.ts`, `front-end/tests/client.test.ts`
+- **Agent tự kiểm:**
+  - Lệnh đã chạy trong môi trường của Claude (Node 22): `eslint`, `tsc --noEmit`, `prettier --check`, `vitest run` đều đạt, 14 test.
+  - Hành vi đã có test: Bearer qua header, 401 xóa phiên và không gửi lại, 403 giữ phiên, 503/422, mất mạng, 204, lỗi không phải JSON.
+  - Chưa làm / còn hạn chế: chưa nối `LoginPage` và `AuthContext` (chờ #14), chưa nối `Attendance.tsx` và `Statistics.tsx`, chưa gọi `setUnauthenticatedHandler` trong `App.tsx`. Token lưu `localStorage` (rủi ro XSS đọc được token, chưa xử lý). PR chỉ là phần API client của CH-012, chưa có router, route guard và trạng thái đăng nhập.
+- ⚠ LỆCH PA: không có
+- **Đề xuất issue mới:** không có
+- **Thành viên kiểm tra và chỉnh sửa:** Tự chạy lại `npm run lint`, `typecheck`, `format:check`, `npm test` trên Windows (Node v24.19.0): đều đạt, 14 test. `format:check` ban đầu báo 3 file chưa đúng định dạng, đã chạy `npm run format` để sửa rồi chạy lại đạt. Tự tạo 3 file từ bản Claude soạn.
+
 ### AI-CH-603-WIRING · Phạm Nhựt Anh · Codex · 18/12/2026
 
 - Hỗ trợ ghép PriorityReleaseTask vào vòng đời FastAPI và tái sử dụng đăng ký service hiện có. Giữ đường truyền tác vụ tường minh cho kiểm thử.
@@ -593,3 +660,17 @@ Bốn test hồi quy phát hiện lỗi trước sửa. Sau sửa 13/13 test scr
 - **Chưa làm:** chưa chạy tranh chấp hai giao dịch song song cùng `outcome_key`; chưa kiểm TC-26/115 với provider thật (thuộc #109).
 - ⚠ LỆCH PA: không có.
 - **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>
+### AI-CH-171 · Phạm Nhựt Anh · Codex · 19/12/2026
+
+Phân tích ERESOLVE ở run 50492120612, đối chiếu peer range với phiên bản trước #169. Giữ các cập nhật khác, kiểm tra diff lockfile và cài sạch không dùng force hoặc legacy-peer-deps. Lint, Prettier, typecheck, 6 Vitest và build đạt trên nhánh độc lập.
+
+### AI-F08-142 · Phạm Nhựt Anh · Codex · 18/12/2026
+
+- Mục tiêu #142 trên `feat/F08-api-client-142` · nối hai màn hình F08 với API Client của Quân và bổ sung F08Session.test.tsx. Giữ nguyên client dùng chung.
+- Khi PATCH trả 401 hoặc 403, xóa dữ liệu hiển thị, tránh GET lại và không phát lại thao tác ghi. Giữ hành vi làm mới sau xung đột 409.
+- Agent kiểm tra lint, định dạng, TypeScript, build, 22 Vitest và 5 ca Edge trên backend ghép thử Events. Kiểm tra 401 khi hết hạn và sau logout, 403, điểm danh và hoàn tác. Chưa kiểm tra màn hình đăng nhập. Node 22.15.0 có cảnh báo engine khi cài đặt.
+- Thành viên cần đối chiếu trước khi tạo PR. Không thay đổi PA gốc.
+
+### AI-F08-142 · Phạm Nhựt Anh · Codex · 19/12/2026
+
+Đồng bộ #155 với ba2ea95 và commit f4d5514 của #172. Giữ nội dung của các thành viên trong STATUS và AI-LOG. Đối chiếu cây mã nguồn với bản thử 7e80a4d, kiểm tra 22 Vitest cùng luồng API và Edge. Kịch bản ban đầu dùng sự kiện quá hạn khiến startup xử lý Pending. Đã đổi fixture sang ngày tương lai và kiểm tra trạng thái trước thao tác. Chưa nghiệm thu giao diện đăng ký và hủy.

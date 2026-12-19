@@ -736,12 +736,17 @@ def test_release_rechecks_rescheduled_start(engine, setup_event):
     assert len(service.process_due(event)) == 1
 
 
+class _NoopReleaseTask:
+    def tick(self) -> int:
+        return 0
+
+
 def read_app(service, caller):
     from app.core.errors import UnauthorizedError
     from app.main import create_app
     from app.registrations.router import current_principal, registration_service
 
-    app = create_app()
+    app = create_app(release_task=_NoopReleaseTask())  # type: ignore[arg-type]
 
     def principal():
         if caller is None:
