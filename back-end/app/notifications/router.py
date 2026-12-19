@@ -1,5 +1,72 @@
 """HTTP interface (CMP-01) for notifications: validate input and call the service."""
 
-from fastapi import APIRouter
+from typing import Annotated
 
-router = APIRouter(prefix="/api/notifications", tags=["notifications"])
+from fastapi import APIRouter, Depends, Path, Query
+
+from app.auth.dependencies import get_current_principal, get_identity_service
+from app.auth.principal import Principal
+from app.auth.service import IdentityService
+from app.core.clock import Clock, get_clock
+from app.core.database import get_store
+from app.core.errors import ErrorResponse
+from app.core.store import SQLAlchemyStore
+from app.notifications.repository import NotificationRepository
+from app.notifications.schemas import (
+    MarkAllReadResponse,
+    NotificationInboxResponse,
+    NotificationItemResponse,
+)
+from app.notifications.service import NotificationApplicationService
+
+router = APIRouter(
+    prefix="/api/notifications",
+    tags=["notifications"],
+    responses={code: {"model": ErrorResponse} for code in (401, 403, 422)},
+)
+
+
+def get_notification_api_service(
+    store: Annotated[SQLAlchemyStore, Depends(get_store)],
+    identity: Annotated[IdentityService, Depends(get_identity_service)],
+    clock: Annotated[Clock, Depends(get_clock)],
+) -> NotificationApplicationService:
+    return NotificationApplicationService(store, NotificationRepository(), identity, clock)
+
+
+NotificationApi = Annotated[NotificationApplicationService, Depends(get_notification_api_service)]
+CurrentUser = Annotated[Principal, Depends(get_current_principal)]
+
+
+@router.get("", response_model=NotificationInboxResponse)
+def get_inbox(
+    principal: CurrentUser,
+    service: NotificationApi,
+    page: Annotated[int, Query(ge=1)] = 1,
+    page_size: Annotated[int, Query(alias="pageSize", ge=1, le=50)] = 20,
+) -> NotificationInboxResponse:
+    """UC-14: list personal notifications newest-first with unread count."""
+    return service.inbox(principal, page=page, page_size=page_size)
+
+
+@router.post(
+    "/{notificationId}/read",
+    response_model=NotificationItemResponse,
+    responses={404: {"model": ErrorResponse}},
+)
+def mark_notification_read(
+    notification_id: Annotated[int, Path(alias="notificationId", gt=0)],
+    principal: CurrentUser,
+    service: NotificationApi,
+) -> NotificationItemResponse:
+    """UC-14: mark one personal notification as read."""
+    return service.mark_read(principal, notification_id)
+
+
+@router.post("/read-all", response_model=MarkAllReadResponse)
+def mark_all_notifications_read(
+    principal: CurrentUser,
+    service: NotificationApi,
+) -> MarkAllReadResponse:
+    """UC-14: mark all unread personal notifications as read."""
+    return service.mark_all_read(principal)

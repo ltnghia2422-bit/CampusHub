@@ -4,10 +4,18 @@ from collections.abc import Collection
 from dataclasses import dataclass
 from http import HTTPStatus
 
-from app.core.errors import AppError, ConflictError
-from app.core.store import Tx
-from app.models.participation import NoticeKind
+from app.auth.principal import Principal
+from app.auth.service import IdentityService
+from app.core.clock import Clock
+from app.core.errors import AppError, ConflictError, NotFoundError
+from app.core.store import SQLAlchemyStore, Tx, transaction
+from app.models.participation import NoticeKind, Notification, NotificationMessage
 from app.notifications.repository import NotificationRepository
+from app.notifications.schemas import (
+    MarkAllReadResponse,
+    NotificationInboxResponse,
+    NotificationItemResponse,
+)
 
 _AUTOMATIC_KINDS: frozenset[NoticeKind] = frozenset(
     {
@@ -44,6 +52,18 @@ class OutcomeKeyConflictError(ConflictError):
     code: str = "outcome_key_conflict"
 
 
+def _to_item(delivery: Notification, message: NotificationMessage) -> NotificationItemResponse:
+    return NotificationItemResponse.of(
+        notification_id=delivery.id,
+        kind=NoticeKind(message.kind),
+        event_id=message.event_id,
+        subject=message.subject,
+        body=message.body,
+        created_at=message.created_at,
+        read_at=delivery.read_at,
+    )
+
+
 class NotificationService:
     """Transactional notification service (PA3 CMP-05, ADR-002)."""
 
@@ -69,9 +89,9 @@ class NotificationService:
             raise NotificationValidationError("Notification subject must not be blank.")
         if not notice.body.strip():
             raise NotificationValidationError("Notification body must not be blank.")
-        if not isinstance(notice.kind, NoticeKind) or notice.kind not in _AUTOMATIC_KINDS:
+        if notice.kind not in _AUTOMATIC_KINDS:
             raise NotificationValidationError(
-                f"Notice kind {notice.kind!r} is not an automatic outcome."
+                f"Notice kind {notice.kind.value!r} is not an automatic outcome."
             )
         if notice.event_id is None:
             raise NotificationValidationError("Automatic notifications require an event_id.")
@@ -109,6 +129,69 @@ class NotificationService:
             )
 
         self._repo.insert_recipients_ignore_duplicates(tx, stored.id, recipient_ids)
+
+
+class NotificationApplicationService:
+    """Unit-of-work application service for F06 HTTP endpoints (CH-402..405)."""
+
+    def __init__(
+        self,
+        store: SQLAlchemyStore,
+        repo: NotificationRepository,
+        identity: IdentityService,
+        clock: Clock,
+    ) -> None:
+        self._store = store
+        self._repo = repo
+        self._identity = identity
+        self._clock = clock
+
+    def inbox(
+        self,
+        principal: Principal,
+        *,
+        page: int = 1,
+        page_size: int = 20,
+    ) -> NotificationInboxResponse:
+        """UC-14: personal inbox ordered newest-first with unread count."""
+        offset = (page - 1) * page_size
+        with transaction(self._store) as tx:
+            self._identity.require_active(tx, principal)
+            rows, total, unread = self._repo.inbox_page(
+                tx, principal.user_id, offset=offset, limit=page_size
+            )
+            items = [_to_item(delivery, message) for delivery, message in rows]
+        return NotificationInboxResponse(
+            items=items,
+            unread_count=unread,
+            total=total,
+            page=page,
+            page_size=page_size,
+        )
+
+    def mark_read(
+        self,
+        principal: Principal,
+        notification_id: int,
+    ) -> NotificationItemResponse:
+        """UC-14: mark one own notification read (idempotent, hides others with 404)."""
+        with transaction(self._store) as tx:
+            self._identity.require_active(tx, principal)
+            found = self._repo.get_delivery_for_recipient(tx, notification_id, principal.user_id)
+            if found is None:
+                raise NotFoundError("Notification not found.")
+            delivery, message = found
+            if delivery.read_at is None:
+                delivery.read_at = self._clock.now()
+                tx.session.flush()
+            return _to_item(delivery, message)
+
+    def mark_all_read(self, principal: Principal) -> MarkAllReadResponse:
+        """UC-14: mark every currently unread notification for the caller read."""
+        with transaction(self._store) as tx:
+            self._identity.require_active(tx, principal)
+            updated = self._repo.mark_all_read(tx, principal.user_id, self._clock.now())
+        return MarkAllReadResponse(updated_count=updated)
 
 
 def build_notification_service() -> NotificationService:

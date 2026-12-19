@@ -1,6 +1,8 @@
 """Database access for notifications; the only layer of this module that touches the database."""
 
-from sqlalchemy import select
+from datetime import datetime
+
+from sqlalchemy import func, select, update
 from sqlalchemy.dialects.postgresql import insert as pg_insert
 
 from app.core.store import Tx
@@ -42,11 +44,9 @@ class NotificationRepository:
                 body=body,
             )
             .on_conflict_do_nothing(index_elements=[NotificationMessage.outcome_key])
-            .returning(NotificationMessage)
         )
-        inserted = tx.session.scalars(statement).one_or_none()
-        if inserted is not None:
-            return inserted
+        tx.session.execute(statement)
+        tx.session.flush()
         stored = self.find_message_by_outcome_key(tx, outcome_key)
         if stored is None:
             raise RuntimeError(f"Notification message missing after insert: {outcome_key}")
@@ -71,4 +71,77 @@ class NotificationRepository:
             .returning(Notification.id)
         )
         inserted = tx.session.execute(statement).scalars().all()
+        tx.session.flush()
         return len(inserted)
+
+    def inbox_page(
+        self,
+        tx: Tx,
+        recipient_id: int,
+        *,
+        offset: int,
+        limit: int,
+    ) -> tuple[list[tuple[Notification, NotificationMessage]], int, int]:
+        """Return newest-first inbox items, total count, and unread count for one user."""
+        total = int(
+            tx.session.scalar(
+                select(func.count())
+                .select_from(Notification)
+                .where(Notification.recipient_id == recipient_id)
+            )
+            or 0
+        )
+        unread = int(
+            tx.session.scalar(
+                select(func.count())
+                .select_from(Notification)
+                .where(
+                    Notification.recipient_id == recipient_id,
+                    Notification.read_at.is_(None),
+                )
+            )
+            or 0
+        )
+        statement = (
+            select(Notification, NotificationMessage)
+            .join(NotificationMessage, Notification.message_id == NotificationMessage.id)
+            .where(Notification.recipient_id == recipient_id)
+            .order_by(Notification.id.desc())
+            .offset(offset)
+            .limit(limit)
+        )
+        rows = [(row[0], row[1]) for row in tx.session.execute(statement).all()]
+        return rows, total, unread
+
+    def get_delivery_for_recipient(
+        self,
+        tx: Tx,
+        notification_id: int,
+        recipient_id: int,
+    ) -> tuple[Notification, NotificationMessage] | None:
+        statement = (
+            select(Notification, NotificationMessage)
+            .join(NotificationMessage, Notification.message_id == NotificationMessage.id)
+            .where(
+                Notification.id == notification_id,
+                Notification.recipient_id == recipient_id,
+            )
+        )
+        row = tx.session.execute(statement).one_or_none()
+        if row is None:
+            return None
+        return (row[0], row[1])
+
+    def mark_all_read(self, tx: Tx, recipient_id: int, read_at: datetime) -> int:
+        statement = (
+            update(Notification)
+            .where(
+                Notification.recipient_id == recipient_id,
+                Notification.read_at.is_(None),
+            )
+            .values(read_at=read_at)
+            .returning(Notification.id)
+        )
+        updated = tx.session.execute(statement).scalars().all()
+        tx.session.flush()
+        return len(updated)
