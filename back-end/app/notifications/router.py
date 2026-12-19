@@ -13,9 +13,11 @@ from app.core.errors import ErrorResponse
 from app.core.store import SQLAlchemyStore
 from app.notifications.repository import NotificationRepository
 from app.notifications.schemas import (
+    CustomNoticeRequest,
     MarkAllReadResponse,
     NotificationInboxResponse,
     NotificationItemResponse,
+    SendNoticeResponse,
 )
 from app.notifications.service import NotificationApplicationService
 
@@ -70,3 +72,28 @@ def mark_all_notifications_read(
 ) -> MarkAllReadResponse:
     """UC-14: mark all unread personal notifications as read."""
     return service.mark_all_read(principal)
+
+
+@router.post(
+    "/events/{eventId}/send",
+    response_model=SendNoticeResponse,
+    responses={404: {"model": ErrorResponse}, 409: {"model": ErrorResponse}},
+)
+def send_event_notice(
+    event_id: Annotated[int, Path(alias="eventId", gt=0)],
+    payload: CustomNoticeRequest,
+    principal: CurrentUser,
+    service: NotificationApi,
+) -> SendNoticeResponse:
+    """UC-15: send Organizer custom notice (N8) to Registered participants."""
+    return service.send_to_participants(principal, event_id, payload.subject, payload.body)
+
+
+@router.post("/broadcast", response_model=SendNoticeResponse)
+def broadcast_notice(
+    payload: CustomNoticeRequest,
+    principal: CurrentUser,
+    service: NotificationApi,
+) -> SendNoticeResponse:
+    """UC-16: send Admin system-wide broadcast (N9) to all Active accounts."""
+    return service.broadcast(principal, payload.subject, payload.body)

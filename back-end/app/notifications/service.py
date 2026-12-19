@@ -3,6 +3,7 @@
 from collections.abc import Collection
 from dataclasses import dataclass
 from http import HTTPStatus
+from uuid import uuid4
 
 from app.auth.principal import Principal
 from app.auth.service import IdentityService
@@ -15,6 +16,7 @@ from app.notifications.schemas import (
     MarkAllReadResponse,
     NotificationInboxResponse,
     NotificationItemResponse,
+    SendNoticeResponse,
 )
 
 _AUTOMATIC_KINDS: frozenset[NoticeKind] = frozenset(
@@ -192,6 +194,61 @@ class NotificationApplicationService:
             self._identity.require_active(tx, principal)
             updated = self._repo.mark_all_read(tx, principal.user_id, self._clock.now())
         return MarkAllReadResponse(updated_count=updated)
+
+    def send_to_participants(
+        self,
+        principal: Principal,
+        event_id: int,
+        subject: str,
+        body: str,
+    ) -> SendNoticeResponse:
+        """UC-15 (FR-39, BR-20): Organizer custom notice N8 to Registered participants."""
+        with transaction(self._store) as tx:
+            event = self._repo.lock_event(tx, event_id)
+            if event is None:
+                raise NotFoundError("Event not found.")
+            self._identity.require_owner(tx, principal, event.owner_id)
+            recipient_ids = self._repo.registered_participant_ids(tx, event.id)
+            if not recipient_ids:
+                raise ConflictError(
+                    "No registered participants to notify.",
+                    code="no_recipients",
+                )
+            message = self._repo.insert_message_if_absent(
+                tx,
+                outcome_key=f"custom:N8:{event.id}:{uuid4()}",
+                kind=NoticeKind.N8,
+                event_id=event.id,
+                sender_id=principal.user_id,
+                subject=subject,
+                body=body,
+            )
+            self._repo.insert_recipients_ignore_duplicates(tx, message.id, recipient_ids)
+        return SendNoticeResponse(recipient_count=len(recipient_ids))
+
+    def broadcast(
+        self,
+        principal: Principal,
+        subject: str,
+        body: str,
+    ) -> SendNoticeResponse:
+        """UC-16 (FR-40): Admin system-wide broadcast N9 to all Active accounts."""
+        with transaction(self._store) as tx:
+            self._identity.require_admin(tx, principal)
+            recipient_ids = self._repo.active_user_ids(tx)
+            if not recipient_ids:
+                return SendNoticeResponse(recipient_count=0)
+            message = self._repo.insert_message_if_absent(
+                tx,
+                outcome_key=f"broadcast:N9:{uuid4()}",
+                kind=NoticeKind.N9,
+                event_id=None,
+                sender_id=principal.user_id,
+                subject=subject,
+                body=body,
+            )
+            self._repo.insert_recipients_ignore_duplicates(tx, message.id, recipient_ids)
+        return SendNoticeResponse(recipient_count=len(recipient_ids))
 
 
 def build_notification_service() -> NotificationService:

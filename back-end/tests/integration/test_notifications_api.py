@@ -20,6 +20,7 @@ from app.models.participation import (
     Notification,
     NotificationMessage,
     Participation,
+    ParticipationStatus,
 )
 from app.notifications.service import NoticeData, build_notification_service
 
@@ -220,3 +221,231 @@ def test_mark_all_read_updates_unread_only_and_is_idempotent(engine: Engine) -> 
         assert all(item["isRead"] is True for item in items)
         by_id = {item["id"]: item for item in items}
         assert by_id[first_id]["readAt"] == first_read["readAt"]
+
+
+def _seed_participation(
+    engine: Engine,
+    *,
+    user_id: int,
+    event_id: int,
+    status: ParticipationStatus,
+) -> None:
+    with engine.begin() as db:
+        db.execute(
+            insert(Participation).values(
+                user_id=user_id,
+                event_id=event_id,
+                cycle_no=1,
+                status=status.value,
+                requested_at=T0,
+                changed_at=T0,
+            )
+        )
+
+
+def test_send_n8_delivers_only_to_registered_participants_and_checks_owner(
+    engine: Engine,
+) -> None:
+    _clear_tables(engine)
+    owner_id = account(engine, organizer_enabled=True)
+    reg_student = account(engine, student=True)
+    reg_non_student = account(engine, student=False)
+    pending_user = account(engine, student=False)
+    cancelled_user = account(engine, student=True)
+    event_id = _published_event(engine, owner_id)
+
+    _seed_participation(
+        engine, user_id=reg_student, event_id=event_id, status=ParticipationStatus.REGISTERED
+    )
+    _seed_participation(
+        engine, user_id=reg_non_student, event_id=event_id, status=ParticipationStatus.REGISTERED
+    )
+    _seed_participation(
+        engine,
+        user_id=pending_user,
+        event_id=event_id,
+        status=ParticipationStatus.PENDING_CONFIRMATION,
+    )
+    _seed_participation(
+        engine,
+        user_id=cancelled_user,
+        event_id=event_id,
+        status=ParticipationStatus.CANCELLED_BY_USER,
+    )
+
+    clock = FixedClock(T0)
+    client, _, ctx = _make_client(engine, clock)
+    tokens = ctx["tokens"]
+    owner_headers = _bearer(tokens.issue(owner_id).token)  # type: ignore[attr-defined]
+
+    with client:
+        res = client.post(
+            f"/api/notifications/events/{event_id}/send",
+            headers=owner_headers,
+            json={"subject": "  Room changed  ", "body": "  Moved to Hall B.  "},
+        )
+        assert res.status_code == 200
+        assert res.json() == {"recipientCount": 2}
+
+        for uid in (reg_student, reg_non_student):
+            inbox = client.get(
+                "/api/notifications",
+                headers=_bearer(tokens.issue(uid).token),  # type: ignore[attr-defined]
+            ).json()
+            assert len(inbox["items"]) == 1
+            assert inbox["items"][0]["kind"] == "N8"
+            assert inbox["items"][0]["eventId"] == event_id
+            assert inbox["items"][0]["subject"] == "Room changed"
+            assert inbox["items"][0]["body"] == "Moved to Hall B."
+
+        for uid in (pending_user, cancelled_user):
+            inbox = client.get(
+                "/api/notifications",
+                headers=_bearer(tokens.issue(uid).token),  # type: ignore[attr-defined]
+            ).json()
+            assert inbox["items"] == []
+
+    with Session(engine) as db:
+        msg = db.scalar(select(NotificationMessage).where(NotificationMessage.kind == "N8"))
+        assert msg is not None
+        assert msg.sender_id == owner_id
+        assert msg.event_id == event_id
+
+
+def test_send_n8_rejects_empty_recipients_non_owner_revoked_organizer_and_invalid_body(
+    engine: Engine,
+) -> None:
+    _clear_tables(engine)
+    owner_id = account(engine, organizer_enabled=True)
+    other_org = account(engine, organizer_enabled=True)
+    student = account(engine, student=True)
+    event_id = _published_event(engine, owner_id)
+
+    clock = FixedClock(T0)
+    client, _, ctx = _make_client(engine, clock)
+    tokens = ctx["tokens"]
+    owner_headers = _bearer(tokens.issue(owner_id).token)  # type: ignore[attr-defined]
+    other_headers = _bearer(tokens.issue(other_org).token)  # type: ignore[attr-defined]
+    student_headers = _bearer(tokens.issue(student).token)  # type: ignore[attr-defined]
+    payload = {"subject": "Hello", "body": "Details"}
+
+    with client:
+        assert (
+            client.post(f"/api/notifications/events/{event_id}/send", json=payload).status_code
+            == 401
+        )
+        assert (
+            client.post(
+                "/api/notifications/events/999999/send", headers=owner_headers, json=payload
+            ).status_code
+            == 404
+        )
+        assert (
+            client.post(
+                f"/api/notifications/events/{event_id}/send", headers=other_headers, json=payload
+            ).status_code
+            == 403
+        )
+        assert (
+            client.post(
+                f"/api/notifications/events/{event_id}/send", headers=student_headers, json=payload
+            ).status_code
+            == 403
+        )
+        # 0 Registered participants -> 409 Conflict
+        empty_res = client.post(
+            f"/api/notifications/events/{event_id}/send", headers=owner_headers, json=payload
+        )
+        assert empty_res.status_code == 409
+        assert empty_res.json()["error"]["code"] == "no_recipients"
+
+        # Invalid subject/body -> 422
+        assert (
+            client.post(
+                f"/api/notifications/events/{event_id}/send",
+                headers=owner_headers,
+                json={"subject": "   ", "body": "ok"},
+            ).status_code
+            == 422
+        )
+        assert (
+            client.post(
+                f"/api/notifications/events/{event_id}/send",
+                headers=owner_headers,
+                json={"subject": "a" * 121, "body": "ok"},
+            ).status_code
+            == 422
+        )
+
+        # Revoked organizer cannot send even to their own event
+        _seed_participation(
+            engine, user_id=student, event_id=event_id, status=ParticipationStatus.REGISTERED
+        )
+        change(engine, owner_id, organizer_enabled=False)
+        assert (
+            client.post(
+                f"/api/notifications/events/{event_id}/send", headers=owner_headers, json=payload
+            ).status_code
+            == 403
+        )
+
+
+def test_broadcast_n9_delivers_to_all_active_users_only_and_requires_admin(
+    engine: Engine,
+) -> None:
+    _clear_tables(engine)
+    admin_id = account(engine, admin_enabled=True)
+    active_1 = account(engine, student=True)
+    active_2 = account(engine, organizer_enabled=True)
+    disabled_user = account(engine, student=True, status="Disabled")
+
+    clock = FixedClock(T0)
+    client, _, ctx = _make_client(engine, clock)
+    tokens = ctx["tokens"]
+    admin_headers = _bearer(tokens.issue(admin_id).token)  # type: ignore[attr-defined]
+    student_headers = _bearer(tokens.issue(active_1).token)  # type: ignore[attr-defined]
+    org_headers = _bearer(tokens.issue(active_2).token)  # type: ignore[attr-defined]
+    payload = {"subject": "Maintenance", "body": "Scheduled tonight."}
+
+    with client:
+        assert client.post("/api/notifications/broadcast", json=payload).status_code == 401
+        assert (
+            client.post(
+                "/api/notifications/broadcast", headers=student_headers, json=payload
+            ).status_code
+            == 403
+        )
+        assert (
+            client.post(
+                "/api/notifications/broadcast", headers=org_headers, json=payload
+            ).status_code
+            == 403
+        )
+
+        res = client.post("/api/notifications/broadcast", headers=admin_headers, json=payload)
+        assert res.status_code == 200
+        # All currently Active users in DB receive exactly 1 N9 delivery; disabled_user receives 0.
+        count = res.json()["recipientCount"]
+        assert count >= 3
+
+        with Session(engine) as db:
+            msg = db.scalar(select(NotificationMessage).where(NotificationMessage.kind == "N9"))
+            assert msg is not None
+            assert msg.event_id is None
+            assert msg.sender_id == admin_id
+            recipient_ids = set(
+                db.scalars(
+                    select(Notification.recipient_id).where(Notification.message_id == msg.id)
+                ).all()
+            )
+        assert {admin_id, active_1, active_2}.issubset(recipient_ids)
+        assert disabled_user not in recipient_ids
+        assert len(recipient_ids) == count
+
+        change(engine, admin_id, status="Disabled")
+        assert (
+            client.post(
+                "/api/notifications/broadcast", headers=admin_headers, json=payload
+            ).status_code
+            == 403
+        )

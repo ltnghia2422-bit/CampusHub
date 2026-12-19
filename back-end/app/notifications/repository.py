@@ -6,7 +6,15 @@ from sqlalchemy import func, select, update
 from sqlalchemy.dialects.postgresql import insert as pg_insert
 
 from app.core.store import Tx
-from app.models.participation import NoticeKind, Notification, NotificationMessage
+from app.models.events import Event
+from app.models.identity import AccountStatus, User
+from app.models.participation import (
+    NoticeKind,
+    Notification,
+    NotificationMessage,
+    Participation,
+    ParticipationStatus,
+)
 
 
 class NotificationRepository:
@@ -145,3 +153,18 @@ class NotificationRepository:
         updated = tx.session.execute(statement).scalars().all()
         tx.session.flush()
         return len(updated)
+
+    def lock_event(self, tx: Tx, event_id: int) -> Event | None:
+        statement = select(Event).where(Event.id == event_id).with_for_update()
+        return tx.session.scalar(statement)
+
+    def registered_participant_ids(self, tx: Tx, event_id: int) -> set[int]:
+        statement = select(Participation.user_id).where(
+            Participation.event_id == event_id,
+            Participation.status == ParticipationStatus.REGISTERED.value,
+        )
+        return set(tx.session.scalars(statement).all())
+
+    def active_user_ids(self, tx: Tx) -> set[int]:
+        statement = select(User.id).where(User.status == AccountStatus.ACTIVE.value)
+        return set(tx.session.scalars(statement).all())
