@@ -1,17 +1,25 @@
 """PostgreSQL integration tests for F07 Admin Event Reviews (CH-301..303, #40-#42, #26, #108)."""
 
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta
+from threading import Barrier
 from typing import Any
 
 from fastapi.testclient import TestClient
-from identity_support import account, tokens_for
-from sqlalchemy import Engine, delete, insert
+from identity_support import account, change, tokens_for
+from sqlalchemy import Engine, delete, insert, select
+from sqlalchemy.orm import Session
 from support import START, before_start, event_row
 
+from app.auth.principal import Principal
+from app.auth.repository import IdentityRepository
+from app.auth.service import IdentityService
 from app.core.clock import FixedClock, get_clock
 from app.core.database import build_session_factory, get_store
+from app.core.errors import ForbiddenError
 from app.core.store import SQLAlchemyStore
 from app.core.tokens import TokenService, get_token_service
+from app.events.reviews import EventReviewRepository, EventReviewService
 from app.main import create_app
 from app.models.events import (
     Event,
@@ -23,7 +31,15 @@ from app.models.events import (
     ReviewTag,
     Tag,
 )
-from app.models.participation import Follow, Notification, NotificationMessage, Participation
+from app.models.participation import (
+    Follow,
+    NoticeKind,
+    Notification,
+    NotificationMessage,
+    Participation,
+    ParticipationStatus,
+)
+from app.notifications.service import build_notification_service
 
 T_REVIEW = before_start(120)
 
@@ -262,3 +278,477 @@ def test_review_details_returns_current_and_proposed_with_tags_and_marks_in_revi
         assert marked_again.status_code == 200
         assert marked_again.json()["status"] == "InReview"
         assert marked_again.json()["version"] == 1
+
+
+def _seed_follow(engine: Engine, follower_id: int, organizer_id: int) -> None:
+    with engine.begin() as db:
+        db.execute(
+            insert(Follow).values(
+                follower_id=follower_id,
+                organizer_id=organizer_id,
+                created_at=T_REVIEW,
+            )
+        )
+
+
+def _seed_participation(
+    engine: Engine,
+    *,
+    user_id: int,
+    event_id: int,
+    status: ParticipationStatus,
+) -> None:
+    with engine.begin() as db:
+        db.execute(
+            insert(Participation).values(
+                user_id=user_id,
+                event_id=event_id,
+                cycle_no=1,
+                status=status.value,
+                requested_at=T_REVIEW,
+                changed_at=T_REVIEW,
+            )
+        )
+
+
+def _notice_rows(engine: Engine) -> list[tuple[int, str, str]]:
+    with Session(engine) as db:
+        rows = db.execute(
+            select(
+                Notification.recipient_id,
+                NotificationMessage.kind,
+                NotificationMessage.outcome_key,
+            )
+            .join(NotificationMessage, Notification.message_id == NotificationMessage.id)
+            .order_by(Notification.id.asc())
+        ).all()
+    return [(r[0], r[1], r[2]) for r in rows]
+
+
+def test_approve_initial_submission_publishes_event_and_sends_n5_and_n7_once(
+    engine: Engine,
+) -> None:
+    _clear_tables(engine)
+    admin_id = account(engine, admin_enabled=True)
+    owner_id = account(engine, organizer_enabled=True)
+    follower_eligible = account(engine, student=True)
+    follower_no_mssv = account(engine, student=False)
+    follower_disabled = account(engine, student=True, status="Disabled")
+    for follower in (follower_eligible, follower_no_mssv, follower_disabled):
+        _seed_follow(engine, follower, owner_id)
+
+    tag_id = _seed_tag(engine, "DRL")
+    event_id = _seed_event(
+        engine,
+        owner_id,
+        status=EventStatus.PENDING_APPROVAL,
+        title="Draft Title",
+    )
+    review_id = _seed_review(
+        engine,
+        event_id,
+        kind=ReviewKind.INITIAL_SUBMISSION,
+        proposed_title="Published Launch",
+        proposed_capacity=50,
+        tag_ids=[tag_id],
+    )
+
+    clock = FixedClock(before_start(96))
+    client, _, tokens = _make_client(engine, clock)
+    headers = _bearer(tokens.issue(admin_id).token)
+
+    with client:
+        res = client.post(
+            f"/api/admin/reviews/{review_id}/decision",
+            headers=headers,
+            json={"expectedVersion": 1, "approve": True, "note": "  Approved for launch  "},
+        )
+        assert res.status_code == 200
+        body = res.json()
+        assert body["reviewId"] == review_id
+        assert body["eventId"] == event_id
+        assert body["kind"] == "InitialSubmission"
+        assert body["reviewStatus"] == "Approved"
+        assert body["reviewVersion"] == 2
+        assert body["eventStatus"] == "Published"
+        assert body["eventVersion"] == 2
+        assert body["decisionNote"] == "Approved for launch"
+        assert body["decidedAt"].endswith("+07:00")
+
+    with Session(engine) as db:
+        ev = db.get_one(Event, event_id)
+        rev = db.get_one(EventReview, review_id)
+        ev_tags = list(
+            db.scalars(select(EventTag.tag_id).where(EventTag.event_id == event_id)).all()
+        )
+    assert ev.status == EventStatus.PUBLISHED.value
+    assert ev.title == "Published Launch"
+    assert ev.capacity == 50
+    assert ev.version == 2
+    assert ev_tags == [tag_id]
+    assert rev.reviewer_id == admin_id
+    assert rev.decision_note == "Approved for launch"
+    assert rev.decided_at is not None
+
+    notices = _notice_rows(engine)
+    assert notices == [
+        (owner_id, NoticeKind.N5.value, f"review:{review_id}:N5"),
+        (follower_eligible, NoticeKind.N7.value, f"event_first_publish:{event_id}:N7"),
+    ]
+
+
+def test_reject_initial_and_reject_revision_send_n6_and_preserve_published_event(
+    engine: Engine,
+) -> None:
+    _clear_tables(engine)
+    admin_id = account(engine, admin_enabled=True)
+    owner_id = account(engine, organizer_enabled=True)
+
+    e_init = _seed_event(engine, owner_id, status=EventStatus.PENDING_APPROVAL, title="Init Event")
+    r_init = _seed_review(engine, e_init, kind=ReviewKind.INITIAL_SUBMISSION)
+
+    e_pub = _seed_event(
+        engine, owner_id, status=EventStatus.PUBLISHED, title="Live Event", capacity=25
+    )
+    r_rev = _seed_review(
+        engine,
+        e_pub,
+        kind=ReviewKind.PUBLISHED_REVISION,
+        proposed_title="Bad Edit",
+        proposed_capacity=100,
+    )
+
+    clock = FixedClock(before_start(96))
+    client, _, tokens = _make_client(engine, clock)
+    headers = _bearer(tokens.issue(admin_id).token)
+
+    with client:
+        res1 = client.post(
+            f"/api/admin/reviews/{r_init}/decision",
+            headers=headers,
+            json={"expectedVersion": 1, "approve": False, "note": "Missing agenda"},
+        )
+        assert res1.status_code == 200
+        assert res1.json()["reviewStatus"] == "Rejected"
+        assert res1.json()["eventStatus"] == "Rejected"
+
+        res2 = client.post(
+            f"/api/admin/reviews/{r_rev}/decision",
+            headers=headers,
+            json={"expectedVersion": 1, "approve": False, "note": "Unverified venue"},
+        )
+        assert res2.status_code == 200
+        assert res2.json()["reviewStatus"] == "Rejected"
+        assert res2.json()["eventStatus"] == "Published"
+        assert res2.json()["eventVersion"] == 1
+
+    with Session(engine) as db:
+        live = db.get_one(Event, e_pub)
+    assert live.status == EventStatus.PUBLISHED.value
+    assert live.title == "Live Event"
+    assert live.capacity == 25
+    assert live.version == 1
+
+    assert _notice_rows(engine) == [
+        (owner_id, NoticeKind.N6.value, f"review:{r_init}:N6"),
+        (owner_id, NoticeKind.N6.value, f"review:{r_rev}:N6"),
+    ]
+
+
+def test_approve_published_revision_updates_fields_and_tags_sends_n5_and_n3_without_n7(
+    engine: Engine,
+) -> None:
+    _clear_tables(engine)
+    admin_id = account(engine, admin_enabled=True)
+    owner_id = account(engine, organizer_enabled=True)
+    follower = account(engine, student=True)
+    reg_1 = account(engine, student=True)
+    reg_2 = account(engine, student=True)
+    pending_1 = account(engine, student=False)
+    pending_2 = account(engine, student=False)
+    _seed_follow(engine, follower, owner_id)
+
+    t_old = _seed_tag(engine, "DRL")
+    t_new = _seed_tag(engine, "Career")
+    event_id = _seed_event(
+        engine,
+        owner_id,
+        status=EventStatus.PUBLISHED,
+        title="Old Title",
+        location="Old Room",
+        capacity=10,
+        tag_ids=[t_old],
+    )
+    for uid in (reg_1, reg_2):
+        _seed_participation(
+            engine, user_id=uid, event_id=event_id, status=ParticipationStatus.REGISTERED
+        )
+    for uid in (pending_1, pending_2):
+        _seed_participation(
+            engine, user_id=uid, event_id=event_id, status=ParticipationStatus.PENDING_CONFIRMATION
+        )
+
+    # proposed_capacity == 2 matches registered_count (2) even though 2 more are PendingConfirmation
+    rev_id = _seed_review(
+        engine,
+        event_id,
+        kind=ReviewKind.PUBLISHED_REVISION,
+        proposed_title="New Title",
+        proposed_description="Updated description",
+        proposed_location="New Auditorium",
+        proposed_capacity=2,
+        proposed_starts_at=START + timedelta(hours=1),
+        proposed_ends_at=START + timedelta(hours=3),
+        proposed_cutoff_at=before_start(48),
+        proposed_image_url="https://cdn.example.com/updated.png",
+        tag_ids=[t_new],
+    )
+
+    clock = FixedClock(before_start(96))
+    client, _, tokens = _make_client(engine, clock)
+    headers = _bearer(tokens.issue(admin_id).token)
+
+    with client:
+        res = client.post(
+            f"/api/admin/reviews/{rev_id}/decision",
+            headers=headers,
+            json={"expectedVersion": 1, "approve": True, "note": "Revision approved"},
+        )
+        assert res.status_code == 200
+        assert res.json()["eventVersion"] == 2
+        assert res.json()["reviewStatus"] == "Approved"
+
+    with Session(engine) as db:
+        ev = db.get_one(Event, event_id)
+        ev_tags = list(
+            db.scalars(select(EventTag.tag_id).where(EventTag.event_id == event_id)).all()
+        )
+    assert ev.title == "New Title"
+    assert ev.description == "Updated description"
+    assert ev.location == "New Auditorium"
+    assert ev.capacity == 2
+    assert ev.image_url == "https://cdn.example.com/updated.png"
+    assert ev_tags == [t_new]
+
+    notices = _notice_rows(engine)
+    assert notices[0] == (owner_id, NoticeKind.N5.value, f"review:{rev_id}:N5")
+    n3_recipients = {uid for uid, kind, _ in notices if kind == NoticeKind.N3.value}
+    assert n3_recipients == {reg_1, reg_2}
+    assert all(kind != NoticeKind.N7.value for _, kind, _ in notices)
+
+
+def test_decide_review_rejects_capacity_cutoff_invalidated_and_stale_version(
+    engine: Engine,
+) -> None:
+    _clear_tables(engine)
+    admin_id = account(engine, admin_enabled=True)
+    owner_id = account(engine, organizer_enabled=True)
+    reg_1 = account(engine, student=True)
+    reg_2 = account(engine, student=True)
+
+    # 1) Revision with proposed_capacity < Registered -> 409
+    e_cap = _seed_event(engine, owner_id, status=EventStatus.PUBLISHED, capacity=10)
+    for uid in (reg_1, reg_2):
+        _seed_participation(
+            engine, user_id=uid, event_id=e_cap, status=ParticipationStatus.REGISTERED
+        )
+    r_cap = _seed_review(engine, e_cap, kind=ReviewKind.PUBLISHED_REVISION, proposed_capacity=1)
+
+    # 2) InitialSubmission past cutoff -> 409
+    e_cut = _seed_event(engine, owner_id, status=EventStatus.PENDING_APPROVAL)
+    r_cut = _seed_review(
+        engine, e_cut, kind=ReviewKind.INITIAL_SUBMISSION, proposed_cutoff_at=before_start(72)
+    )
+
+    # 3) Invalidated revision -> 409
+    e_inv = _seed_event(engine, owner_id, status=EventStatus.PUBLISHED)
+    r_inv = _seed_review(engine, e_inv, kind=ReviewKind.PUBLISHED_REVISION, invalidated_at=T_REVIEW)
+
+    clock = FixedClock(before_start(96))
+    client, _, tokens = _make_client(engine, clock)
+    headers = _bearer(tokens.issue(admin_id).token)
+
+    with client:
+        # Blank note -> 422 for both approve & reject
+        for approve in (True, False):
+            assert (
+                client.post(
+                    f"/api/admin/reviews/{r_cap}/decision",
+                    headers=headers,
+                    json={"expectedVersion": 1, "approve": approve, "note": "   "},
+                ).status_code
+                == 422
+            )
+
+        # Wrong expectedVersion -> 409
+        stale = client.post(
+            f"/api/admin/reviews/{r_cap}/decision",
+            headers=headers,
+            json={"expectedVersion": 2, "approve": True, "note": "ok"},
+        )
+        assert stale.status_code == 409
+
+        # Capacity below registered -> 409
+        cap_err = client.post(
+            f"/api/admin/reviews/{r_cap}/decision",
+            headers=headers,
+            json={"expectedVersion": 1, "approve": True, "note": "shrink"},
+        )
+        assert cap_err.status_code == 409
+        assert cap_err.json()["error"]["code"] == "capacity_below_registered"
+
+        # Invalidated revision -> 409
+        inv_err = client.post(
+            f"/api/admin/reviews/{r_inv}/decision",
+            headers=headers,
+            json={"expectedVersion": 1, "approve": True, "note": "late"},
+        )
+        assert inv_err.status_code == 409
+
+        # Cutoff passed -> 409 (re-issue token after advancing clock by 24h)
+        clock.set(before_start(72))
+        fresh_headers = _bearer(tokens.issue(admin_id).token)
+        cut_err = client.post(
+            f"/api/admin/reviews/{r_cut}/decision",
+            headers=fresh_headers,
+            json={"expectedVersion": 1, "approve": True, "note": "too late"},
+        )
+        assert cut_err.status_code == 409
+        assert cut_err.json()["error"]["code"] == "cutoff_passed"
+
+    assert _notice_rows(engine) == []
+
+
+def test_decide_review_concurrent_dual_admin_allows_only_one_decision(engine: Engine) -> None:
+    _clear_tables(engine)
+    admin_1 = account(engine, admin_enabled=True)
+    admin_2 = account(engine, admin_enabled=True)
+    owner_id = account(engine, organizer_enabled=True)
+    follower = account(engine, student=True)
+    _seed_follow(engine, follower, owner_id)
+
+    event_id = _seed_event(engine, owner_id, status=EventStatus.PENDING_APPROVAL)
+    review_id = _seed_review(engine, event_id, kind=ReviewKind.INITIAL_SUBMISSION)
+
+    clock = FixedClock(before_start(96))
+    barrier = Barrier(2, timeout=20)
+
+    def _decide(admin_id: int) -> int:
+        client, _, tokens = _make_client(engine, clock)
+        headers = _bearer(tokens.issue(admin_id).token)
+        with client:
+            barrier.wait()
+            res = client.post(
+                f"/api/admin/reviews/{review_id}/decision",
+                headers=headers,
+                json={"expectedVersion": 1, "approve": True, "note": f"By admin {admin_id}"},
+            )
+            return res.status_code
+
+    with ThreadPoolExecutor(2) as pool:
+        f1 = pool.submit(_decide, admin_1)
+        f2 = pool.submit(_decide, admin_2)
+        statuses = sorted([f1.result(timeout=30), f2.result(timeout=30)])
+
+    assert statuses == [200, 409]
+    with Session(engine) as db:
+        rev = db.get_one(EventReview, review_id)
+    assert rev.version == 2
+    assert rev.status == ReviewStatus.APPROVED.value
+    assert _notice_rows(engine) == [
+        (owner_id, NoticeKind.N5.value, f"review:{review_id}:N5"),
+        (follower, NoticeKind.N7.value, f"event_first_publish:{event_id}:N7"),
+    ]
+
+
+def test_decide_review_rechecks_admin_after_lock(engine: Engine) -> None:
+    _clear_tables(engine)
+    admin_id = account(engine, admin_enabled=True)
+    owner_id = account(engine, organizer_enabled=True)
+    event_id = _seed_event(engine, owner_id, status=EventStatus.PENDING_APPROVAL)
+    review_id = _seed_review(engine, event_id, kind=ReviewKind.INITIAL_SUBMISSION)
+
+    clock = FixedClock(before_start(96))
+    store = SQLAlchemyStore(build_session_factory(engine))
+    tokens = tokens_for(clock)
+    issued = tokens.issue(admin_id)
+    principal = Principal(issued.claims.user_id, issued.claims.token_id, issued.claims.expires_at)
+
+    class _RevokingLockRepo(EventReviewRepository):
+        def lock_event(self, tx, ev_id):
+            row = super().lock_event(tx, ev_id)
+            change(engine, admin_id, admin_enabled=False)
+            return row
+
+    identity = IdentityService(store, IdentityRepository(), tokens, clock)
+    service = EventReviewService(
+        store=store,
+        repo=_RevokingLockRepo(),
+        identity=identity,
+        notifications=build_notification_service(),
+        clock=clock,
+    )
+
+    import pytest
+
+    with pytest.raises(ForbiddenError):
+        service.decide_review(principal, review_id, expected_version=1, approve=True, note="Go")
+
+    with Session(engine) as db:
+        ev = db.get_one(Event, event_id)
+        rev = db.get_one(EventReview, review_id)
+    assert ev.status == EventStatus.PENDING_APPROVAL.value
+    assert rev.status == ReviewStatus.PENDING_REVIEW.value
+    assert _notice_rows(engine) == []
+
+
+def test_CH_303_admin_reviews_auth_matrix(engine: Engine) -> None:
+    _clear_tables(engine)
+    admin_id = account(engine, admin_enabled=True)
+    disabled_admin = account(engine, admin_enabled=True, status="Disabled")
+    organizer_id = account(engine, organizer_enabled=True)
+    student_id = account(engine, student=True)
+    regular_user = account(engine, student=False)
+
+    event_id = _seed_event(engine, organizer_id, status=EventStatus.PENDING_APPROVAL)
+    review_id = _seed_review(engine, event_id, kind=ReviewKind.INITIAL_SUBMISSION)
+
+    clock = FixedClock(before_start(96))
+    client, _, tokens = _make_client(engine, clock)
+    decision_body = {"expectedVersion": 1, "approve": True, "note": "Check auth"}
+
+    with client:
+        # Visitor (no Bearer) -> 401 on every endpoint
+        assert client.get("/api/admin/reviews").status_code == 401
+        assert client.get(f"/api/admin/reviews/{review_id}").status_code == 401
+        assert (
+            client.post(f"/api/admin/reviews/{review_id}/decision", json=decision_body).status_code
+            == 401
+        )
+
+        # Non-admins and Disabled Admin -> 403 on every endpoint
+        for uid in (regular_user, student_id, organizer_id, disabled_admin):
+            hdrs = _bearer(tokens.issue(uid).token)
+            assert client.get("/api/admin/reviews", headers=hdrs).status_code == 403
+            assert client.get(f"/api/admin/reviews/{review_id}", headers=hdrs).status_code == 403
+            assert (
+                client.post(
+                    f"/api/admin/reviews/{review_id}/decision",
+                    headers=hdrs,
+                    json=decision_body,
+                ).status_code
+                == 403
+            )
+
+        # Active Admin -> 200 on every endpoint
+        admin_hdrs = _bearer(tokens.issue(admin_id).token)
+        assert client.get("/api/admin/reviews", headers=admin_hdrs).status_code == 200
+        assert client.get(f"/api/admin/reviews/{review_id}", headers=admin_hdrs).status_code == 200
+        assert (
+            client.post(
+                f"/api/admin/reviews/{review_id}/decision",
+                headers=admin_hdrs,
+                json=decision_body,
+            ).status_code
+            == 200
+        )

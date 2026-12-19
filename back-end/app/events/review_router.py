@@ -11,7 +11,12 @@ from app.core.clock import Clock, get_clock
 from app.core.database import get_store
 from app.core.errors import ErrorResponse
 from app.core.store import SQLAlchemyStore
-from app.events.review_schemas import ReviewDetailResponse, ReviewQueueResponse
+from app.events.review_schemas import (
+    ReviewDecisionRequest,
+    ReviewDecisionResponse,
+    ReviewDetailResponse,
+    ReviewQueueResponse,
+)
 from app.events.reviews import EventReviewRepository, EventReviewService
 from app.models.events import ReviewKind, ReviewStatus
 from app.notifications.service import build_notification_service
@@ -77,3 +82,24 @@ def get_review_detail(
 ) -> ReviewDetailResponse:
     """UC-18 / FR-46: Admin event review details with optional non-exclusive InReview mark."""
     return service.review_details(principal, review_id, mark_in_review=mark_in_review)
+
+
+@router.post(
+    "/{reviewId}/decision",
+    response_model=ReviewDecisionResponse,
+    responses={404: {"model": ErrorResponse}, 409: {"model": ErrorResponse}},
+)
+def decide_review(
+    review_id: Annotated[int, Path(alias="reviewId", gt=0, le=MAX_BIGINT)],
+    payload: ReviewDecisionRequest,
+    principal: CurrentUser,
+    service: ReviewApi,
+) -> ReviewDecisionResponse:
+    """UC-18 / FR-47..49: Atomically approve or reject a pending event review."""
+    return service.decide_review(
+        principal,
+        review_id,
+        expected_version=payload.expected_version,
+        approve=payload.approve,
+        note=payload.note,
+    )
