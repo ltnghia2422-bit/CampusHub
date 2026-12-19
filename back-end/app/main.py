@@ -9,6 +9,7 @@ from starlette.concurrency import run_in_threadpool
 from app.auth.router import router as auth_router
 from app.core.errors import register_error_handlers
 from app.core.router import router as core_router
+from app.events.review_router import router as admin_reviews_router
 from app.events.router import router as events_router
 from app.notifications.router import router as notifications_router
 from app.registrations.attendance import router as attendance_router
@@ -21,7 +22,11 @@ from app.registrations.statistics import router as stats_router
 def create_app(*, release_task: PriorityReleaseTask | None = None) -> FastAPI:
     @asynccontextmanager
     async def lifespan(application: FastAPI) -> AsyncIterator[None]:
-        task = release_task if release_task is not None else build_release_task()
+        task = (
+            release_task
+            if release_task is not None
+            else build_release_task(application.dependency_overrides)
+        )
         if task is not None:
             await run_in_threadpool(task.tick)
         application.state.release_task = task
@@ -37,6 +42,7 @@ def create_app(*, release_task: PriorityReleaseTask | None = None) -> FastAPI:
         core_router,
         auth_router,
         events_router,
+        admin_reviews_router,
         registrations_router,
         stats_router,
         internal_router,

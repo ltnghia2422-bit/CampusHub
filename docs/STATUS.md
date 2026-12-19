@@ -1,5 +1,32 @@
 # Trạng thái dự án
 
+## F07 Admin Event Reviews (`#40–#42`, `Closes #26, #108`) · 19/12/2026 · Ngô Trung Nghĩa
+
+Triển khai đầy đủ backend F07 trong `back-end/app/events/{review_schemas,reviews,review_router}.py` và mount `/api/admin/reviews` trong `back-end/app/main.py` (cô lập hoàn toàn với `events/{service,router,repository,tags}.py` của Lead; xếp chồng trên PR `#159`):
+- `CH-301` (`#40`, FR-45, FR-46): `GET /api/admin/reviews` (mặc định lọc hàng đợi mở `PendingReview`/`InReview` chưa invalidated theo FIFO khớp partial index `ix_event_reviews_queue`, hỗ trợ `status`, `kind`, `includeDecided`, `includeInvalidated`), `GET /api/admin/reviews/{reviewId}` (so sánh dữ liệu đã duyệt hiện tại + đề xuất kèm tag + lịch sử; `markInReview=true` không khóa độc quyền và không tăng `version`).
+- `CH-302` (`#41`, FR-47..49, BR-05, `#108` mục 2): `POST /api/admin/reviews/{reviewId}/decision` khóa đúng thứ tự `events -> event_reviews` (`FOR UPDATE`), kiểm lại `identity.require_admin` **sau khóa**, đọc `clock.now()` sau khóa, chặn revision khi `proposed_capacity < Registered` (`PendingConfirmation` không chặn) hoặc quá cutoff, thay `event_tags` từ `review_tags`, ghi đủ 3 cột `decision_complete` và ghi `N5`/`N6`/`N7` (chỉ lần đăng đầu, đóng `#26`)/`N3` trong cùng `Tx`.
+- `CH-303` (`#42`, FR-51, NFR-03): ma trận phân quyền 6 vai trò trên cả 3 endpoint `/api/admin/reviews/*` (mở khóa `#60` `CH-802` cho Sơn).
+
+Local: `ruff check`, `ruff format --check`, `mypy` sạch; `scripts/tests` đạt 13/13; `pytest -v -W error tests/unit/test_review_schemas.py tests/integration/test_admin_reviews.py` đạt **14/14** trên PostgreSQL 17 cục bộ (gồm race 2 Admin đồng thời bằng `Barrier(2)` và thu hồi quyền Admin sau khóa), độ bao phủ F07 đạt **97%** (`review_router` 100%, `review_schemas` 100%, `reviews` 95%).
+
+## F06 APIs (`#23–#25`, `Refs #26`) · 19/12/2026 · Ngô Trung Nghĩa
+
+Triển khai toàn bộ 7 HTTP API cho F06 trong `back-end/app/notifications/{schemas,repository,service,router}.py` (xếp chồng trên PR `#158`):
+- `CH-402` (`#23`, UC-14): `GET /api/notifications` (mới nhất trước, phân trang, `unreadCount`), `POST /api/notifications/{notificationId}/read` (404 khi chạm tin người khác, idempotent), `POST /api/notifications/read-all`.
+- `CH-403` (`#24`, UC-15): `POST /api/notifications/events/{eventId}/send` (`N8`, khóa `events` trước khi kiểm `require_owner`, chỉ gửi `Registered`, tiêu đề ≤ 120, nội dung ≤ 2000).
+- `CH-404` (`#25`, UC-16): `POST /api/notifications/broadcast` (`N9`, chỉ Admin, gửi toàn bộ tài khoản `Active` loại trùng).
+- `CH-405` (`#26`, UC-23): `PUT /api/notifications/organizers/{organizerId}/follow`, `GET /api/notifications/following` (chỉ Student có MSSV, idempotent) và `NotificationService.eligible_follower_ids(tx, organizer_id)` cho `N7` ở F07 (PR #3).
+
+Local: `ruff check .`, `ruff format --check .` (100 file), `mypy app` (44 file) sạch; `scripts/tests` đạt 13/13; `pytest -q -W error` đạt 245/245 (`tests/unit/` + `test_notifications_record_outcome.py` + `test_notifications_api.py` trên PostgreSQL 17 cục bộ), coverage `app/notifications` đạt **98%** (`router` 100%, `schemas` 100%, `service` 99%, `repository` 95%).
+
+## CH-401 (`#22`, `Refs #108`) · 19/12/2026 · Ngô Trung Nghĩa
+
+Triển khai `NotificationService.record_outcome` (PA3 CMP-05, ADR-002, hợp đồng `#99`) trong `back-end/app/notifications/{repository,service}.py` và nối provider thật `build_notification_service()` vào `get_registration_notifications()` trong `back-end/app/registrations/router.py`. `POST /api/registrations/events/{eventId}`, `.../cancel`, startup catch-up và `POST /api/internal/registrations/release` đã hết 503 khi dùng provider thật.
+
+Local: `ruff check .`, `ruff format --check .`, `mypy app` (44 file) sạch; `scripts/tests` đạt 13/13; 131/131 test `notifications` + `registrations` + `attendance` + `statistics` + HTTP concurrency đạt với `-W error` trên PostgreSQL 17 cục bộ (`app/notifications` phủ 95%, `service.py` phủ 100% câu lệnh và nhánh; CI sẽ chạy toàn bộ trên PostgreSQL 15).
+
+Giữ nguyên schema `notification_messages` chuẩn PA2/PA3 (`N1`–`N9`, `PendingFullFailure`, `(kind = 'N9') = (event_id IS NULL)`). Còn lại của Trung Nghĩa: F06 APIs (`#23–#26`), F07 Admin Reviews (`#40–#42`), và chờ Lead chốt hướng xử lý `record_tag_notification` trên `#108`.
+
 ## F01 + CH-010 · Bàn giao ngày 18/12/2026 · Sơn
 
 Lead duyệt gộp CH-101…106 và CH-010 lúc 17/12 15:59 ([#14](https://github.com/ltnghia2422-bit/CampusHub/issues/14), [#10](https://github.com/ltnghia2422-bit/CampusHub/issues/10)). Sáu PR chờ review của người khác, chưa merge, theo thứ tự xếp chồng: [#145](https://github.com/ltnghia2422-bit/CampusHub/pull/145) đăng ký → [#146](https://github.com/ltnghia2422-bit/CampusHub/pull/146) đăng nhập và `/me` → [#147](https://github.com/ltnghia2422-bit/CampusHub/pull/147) đăng xuất → [#149](https://github.com/ltnghia2422-bit/CampusHub/pull/149) Admin đổi MSSV/quyền/trạng thái → [#150](https://github.com/ltnghia2422-bit/CampusHub/pull/150) yêu cầu Organizer → PR danh sách Admin (CH-106). [#148](https://github.com/ltnghia2422-bit/CampusHub/pull/148) seed (CH-010) độc lập, tách từ `main`.
