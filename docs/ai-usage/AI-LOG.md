@@ -618,3 +618,7 @@ Bốn test hồi quy phát hiện lỗi trước sửa. Sau sửa 13/13 test scr
 - Hỗ trợ ghép PriorityReleaseTask vào vòng đời FastAPI và tái sử dụng đăng ký service hiện có. Giữ đường truyền tác vụ tường minh cho kiểm thử.
 - Kiểm chứng TC-26/115 trên PostgreSQL 15 với hai cấu hình. Khi có bộ ghi thử, startup xử lý Pending và lần gọi lại không ghi trùng. Khi thiếu provider, hàng chờ giữ nguyên. Không cấu hình secret trong Git.
 - 638/638 backend đạt với cảnh báo thành lỗi, Ruff và mypy đạt, 13/13 test script đạt. Chưa kiểm thử provider #108 và lịch chạy thật.
+
+### AI-CH-171 · Phạm Nhựt Anh · Codex · 19/12/2026
+
+Phân tích ERESOLVE ở run 50492120612, đối chiếu peer range với phiên bản trước #169. Giữ các cập nhật khác, kiểm tra diff lockfile và cài sạch không dùng force hoặc legacy-peer-deps. Lint, Prettier, typecheck, 6 Vitest và build đạt trên nhánh độc lập.
