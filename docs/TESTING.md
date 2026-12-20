@@ -34,17 +34,33 @@ python -m pytest tests/unit --cov=app.registrations --cov-branch --cov-report=te
 
 ### Phép đo P07 chạy riêng
 
-Chạy trên máy nhàn rỗi với DB thử như trên. Đặt thư mục kết quả mới cho mỗi lần chạy. Tệp `pa4_notification_timing.py` chỉ được thu thập khi chỉ định tường minh, tách phép đo thời gian khỏi CI chức năng.
+Chạy trên máy nhàn rỗi với DB thử như trên. Đặt thư mục kết quả mới cho mỗi lần chạy. Chỉ định tường minh hai tệp bên dưới từ back-end. Dùng PostgreSQL riêng, DB rỗng đuôi _test. Fixture tạo và gỡ schema, dọn dữ liệu giữa các ca. Không chạy song song hoặc dùng chung DB với tiến trình khác.
 
 ```powershell
 $env:PA4_REPORT_DIR = Join-Path $env:TEMP ("campushub-p07-" + [guid]::NewGuid())
-python -m pytest tests/integration/pa4_notification_timing.py -W error -q --junitxml="$env:PA4_REPORT_DIR/results.xml"
+$run = $env:PA4_REPORT_DIR
+New-Item -ItemType Directory -Path $run | Out-Null
+python -m pytest tests/integration/pa4_notification_timing.py tests/integration/pa4_notification_extended.py -W error -q -rs --basetemp="$run/tmp" -o "cache_dir=$run/cache" --junitxml="$env:PA4_REPORT_DIR/results.xml"
 Get-ChildItem -LiteralPath $env:PA4_REPORT_DIR
 ```
 
-TC-96 có bốn biến thể ở đây. N1 từ đăng ký trực tiếp hoặc cấp suất chờ. N2 từ hủy đăng ký hoặc rút yêu cầu chờ. Mỗi biến thể dùng 5 sự kiện riêng. Mỗi tệp JSON lưu ID thử, khoảng gọi thao tác, các lần đọc inbox cách nhau 250 ms và biên L/U. Đơn vị nanô giây cho mốc thời gian, mili giây cho biên và độ bất định. Kiểm tra người nhận và phát lại riêng sau đo. Đối chiếu cả JSON lẫn JUnit vì phát lại có thể lỗi sau khi ghi số đo.
+Trong `pa4_notification_timing.py` có bốn biến thể. N1 từ đăng ký trực tiếp hoặc cấp suất chờ. N2 từ hủy đăng ký hoặc rút yêu cầu chờ. Mỗi biến thể dùng 5 sự kiện riêng. Mỗi tệp JSON lưu ID thử, khoảng gọi thao tác, các lần đọc inbox cách nhau 250 ms và biên L/U. Đơn vị nanô giây cho mốc thời gian, mili giây cho biên và độ bất định. Kiểm tra người nhận và phát lại riêng sau đo. Đối chiếu cả JSON lẫn JUnit vì phát lại có thể lỗi sau khi ghi số đo.
 
-U ≤ 5.000 ms đạt nếu δ ≤ 100 ms. L > 5.000 ms với δ hợp lệ là lỗi. Nếu khoảng đo cắt ngưỡng hoặc δ quá lớn, phiên chạy báo Inconclusive và trả mã khác 0 để đo lại. Chưa kết luận TC-96 cho các trigger còn lại hoặc mạng ngoài.
+U ≤ 5.000 ms đạt nếu δ ≤ 100 ms. L > 5.000 ms với δ hợp lệ là lỗi. Nếu khoảng đo cắt ngưỡng hoặc δ quá lớn, phiên chạy báo Inconclusive và trả mã khác 0 để đo lại. Khi Windows từ chối ghi vào TEMP, đổi thư mục cha thành thư mục có quyền ghi. Luôn tạo thư mục mới vì pytest dọn basetemp.
+
+#### TC-96 mở rộng
+
+`pa4_notification_extended.py` ghi một mảng JSON cho từng hành động, mỗi dòng dữ liệu ứng với một người nhận. Mốc commit_ns là khoảng từ lúc gửi yêu cầu đến khi nhận phản hồi. polls_ns lưu thời điểm đầu, cuối và số thông báo khớp. Đối chiếu expected với recipient và kind. Mỗi thao tác được phát lại riêng để kiểm tra không tăng số dòng.
+
+| Luồng | Số thao tác | Điều kiện cần kiểm tra |
+|---|---:|---|
+| Duyệt lần đầu và duyệt chỉnh sửa | 5 + 5 | N5 cho chủ, N7 cho người theo dõi đủ điều kiện khi công bố lần đầu, N3 cho Registered khi đổi địa điểm |
+| Từ chối lần đầu và từ chối chỉnh sửa | 5 + 5 | N6 cho chủ, không có N3, phiên bản và địa điểm công bố giữ nguyên khi từ chối chỉnh sửa |
+| Gửi theo sự kiện và toàn hệ thống | 5 + 5 | N8 cho Registered, N9 cho Active. Giữ nguyên nhóm nhận và dùng 5 Idempotency-Key khác nhau cho mỗi luồng |
+| Cấp suất khi đã đầy | 5 | PendingFullFailure cho người chờ, trạng thái RejectedFull |
+| Hủy sự kiện | 5 | N4 cho Registered và Pending, loại tài khoản đã rút hoặc bị từ chối. HTTP 501 ghi skip, cần chạy lại khi API hoạt động |
+
+Hai ca gửi N8 và N9 mỗi ca thực hiện năm thao tác. Khi N4 bị chặn, cả hai tệp kiểm thử có 47 ca đạt và 5 ca bỏ qua nếu các luồng còn lại đều thành công. Tương ứng 55 thao tác mới và 100 lượt quan sát người nhận. Phải kiểm tra cả dòng skipped trong JUnit. Phép đo TestClient dùng chung tiến trình, không thay thế tải tra cứu P02 với 10 người dùng hay độ trễ trên bản triển khai.
 
 ### Đọc kết quả PA4
 

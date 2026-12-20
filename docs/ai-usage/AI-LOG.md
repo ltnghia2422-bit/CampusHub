@@ -675,6 +675,10 @@ Phân tích ERESOLVE ở run 50492120612, đối chiếu peer range với phiên
 
 Đồng bộ #155 với ba2ea95 và commit f4d5514 của #172. Giữ nội dung của các thành viên trong STATUS và AI-LOG. Đối chiếu cây mã nguồn với bản thử 7e80a4d, kiểm tra 22 Vitest cùng luồng API và Edge. Kịch bản ban đầu dùng sự kiện quá hạn khiến startup xử lý Pending. Đã đổi fixture sang ngày tương lai và kiểm tra trạng thái trước thao tác. Chưa nghiệm thu giao diện đăng ký và hủy.
 
+### AI-CH903-P07 · Phạm Nhựt Anh · Codex · 20/12/2026
+
+Chuẩn hóa phép đo hộp thư theo PA4. Thay dữ liệu Pending thiếu lịch sử bằng đăng ký HTTP trước khi lấp đầy sức chứa. Kiểm tra 5 lần gửi trên cùng tập người nhận cho N8/N9, replay và đối chiếu JSON với JUnit. Giữ N4 ở trạng thái skip khi gặp 501. Không đổi logic ứng dụng.
+
 ### AI-CH-801-PA4 · Phạm Nhựt Anh · Codex · 20/12/2026
 
 Chuyển kịch bản thử cá nhân sang fixture của repo. Đối chiếu TC-60 theo 5 và 10 người, kiểm tra cutoff TC-71 và tách kết quả thời gian TC-96 khỏi CI. Đặt secret ngẫu nhiên chỉ trong fixture. Kiểm tra JUnit, snapshot và unit coverage. Khi chạy lại dưới tài khoản Windows khác, pytest không ghi được cache mặc định. Đổi đường dẫn cache và thư mục tạm trong lệnh kiểm tra, xác minh lại 30/30, giữ nguyên cảnh báo thành lỗi. Không sửa logic sản phẩm, cấu hình triển khai hoặc baseline PA.
