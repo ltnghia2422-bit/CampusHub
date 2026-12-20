@@ -65,9 +65,14 @@ export async function apiFetch<T = unknown>(path: string, init: ApiInit = {}): P
     /* non-JSON error body */
   }
 
-  // 401: the session is gone. Clear it and ask for a new sign-in. Never resend the request:
-  // a write may be replayed against a new session without the user knowing.
-  if (res.status === 401) {
+  // The session is over when the token is rejected (401, except wrong credentials at login)
+  // or when the account was disabled (403 account_disabled). Clear it and ask for a new
+  // sign-in. Never resend the request: a write may be replayed against a new session.
+  // 401 invalid_credentials and 403 forbidden keep the user where they are.
+  const sessionEnded =
+    (res.status === 401 && code !== 'invalid_credentials') ||
+    (res.status === 403 && code === 'account_disabled');
+  if (sessionEnded) {
     clearToken();
     onUnauthenticated();
   }
