@@ -67,6 +67,18 @@ Mở rộng sau MVP. Trang /organizer/events/:eventId/attendance, GET /api/event
 
 <!-- Agent: thêm entry mới ngay dưới dòng này -->
 
+### AI-SYNC-20-12-C · 2026-12-20 · Đồng bộ main `6384208`, xung đột #183, điểm tích hợp SCR-04, thứ tự migration · PA5
+
+- **Thành viên:** Nguyễn Trường Sơn, 24127233 (người điều khiển Agent)
+- **Công cụ / model:** Claude Code (Claude Sonnet 5.5)
+- **Mục đích:** Sau khi #189, #190, #195, #196 merge: đồng bộ, kiểm xung đột #183, kiểm điểm gắn `SaveToTodoButton`, kiểm blocker và thứ tự migration. Không viết code mới (F09-A chờ CR #180, lockout chờ duyệt kế hoạch #181).
+- **Kết quả / cách kiểm chứng:** `git merge-tree --write-tree` giữa `feat/CH-182-student-todos` (`f4d2506`) và `main` (`6384208`): xung đột chỉ ở `docs/STATUS.md` và `front-end/src/App.tsx`; `AI-LOG.md` tự gộp. Phương án: merge `main` vào nhánh của tôi (không force-push), giữ cả hai tuyến `/student/todos` và `/events/:eventId` và cả hai phía STATUS. Chưa thực hiện vì chờ CR. `EventDetailPage.tsx` trên `main` có `event.id` (number), `event.title`, `event.status` khớp props `SaveToTodoButton`; vị trí gắn là dưới `<p>{event.description}</p>`, chỉ khi `status === 'Published'`. Blocker đọc từ mã: `get_event_service`, `get_tag_service`, `get_current_user` vẫn 501; `EventDetailResponse` là snake_case không alias, trong khi `types.ts` của SCR-04 là camelCase (đã báo ở #110). Migration: `main` chỉ có `0004_attendance`; #193 (`0005_email_notifications`) và #183 (`0005_student_todos`) cùng giữ `0005` (đã đề xuất quy ước ở #193). #187 (`2afc2d4`) và #193 (`e83b220`) chỉ có merge `main` và một commit docs, nên không review lại nội dung; CI backend của hai PR đang chạy lúc kiểm.
+- **Lỗi / thiếu sót phát hiện:** lần thử merge bằng worktree thất bại vì ổ C: đầy 100% (`No space left on device`, 0 byte trống; thư mục scratchpad chỉ 1,8 MB); đã dọn worktree hỏng, chuyển sang `merge-tree` (chỉ ghi vào `.git` trên ổ D:). Việc giải phóng ổ C: cần người dùng quyết định, tôi không xóa gì ngoài thư mục tạm của tôi. `.git/worktrees/wt-main` không xóa được (Permission denied), có từ trước.
+- **Evidence:** `main` `6384208`; PR #183 (`f4d2506`, draft), #187, #190, #193, #196; comment trên #110 và #193. Đây là kiểm tra đọc mã và `merge-tree`, không có kết quả test mới.
+- **Chưa làm:** #60, #65, #53, #157, #180, #181, #191 chưa có phản hồi mới của Lead.
+- ⚠ LỆCH PA: không có thêm.
+- **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>
+
 ### AI-REVIEW-193 · 2026-12-20 · Review PR #193 (F06-EXT email, #192, CR #191) · PA5
 
 - **Thành viên:** Nguyễn Trường Sơn, 24127233 (người điều khiển Agent)
