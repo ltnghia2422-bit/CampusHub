@@ -1,5 +1,13 @@
 # Trạng thái dự án
 
+## Checkpoint CH-802 (#60) · 20/12/2026 · Sơn
+
+**Dừng giữa chừng theo yêu cầu người dùng (tắt máy).** Nhánh `test/CH-802-rbac-privacy-matrix` (từ `main` `cbbc8dd`), đã commit cục bộ, **chưa mở PR, chưa chạy lại toàn bộ suite sau lần sửa cuối**.
+
+- **Đã làm:** `back-end/tests/integration/test_rbac_privacy_matrix.py` (chỉ thêm test, không sửa mã sản xuất): 44 endpoint × 9 chủ thể (user, student, organizer, non-owner, admin, former organizer, 3 tài khoản Disabled) + Visitor, kiểm 401/403 chính xác, không đổi dữ liệu khi bị từ chối (digest DB), token hết hạn/giả/thu hồi/sai scheme → 401, quyền đổi giữa chừng, không leo thang đặc quyền, IDOR To-Do/thông báo/lịch sử, roster chỉ chủ sự kiện, sự kiện chưa publish không công khai, endpoint nội bộ cần secret. Kết quả: file 88 passed, 2 skipped (public list bỏ qua token); toàn backend `-W error` 948 passed, 2 skipped (trước khi thêm digest và đổi tên biến); ruff, format, mypy (54 file), `scripts/tests` 24/24 sạch. Mutation: bỏ check owner roster, bỏ check admin broadcast, bỏ lọc user_id của To-Do → đều bị test bắt.
+- **Hành vi đã ghi nhận (không phải lỗi):** đăng ký sự kiện cho mọi tài khoản Active (không MSSV → PendingConfirmation); former Organizer còn đọc `GET /api/organizer/events` của sự kiện mình sở hữu; `/api/events` và `/api/tags` công khai bỏ qua Authorization; hủy đăng ký không có bản ghi → 404.
+- **Chưa làm / bước tiếp theo:** (1) chạy lại toàn `pytest -W error`; (2) thêm entry AI-LOG (AI-062, chưa ghi); (3) push nhánh, mở PR theo template (Closes #60, NFR-03/10, PA4 M9B/TC-06/07, Lệch PA: không có), comment bàn giao #60; (4) CH-604 nghiệm thu idempotency release trên PostgreSQL; (5) CH-807 sau khi #60 merge (CORS theo #67); (6) PA5 #17 ghi Deviation TC-80 P3d giữ 403; (7) F09-A tích hợp SaveToTodoButton vào SCR-04 + E2E; (8) F01-EXT #181 migration `0007_login_lockout` (down_revision `0006_student_todos`) cần chốt HTTP status/contract.
+- **Môi trường:** `TEST_DATABASE_URL` trong scratchpad `env.sh` (cổng 5433); `JWT_SECRET` đặt tạm; dùng `--basetemp=D:/tmp_pt`.
 ## CH-604 nghiệm thu (#53) · 20/12/2026 · Sơn
 
 Trên `main` `98bab92`, PostgreSQL 15: `python -m unittest discover -s scripts/tests` 24/24; `pytest -W error` cho `test_release_recovery.py`, `test_release_capacity.py` và `test_priority_release_endpoint_uses_real_notification_provider` 11 passed. Idempotency: lần gọi `POST /api/internal/registrations/release` đầu `{"processed": 2}`, lần hai `{"processed": 0}`, thông báo N1 và PendingFullFailure ghi đúng một lần mỗi người. Secret sai hoặc thiếu → 403, chưa cấu hình → 503 (CH-802). **Còn chờ:** `API_BASE_URL` và `SCHEDULER_SECRET` trên GitHub, một lần `workflow_dispatch` thật; cron vẫn tắt (comment) theo Lead.
