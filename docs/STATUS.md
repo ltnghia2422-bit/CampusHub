@@ -4,6 +4,10 @@
 
 `main` `f94aeb9`, PostgreSQL 15: 971 passed (coverage 94%), ruff/mypy sạch, Vitest 74/74, `scripts/tests` 24/24, Alembic một head `0008_login_lockout`. #206–#211 đã merge; còn mở PR #212 (CH-807, issue #65) và CR #180 (đã được Lead phê duyệt, issue chưa đóng). E2E Chromium cho lockout và F09-A đã chạy (xem phụ lục D.4 của `docs/management/pa5-implementation-draft.md`). 37 entry AI-LOG chờ Sơn xác nhận: `docs/management/ai-log-son-confirmation-list.md`. Chưa kiểm chứng: HTTPS/TLS (không có cloud); bốn quyết định chính sách lockout chưa có trả lời bằng văn bản.
 
+
+## CH-807 (#65) · 20/12/2026 · Sơn
+
+Nhánh `feat/CH-807-cors-security-review` (từ `main` `874f25b`): `CORSMiddleware` theo `CORS_ALLOW_ORIGINS`, 14 test CORS, 9 test input safety, bằng chứng OWASP ở `docs/management/ch-807-security-review.md`. PostgreSQL 15: `pytest -W error` 985 passed, 2 skipped; ruff, mypy sạch. **Chưa kiểm chứng:** HTTPS/TLS và TLS cơ sở dữ liệu (không có cloud). Hai phát hiện chờ Lead: `fullName` không giới hạn độ dài, `/docs` luôn bật.
 ## CH-803 · 20/12/2026 · Phạm Nhựt Anh
 
 [PR #211](https://github.com/ltnghia2422-bit/CampusHub/pull/211) chuẩn hóa Playwright trên PostgreSQL 15. Sáu tình huống × hai kích thước đạt 36/36 trên Chrome, Edge và Firefox ở Windows trước khi ghép #208 và #209. Ghi đăng ký và đọc lịch sử dùng fetch trong trang. Chờ #110 để kiểm tra SCR-05/06 qua UI.

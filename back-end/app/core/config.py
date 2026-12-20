@@ -1,6 +1,7 @@
 """Application settings, read only from environment variables."""
 
 from functools import lru_cache
+from urllib.parse import urlsplit
 
 from pydantic import Field, SecretStr, field_validator
 from pydantic_settings import BaseSettings
@@ -37,6 +38,39 @@ class SecuritySettings(BaseSettings):
     def require_long_secret(cls, value: SecretStr) -> SecretStr:
         if len(value.get_secret_value()) < MIN_JWT_SECRET_LENGTH:
             raise ValueError(f"JWT_SECRET must have at least {MIN_JWT_SECRET_LENGTH} characters")
+        return value
+
+
+class CorsSettings(BaseSettings):
+    """Browser origins allowed to call the API (PA3 §3.5; Lead's decision on #67).
+
+    `CORS_ALLOW_ORIGINS` is a comma-separated list of exact origins. A wildcard is refused.
+    """
+
+    cors_allow_origins: str = "http://localhost:5173"
+
+    @property
+    def origins(self) -> list[str]:
+        return [item.strip() for item in self.cors_allow_origins.split(",") if item.strip()]
+
+    @field_validator("cors_allow_origins")
+    @classmethod
+    def require_exact_origins(cls, value: str) -> str:
+        origins = [item.strip() for item in value.split(",") if item.strip()]
+        if not origins:
+            raise ValueError("CORS_ALLOW_ORIGINS must name at least one origin")
+        for origin in origins:
+            parts = urlsplit(origin)
+            exact = (
+                parts.scheme in ("http", "https")
+                and bool(parts.hostname)
+                and "*" not in origin
+                and parts.path == ""
+                and not parts.query
+                and not parts.fragment
+            )
+            if not exact:
+                raise ValueError(f"CORS_ALLOW_ORIGINS has an invalid origin: {origin!r}")
         return value
 
 

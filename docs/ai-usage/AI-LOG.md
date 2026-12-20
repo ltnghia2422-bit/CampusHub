@@ -84,6 +84,22 @@
 - ⚠ LỆCH PA: ghi ở phụ lục D.5 (TC-80 P3d 403; nghiệm thu local; bảng và migration ngoài 16 bảng; lockout và To-Do ngoài MVP).
 - **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>
 
+
+### AI-067 · AI-CH-807 · 2026-12-20 · CH-807 CORS và rà soát OWASP (#65, #67) · PA5
+
+- **Thành viên:** Nguyễn Trường Sơn, 24127233 (người điều khiển Agent)
+- **Công cụ / model:** Claude Code (Claude Sonnet 5.5)
+- **Mục đích:** `CORSMiddleware` đọc `CORS_ALLOW_ORIGINS` (không wildcard), test CORS và input safety, tài liệu bằng chứng OWASP.
+- **Truy vết:** NFR-05, NFR-06, NFR-07; PA4 TC-92, TC-93, TC-94; PA3 §3.5
+- **Nhánh / PR:** `feat/CH-807-cors-security-review` / PR của #65
+- **File chính thay đổi:** `back-end/app/core/config.py`, `back-end/app/main.py`, `back-end/tests/unit/test_cors.py`, `back-end/tests/integration/test_input_safety.py`, `.env.example`, `docs/management/ch-807-security-review.md`
+- **Agent tự kiểm:** PostgreSQL 15, gốc `main` `874f25b`: `pytest -W error` 985 passed, 2 skipped; ruff, format, mypy sạch; `scripts/tests` OK; `npm audit` 0; CodeQL 0 alert mở; quét bundle không thấy secret.
+- **Lỗi AI mắc:** giả định `fullName` bị chặn khi quá dài (test đỏ 201); đã bỏ ca đó và ghi thành phát hiện vì PA không nêu giới hạn.
+- **Chưa làm:** HTTPS/TLS (TC-93) vì không có cloud; không quét dependency Python; không kiểm log máy chủ thật.
+- ⚠ LỆCH PA: nghiệm thu local thay vì cloud (Lead chốt ở #67); NFR-06 chưa kiểm chứng.
+- **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>
+
+
 ### AI-065 · AI-CH-181 · 2026-12-20 · F01-EXT Account Lockout (#181, CR #180) · PA5
 
 - **Thành viên:** Nguyễn Trường Sơn, 24127233 (người điều khiển Agent)
