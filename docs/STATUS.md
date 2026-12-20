@@ -2,10 +2,11 @@
 
 ## Bằng chứng cuối PA5 phần Sơn · 20/12/2026 · Sơn
 
-`main` `f94aeb9`, PostgreSQL 15: 971 passed (coverage 94%), ruff/mypy sạch, Vitest 74/74, `scripts/tests` 24/24, Alembic một head `0008_login_lockout`. #206–#211 đã merge; còn mở PR #212 (CH-807, issue #65) và CR #180 (đã được Lead phê duyệt, issue chưa đóng). E2E Chromium cho lockout và F09-A đã chạy (xem phụ lục D.4 của `docs/management/pa5-implementation-draft.md`). 37 entry AI-LOG chờ Sơn xác nhận: `docs/management/ai-log-son-confirmation-list.md`. Chưa kiểm chứng: HTTPS/TLS (không có cloud); bốn quyết định chính sách lockout chưa có trả lời bằng văn bản.
-
+Nội dung `main` `2644085` (sau #212), PostgreSQL 15: 994 passed, 2 skipped (coverage 94%), ruff/mypy sạch, Vitest 74/74, `scripts/tests` 24/24, Alembic một head `0008_login_lockout`. #206–#212 đã merge (gồm CH-807 và issue #65 đã đóng). Còn mở: PR #213 (CI xanh, chưa review), CR #180 (đã phê duyệt, chưa đóng), issue #214 và #215 (`needs-triage`). E2E Chromium cho lockout, F09-A và lọc To-Do theo học kỳ đã chạy (phụ lục D.4). 48 entry AI-LOG chờ Sơn xác nhận kèm gợi ý theo bằng chứng: `docs/management/ai-log-son-confirmation-list.md`. Chưa kiểm chứng: HTTPS/TLS (không có cloud); bốn quyết định chính sách lockout chưa có trả lời bằng văn bản.
 
 ## CH-807 (#65) · 20/12/2026 · Sơn
+
+> **Cập nhật cuối ngày 20/12:** PR #212 đã merge vào `main` (`2644085`) và issue #65 đã đóng. Số liệu 985 passed bên dưới là trên nhánh trước khi gộp lockout; trên nội dung `main` `2644085` là 994 passed, 2 skipped. Hai phát hiện đã thành issue `needs-triage`: #214, #215.
 
 Nhánh `feat/CH-807-cors-security-review` (từ `main` `874f25b`): `CORSMiddleware` theo `CORS_ALLOW_ORIGINS`, 14 test CORS, 9 test input safety, bằng chứng OWASP ở `docs/management/ch-807-security-review.md`. PostgreSQL 15: `pytest -W error` 985 passed, 2 skipped; ruff, mypy sạch. **Chưa kiểm chứng:** HTTPS/TLS và TLS cơ sở dữ liệu (không có cloud). Hai phát hiện chờ Lead: `fullName` không giới hạn độ dài, `/docs` luôn bật.
 ## CH-803 · 20/12/2026 · Phạm Nhựt Anh
@@ -14,9 +15,13 @@ Nhánh `feat/CH-807-cors-security-review` (từ `main` `874f25b`): `CORSMiddlewa
 
 ## Phiên 20/12 (tối) · Sơn
 
-PR mở, chưa merge: [#206](https://github.com/ltnghia2422-bit/CampusHub/pull/206) CH-802 (ma trận RBAC/riêng tư, 962 passed `-W error`), [#207](https://github.com/ltnghia2422-bit/CampusHub/pull/207) CH-604 (bằng chứng; cron vẫn tắt), [#208](https://github.com/ltnghia2422-bit/CampusHub/pull/208) F09-A nút Save trong SCR-04 (chưa có E2E trình duyệt), [#209](https://github.com/ltnghia2422-bit/CampusHub/pull/209) F01-EXT lockout (migration `0008_login_lockout`, 429), [#210](https://github.com/ltnghia2422-bit/CampusHub/pull/210) phụ lục PA5. **Bị chặn:** CH-807 (#65) chờ #60 đóng. **Chờ Lead:** xác nhận 4 quyết định chính sách lockout (#181), `API_BASE_URL`/`SCHEDULER_SECRET` cho CH-604.
+> **Cập nhật cuối ngày 20/12:** #206–#212 đều đã merge; không còn PR #206–#209 đang mở. CH-807 không còn bị chặn (#65 đã đóng).
+
+PR mở, chưa merge: [#206](https://github.com/ltnghia2422-bit/CampusHub/pull/206) CH-802 (ma trận RBAC/riêng tư, 962 passed `-W error`), [#207](https://github.com/ltnghia2422-bit/CampusHub/pull/207) CH-604 (bằng chứng; cron vẫn tắt), [#208](https://github.com/ltnghia2422-bit/CampusHub/pull/208) F09-A nút Save trong SCR-04 (chưa có E2E trình duyệt), [#209](https://github.com/ltnghia2422-bit/CampusHub/pull/209) F01-EXT lockout (migration `0008_login_lockout`, 429), [#210](https://github.com/ltnghia2422-bit/CampusHub/pull/210) phụ lục PA5. **Chờ Lead:** xác nhận 4 quyết định chính sách lockout (#181), `API_BASE_URL`/`SCHEDULER_SECRET` cho CH-604.
 
 ## Checkpoint CH-802 (#60) · 20/12/2026 · Sơn
+
+> **Đã lỗi thời (cập nhật cuối ngày 20/12):** PR #206 đã merge (`5c54109`) và #60 đã đóng; mọi mục "chưa làm / bước tiếp theo" bên dưới đã xong hoặc có PR riêng (CH-604 #207, CH-807 #212, F09-A #208, F01-EXT #209, PA5 #210/#213).
 
 **Dừng giữa chừng theo yêu cầu người dùng (tắt máy).** Nhánh `test/CH-802-rbac-privacy-matrix` (từ `main` `cbbc8dd`), đã commit cục bộ, **chưa mở PR, chưa chạy lại toàn bộ suite sau lần sửa cuối**.
 
@@ -26,6 +31,8 @@ PR mở, chưa merge: [#206](https://github.com/ltnghia2422-bit/CampusHub/pull/2
 - **Môi trường:** `TEST_DATABASE_URL` trong scratchpad `env.sh` (cổng 5433); `JWT_SECRET` đặt tạm; dùng `--basetemp=D:/tmp_pt`.
 ## CH-604 nghiệm thu (#53) · 20/12/2026 · Sơn
 
+> **Cập nhật:** PR #207 đã merge và #53 đã đóng. Cron vẫn tắt; còn chờ `API_BASE_URL`, `SCHEDULER_SECRET` và một lần `workflow_dispatch` thật.
+
 Trên `main` `98bab92`, PostgreSQL 15: `python -m unittest discover -s scripts/tests` 24/24; `pytest -W error` cho `test_release_recovery.py`, `test_release_capacity.py` và `test_priority_release_endpoint_uses_real_notification_provider` 11 passed. Idempotency: lần gọi `POST /api/internal/registrations/release` đầu `{"processed": 2}`, lần hai `{"processed": 0}`, thông báo N1 và PendingFullFailure ghi đúng một lần mỗi người. Secret sai hoặc thiếu → 403, chưa cấu hình → 503 (CH-802). **Còn chờ:** `API_BASE_URL` và `SCHEDULER_SECRET` trên GitHub, một lần `workflow_dispatch` thật; cron vẫn tắt (comment) theo Lead.
 
 ## Review #176 (48a656e) và #186 · 20/12/2026 · Sơn
@@ -34,6 +41,8 @@ Trên `main` `98bab92`, PostgreSQL 15: `python -m unittest discover -s scripts/t
 - [#186](https://github.com/ltnghia2422-bit/CampusHub/pull/186) `6db31b3` (xếp chồng trên #173): chạy lại 47 đạt, 5 bỏ qua (N4, HTTP 501), 100 lượt người nhận Pass (U lớn nhất 272 ms). Không có lỗi *phải sửa*; đề nghị sửa chữ "55 thao tác mới" (35 thao tác, 80 lượt là phần mới; 20 mẫu còn lại từ #173), ghi N4 là Blocked, giữ kết luận trong phạm vi TestClient không tải. Chưa approve chính thức.
 
 ## F09-A To-Do List · #182 · 20/12/2026 · Sơn
+
+> **Đã lỗi thời một phần (cập nhật cuối ngày 20/12):** #183 và #208 đã merge, CR #180 đã được Lead phê duyệt (issue chưa đóng), SCR-04 đã có và nút Save đã gắn vào. Migration F09-A là `0006_student_todos`; F01-EXT đã merge là `0008_login_lockout`. E2E trình duyệt đã chạy (phụ lục D.4 của PA5). Các đoạn "chưa merge", "SCR-04 chưa có", "F01-EXT chưa viết code" bên dưới là trạng thái cũ.
 
 Nhánh `feat/CH-182-student-todos` (chưa merge). Tính năng nâng cao, nằm ngoài MVP và chưa có trong PA3/PA4, nên PR chờ change request [#180](https://github.com/ltnghia2422-bit/CampusHub/issues/180) được duyệt. Backend: bảng `student_todos` (migration `0006_student_todos`), module `app/todos/`, API `/api/students/me/todos` (tạo, lọc theo `academicYear`/`semester`, sửa, hoàn thành, xóa), chỉ Student Active có MSSV, kiểm lại ở mỗi request, cách ly dữ liệu giữa sinh viên, gắn sự kiện Published (FR-57.1). Frontend: `/student/todos` và `SaveToTodoButton`; SCR-04 chưa có trên `main` nên nút chưa được gắn vào màn hình nào.
 
@@ -51,6 +60,8 @@ F01-EXT Lockout ([#181](https://github.com/ltnghia2422-bit/CampusHub/issues/181)
 Thêm phụ lục D vào `docs/management/pa5-implementation-draft.md` (không viết PA5 hoàn chỉnh): phần việc đã merge, nhiệm vụ bắt buộc còn mở (#60, #65, #53/#157 chờ Lead; #17 và #67 đã đóng), trạng thái chính xác của F09-A (chưa merge, CR #180 chưa duyệt, nút Save chưa gắn vào SCR-04) và F01-EXT (chưa cài đặt), danh sách peer review, và các điểm bản nháp của Trung Nghĩa cần cập nhật. Chỉ tài liệu, không chạy test mới.
 
 ## Đồng bộ main và review #173, #176 · 20/12/2026 · Sơn
+
+> **Đã lỗi thời (cập nhật cuối ngày 20/12):** Events API đã nối thật (không còn 501), #173/#176/#184/#186 đã merge, #17 đã có quyết định (giữ 403), CH-802 và CH-604 đã đóng, CH-807 đã xong.
 
 `main` `bd07202`, PostgreSQL 15.20: 713 backend đạt, ruff, format, mypy (47 file) sạch; `scripts/tests` 24/24; frontend lint, format, typecheck, build đạt, 22/22 Vitest, `npm audit` 0 lỗ hổng. CI sau merge của `main` xanh. `docs/` đã có PA4.
 

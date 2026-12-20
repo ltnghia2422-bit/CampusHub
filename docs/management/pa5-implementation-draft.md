@@ -210,7 +210,7 @@ pytest -W error --cov=app.notifications --cov=app.events.reviews --cov=app.event
 
 ### D. Phần việc và bằng chứng của Nguyễn Trường Sơn (24127233) cho PA5 Mục 2
 
-> Bản nháp ghi trạng thái ngày 20/12/2026. Số liệu kiểm chứng chạy trên `main` `f94aeb9` (sau PR #211), PostgreSQL 15, trừ khi ghi khác. Chưa phải báo cáo PA5 hoàn chỉnh. Phần xác nhận của thành viên (human verification) nằm ở `docs/ai-usage/AI-LOG.md` và do Sơn tự điền.
+> Bản nháp ghi trạng thái ngày 20/12/2026. Số liệu kiểm chứng chạy trên nội dung `main` `2644085` (sau PR #212; kiểm lại trên nhánh `docs/PA5-son-final-evidence` đã gộp `main`), PostgreSQL 15, trừ khi ghi khác. Chưa phải báo cáo PA5 hoàn chỉnh. Phần xác nhận của thành viên (human verification) nằm ở `docs/ai-usage/AI-LOG.md` và do Sơn tự điền.
 
 **D.1 Đã merge vào `main`**
 
@@ -229,17 +229,19 @@ pytest -W error --cov=app.notifications --cov=app.events.reviews --cov=app.event
 | Việc | PR/Issue | Trạng thái |
 |---|---|---|
 | CH-807 (OWASP, CORS) | PR #212 đã merge (`2644085`), issue #65 đã đóng | xong; bằng chứng ở `docs/management/ch-807-security-review.md` |
-| CR #180 (F09-A, F01-EXT) | issue #180 | Lead đã phê duyệt ngày 20/12 (comment 09:07 UTC) nhưng issue chưa đóng; cần Lead xác nhận thủ tục đóng |
+| CR #180 (F09-A, F01-EXT) | issue #180 | Lead đã phê duyệt ngày 20/12 (comment 09:07 UTC); issue vẫn mở, đã nhờ Lead đóng hoặc nêu biểu quyết còn thiếu (chưa có phản hồi) |
+| #214, #215 (phát hiện CH-807) | issue `needs-triage` | chưa có triage của Lead |
+| PR #213 (bằng chứng cuối) | PR | CI xanh, mergeable, chưa có review |
 
 Đóng: #17 (TC-80), #53 (CH-604), #60 (CH-802), #181, #182, #67. CH-805 (#63, phần backend) đã đóng; log static analysis ở `docs/management/evidence/ch-805-backend-static-analysis.txt`.
 
-**D.3 Kết quả kiểm chứng trên `main` `f94aeb9` (PostgreSQL 15)**
+**D.3 Kết quả kiểm chứng trên nội dung `main` `2644085` (PostgreSQL 15)**
 
 | Hạng mục | Kết quả |
 |---|---|
-| `ruff check .`, `ruff format --check .` (138 file), `mypy app` (58 file) | sạch |
-| `pytest -W error` | 971 passed, 2 skipped |
-| Coverage backend (`--cov=app`, có nhánh) | 94% (4328 câu lệnh, 208 chưa phủ) |
+| `ruff check .`, `ruff format --check .` (140 file), `mypy app` (58 file) | sạch |
+| `pytest -W error` | 994 passed, 2 skipped |
+| Coverage backend (`--cov=app`, có nhánh) | 94% (4349 câu lệnh, 208 chưa phủ) |
 | Frontend `lint`, `format:check`, `typecheck`, `build` | sạch |
 | Vitest | 74/74 (12 file) |
 | `npm audit` | 0 vulnerabilities |
@@ -247,16 +249,16 @@ pytest -W error --cov=app.notifications --cov=app.events.reviews --cov=app.event
 | Alembic (DB riêng, tạo rồi xóa) | một head `0008_login_lockout`; upgrade, downgrade base, upgrade, `check` sạch |
 | CodeQL | 0 alert mở (kiểm qua API, 20/12) |
 
-Trên nhánh PR #212 (chứa CORS, chưa vào `main`): 994 passed, 2 skipped, HEAD `1b78fce` trước khi Lead merge `main` vào nhánh.
+Kết quả 971 passed (coverage 94%, 4328 câu lệnh) trên `main` `f94aeb9` trước PR #212 đã được thay bằng số liệu trên. PR #212 (CORS) đã vào `main` ở `2644085`.
 
 **D.4 Bằng chứng E2E trình duyệt (Chromium qua Playwright MCP, 20/12/2026)**
 
-Môi trường: backend uvicorn trên DB PostgreSQL 15 riêng (`campushub_e2e`, đã xóa sau khi chạy), Vite với proxy `/api` tạm (file cấu hình tạm, không commit), `CORS_ALLOW_ORIGINS=http://localhost:5173`. Chạy trên nhánh tích hợp ở `main` `33b3163`/`874f25b` (PR #212 làm cơ sở). Ảnh ở `docs/management/evidence/`.
+Môi trường: backend uvicorn trên DB PostgreSQL 15 riêng (`campushub_e2e`, đã xóa sau khi chạy), Vite với proxy `/api` tạm (file cấu hình tạm, không commit), `CORS_ALLOW_ORIGINS=http://localhost:5173`. Chạy trên cây làm việc gồm `main` `33b3163` (có lockout, F09-A) cộng nhánh CH-807; lần bổ sung 20/12 chạy trên nhánh `docs/PA5-son-final-evidence` đã gộp `main` `2644085`. Ảnh ở `docs/management/evidence/`.
 
 - **F01-EXT trên SCR-01:** 5 lần sai liên tiếp đều hiện "Email or password is incorrect."; lần 6 với **mật khẩu đúng** hiện "Too many failed attempts. Try again in 15 minutes." và không có token (`e2e-f01ext-lockout-scr01.png`). DB ghi `failed_login_attempts = 5`. Hết khóa được mô phỏng bằng cách đặt `locked_until` về quá khứ trong DB (không chờ 15 phút thật): đăng nhập đúng thành công. Mốc 14:59 và 15:01 chỉ được kiểm bằng test tích hợp có `FixedClock`.
-- **F09-A:** Student có MSSV đăng nhập, mở SCR-04 sự kiện Published, bấm Save to To-Do rồi Add to list, hiện "Saved to your To-Do list." (`e2e-f09a-save-from-scr04.png`); mục xuất hiện ở Study Corner kèm `event #1` và `relatedEventId = 1` (`e2e-f09a-study-corner.png`). Đã kiểm tạo mục mới, đánh dấu hoàn thành (còn sau reload), sửa tiêu đề và mô tả (còn sau reload), xóa, lọc theo học kỳ. Lần gọi xóa trong kịch bản chọn nhầm nút Delete đầu tiên nên cả hai mục bị xóa; kết quả xóa vẫn đúng. Mục lọc theo học kỳ chưa được xác nhận trên giao diện trong lần chạy này vì kịch bản lỗi trước bước đó; có test Vitest và API.
+- **F09-A:** Student có MSSV đăng nhập, mở SCR-04 sự kiện Published, bấm Save to To-Do rồi Add to list, hiện "Saved to your To-Do list." (`e2e-f09a-save-from-scr04.png`); mục xuất hiện ở Study Corner kèm `event #1` và `relatedEventId = 1` (`e2e-f09a-study-corner.png`). Đã kiểm tạo mục mới, đánh dấu hoàn thành (còn sau reload), sửa tiêu đề và mô tả (còn sau reload), xóa, lọc theo học kỳ. Lần gọi xóa trong kịch bản chọn nhầm nút Delete đầu tiên nên cả hai mục bị xóa; kết quả xóa vẫn đúng. Lọc theo học kỳ được kiểm riêng ở lần chạy bổ sung (DB tạm `campushub_e2e`, 4 mục ở năm 2026-2027 học kỳ 1/2/Hè và năm 2025-2026): chọn Semester 1 chỉ hiện mục học kỳ 1, Semester 2 chỉ mục học kỳ 2, Summer chỉ mục Hè, đổi năm học sang 2025-2026 chỉ hiện mục năm đó, quay lại 2026-2027 học kỳ 1 hiện lại đúng mục (`e2e-f09a-filter-semester-2.png`). Trạng thái bộ lọc không được giữ sau reload (chưa kiểm cụ thể; không có yêu cầu).
 - **Cách ly và quyền:** Student thứ hai thấy danh sách rỗng, `PATCH` và `DELETE` mục của người khác trả 404; tài khoản không có MSSV thấy "Only students with an assigned MSSV can use the To-Do list." (`e2e-f09a-user-without-mssv.png`); Visitor không thấy nút Save và `/student/todos` chuyển về `/login?returnTo=...`; sự kiện Draft hiện "This event does not exist or is not available." và không có nút Save.
-- **Giới hạn:** một trình duyệt, một cỡ màn hình; không có E2E tự động hóa trong repo cho hai tính năng này (khác với `#211` của Nhựt Anh cho SCR-04 và đăng ký).
+- **Giới hạn:** một trình duyệt (Chromium), một cỡ màn hình; hết khóa 15 phút của lockout chỉ mô phỏng bằng DB; kịch bản xóa lần đầu chọn nhầm nút nên xóa cả hai mục (kết quả xóa vẫn đúng); không có E2E tự động hóa trong repo cho hai tính năng này (khác với `#211` của Nhựt Anh cho SCR-04 và đăng ký).
 
 **D.5 Sai lệch so với PA (Deviations) cần đưa vào PA5**
 
@@ -273,7 +275,7 @@ Môi trường: backend uvicorn trên DB PostgreSQL 15 riêng (`campushub_e2e`, 
 - **Account Enumeration:** phản hồi 429 `account_locked` chỉ xảy ra với email có thật.
 - Không có Admin mở khóa sớm (PA2 không yêu cầu).
 - Lead đã merge PR #209 nhưng **chưa trả lời bằng văn bản** bốn câu hỏi chính sách ở #181 (429, enumeration, không mở khóa sớm, DoS); các điểm trên đang theo đề xuất của Sơn.
-- Phát hiện từ CH-807, chưa có issue: `fullName` khi đăng ký không có giới hạn độ dài; `/docs` và `/openapi.json` luôn bật. Chi tiết ở `docs/management/ch-807-security-review.md`.
+- Phát hiện từ CH-807, đã mở issue `needs-triage` chờ Lead: #214 (`fullName` không giới hạn độ dài), #215 (`/docs` và `/openapi.json` luôn bật). Chi tiết ở `docs/management/ch-807-security-review.md`.
 - Hành vi theo thiết kế (CH-802): đăng ký sự kiện mở cho mọi tài khoản Active (không MSSV vào PendingConfirmation); former Organizer vẫn đọc được sự kiện mình sở hữu; `/api/events` và `/api/tags` công khai bỏ qua `Authorization`.
 
 **D.7 Peer review đã đăng (comment, không phải approval chính thức)**
