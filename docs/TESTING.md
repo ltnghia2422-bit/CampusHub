@@ -60,7 +60,7 @@ U ≤ 5.000 ms đạt nếu δ ≤ 100 ms. L > 5.000 ms với δ hợp lệ là 
 | Cấp suất khi đã đầy | 5 | PendingFullFailure cho người chờ, trạng thái RejectedFull |
 | Hủy sự kiện | 5 | N4 cho Registered và Pending, loại tài khoản đã rút hoặc bị từ chối. HTTP 501 ghi skip, cần chạy lại khi API hoạt động |
 
-Hai ca gửi N8 và N9 mỗi ca thực hiện năm thao tác. Khi N4 bị chặn, cả hai tệp kiểm thử có 47 ca đạt và 5 ca bỏ qua nếu các luồng còn lại đều thành công. Tương ứng 55 thao tác mới và 100 lượt quan sát người nhận. Phải kiểm tra cả dòng skipped trong JUnit. Phép đo TestClient dùng chung tiến trình, không thay thế tải tra cứu P02 với 10 người dùng hay độ trễ trên bản triển khai.
+Hai ca gửi N8 và N9 mỗi ca thực hiện năm thao tác. Khi N4 bị chặn, cả hai tệp kiểm thử có 47 ca đạt và 5 ca bỏ qua nếu các luồng còn lại đều thành công. Tổng hai tệp là 55 thao tác và 100 lượt quan sát. Trong đó #173 có 20 thao tác và 20 lượt nhận N1/N2. Riêng #186 thêm 35 thao tác và 80 lượt nhận. N4 được ghi Blocked khi gặp 501, kể cả khi pytest thoát mã 0. Khoảng cách 250 ms là mục tiêu, thời gian thực tế có thể dài hơn do hỏi lần lượt từng người. Phải kiểm tra cả dòng skipped trong JUnit. Phép đo TestClient dùng chung tiến trình, không thay thế tải tra cứu P02 với 10 người dùng hay độ trễ trên bản triển khai.
 
 ### Đọc kết quả PA4
 

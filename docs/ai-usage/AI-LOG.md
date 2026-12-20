@@ -677,7 +677,7 @@ Phân tích ERESOLVE ở run 50492120612, đối chiếu peer range với phiên
 
 ### AI-CH903-P07 · Phạm Nhựt Anh · Codex · 20/12/2026
 
-Chuẩn hóa phép đo hộp thư theo PA4. Thay dữ liệu Pending thiếu lịch sử bằng đăng ký HTTP trước khi lấp đầy sức chứa. Kiểm tra 5 lần gửi trên cùng tập người nhận cho N8/N9, replay và đối chiếu JSON với JUnit. Giữ N4 ở trạng thái skip khi gặp 501. Không đổi logic ứng dụng.
+Chuẩn hóa phép đo hộp thư theo PA4. Thay dữ liệu Pending thiếu lịch sử bằng đăng ký HTTP trước khi lấp đầy sức chứa. Kiểm tra 5 lần gửi trên cùng tập người nhận cho N8/N9, replay và đối chiếu JSON với JUnit. Giữ N4 ở trạng thái skip khi gặp 501. Theo review của Sơn, tách riêng số liệu của #186 khỏi tổng hai tệp. Không đổi logic ứng dụng.
 
 ### AI-CH-801-PA4 · Phạm Nhựt Anh · Codex · 20/12/2026
 

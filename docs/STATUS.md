@@ -129,7 +129,7 @@ Khôi phục TypeScript ~5.9 (khóa 5.9.3) do typescript-eslint 8.74.0 yêu cầ
 
 ## CH-903 · TC-96 mở rộng · 20/12/2026 · Phạm Nhựt Anh
 
-Bộ đo riêng trên nền #173 đạt 47 ca, 5 ca N4 bị chặn vì HTTP 501. PostgreSQL 15.20, TestClient không tải, 55 hành động và 100 lượt nhận. Xem TESTING.md để chạy lại. Chưa nghiệm thu P02.
+Bộ đo riêng trên nền #173 đạt 47 ca, 5 ca N4 bị chặn vì HTTP 501. PostgreSQL 15.20, TestClient không tải, tổng hai tệp 55 hành động và 100 lượt nhận, riêng #186 thêm 35 hành động và 80 lượt nhận. Xem TESTING.md để chạy lại. Chưa nghiệm thu P02.
 
 ## CH-801 / CH-903 · Hồi quy PA4 và F08 · 20/12/2026 · Phạm Nhựt Anh
 
