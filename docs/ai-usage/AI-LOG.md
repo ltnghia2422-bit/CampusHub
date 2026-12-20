@@ -68,6 +68,15 @@
 - **Agent tự kiểm:** `npm run lint`, `format:check`, `typecheck`, `build` sạch; Vitest 73/73 (3 test mới: ẩn khi chưa đăng nhập, gửi `relatedEventId` khi lưu, ẩn khi sự kiện Cancelled). Lần chạy đầu 1 test đỏ vì AI quên bước bấm "Add to list"; đã sửa test.
 - **Chưa làm:** E2E trình duyệt với frontend + backend + DB thật cho SCR-04 chưa chạy trong phiên này (lần trước chỉ kiểm bằng trang thử tạm); Student không MSSV thấy nút nhưng backend trả 403 và nút hiện lỗi.
 - ⚠ LỆCH PA: không có thêm so với mục D.6 (F09-A nằm ngoài PA3/PA4)
+### AI-066 · AI-PA5-SON-UPDATE · 2026-12-20 · Cập nhật phụ lục D của Sơn cho PA5 (#17, #53, #60, #181, #182) · PA5
+
+- **Thành viên:** Nguyễn Trường Sơn, 24127233 (người điều khiển Agent)
+- **Công cụ / model:** Claude Code (Claude Sonnet 5.5)
+- **Mục đích:** Cập nhật trạng thái các PR #206–#209 và Deviation TC-80 P3d (giữ 403 theo Lead) vào `docs/management/pa5-implementation-draft.md`. Chỉ tài liệu, không chạy test mới.
+- **Truy vết:** PA5 Mục 2; #17, #53, #60, #181, #182
+- ⚠ LỆCH PA: TC-80 P3d kỳ vọng 409, hệ thống trả 403 (Lead chốt ở #17)
+- **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>
+
 ### AI-062 · AI-CH-802 · 2026-12-20 · CH-802 Ma trận phân quyền và riêng tư (#60) · PA5
 
 - **Thành viên:** Nguyễn Trường Sơn, 24127233 (người điều khiển Agent)

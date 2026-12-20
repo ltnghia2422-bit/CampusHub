@@ -225,18 +225,18 @@ pytest -W error --cov=app.notifications --cov=app.events.reviews --cov=app.event
 
 | Issue | Trạng thái | Chặn bởi |
 |---|---|---|
-| CH-802 `#60` (ma trận phân quyền và riêng tư) | mở | kế hoạch giai đoạn 1 chờ Lead duyệt; router Events vẫn trả 501 (`get_event_service`, `get_tag_service`, `get_current_user`) |
-| CH-807 `#65` (rà soát OWASP) | mở | phụ thuộc `#60` |
-| CH-604 `#53` / `#157` | mở | Lead chốt `#157` và xác nhận biến `API_BASE_URL`, secret `SCHEDULER_SECRET` ở repo; cron chưa bật |
-| TC-80 `#17` | đóng (hoàn thành) | |
+| CH-802 `#60` (ma trận phân quyền và riêng tư) | PR `#206` chờ review | 44 endpoint × Visitor + 9 chủ thể trên PostgreSQL 15; `pytest -W error` 962 passed; 3/3 mutation bị bắt; không phát hiện lỗ hổng |
+| CH-807 `#65` (rà soát OWASP) | mở, chưa bắt đầu | phụ thuộc `#60` chưa đóng (PR `#206`); CORS theo `#67` (`CORS_ALLOW_ORIGINS`, không wildcard) làm sau |
+| CH-604 `#53` / `#157` | PR `#207` (bằng chứng) | `scripts/tests` 24/24; idempotency release trên PostgreSQL: tick 1 `processed 2`, tick 2 `processed 0`; cron vẫn tắt, chờ `API_BASE_URL`, `SCHEDULER_SECRET` và một lần `workflow_dispatch` thật |
+| TC-80 `#17` | đóng | Lead giữ **403** cho P3d (hai Admin thu hồi chéo): sau khóa người thua không còn quyền Admin (PA3 ADR-003, PA4 A9); **Deviation:** TC-80 P3d kỳ vọng 409 |
 | CH-901 `#67` (triển khai Neon, Render, Vercel) | đóng (`not_planned`) | |
 
 **D.3 Tính năng nâng cao tự đăng ký (ngoài MVP, chờ Change Request)**
 
 | Tính năng | Trạng thái chính xác | Bằng chứng |
 |---|---|---|
-| F09-A To-Do (`FR-57`, `FR-57.1`; issue `#182`, PR `#183`, CR `#180`) | **Chưa merge, CR chưa được duyệt.** Backend (bảng `student_todos`, migration `0006_student_todos`, API `/api/students/me/todos`, kiểm quyền mỗi request, lọc `academicYear` hoặc `academic_year`) và trang `/student/todos` đã có trên nhánh; `SaveToTodoButton` đã viết nhưng **chưa gắn vào `EventDetailPage.tsx`** | trên nhánh F09-A đã gộp `main`: `alembic heads` một head, `pytest -W error` 787 đạt, ruff/format/mypy sạch; frontend typecheck, lint, build đạt, 47/47 Vitest (không phải số trên `main`); E2E Chromium trên worktree ghép tạm với SCR-01/SCR-02 (CRUD, tải lại, Log Out), DB tạm đã xóa; chưa kiểm nút Save trong SCR-04 vì Events trả 501 |
-| F01-EXT Lockout (`BR-18`, `AC-F01-3`; `FR-63`/`FR-63.1` chỉ có trong tài liệu nâng cao v2; issue `#181`) | **Chưa cài đặt.** Chỉ có kế hoạch; chạm xác thực và giao dịch nên chờ duyệt theo AGENTS §6 | kế hoạch ở `#181`, không có code hay migration |
+| F09-A To-Do (`FR-57`, `FR-57.1`; issue `#182`, CR `#180`) | **Đã merge `#183`** (backend, `/student/todos`, migration `0006_student_todos`). PR `#208` gắn `SaveToTodoButton` vào SCR-04 (Vitest 73/73); **chưa có E2E trình duyệt cho SCR-04** | `#208` chờ review; không có TC PA4 |
+| F01-EXT Lockout (`BR-18`, `AC-F01-3`; issue `#181`) | **Đã cài đặt ở PR `#209`, chờ review.** Migration `0008_login_lockout`; 429 `account_locked`; 9 test lockout, `pytest -W error` 883 passed trên nhánh; mutation bỏ `FOR UPDATE` bị bắt | rủi ro DoS tài khoản cần ghi vào PA5; 4 quyết định chính sách dùng đề xuất, chờ Lead xác nhận |
 
 **D.4 Peer review đã đăng (comment, không phải approval chính thức)**
 `#173`, `#176`, `#184`, `#186`, `#187`, `#189`, `#190`, `#193`. Kết quả đáng ghi: kiểm đột biến cho thấy test khóa/FIFO của `#173`, rollback của `#176` và 7 trong 8 đột biến trên repository của `#189` được test bắt; thứ tự lịch sử My Registrations sống sót cả bộ test (khoảng trống oracle); review `#186` của tôi đã nói quá về ca âm N7 (Trung Nghĩa chỉ ra, đã đính chính); `#193` lúc đầu có 3 ca tích hợp chưa chạy được vì gọi sai helper, sau đó đã sửa; đo trực tiếp cho thấy đường scheduler gửi email đồng bộ (đã ghi trong STATUS của `#193`).
