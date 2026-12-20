@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react';
 
 import { ApiError, apiFetch } from '../api/client';
 import type { Me } from '../auth/types';
+import { AccountEditor } from './AccountEditor';
 import type { Page } from './types';
 
 const control = 'rounded-lg border border-slate-300 px-3 py-2';
@@ -22,6 +23,8 @@ export function AccountsPage() {
   const [text, setText] = useState('');
   const [data, setData] = useState<Page<Me>>();
   const [problem, setProblem] = useState('');
+  const [editing, setEditing] = useState<Me>();
+  const [saved, setSaved] = useState('');
 
   useEffect(() => {
     const ctl = new AbortController();
@@ -87,6 +90,29 @@ export function AccountsPage() {
           Search
         </button>
       </form>
+      {saved && (
+        <p role="status" className="text-green-800">
+          {saved}
+        </p>
+      )}
+      {editing && (
+        <AccountEditor
+          key={editing.id}
+          account={editing}
+          onCancel={() => setEditing(undefined)}
+          onSaved={(updated) => {
+            setData(
+              (current) =>
+                current && {
+                  ...current,
+                  items: current.items.map((item) => (item.id === updated.id ? updated : item)),
+                },
+            );
+            setEditing(undefined);
+            setSaved('Account updated.');
+          }}
+        />
+      )}
       {problem && (
         <p role="alert" className="text-red-700">
           {problem}
@@ -102,6 +128,9 @@ export function AccountsPage() {
               <th>MSSV</th>
               <th>Roles</th>
               <th>Status</th>
+              <th>
+                <span className="sr-only">Actions</span>
+              </th>
             </tr>
           </thead>
           <tbody>
@@ -112,6 +141,19 @@ export function AccountsPage() {
                 <td>{account.mssv ?? '-'}</td>
                 <td>{roles(account)}</td>
                 <td>{account.status}</td>
+                <td>
+                  <button
+                    type="button"
+                    className="underline"
+                    aria-label={'Edit ' + account.fullName}
+                    onClick={() => {
+                      setSaved('');
+                      setEditing(account);
+                    }}
+                  >
+                    Edit
+                  </button>
+                </td>
               </tr>
             ))}
           </tbody>
