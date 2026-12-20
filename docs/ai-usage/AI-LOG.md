@@ -67,6 +67,17 @@ Mở rộng sau MVP. Trang /organizer/events/:eventId/attendance, GET /api/event
 
 <!-- Agent: thêm entry mới ngay dưới dòng này -->
 
+### AI-REVIEW-189-186-173 · 2026-12-20 · Review #189, kiểm lại #186, bổ sung #173, phản hồi CR #180
+
+- **Thành viên:** Nguyễn Trường Sơn (người điều khiển Agent)
+- **Công cụ / model:** Claude Code (Claude Sonnet 5.5)
+- **Mục đích:** Review #189 (`409b90c`, 27 unit test dữ liệu/HTTP F04/F05) theo yêu cầu của Nhựt Anh; xác nhận delta `f8043b2` của #186; đối chiếu mục "phải sửa" của Trung Nghĩa ở #173.
+- **Agent tự kiểm:** worktree riêng ở đúng `409b90c`, PostgreSQL 15.20: file mới 27 đạt; toàn bộ 740 đạt với `-W error`; ruff, format, mypy sạch; coverage `app.registrations` 99% khi chạy cả bộ. Đột biến tạm trên `repository.py` (đã khôi phục, `cmp` đúng): 7/8 bị bắt; đảo thứ tự lịch sử `changed_at`/`id` **sống sót cả 740 test** (ghi là gợi ý ở review). #186: delta chỉ tài liệu, không chạy lại. #173: xác nhận mã `_engine` lru_cache không được dọn trong `scheduler_credentials`; review trước của tôi **đã bỏ sót** điểm này.
+- **Agent sai / chưa chắc:** bản trích PA2 của tôi bị xáo dòng nên không xác nhận được ánh xạ UC/TC của #189; không tìm thấy câu PA quy định thứ tự lịch sử. #189 cùng các nhận xét là comment, chưa approve chính thức.
+- **Còn lại:** SCR-04 chưa có trên remote; Lead chưa phản hồi #180/#181/#60/#65/#53/#157; không có `TRACKING.md` trong repo nên chưa cập nhật tệp đó.
+- ⚠ LỆCH PA: không có.
+- **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>
+
 ### AI-REVIEW-187-190 · 2026-12-20 · Review PR #187 và #190 của Quân (dependency của F09-A)
 
 - **Thành viên:** Nguyễn Trường Sơn (người điều khiển Agent)
