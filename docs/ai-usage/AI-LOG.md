@@ -676,6 +676,18 @@ Phân tích ERESOLVE ở run 50492120612, đối chiếu peer range với phiên
 
 Đồng bộ #155 với ba2ea95 và commit f4d5514 của #172. Giữ nội dung của các thành viên trong STATUS và AI-LOG. Đối chiếu cây mã nguồn với bản thử 7e80a4d, kiểm tra 22 Vitest cùng luồng API và Edge. Kịch bản ban đầu dùng sự kiện quá hạn khiến startup xử lý Pending. Đã đổi fixture sang ngày tương lai và kiểm tra trạng thái trước thao tác. Chưa nghiệm thu giao diện đăng ký và hủy.
 
+### AI-CH-107 · 2026-12-20 · CH-107 SCR-01/02 và Log Out · PA5
+
+- **Thành viên:** Hoàng Anh Quân
+- **Công cụ/model:** Claude (Sonnet 5.5)
+- **Mục đích:** Dựng giao diện đăng nhập (SCR-01), đăng ký (SCR-02) và nút Log Out; thêm AuthProvider giữ trạng thái đăng nhập, gọi API đăng nhập, đăng ký, `/me`, đăng xuất theo hợp đồng F01 (JSON camelCase).
+- **Truy vết:** CH-107; UC-01, UC-02; FR-01, FR-02; SCR-01, SCR-02; F01 §6b
+- **Nhánh/PR:** feat/CH-107-login-register-ui
+- **File chính thay đổi:** `front-end/src/auth/` (types.ts, AuthContext.tsx, useAuth.ts, LoginPage.tsx, RegisterPage.tsx), `front-end/src/ui/Header.tsx`, `front-end/src/App.tsx`, `front-end/src/main.tsx`, `front-end/tests/Auth.test.tsx`
+- **Agent tự kiểm:** `npm run format`, `lint`, `typecheck`, `test` đều pass (6 file, 31 test, trong đó 9 test mới cho đăng nhập, đăng ký, Log Out). Đăng ký không có trường MSSV hay chọn quyền (PA2 FR-01, FR-02); returnTo chỉ nhận đường dẫn nội bộ.
+- **⚠ LỆCH PA:** Không có.
+- **Đề xuất issue mới:** Màn hình hồ sơ `/me` để xin quyền Organizer (UC-03) chưa làm trong PR này; route guard (ProtectedRoute) và thông báo ở SCR-01 khi phiên bị kết thúc vì `account_disabled` giữa chừng cũng chưa làm.
+- **Thành viên kiểm tra và chỉnh sửa:** Đã chạy lại 4 lệnh trên máy cá nhân (Node v24.19.0, 31 test pass) và xem trang `/login` trên trình duyệt bằng `npm run dev`. Chưa thử với backend đăng nhập thật; thông báo lỗi dùng tiếng Anh cho thống nhất với các màn hình hiện có.
 ### AI-CH-505 · 2026-12-20 · CH-505 SCR-04 chi tiết sự kiện · PA5
 
 - **Thành viên:** Hoàng Anh Quân
