@@ -14,6 +14,10 @@ function safeReturnTo(value: string | null): string {
 function messageFor(err: unknown): string {
   if (err instanceof ApiError) {
     if (err.code === 'invalid_credentials') return 'Email or password is incorrect.';
+    if (err.code === 'account_locked') {
+      const minutes = Math.max(1, Math.ceil((err.retryAfterSeconds ?? 900) / 60));
+      return `Too many failed attempts. Try again in ${minutes} minute${minutes === 1 ? '' : 's'}.`;
+    }
     if (err.code === 'account_disabled')
       return 'This account has been disabled. Contact an administrator.';
     if (err.status === 0) return 'Cannot reach the server. Check your connection and try again.';
