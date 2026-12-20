@@ -19,6 +19,7 @@ from app.events.review_schemas import (
 )
 from app.events.reviews import EventReviewRepository, EventReviewService
 from app.models.events import ReviewKind, ReviewStatus
+from app.notifications.email import EmailSender, get_email_sender
 from app.notifications.service import build_notification_service
 
 MAX_BIGINT = 2**63 - 1
@@ -34,12 +35,13 @@ def get_review_service(
     store: Annotated[SQLAlchemyStore, Depends(get_store)],
     identity: Annotated[IdentityService, Depends(get_identity_service)],
     clock: Annotated[Clock, Depends(get_clock)],
+    email_sender: Annotated[EmailSender, Depends(get_email_sender)],
 ) -> EventReviewService:
     return EventReviewService(
         store=store,
         repo=EventReviewRepository(),
         identity=identity,
-        notifications=build_notification_service(),
+        notifications=build_notification_service(email_sender=email_sender),
         clock=clock,
     )
 

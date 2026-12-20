@@ -6,6 +6,7 @@ from dataclasses import dataclass
 from datetime import datetime
 from typing import Protocol
 
+from app.core.errors import AppError
 from app.events.schemas import (
     TagCreate,
     TagDecisionRequest,
@@ -36,14 +37,12 @@ def normalize_tag_name(name: str) -> str:
     return name.strip().lower()
 
 
-class TagError(Exception):
+class TagError(AppError):
     """Base domain error for tag operations."""
 
     def __init__(self, message: str, status_code: int = 400, code: str = "tag_error") -> None:
-        super().__init__(message)
-        self.message = message
+        super().__init__(message, code=code)
         self.status_code = status_code
-        self.code = code
 
 
 class TagNotFoundError(TagError):
@@ -100,7 +99,8 @@ class ClockProtocol(Protocol):
 class PrincipalProtocol(Protocol):
     """Authenticated caller identity provided by auth module."""
 
-    user_id: int
+    @property
+    def user_id(self) -> int: ...
 
 
 class IdentityGuardProtocol(Protocol):

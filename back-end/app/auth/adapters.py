@@ -56,3 +56,13 @@ class RegistrationsIdentity:
     def current_account(self, tx: Tx, principal: object) -> Account:
         view = self._identity.get_account(tx, _issued_by_auth(principal, Principal))
         return Account(view.status, view.mssv, view.organizer_enabled)
+
+
+class CancellationIdentity:
+    """Check current ownership in the transaction holding the event lock."""
+
+    def __init__(self, identity: IdentityService) -> None:
+        self._identity = identity
+
+    def require_owner(self, tx: Tx, principal: object, owner_id: int) -> None:
+        self._identity.require_owner(tx, _issued_by_auth(principal, EventPrincipal), owner_id)

@@ -12,6 +12,7 @@ from app.models.events import (
     Tag,
     TagRequest,
 )
+from app.models.feedback_qa import EventFeedback, EventInquiry
 from app.models.identity import (
     AccountStatus,
     EligibleStudent,
@@ -30,6 +31,7 @@ from app.models.participation import (
     ParticipationChange,
     ParticipationStatus,
 )
+from app.models.todos import StudentTodo
 
 __all__ = [
     "Follow",
@@ -40,12 +42,15 @@ __all__ = [
     "ParticipationChange",
     "ParticipationStatus",
     "Event",
+    "EventFeedback",
+    "EventInquiry",
     "EventReview",
     "EventStatus",
     "EventTag",
     "ReviewKind",
     "ReviewStatus",
     "ReviewTag",
+    "StudentTodo",
     "Tag",
     "TagRequest",
     "AccountStatus",
