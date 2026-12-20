@@ -127,9 +127,11 @@ Ghép thử backend với back-end-events 130965d, 422/422 kiểm tra local, g�
 [#124](https://github.com/ltnghia2422-bit/CampusHub/issues/124) · Kiểm thử đồng thời qua HTTP cho ghế cuối, yêu cầu lặp và rút Pending khi release. Mỗi cấu hình chạy ba lượt trên PostgreSQL 15. Còn chờ Auth, Notifications và luồng duyệt F07 để nghiệm thu đầy đủ TC-89.
 
 ## Milestone
+
 M0 đang làm; M1–M5 chưa bắt đầu.
 
 ## Đang chờ
+
 - PR #80 (Phase 0) chờ người khác duyệt và merge.
 - Team Lead (admin): ruleset cho `main`, secret scanning/push protection (CH-005).
 - `docker compose up` chưa chạy thử (máy làm Phase 0 hết chỗ ổ C).
@@ -137,10 +139,12 @@ M0 đang làm; M1–M5 chưa bắt đầu.
 - Quyết định không deploy cloud (ghi trong `01-danh-sach-issue.md`, chưa commit) cần đi qua change request.
 
 ## Bước tiếp theo (sau G0)
+
 CH-006 (PR #81) và CH-007a đang chờ review → CH-007b; CH-011 (hợp đồng API) làm song song.
 CH-006 được làm trước khi G0 đạt theo yêu cầu của Sơn (nhánh chồng lên PR #80).
 
 ## Bàn giao
+
 Xem comment trên #3 và #78. Chưa bắt đầu issue sản phẩm nào.
 
 ## Truy vết PA5 · 14/12/2026
