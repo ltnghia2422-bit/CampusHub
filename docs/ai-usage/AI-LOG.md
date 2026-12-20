@@ -67,6 +67,18 @@ Mở rộng sau MVP. Trang /organizer/events/:eventId/attendance, GET /api/event
 
 <!-- Agent: thêm entry mới ngay dưới dòng này -->
 
+### AI-SYNC-20-12 · 2026-12-20 · Review PR #173, #176; xác minh dependency; CH-604 (#53, #60, #65)
+
+- **Thành viên:** Nguyễn Trường Sơn (người điều khiển Agent)
+- **Công cụ / model:** Claude Code (Claude Sonnet 5.5)
+- **Mục đích:** Đồng bộ `main`, review hai PR của Nhựt Anh, xác minh dependency vừa merge, báo trạng thái CH-604 và CH-802. Không sửa code sản phẩm hay code của PR.
+- **Agent tự kiểm:** worktree riêng tại đúng HEAD `1c3f5d7` (#173) và `c7dd2c2` (#176), PostgreSQL 15.20 (cổng 5433). #173: `pytest tests -W error` 750 đạt; P07 20/20 Pass. #176: `-W error` lần 1 714 đạt, 1 lỗi; lần 2 715 đạt. Mutation (đã hoàn nguyên, worktree sạch): bỏ `with_for_update` ở `lock_event` làm `test_TC_71_TC_89_capacity` fail; đảo FIFO làm 4 ca `test_TC_26_63_115` fail; đổi `rollback` thành `commit` trong `core/store.py` làm `test_TC_95_C[rollback]` fail. `main`: pytest 713 đạt, ruff, format, mypy sạch, `scripts/tests` 24/24, frontend 22/22 và build đạt.
+- **Agent sai / chưa chắc:** lần chạy đầu của #176 fail một ca CH-302 mà mình chưa đoán trước; chỉ kết luận là lỗi có sẵn sau khi tái hiện trên `main` (2/12 với `-W error`, 0/12 không cờ). Chưa tìm ra nguyên nhân gốc, chỉ quan sát cảnh báo pydantic (#177). Máy này không ghi được `tmp_path` mặc định của pytest nên dùng `--basetemp`.
+- **Chưa làm:** không approve chính thức hai PR; không viết code CH-802 (chờ Lead duyệt); không bật cron; không chạy workflow trên GitHub; không đo hosting thật.
+- ⚠ LỆCH PA: không có. Ghi nhận: #173 chứa unit test F08 (ngoài MVP theo AGENTS §4) nhưng nằm trong AC của #174; đã nhờ Lead xác nhận.
+- **Đề xuất issue mới:** #177 (`needs-triage`).
+- **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>
+
 ### AI-026 · 2026-12-19 · F07 Admin Reviews: CH-301..303 (#40, #41, #42, Closes #26, #108) · PA5
 
 - **Thành viên:** Ngô Trung Nghĩa (người điều khiển Agent)

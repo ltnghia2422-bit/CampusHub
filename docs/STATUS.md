@@ -1,5 +1,15 @@
 # Trạng thái dự án
 
+## Đồng bộ main và review #173, #176 · 20/12/2026 · Sơn
+
+`main` `bd07202`, PostgreSQL 15.20: 713 backend đạt, ruff, format, mypy (47 file) sạch; `scripts/tests` 24/24; frontend lint, format, typecheck, build đạt, 22/22 Vitest, `npm audit` 0 lỗ hổng. CI sau merge của `main` xanh. `docs/` đã có PA4.
+
+- **Review:** [#173](https://github.com/ltnghia2422-bit/CampusHub/pull/173) (HEAD `1c3f5d7`: 750 đạt, P07 20/20 Pass, U lớn nhất 313 ms, mutation bỏ khóa dòng và đảo FIFO đều bị bắt) và [#176](https://github.com/ltnghia2422-bit/CampusHub/pull/176) (HEAD `c7dd2c2`: 715 đạt ở lần chạy thứ hai, mutation đổi rollback thành commit bị bắt). Cả hai không có lỗi *phải sửa*; chỉ có nhận xét *gợi ý*. Chưa approve chính thức: cần người duyệt xác nhận.
+- **Lỗi không thuộc hai PR:** test hai Admin đồng thời của CH-302 fail ngẫu nhiên với `-W error` (main 2/12), CI không dùng cờ này. Đã ghi [#177](https://github.com/ltnghia2422-bit/CampusHub/issues/177) (`needs-triage`).
+- **Dependency:** NotificationService thật, Registrations và PriorityReleaseTask đã có trên `main`; TC-26/115 đạt qua #173. CH-303 ([#42](https://github.com/ltnghia2422-bit/CampusHub/issues/42)) đã đóng qua #170; dependency của CH-802 thỏa. Events vẫn 501 (`get_event_service`, `get_tag_service`, `get_current_user`), nên CH-802 giai đoạn 2 bị chặn. Giai đoạn 1 chưa bắt đầu: chờ Lead duyệt kế hoạch ([#60](https://github.com/ltnghia2422-bit/CampusHub/issues/60)).
+- **CH-604:** `release-tick.yml` có trên `main`, chỉ `workflow_dispatch`, `schedule` còn comment, chưa có lần chạy nào, chưa có `API_BASE_URL` và `SCHEDULER_SECRET`. #156 đã merge khi job `checks` của PR đỏ (thiếu `Closes #`); [#157](https://github.com/ltnghia2422-bit/CampusHub/issues/157) còn mở, chờ Lead quyết cách nghiệm thu ([#53](https://github.com/ltnghia2422-bit/CampusHub/issues/53)). Không bật cron.
+- **Còn chờ Lead:** TC-80 P3d 403/409 ([#17](https://github.com/ltnghia2422-bit/CampusHub/issues/17), đã đóng nhưng chưa có quyết định ghi lại), phạm vi cloud và CORS ([#67](https://github.com/ltnghia2422-bit/CampusHub/issues/67)), CH-807 ([#65](https://github.com/ltnghia2422-bit/CampusHub/issues/65)), người phụ trách tính năng nâng cao ([#153](https://github.com/ltnghia2422-bit/CampusHub/issues/153)).
+
 ## F07 Admin Event Reviews (`#40–#42`, `Closes #26, #108`) · 19/12/2026 · Ngô Trung Nghĩa
 
 Triển khai đầy đủ backend F07 trong `back-end/app/events/{review_schemas,reviews,review_router}.py` và mount `/api/admin/reviews` trong `back-end/app/main.py` (cô lập hoàn toàn với `events/{service,router,repository,tags}.py` của Lead; xếp chồng trên PR `#159`):
