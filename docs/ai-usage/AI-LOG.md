@@ -68,6 +68,16 @@
 - **Agent tự kiểm:** `npm run lint`, `format:check`, `typecheck`, `build` sạch; Vitest 73/73 (3 test mới: ẩn khi chưa đăng nhập, gửi `relatedEventId` khi lưu, ẩn khi sự kiện Cancelled). Lần chạy đầu 1 test đỏ vì AI quên bước bấm "Add to list"; đã sửa test.
 - **Chưa làm:** E2E trình duyệt với frontend + backend + DB thật cho SCR-04 chưa chạy trong phiên này (lần trước chỉ kiểm bằng trang thử tạm); Student không MSSV thấy nút nhưng backend trả 403 và nút hiện lỗi.
 - ⚠ LỆCH PA: không có thêm so với mục D.6 (F09-A nằm ngoài PA3/PA4)
+### AI-063 · AI-CH-604 · 2026-12-20 · CH-604 nghiệm thu Scheduler (#53) · PA5
+
+- **Thành viên:** Nguyễn Trường Sơn, 24127233 (người điều khiển Agent)
+- **Công cụ / model:** Claude Code (Claude Sonnet 5.5)
+- **Mục đích:** Chạy lại và ghi bằng chứng nghiệm thu theo hướng Lead chốt ở #53; không viết mã mới.
+- **Truy vết:** FR-26; NFR-03; ADR-005; PA4 B06, TC-115
+- **Nhánh / PR:** `docs/CH-604-acceptance-evidence` / PR của #53
+- **File chính thay đổi:** `docs/STATUS.md`, `docs/ai-usage/AI-LOG.md`
+- **Agent tự kiểm:** `scripts/tests` 24/24; 11 test release/idempotency passed (PostgreSQL 15, `-W error`). Không chạy workflow thật: chưa có `API_BASE_URL`, `SCHEDULER_SECRET`.
+- ⚠ LỆCH PA: không có
 - **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>
 
 ### AI-062 · 2026-12-20 · F12-A & F12-B Event Feedback & Q&A (#153) · PA5
