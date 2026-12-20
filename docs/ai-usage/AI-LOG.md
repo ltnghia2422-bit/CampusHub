@@ -81,7 +81,7 @@ Mở rộng sau MVP. Trang /organizer/events/:eventId/attendance, GET /api/event
   - Chưa làm / còn hạn chế: máy cục bộ không nạp sẵn mật khẩu `TEST_DATABASE_URL`, nên `tests/integration/test_email_notifications_api.py` (gồm mock SMTP `TimeoutError` và downgrade `0005`) được xác minh trên CI GitHub Actions PostgreSQL 15.
 - ⚠ LỆCH PA: mở rộng Could-Have ngoài MVP theo `docs/Additional/Tính năng nâng cao.pdf` Mục #7; thêm cột additive `users.email_notifications_enabled` (migration `0005_email_notifications`), theo dõi qua Change Request `#191` và chỉ merge sau khi CR được duyệt.
 - **Đề xuất issue mới:** đã mở `#191` (`[CR]`) và `#192` (`[F06-EXT]`), thông báo trên `#153`.
-- **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền: đã review gì, sửa gì, bỏ gì, chạy lại test nào>
+- **Thành viên kiểm tra và chỉnh sửa:** Ngô Trung Nghĩa đã rà lại migration additive `0005_email_notifications`, kiểm tra cơ chế `after_commit`/`after_rollback` với `BackgroundTasks` và kiểm thử mock SMTP `TimeoutError` không làm rollback `participations`/`notifications`; đã xác minh CI GitHub Actions PostgreSQL 15 xanh 7/7 trên PR `#193` (`5961dbc`, 726/726 backend, 25/25 Vitest, 24/24 scripts) và chờ duyệt CR `#191` trước khi merge.
 
 ### AI-026 · 2026-12-19 · F07 Admin Reviews: CH-301..303 (#40, #41, #42, Closes #26, #108) · PA5
 
