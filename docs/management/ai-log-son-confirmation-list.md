@@ -1,5 +1,7 @@
 # Danh sách entry AI-LOG cần Sơn tự xác nhận
 
+> **Đã có kết quả kiểm chứng của Agent cho cả 50 entry: xem `ai-log-son-verification-results.md`** (43 Verified, 7 Partially Verified, 0 Failed). Danh sách này chỉ để theo dõi; việc của Sơn là quyết định chấp nhận và tự viết dòng xác nhận.
+
 Cập nhật 20/12/2026. **Agent không xác nhận thay.** Cột "Cần xác nhận" là việc bạn phải tự làm; chỉ điền vào AI-LOG những gì bạn thật sự đã kiểm. Nếu chưa kiểm một entry, để nguyên `<chờ thành viên điền>`.
 
 Cách xác nhận hiệu quả: (1) nhóm theo PR hoặc theo module (AI-001…005 hạ tầng và lõi, AI-010…024 F01 và hồi tố, AI-031…049 F01/CH-010/CH-604, AI-055…069 mở rộng và review, AI-070…071 phiên cuối); (2) với mỗi nhóm, chạy `ruff check . && mypy app && pytest` trong `back-end/` và `npm test` trong `front-end/` một lần trên `main` mới nhất; (3) ghi kết quả chạy của chính bạn vào mọi entry thuộc nhóm đó.

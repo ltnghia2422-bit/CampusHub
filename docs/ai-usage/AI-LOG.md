@@ -70,6 +70,18 @@
 
 <!-- Agent: thêm entry mới ngay dưới dòng này -->
 
+### AI-072 · AI-LOG-VERIFY-50 · 2026-12-20 · Agent kiểm chứng 50 entry AI-LOG của Sơn · PA5
+
+- **Thành viên:** Nguyễn Trường Sơn, 24127233 (người điều khiển Agent)
+- **Công cụ / model:** Claude Code (Claude Sonnet 5.5); GitHub CLI
+- **Mục đích:** Sơn đang ôn thi nên nhờ Agent kiểm chứng thay phần việc kiểm tra kỹ thuật cho toàn bộ entry chờ xác nhận, không điền thay Human Verification.
+- **Nhánh / PR:** `docs/PA5-son-testing-governance` / PR #220
+- **File chính thay đổi:** `docs/management/ai-log-son-verification-results.md`, `docs/management/ai-log-son-confirmation-list.md`, `docs/ai-usage/AI-LOG.md`
+- **Agent tự kiểm:** chạy lại `pytest -W error` (994 passed, 2 skipped), ruff, format, mypy, Alembic (số bảng 6/12/17 tại 0001/0002/0003, up/down/up/check), `scripts/tests` 24/24, frontend lint/typecheck/Vitest 74/build; đối chiếu commit, PR, comment GitHub và các khẳng định trong mã. Kết quả: 43 Verified, 7 Partially Verified, 0 Failed.
+- **Giới hạn:** không tái hiện được số test ở đúng commit lịch sử; không dựng lại từng mutation/review cũ; Partially: AI-004, AI-005 (cần quyết định của Sơn), AI-018, AI-048, AI-063, AI-067, AI-REVIEW-193 (cần môi trường hoặc Lead). Một số test tạm trên DB `campushub_verify` do Agent tạo và đã xóa.
+- ⚠ LỆCH PA: không có thêm.
+- **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>
+
 ### AI-071 · AI-PA5-TESTING-GOV · 2026-12-20 · Báo cáo Testing (PA4), Governance (PA1 WBS 1.6.2), kiểm tra README/proxy · PA5
 
 - **Thành viên:** Nguyễn Trường Sơn, 24127233 (người điều khiển Agent)
