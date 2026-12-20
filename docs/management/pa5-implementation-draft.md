@@ -205,3 +205,51 @@ pytest -W error --cov=app.notifications --cov=app.events.reviews --cov=app.event
 - **`AI-024` (`#158`):** Đã tự kiểm tra giao dịch `record_outcome` không tự commit, yêu cầu bổ sung truyền `dependency_overrides` vào `build_release_task()`, tối ưu `INSERT ... ON CONFLICT DO NOTHING RETURNING`, chạy lại `ruff`/`mypy`/`pytest -W error` và xác minh CI xanh trước khi nhờ Sơn review & Lead merge.
 - **`AI-025` (`#159`):** Đã rà soát quyền sở hữu `N8` (khóa sự kiện sau kiểm tra Organizer), rà soát riêng tư `404` khi đánh dấu đọc tin người khác, bổ sung `Idempotency-Key` chống gửi trùng cho `N8`/`N9` và kiểm lại toàn bộ 7 API với coverage 98%.
 - **`AI-026` (`#170`):** Đã rà soát thứ tự khóa `events -> event_reviews` và gọi lại `require_admin` sau khóa, sửa hàng đợi `GET /api/admin/reviews` mặc định chỉ lọc attempt đang mở khớp partial index `ix_event_reviews_queue`, bổ sung test race 2 Admin (`Barrier(2)`) và ma trận phân quyền 6 vai trò.
+
+---
+
+### D. Phần việc và bằng chứng của Nguyễn Trường Sơn (24127233) cho PA5 Mục 2
+
+> Bản nháp, ghi trạng thái ngày 20/12/2026 trên `main` `e07641a`. Chỉ ghi việc đã kiểm chứng; chưa phải báo cáo PA5 hoàn chỉnh. Phần xác nhận của thành viên (human verification) nằm ở `docs/ai-usage/AI-LOG.md` và do Sơn tự điền.
+
+**D.1 Đã merge vào `main` (phần Sơn)**
+
+| Nhóm | PR | Ghi chú |
+|---|---|---|
+| Nền tảng (Phase 0, core, models, migration) | `#80`, `#81`, `#82`, `#104`, `#105` | cấu hình, giao dịch dùng chung, `Clock`, lỗi chuẩn, bảng danh tính/sự kiện/tham gia/thông báo, băm mật khẩu và JWT |
+| F01 backend | `#141`, `#145`, `#146`, `#147`, `#148`, `#149`, `#150`, `#151` | `IdentityService`, đăng ký, đăng nhập và `me`, đăng xuất và thu hồi token, seed, Admin đổi MSSV/vai trò/trạng thái, yêu cầu Organizer, danh sách |
+| CI và vận hành | `#156` | `release-tick.yml` chỉ chạy tay, `dry_run` mặc định `true`, lịch (cron) đang tắt |
+| Tài liệu | `#178` | đồng bộ STATUS/AI-LOG 20/12 |
+
+**D.2 Nhiệm vụ bắt buộc còn lại (trạng thái GitHub 20/12, chưa có phản hồi mới của Lead)**
+
+| Issue | Trạng thái | Chặn bởi |
+|---|---|---|
+| CH-802 `#60` (ma trận phân quyền và riêng tư) | mở | kế hoạch giai đoạn 1 chờ Lead duyệt; router Events vẫn trả 501 (`get_event_service`, `get_tag_service`, `get_current_user`) |
+| CH-807 `#65` (rà soát OWASP) | mở | phụ thuộc `#60` |
+| CH-604 `#53` / `#157` | mở | Lead chốt `#157` và xác nhận biến `API_BASE_URL`, secret `SCHEDULER_SECRET` ở repo; cron chưa bật |
+| TC-80 `#17` | đóng (hoàn thành) | |
+| CH-901 `#67` (triển khai Neon, Render, Vercel) | đóng (`not_planned`) | |
+
+**D.3 Tính năng nâng cao tự đăng ký (ngoài MVP, chờ Change Request)**
+
+| Tính năng | Trạng thái chính xác | Bằng chứng |
+|---|---|---|
+| F09-A To-Do (`FR-57`, `FR-57.1`; issue `#182`, PR `#183`, CR `#180`) | **Chưa merge, CR chưa được duyệt.** Backend (bảng `student_todos`, migration `0006_student_todos`, API `/api/students/me/todos`, kiểm quyền mỗi request, lọc `academicYear` hoặc `academic_year`) và trang `/student/todos` đã có trên nhánh; `SaveToTodoButton` đã viết nhưng **chưa gắn vào `EventDetailPage.tsx`** | trên nhánh F09-A đã gộp `main`: `alembic heads` một head, `pytest -W error` 787 đạt, ruff/format/mypy sạch; frontend typecheck, lint, build đạt, 47/47 Vitest (không phải số trên `main`); E2E Chromium trên worktree ghép tạm với SCR-01/SCR-02 (CRUD, tải lại, Log Out), DB tạm đã xóa; chưa kiểm nút Save trong SCR-04 vì Events trả 501 |
+| F01-EXT Lockout (`BR-18`, `AC-F01-3`; `FR-63`/`FR-63.1` chỉ có trong tài liệu nâng cao v2; issue `#181`) | **Chưa cài đặt.** Chỉ có kế hoạch; chạm xác thực và giao dịch nên chờ duyệt theo AGENTS §6 | kế hoạch ở `#181`, không có code hay migration |
+
+**D.4 Peer review đã đăng (comment, không phải approval chính thức)**
+`#173`, `#176`, `#184`, `#186`, `#187`, `#189`, `#190`, `#193`. Kết quả đáng ghi: kiểm đột biến cho thấy test khóa/FIFO của `#173`, rollback của `#176` và 7 trong 8 đột biến trên repository của `#189` được test bắt; thứ tự lịch sử My Registrations sống sót cả bộ test (khoảng trống oracle); review `#186` của tôi đã nói quá về ca âm N7 (Trung Nghĩa chỉ ra, đã đính chính); `#193` lúc đầu có 3 ca tích hợp chưa chạy được vì gọi sai helper, sau đó đã sửa; đo trực tiếp cho thấy đường scheduler gửi email đồng bộ (đã ghi trong STATUS của `#193`).
+
+**D.5 Điểm bản nháp (mục 2.2, 2.3, 2.5) cần Trung Nghĩa cập nhật khi chốt, sau `#190`, `#193`, `#196`, `#197`**
+- Mốc `bd07202` đã cũ; `main` hiện ở `e07641a`. F01 phía frontend (SCR-01, SCR-02, Log Out) đã merge ở `#190`; SCR-04 ở `#196` (hiển thị chờ API Events).
+- Dòng F06-EXT ghi "chờ `#193`" nhưng `#193` đã merge; `FR-44` vẫn cần CR `#191` được duyệt trước khi tính là Done.
+- Mục 2.5 dòng 2 nói "toàn bộ JSON dùng `camelCase`": đúng cho Auth, Registrations, Notifications, F07, nhưng **Events trả `snake_case`** (`EventDetailResponse` không alias, router vẫn 501); đã báo ở `#110`.
+- Mục 2.3 liệt kê `#173`, `#176`, `#178`, `#184`, `#186` là PR đang mở: cả năm đã merge (`#186` vào nhánh của `#173`).
+- Mục 2.5 dòng 6: migration hiện là `0004_attendance`, `0005_email_notifications`; F09-A dự kiến `0006_student_todos` (nếu CR được duyệt), F01-EXT số kế tiếp.
+
+**D.6 Sai lệch thiết kế cần ghi cho F09-A và F01-EXT (nếu CR được duyệt)**
+Bảng thứ 17 `student_todos` và module `todos` chưa có trong PA3; thêm cột `updated_at` so với tài liệu nhóm; PA4 loại FR-57 (Deferred) và loại lockout (B03); tham số lọc `academic_year` (tài liệu nâng cao) khác `academicYear` (quy ước API), endpoint nhận cả hai; `FR-57.1`, `FR-63`, `FR-63.1` không có trong PA2 gốc (PA2 dừng ở `FR-62`), xem `docs/traceability-extensions.md` trên nhánh `#183`.
+
+**D.7 Giới hạn của bằng chứng**
+Chưa kiểm nhiều trình duyệt hay trình đọc màn hình; chưa kiểm trên triển khai thật; không có TC PA4 cho F09-A, F01-EXT; chưa có người khác review PR `#183`; các số liệu 787 và 47 là trên nhánh `#183` chứ không phải `main`; bản PA4 chưa có trong repo nên không gán mã TC.

@@ -57,6 +57,19 @@
 
 <!-- Agent: thêm entry mới ngay dưới dòng này -->
 
+### AI-PA5-APPX-198 · 2026-12-20 · PA5 Mục 2: phụ lục phần việc và bằng chứng của Sơn (#198) · PA5
+
+- **Thành viên:** Nguyễn Trường Sơn, 24127233 (người điều khiển Agent)
+- **Công cụ / model:** Claude Code (Claude Sonnet 5.5)
+- **Mục đích:** Đối chiếu bản nháp PA5 Mục 2 của Trung Nghĩa (sau #195, #197) với trạng thái thật, bổ sung phần việc và bằng chứng của Sơn, ghi rõ các điểm bản nháp đã cũ. Không viết PA5 hoàn chỉnh, không sửa phần của Trung Nghĩa.
+- **Kết quả AI tạo ra:** phụ lục D trong `docs/management/pa5-implementation-draft.md` (D.1 đến D.7).
+- **Cách kiểm chứng:** danh sách PR đã merge của Sơn lấy từ `gh pr list --author TruongSn --state merged` (15 PR, gồm #178); trạng thái #17, #60, #65, #53, #157, #67 và việc merge #173, #176, #178, #184, #186 đọc từ GitHub ngày 20/12; số liệu F09-A (787 test, 47 Vitest, `alembic heads`) lấy từ lần chạy trên nhánh `feat/CH-182-student-todos` đã gộp `main` (entry AI-F09A-REBASE-182), không phải `main`. Không chạy lại test cho phần này.
+- **Lỗi / thiếu sót phát hiện:** bản nháp ghi mốc `bd07202` và nhiều trạng thái đã cũ (F01 frontend, #193 đã merge, #173/#176/#184 đã merge, câu "toàn bộ JSON camelCase" chưa đúng với Events). Tôi chỉ liệt kê, không sửa trực tiếp. Lần commit đầu của chính tôi làm hỏng entry này và STATUS vì viết bằng heredoc không quote (dấu backtick bị shell thay thế); đã phát hiện qua `git show` và sửa bằng commit mới, không force-push.
+- **Chưa làm / giới hạn:** không có TC PA4 để gán; F09-A chưa merge và CR #180 chưa duyệt; F01-EXT chưa có code; chưa có người xác nhận.
+- ⚠ LỆCH PA: ghi ở D.6 (bảng `student_todos`, `updated_at`, `academic_year`, FR-63 ngoài PA2).
+- **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>
+
+### AI-SYNC-20-12 · 2026-12-20 · Review PR #173, #176; xác minh dependency; CH-604 (#53, #60, #65)
 
 ### AI-061 · AI-CH-505 · 2026-12-20 · CH-505 SCR-04 chi tiết sự kiện · PA5
 
