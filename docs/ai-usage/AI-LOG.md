@@ -67,6 +67,17 @@ Mở rộng sau MVP. Trang /organizer/events/:eventId/attendance, GET /api/event
 
 <!-- Agent: thêm entry mới ngay dưới dòng này -->
 
+### AI-REVIEW-187-190 · 2026-12-20 · Review PR #187 và #190 của Quân (dependency của F09-A)
+
+- **Thành viên:** Nguyễn Trường Sơn (người điều khiển Agent)
+- **Công cụ / model:** Claude Code (Claude Sonnet 5.5)
+- **Mục đích:** Rà `apiFetch` (#187, `de0743f`) và SCR-01/SCR-02/Log Out (#190, `239775b`) với hợp đồng backend F01, PA4 A10, BR-18 và F09-A. Không sửa nhánh của Quân.
+- **Cách làm:** đọc diff, đối chiếu `app/auth/router.py`, `schemas.py`, `service.py`, `core/errors.py`; dùng lại kết quả worktree ghép (HEAD không đổi): 41/41 Vitest, typecheck, lint sạch, E2E Chromium đăng nhập thật. Không chạy lại. Hai review đăng dạng comment, chưa approve chính thức.
+- **Kết luận:** không có lỗi chặn merge. Góp ý: kiểu `fields` sai so với API (danh sách, không phải record), chưa có route guard, handler 401 chưa dùng (tải lại trang), `account_disabled` giữa phiên không có giải thích. SCR-04 vẫn chưa có trên remote.
+- **Agent sai / chưa chắc:** chưa kiểm nhiều trình duyệt hay bàn phím; không có bản PA4 trong repo nên không đối chiếu mã TC; chưa kiểm hành vi khi token hết hạn giữa phiên bằng E2E (chỉ có unit test của Quân).
+- ⚠ LỆCH PA: không có.
+- **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>
+
 ### AI-F09A-INTEG-182 · 2026-12-20 · Thử tích hợp F09-A với SCR-01/SCR-02 của Quân (worktree tạm)
 
 - **Thành viên:** Nguyễn Trường Sơn (người điều khiển Agent)
