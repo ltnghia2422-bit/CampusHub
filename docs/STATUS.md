@@ -1,5 +1,9 @@
 # Trạng thái dự án
 
+## CH-604 nghiệm thu (#53) · 20/12/2026 · Sơn
+
+Trên `main` `98bab92`, PostgreSQL 15: `python -m unittest discover -s scripts/tests` 24/24; `pytest -W error` cho `test_release_recovery.py`, `test_release_capacity.py` và `test_priority_release_endpoint_uses_real_notification_provider` 11 passed. Idempotency: lần gọi `POST /api/internal/registrations/release` đầu `{"processed": 2}`, lần hai `{"processed": 0}`, thông báo N1 và PendingFullFailure ghi đúng một lần mỗi người. Secret sai hoặc thiếu → 403, chưa cấu hình → 503 (CH-802). **Còn chờ:** `API_BASE_URL` và `SCHEDULER_SECRET` trên GitHub, một lần `workflow_dispatch` thật; cron vẫn tắt (comment) theo Lead.
+
 ## Review #176 (48a656e) và #186 · 20/12/2026 · Sơn
 
 - [#176](https://github.com/ltnghia2422-bit/CampusHub/pull/176) `48a656e`: JUnit có `TC95C.control.*` và `TC95C.rollback.*` kể cả txid (48850 và 48862 trong lần chạy của tôi), không cần `-s`; hai ca đạt với `-W error`. Giới hạn: chỉ có khi chạy `--junitxml`, txid là của kết nối trong hook, TestClient ném lại `InjectedN5Error` nên không đo HTTP 5xx. Không có lỗi *phải sửa*.
