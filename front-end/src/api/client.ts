@@ -4,13 +4,21 @@ export class ApiError extends Error {
   readonly status: number;
   readonly code: string;
   readonly fields?: Record<string, string>;
+  readonly retryAfterSeconds?: number;
 
-  constructor(status: number, code: string, message: string, fields?: Record<string, string>) {
+  constructor(
+    status: number,
+    code: string,
+    message: string,
+    fields?: Record<string, string>,
+    retryAfterSeconds?: number,
+  ) {
     super(message);
     this.name = 'ApiError';
     this.status = status;
     this.code = code;
     this.fields = fields;
+    this.retryAfterSeconds = retryAfterSeconds;
   }
 }
 
@@ -56,11 +64,14 @@ export async function apiFetch<T = unknown>(path: string, init: ApiInit = {}): P
   let code = 'unknown_error';
   let message = 'Request failed.';
   let fields: Record<string, string> | undefined;
+  let retryAfterSeconds: number | undefined;
   try {
     const body = await res.json();
     code = body?.error?.code ?? code;
     message = body?.error?.message ?? message;
     fields = body?.error?.fields;
+    const wait = body?.error?.retryAfterSeconds;
+    retryAfterSeconds = typeof wait === 'number' ? wait : undefined;
   } catch {
     /* non-JSON error body */
   }
@@ -76,5 +87,5 @@ export async function apiFetch<T = unknown>(path: string, init: ApiInit = {}): P
     clearToken();
     onUnauthenticated();
   }
-  throw new ApiError(res.status, code, message, fields);
+  throw new ApiError(res.status, code, message, fields, retryAfterSeconds);
 }

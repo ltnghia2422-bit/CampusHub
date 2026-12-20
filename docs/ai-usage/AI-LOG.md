@@ -71,6 +71,21 @@
 - ⚠ LỆCH PA: nghiệm thu local thay vì cloud (Lead chốt ở #67); NFR-06 chưa kiểm chứng.
 - **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>
 
+
+### AI-065 · AI-CH-181 · 2026-12-20 · F01-EXT Account Lockout (#181, CR #180) · PA5
+
+- **Thành viên:** Nguyễn Trường Sơn, 24127233 (người điều khiển Agent)
+- **Công cụ / model:** Claude Code (Claude Sonnet 5.5)
+- **Mục đích:** Khóa đăng nhập 15 phút sau 5 lần sai mật khẩu liên tiếp theo kế hoạch Lead đã duyệt.
+- **Truy vết:** FR-04, BR-18; AC-F01-3 (tùy chọn); UC-02 E2
+- **Nhánh / PR:** `feat/CH-181-login-lockout` / PR mở sau commit này
+- **File chính thay đổi:** `back-end/alembic/versions/0008_login_lockout.py`, `back-end/app/auth/{service,repository,router}.py`, `back-end/app/core/errors.py`, `back-end/app/models/identity.py`, `front-end/src/auth/LoginPage.tsx`, `front-end/src/api/client.ts`, test tương ứng
+- **Quyết định tự chọn (Lead chưa trả lời 4 câu hỏi trong #181, dùng đề xuất):** HTTP **429** + `Retry-After` + `retryAfterSeconds`, mã `account_locked`; chấp nhận lộ sự tồn tại tài khoản khi bị khóa; không có Admin mở khóa sớm; tài khoản Disabled không bị đếm (hành vi F01/PA4 A10 giữ nguyên). Lần sai thứ 5 vẫn trả 401 `invalid_credentials`.
+- **Migration:** `0008_login_lockout` (down_revision `0007_event_feedback_qa`) vì #200 đã merge trước; khác `0007` ghi trong comment của Lead. Cột `users.failed_login_attempts`, `users.locked_until`; model khai báo `deferred` và repository dùng Core + savepoint, nên F01 vẫn chạy khi chưa áp migration (test `test_extension_isolation` đạt).
+- **Agent tự kiểm:** PostgreSQL 15: `pytest -W error` 883 passed (nhánh từ `main` `98bab92`, chưa gồm #206); ruff, format, mypy sạch; 9 test lockout (4/5 lần sai, 14:59 và 15:01, reset, đếm lại từ 1, 8 request đồng thời → 5×401 + 3×429, Disabled/email lạ, không lộ hash). Mutation bỏ `FOR UPDATE` → 1 test đỏ ở 3/3 lần chạy. Frontend: lint, format, typecheck, build sạch; Vitest 71/71.
+- **Lỗi AI mắc và đã sửa:** lần đầu để cột lockout trong `User` làm vỡ test cô lập extension (đăng ký lỗi khi chưa có cột); `begin_nested()` của Session kích hoạt guard commit; tên constraint bị gắn tiền tố hai lần trong `downgrade`.
+- **Chưa làm:** E2E trình duyệt; kiểm thử với `scripts` triển khai; rủi ro DoS tài khoản (kẻ biết email khóa nạn nhân 15 phút) cần ghi vào PA5.
+- ⚠ LỆCH PA: không có (đúng PA2 FR-04/BR-18, tùy chọn); PA3 G-07 và PA4 B03 đang loại lockout nên cần CR #180.
 ### AI-064 · AI-CH-182-SCR04 · 2026-12-20 · F09-A gắn SaveToTodoButton vào SCR-04 (#182) · PA5
 
 - **Thành viên:** Nguyễn Trường Sơn, 24127233 (người điều khiển Agent)
