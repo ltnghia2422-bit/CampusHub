@@ -202,3 +202,22 @@ test('Log Out ends the session and returns to the sign-in page', async () => {
   expect(getToken()).toBeNull();
   expect(request.mock.calls.some(([path]) => String(path).endsWith('/logout'))).toBe(true);
 });
+
+test('a locked account shows how long to wait and keeps no token', async () => {
+  vi.stubGlobal(
+    'fetch',
+    vi.fn().mockResolvedValue(
+      reply(429, {
+        error: { code: 'account_locked', message: 'Locked.', retryAfterSeconds: 601 },
+      }),
+    ),
+  );
+  visit('/login');
+  type('Email', 'a@b.vn');
+  type('Password', 'whatever1');
+  fireEvent.click(screen.getByRole('button', { name: 'Sign in' }));
+  expect(await screen.findByRole('alert')).toHaveTextContent(
+    'Too many failed attempts. Try again in 11 minutes.',
+  );
+  expect(getToken()).toBeNull();
+});
