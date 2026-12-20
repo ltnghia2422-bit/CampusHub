@@ -1,27 +1,27 @@
 export type Tag = { id: number; name: string };
 
-export type MyParticipation = { status: string; cycleNo: number };
+export type MyParticipation = { status: string; cycle_no: number };
 
 export type EventDetail = {
   id: number;
-  ownerId: number;
+  owner_id: number;
   title: string;
   description: string;
   location: string;
-  startsAt: string;
-  endsAt: string;
+  starts_at: string;
+  ends_at: string;
   capacity: number;
-  registeredCount: number;
-  remainingSeats: number;
-  cutoffAt: string;
-  imageUrl: string | null;
+  registered_count: number;
+  remaining_seats: number;
+  cutoff_at: string;
+  image_url: string | null;
   status: string;
   version: number;
-  cancellationReason: string | null;
-  cancelledAt: string | null;
-  createdAt: string;
+  cancellation_reason: string | null;
+  cancelled_at: string | null;
+  created_at: string;
   tags: Tag[];
-  myParticipation: MyParticipation | null;
-  isFollowingOrganizer: boolean;
-  allowedActions: string[];
+  my_participation: MyParticipation | null;
+  is_following_organizer: boolean;
+  allowed_actions: string[];
 };
