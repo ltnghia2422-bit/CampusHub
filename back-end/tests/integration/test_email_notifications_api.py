@@ -90,6 +90,13 @@ def _published_event(engine: Engine, owner_id: int, *, capacity: int = 5) -> int
         return int(db.execute(statement).scalar_one())
 
 
+def _email_of(engine: Engine, user_id: int) -> str:
+    with Session(engine) as session:
+        user = session.get(User, user_id)
+        assert user is not None
+        return user.email
+
+
 def test_preferences_api_defaults_toggle_and_auth(engine: Engine) -> None:
     _clear_tables(engine)
     clock = FixedClock(T0)
@@ -97,8 +104,8 @@ def test_preferences_api_defaults_toggle_and_auth(engine: Engine) -> None:
     client, _, ctx = _make_client(engine, clock, sender)
     tokens = ctx["tokens"]
 
-    user_id = account(engine, "pref-user@example.edu", mssv="24127901")
-    disabled_id = account(engine, "pref-disabled@example.edu")
+    user_id = account(engine, student=True)
+    disabled_id = account(engine)
     change(engine, disabled_id, status=AccountStatus.DISABLED)
 
     user_token = tokens.issue(user_id).token  # type: ignore[attr-defined]
@@ -154,8 +161,9 @@ def test_smtp_timeout_does_not_rollback_participation_or_notification(engine: En
     client, _, ctx = _make_client(engine, clock, timeout_sender)
     tokens = ctx["tokens"]
 
-    owner_id = account(engine, "email-owner@example.edu", organizer=True)
-    student_id = account(engine, "email-student@example.edu", mssv="24127902")
+    owner_id = account(engine, organizer_enabled=True)
+    student_id = account(engine, student=True)
+    student_email = _email_of(engine, student_id)
     event_id = _published_event(engine, owner_id, capacity=5)
     student_token = tokens.issue(student_id).token  # type: ignore[attr-defined]
 
@@ -169,7 +177,7 @@ def test_smtp_timeout_does_not_rollback_participation_or_notification(engine: En
 
     # Email copy was attempted asynchronously via BackgroundTasks despite SMTP timeout.
     assert len(timeout_sender.attempts) == 1
-    assert timeout_sender.attempts[0].to_email == "email-student@example.edu"
+    assert timeout_sender.attempts[0].to_email == student_email
     assert timeout_sender.attempts[0].kind == NoticeKind.N1
     assert timeout_sender.attempts[0].event_id == event_id
 
@@ -203,9 +211,11 @@ def test_email_copy_respects_opt_out_idempotency_and_rollback(engine: Engine) ->
     client, _, ctx = _make_client(engine, clock, sender)
     tokens = ctx["tokens"]
 
-    owner_id = account(engine, "opt-owner@example.edu", organizer=True)
-    opted_in_id = account(engine, "opt-in@example.edu", mssv="24127903")
-    opted_out_id = account(engine, "opt-out@example.edu", mssv="24127904")
+    owner_id = account(engine, organizer_enabled=True)
+    opted_in_id = account(engine, student=True)
+    opted_out_id = account(engine, student=True)
+    opted_in_email = _email_of(engine, opted_in_id)
+    opted_out_email = _email_of(engine, opted_out_id)
     event_id = _published_event(engine, owner_id, capacity=5)
 
     owner_token = tokens.issue(owner_id).token  # type: ignore[attr-defined]
@@ -229,7 +239,7 @@ def test_email_copy_respects_opt_out_idempotency_and_rollback(engine: Engine) ->
         == 200
     )
     # Only opted-in user got an N1 email copy, though both got in-app N1.
-    assert [c.to_email for c in sender.attempts] == ["opt-in@example.edu"]
+    assert [c.to_email for c in sender.attempts] == [opted_in_email]
 
     # Organizer sends N8 with Idempotency-Key twice -> only opted-in user gets 1 email total.
     sender.attempts.clear()
@@ -246,7 +256,7 @@ def test_email_copy_respects_opt_out_idempotency_and_rollback(engine: Engine) ->
     assert first_send.status_code == 200
     assert first_send.json() == {"recipientCount": 2}
     assert replay_send.status_code == 200
-    assert [c.to_email for c in sender.attempts] == ["opt-in@example.edu"]
+    assert [c.to_email for c in sender.attempts] == [opted_in_email]
     assert sender.attempts[0].kind == NoticeKind.N8
 
     # Conflict (409) rolls back and sends zero emails.
@@ -260,7 +270,7 @@ def test_email_copy_respects_opt_out_idempotency_and_rollback(engine: Engine) ->
     assert sender.attempts == []
 
     # Admin broadcast (N9) respects opt-out and Idempotency-Key replay.
-    admin_id = account(engine, "opt-admin@example.edu", admin=True)
+    admin_id = account(engine, admin_enabled=True)
     admin_token = tokens.issue(admin_id).token  # type: ignore[attr-defined]
     sender.attempts.clear()
     bc_first = client.post(
@@ -276,8 +286,8 @@ def test_email_copy_respects_opt_out_idempotency_and_rollback(engine: Engine) ->
     assert bc_first.status_code == 200
     assert bc_replay.status_code == 200
     emailed = {c.to_email for c in sender.attempts}
-    assert "opt-in@example.edu" in emailed
-    assert "opt-out@example.edu" not in emailed
+    assert opted_in_email in emailed
+    assert opted_out_email not in emailed
     assert all(c.kind == NoticeKind.N9 and c.event_id is None for c in sender.attempts)
 
 
