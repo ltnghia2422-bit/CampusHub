@@ -81,6 +81,8 @@
 - **Agent tự kiểm:** pytest -W error trên PostgreSQL 15 đạt 7/7 khi chạy riêng và 130/130 khi ghép nhóm Admin, Notifications, Registrations, bao gồm 7 biến thể. Đã sửa lỗi độ dài dòng và kiểm tra lại Ruff. Đối chiếu dòng mới với hộp thư, gồm cả trường hợp N5 đi cùng N3 hoặc N7. Dùng seed_pair cho RejectedFull thay vì nhập helper từ bài đo P07.
 - **Giới hạn:** TestClient và đồng hồ cố định, chưa xác nhận trên môi trường triển khai. Không thay đổi baseline.
 - **Đề xuất issue mới:** Không.
+- **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>
+
 ### AI-072 · AI-LOG-VERIFY-50 · 2026-12-20 · Agent kiểm chứng 50 entry AI-LOG của Sơn · PA5
 
 - **Thành viên:** Nguyễn Trường Sơn, 24127233 (người điều khiển Agent)
