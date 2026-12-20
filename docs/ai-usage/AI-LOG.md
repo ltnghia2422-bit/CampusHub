@@ -966,3 +966,16 @@ Sửa nội dung N1/N2 và giao diện F08 sau góp ý #130. Đối chiếu PA2 
 - **Phạm vi:** test/CH-012-f08-session-codes, front-end/tests/F08Session.test.tsx. Kiểm tra 3 GET và 1 PATCH qua API Client của #187. Giữ 8 ca không có nội dung phản hồi và bổ sung 8 ca 403 có mã lỗi. Không thay đổi mã ứng dụng.
 - **Agent tự kiểm:** lint, format:check, typecheck, build và 32/32 Vitest đạt trên de0743f kèm bộ test mới. Thay riêng client bằng bản bd07202 để đối chứng, 4/16 ca phiên F08 thất bại do account_disabled giữ token. Đã khôi phục client. Node 22.15.0 có cảnh báo engines khi cài đặt.
 - **Giới hạn:** Mô phỏng fetch và callback đăng nhập. Chưa xác nhận điều hướng thật tới SCR-01. Không đổi baseline PA, không gán mã TC mới. Chờ thành viên kiểm tra.
+
+### AI-CH-108 · 2026-12-20 · CH-108 SCR-13 quản lý tài khoản · PA5
+
+- **Thành viên:** Hoàng Anh Quân
+- **Công cụ/model:** Claude (Sonnet 5.5)
+- **Mục đích:** Dựng SCR-13 tại `/admin/accounts`: danh sách tài khoản (tìm theo tên, email, MSSV; lọc trạng thái; phân trang 10 dòng), sửa tài khoản (MSSV, quyền Organizer, Admin, trạng thái, ghi chú bắt buộc, bước xác nhận), tab yêu cầu Organizer (duyệt hoặc từ chối kèm ghi chú), và chặn trang khi không phải Admin.
+- **Truy vết:** CH-108; UC-03, UC-19; FR-50; SCR-13; F01 §6b
+- **Nhánh/PR:** feat/CH-108-admin-accounts
+- **File chính thay đổi:** `front-end/src/admin/` (AdminPage.tsx, AccountsPage.tsx, AccountEditor.tsx, OrganizerRequests.tsx, types.ts), `front-end/src/auth/RequireAdmin.tsx`, `front-end/src/App.tsx`, `front-end/tests/` (Accounts, OrganizerRequests, RequireAdmin)
+- **Agent tự kiểm:** `npm run format`, `lint`, `typecheck`, `test` đều pass (12 file, 70 test, trong đó 11 test mới). Chỉ gửi các trường thay đổi; `mssv: null` để thu hồi; request dùng `isOrganizer`/`isAdmin`; phân trang chỉ dùng tham số `page`. Lỗi 409 và 422 hiển thị thông điệp của API.
+- **⚠ LỆCH PA:** Không có.
+- **Đề xuất issue mới:** Tab duyệt tag (FR-52) và việc chọn MSSV từ danh sách sinh viên đủ điều kiện (`GET /api/auth/eligible-students`) chưa làm trong PR này; hiện admin gõ MSSV và backend kiểm tra tính hợp lệ.
+- **Thành viên kiểm tra và chỉnh sửa:** Đã chạy lại 4 lệnh trên máy cá nhân (Node v24.19.0, 70 test pass). Chưa thử với backend thật; phần chặn trang chỉ là lớp giao diện, quyền thật do backend kiểm tra.
