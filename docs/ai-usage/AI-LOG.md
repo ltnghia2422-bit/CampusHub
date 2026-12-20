@@ -78,6 +78,7 @@ Mở rộng sau MVP. Trang /organizer/events/:eventId/attendance, GET /api/event
 - **Chỉnh sửa thực tế:** không sửa nhánh của Trung Nghĩa; chỉ comment.
 - **Evidence:** PR #193 (`e0ab4ae`), issue #192, CR #191, comment #192 về thứ tự migration. Số liệu 723/3 là trên worktree riêng, không phải `main`.
 - **Chưa kiểm:** gửi thật qua SMTP/Resend; frontend `EmailPreferences` (CI xanh, không chạy lại); không đối chiếu mã TC PA4 (FR-44 không có TC).
+- **Cập nhật (HEAD `0da553c`):** Trung Nghĩa sửa helper trong test (`469caa0`, `5961dbc`), mã sản phẩm không đổi; CI xanh. Worktree riêng ở `0da553c`: `pytest tests -W error` 726 đạt (713 + 13), ruff và mypy sạch, 4 ca tích hợp đạt. Đột biến tạm (đã hoàn nguyên): bỏ `after_rollback`, gửi trước commit, gửi cho mọi người nhận, bỏ opt-out đều làm test fail; đột biến `except KeyError` cho `2 errors` khi nạp nên **không kết luận được**. Đo trực tiếp: `commit()` không có `BackgroundTasks` mất 3,0 s với 3 người nhận (gửi đồng bộ trong hook) nên đường scheduler không bất đồng bộ; đã nêu trong review bổ sung. Đọc #194/PR #195 (bản nháp PA5 Mục 2 của Trung Nghĩa) để không viết trùng; không có phần nào tôi viết lại.
 - ⚠ LỆCH PA: FR-44 là Could và bị loại khỏi MVP (D07); chờ CR #191.
 - **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>
 
