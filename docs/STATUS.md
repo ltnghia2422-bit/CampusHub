@@ -8,6 +8,11 @@ Triển khai cô lập tính năng mở rộng sau MVP **Mục #7 F06-EXT (`FR-4
 - **Frontend (`front-end/src/notifications/EmailPreferences.tsx`):** Thêm công tắc `"Receive email notifications"` tại `/settings/notifications` dùng `apiFetch`.
 
 Local: backend `ruff check`, `ruff format --check` (109 file), `mypy app` (48 file) sạch, `pytest -q -W error tests/unit/` đạt **244/244**; frontend `eslint`, `prettier`, `tsc`, `vitest` (**25/25**), `vite build` sạch; `scripts/tests` đạt **24/24**. Integration test PostgreSQL 15 (`test_email_notifications_api.py`, gồm mock SMTP `TimeoutError` và downgrade `0005`) được chạy đầy đủ trên CI GitHub Actions (máy cục bộ chưa nạp `TEST_DATABASE_URL`).
+## PA5 Mục 2 Implementation & Review đồng đội (`#194`) · 20/12/2026 · Ngô Trung Nghĩa
+
+- Hoàn thiện mục **"Thành viên kiểm tra và chỉnh sửa"** cho `AI-024` (`#158`), `AI-025` (`#159`), `AI-026` (`#170`) trong `docs/ai-usage/AI-LOG.md`.
+- Lưu bản nháp đầy đủ PA5 Mục 2 Implementation (cấu trúc mã nguồn & mapping PA3 `CMP-01..07`, trạng thái `F01–F11` & `UC-01–UC-23`, thống kê PR & ví dụ peer review, kết quả Static Analysis `0 errors / passed`, bảng Deviations và số liệu Coverage PostgreSQL 15) tại `docs/management/pa5-implementation-draft.md` để ghép cùng Nguyễn Trường Sơn và gửi số liệu cho Lead / Tester.
+- Hoàn tất rà soát và để lại nhận xét F06/F07 trên `#108`, `#173`, `#176`, `#184`, `#186` và góp ý CR `#180`; mở CR `#191`, issue `#192` và PR `#193` (xanh 7/7 CI) cho mở rộng `#7 F06-EXT`.
 
 ## F07 Admin Event Reviews (`#40–#42`, `Closes #26, #108`) · 19/12/2026 · Ngô Trung Nghĩa
 
