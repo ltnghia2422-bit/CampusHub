@@ -1,6 +1,6 @@
 # Danh sách entry AI-LOG cần Sơn tự xác nhận
 
-> **Đã có kết quả kiểm chứng của Agent cho cả 50 entry: xem `ai-log-son-verification-results.md`** (43 Verified, 7 Partially Verified, 0 Failed). Danh sách này chỉ để theo dõi; việc của Sơn là quyết định chấp nhận và tự viết dòng xác nhận.
+> **Đã có kết quả kiểm chứng của Agent cho cả 50 entry: xem `ai-log-son-verification-results.md`** (cập nhật: 45 Verified, 6 Partially Verified, 0 Failed trên 51 entry gồm AI-072). Danh sách này chỉ để theo dõi; việc của Sơn là quyết định chấp nhận và tự viết dòng xác nhận.
 
 Cập nhật 20/12/2026. **Agent không xác nhận thay.** Cột "Cần xác nhận" là việc bạn phải tự làm; chỉ điền vào AI-LOG những gì bạn thật sự đã kiểm. Nếu chưa kiểm một entry, để nguyên `<chờ thành viên điền>`.
 

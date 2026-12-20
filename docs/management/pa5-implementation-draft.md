@@ -232,7 +232,8 @@ pytest -W error --cov=app.notifications --cov=app.events.reviews --cov=app.event
 | CR #180 (F09-A, F01-EXT) | issue #180 | Lead đã phê duyệt ngày 20/12 (comment 09:07 UTC); issue vẫn mở, đã nhờ Lead đóng hoặc nêu biểu quyết còn thiếu (chưa có phản hồi) |
 | #214, #215 (phát hiện CH-807) | issue `needs-triage` | chưa có triage của Lead |
 | PR #213 (bằng chứng cuối) | PR | đã merge bởi Lead (không có review nào) |
-| #216 / PR #217 (fixture RBAC #206) | issue + PR | PR mở, CI xanh, chờ review |
+| #216 / PR #217 (fixture RBAC #206) | issue + PR | **đã xong**: PR #217 merged, #216 đóng 20/12; Nhựt Anh tự chạy lại và xác nhận |
+| CR #191 (F06-EXT email) | issue | Lead phê duyệt và đóng 20/12 (09:07 UTC); PR #193 đã merge |
 | #218 (README: thiếu proxy Vite `/api`) | issue `needs-triage` | chờ Lead/Quân |
 
 Đóng: #17 (TC-80), #53 (CH-604), #60 (CH-802), #181, #182, #67. CH-805 (#63, phần backend) đã đóng; log static analysis ở `docs/management/evidence/ch-805-backend-static-analysis.txt`.

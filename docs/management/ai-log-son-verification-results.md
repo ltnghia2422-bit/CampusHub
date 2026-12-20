@@ -2,6 +2,8 @@
 
 Ngày 20/12/2026. Do Claude Code thực hiện theo yêu cầu của Sơn (đang ôn thi). **Đây không phải xác nhận của con người.** Phần "Thành viên kiểm tra và chỉnh sửa" trong AI-LOG vẫn là `<chờ thành viên điền>`; Sơn chỉ cần quyết định chấp nhận hay không kết quả bên dưới rồi tự viết một câu thật vào AI-LOG.
 
+**Cập nhật 20/12 (sau khi #217 merge, #216 và CR #191 đóng):** AI-REVIEW-193 nâng từ Partially lên Verified vì thông tin "chờ CR #191" đã lỗi thời và các điểm review được CR xác nhận bằng mã. Các entry Partially còn lại không đổi.
+
 ## Phương pháp (đã chạy hôm nay, `main` `2644085` + nhánh docs)
 - Đọc từng entry gốc; kiểm 100% mã commit nêu trong entry tồn tại trong Git (chỉ một chuỗi số là ID lượt chạy CI, không phải commit).
 - Mỗi PR nêu trong entry: trạng thái merged, comment/review của Sơn tồn tại (đếm bằng GitHub API); tác giả issue #135/#136 là Sơn.
@@ -18,7 +20,7 @@ Ngày 20/12/2026. Do Claude Code thực hiện theo yêu cầu của Sơn (đang
 - **Blocked** xuất hiện như thành phần trong cột "Còn tồn tại": scheduler thật, HTTPS/TLS, đo bcrypt trên Render.
 - Số test lịch sử (ví dụ 883, 985) không tái hiện được ở đúng commit cũ; đã thay bằng đối chiếu mức tăng theo module và CI của PR.
 
-## Tổng hợp (51 entry gồm AI-072): Verified 44, Partially Verified 7, Failed 0, Blocked (toàn phần) 0
+## Tổng hợp (51 entry gồm AI-072): Verified 45, Partially Verified 6, Failed 0, Blocked (toàn phần) 0
 
 | Mã | Kết quả | Bằng chứng Agent đã kiểm lại | Còn tồn tại / việc của người khác |
 |---|---|---|---|
@@ -60,8 +62,8 @@ Ngày 20/12/2026. Do Claude Code thực hiện theo yêu cầu của Sơn (đang
 | AI-MUTATION-20-12 | Verified | Kết quả mutation đã đăng ở #173/#176/#189; Agent chạy lại mutation CH-802 và lockout (bắt được) trong phiên 20/12 | Không |
 | AI-REVIEW-184 | Verified | Review của Sơn ở #184 tồn tại; #184 merged; test hai Admin chạy ổn định trong 994 pass với `-W error` | Không |
 | AI-F01EXT-PLAN-181 | Verified | CR #180 (3 comment của Sơn) và kế hoạch #181; Lead phê duyệt CR 09:07 UTC; #181 đã đóng | CR #180 vẫn mở (Lead chưa đóng) |
-| AI-REVIEW-193 | Partially Verified | Review của Sơn ở #193 (1 comment, 2 review) tồn tại; #193 merged | FR-44 email là Could, ngoài MVP (D07): CR #191 còn chờ Lead; Agent không kiểm lại secret SMTP thật |
-| AI-SYNC-20-12-C | Verified | Đồng bộ main/#183, SCR-04 và thứ tự migration (`0006`→`0008`, một head) khớp hôm nay | Ghi nhận #60, #65, #53, #180, #181, #191 chờ Lead: nay #60/#65/#53/#181 đã xong, #180/#191 còn mở |
+| AI-REVIEW-193 | Verified | Review của Sơn ở #193 (1 comment, 2 review) tồn tại; #193 merged; **CR #191 đã được Lead phê duyệt và đóng (09:07 UTC, COMPLETED)** với đúng các điểm review nêu: migration additive `0005_email_notifications` (có), `EMAIL_ENABLED` mặc định `false` (có trong `email.py`), cô lập khỏi MVP, ghi Deviations PA5; `test_email_notifications` 9 + `test_email_notifications_api` 4 pass | Gửi email thật qua SMTP/Resend không được kiểm (mặc định tắt, không có secret); thông tin "chờ CR #191" trước đây đã lỗi thời |
+| AI-SYNC-20-12-C | Verified | Đồng bộ main/#183, SCR-04 và thứ tự migration (`0006`→`0008`, một head) khớp hôm nay | Ghi nhận #60, #65, #53, #180, #181, #191 chờ Lead: nay #60/#65/#53/#181/#191 đã xong, chỉ #180 còn mở |
 | AI-F09A-REBASE-182 | Verified | PR #183 merged sau sửa cơ học; một Alembic head; CI xanh | Không |
 | AI-063 | Partially Verified | `scripts/tests` 24/24 và 11 test release/idempotency pass (tick1 `processed 2`, tick2 `0`); #207 merged | Chạy workflow thật Blocked (cần `API_BASE_URL`, `SCHEDULER_SECRET` từ Lead) |
 | AI-066 | Verified | Phụ lục D cũ (#210 merged); TC-80 P3d giữ 403 theo Lead ở #17 | Nội dung trạng thái PR đã cũ, được thay bởi D.1/D.2 mới (#213) |
@@ -74,7 +76,7 @@ Ngày 20/12/2026. Do Claude Code thực hiện theo yêu cầu của Sơn (đang
 | AI-071 | Verified | Báo cáo Testing/Governance có số liệu đo lại (PR #220); lỗi `rm -rf` và comment #109 sai đã nêu | PR #220 chờ review; Governance cần Lead (bảo vệ `main`…) |
 | AI-072 | Verified | Entry có trong AI-LOG, còn `<chờ thành viên điền>`; các con số trong entry (994 passed, 2 skipped; 43/7/0 của danh sách ban đầu; số bảng 6/12/17) khớp lần chạy và bảng này; DB `campushub_verify` đã xóa (chỉ còn `campushub_test`) | Entry mô tả chính lần kiểm chứng này nên chỉ kiểm được độ nhất quán, không có bên thứ hai; PR #220 chờ review |
 
-## Điều kiện còn thiếu của 7 entry Partially Verified (không nâng lên Verified)
+## Điều kiện còn thiếu của 6 entry Partially Verified (không nâng lên Verified)
 | Entry | Điều kiện còn thiếu | Trạng thái |
 |---|---|---|
 | AI-004 | Sơn tự chạy lại/đồng ý 6 điểm lệch PA, xác nhận việc sửa `.env`; Lead duyệt các điểm lệch | Chờ Sơn và Lead |
@@ -82,7 +84,6 @@ Ngày 20/12/2026. Do Claude Code thực hiện theo yêu cầu của Sơn (đang
 | AI-018 | Tệp nháp ngoài repo | Không thể kiểm; đã được thay bằng tài liệu trong repo |
 | AI-048, AI-063 | Chạy `workflow_dispatch` thật với `API_BASE_URL` và `SCHEDULER_SECRET` | **Chưa kiểm chứng**; Lead cấp secret/URL; cron giữ tắt |
 | AI-067 | HTTPS/TLS (TC-93, NFR-06); Lead triage #214, #215 | **Chưa kiểm chứng** (không có HTTPS); chờ Lead |
-| AI-REVIEW-193 | Lead xử lý CR #191 (FR-44 ngoài MVP); không kiểm secret SMTP thật | Chờ Lead |
 
 ## Điểm lệch PA của AI-004 và AI-005: cần Lead quyết định (Agent không tự phê duyệt)
 | # | Điểm | Đề xuất xử lý |
@@ -102,4 +103,4 @@ Ngày 20/12/2026. Do Claude Code thực hiện theo yêu cầu của Sơn (đang
 0. Sơn đã nói chấp nhận kết quả kỹ thuật (20/12/2026). AGENTS.md §10 giao phần kiểm chứng của người cho người điều khiển Agent, nên Agent **không** tự ghi vào AI-LOG; ghi nhận của Sơn đi qua cách ở mục dưới.
 1. Chấp nhận hay không kết quả trên. Nếu chấp nhận, ghi vào từng entry một câu đúng sự thật, ví dụ: "Đã đọc `docs/management/ai-log-son-verification-results.md` (Agent kiểm chứng 20/12/2026); chấp nhận kết quả, chưa tự chạy lại test." Không ghi "đã tự chạy" nếu chưa chạy.
 2. Chỉ AI-004 và AI-005 còn việc **chỉ Sơn làm được**: AI-004 (b) đồng ý 6 điểm lệch PA, (c) xác nhận việc sửa `.env` là của Sơn; AI-005 (b) đồng ý SHA-256 + NFKC, (c) đo bcrypt trên Render hoặc ghi "chưa đo, không có cloud".
-3. Các entry Partially còn lại (AI-018, AI-048, AI-063, AI-067, AI-REVIEW-193) chờ Lead hoặc môi trường, không cần Sơn kiểm thêm.
+3. Các entry Partially còn lại (AI-018, AI-048, AI-063, AI-067) chờ Lead hoặc môi trường, không cần Sơn kiểm thêm.
