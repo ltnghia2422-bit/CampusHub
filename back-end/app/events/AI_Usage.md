@@ -92,3 +92,18 @@
   - `router.py`: Thay toàn bộ placeholder `501` (`get_event_service`, `get_tag_service`, `get_current_user`, `get_optional_user`) bằng dependency thật từ `app.auth.dependencies`, `app.auth.adapters`, `app.notifications.service`, `app.registrations.router`, `app.events.repository`; bỏ `_raise_http` để `EventError` / `TagError` (`AppError`) đi thẳng qua `register_error_handlers`.
   - Thay `Plan_v3.md` bằng `Plan_v4.md` ghi nhận các hạng mục còn lại.
 - **Kiểm chứng:** `py_compile` đạt (exit code 0) cho `tags.py`, `service.py`, `router.py`, `repository.py`; cần chạy đầy đủ `ruff`, `mypy`, `pytest` trên CI PostgreSQL 15 khi mở PR ghép `back-end-events` vào `main`.
+
+
+### Bước 9 — Triển khai tính năng nâng cao Mục #5 (F12-A Event Feedback) & Mục #6 (F12-B Event Q&A) (2026-12-20)
+- **Nhánh:** `feat/CH-f12-event-feedback-qa` (tách từ `origin/main`)
+- **Truy vết:** `FR-64`, `FR-64.1` (F12-A / PA0 #10), `FR-65`, `FR-65.1` (F12-B / PA0 #11), `NFR-07`, `ADR-002`, `ADR-003` (`docs/Additional/Tính năng nâng cao.pdf`).
+- **Database & Migration:**
+  - `back-end/app/models/feedback_qa.py` & `back-end/app/models/__init__.py`: thêm ORM `EventFeedback` (`event_feedbacks`, `CHECK rating 1..5`, `UNIQUE(event_id, user_id)`) và `EventInquiry` (`event_inquiries`).
+  - `back-end/alembic/versions/0006_event_feedback_qa.py`: migration cộng thêm từ `0005_email_notifications`, có `downgrade()` sạch.
+- **Backend (`back-end/app/events/` & `back-end/app/main.py`):**
+  - `feedback_qa_schemas.py`: Pydantic v2 `camelCase` DTOs và hàm `sanitize_user_text` (HTML-escape chống XSS theo `NFR-07`).
+  - `feedback_qa.py`: `SqlAlchemyFeedbackQaRepository` và `FeedbackQaService`:
+    - F12-A (`POST/GET /api/events/{event_id}/feedbacks`): kiểm tra `Published`, `Clock.now() > ends_at` (`409`), đã đăng ký & điểm danh `attended_at IS NOT NULL` (`403`), không gửi trùng (`409`), tính `averageRating`.
+    - F12-B (`GET/POST /api/events/{event_id}/inquiries`, `PATCH /api/inquiries/{inquiry_id}/answer`): chỉ chủ sở hữu sự kiện mới được trả lời (`403`), khóa dòng `FOR UPDATE`, gọi `NotificationService.record_outcome` (`NoticeKind.N8`) trong cùng transaction (`ADR-002`).
+  - `feedback_qa_router.py` & `app/main.py`: gắn router cô lập vào ứng dụng.
+- **Kiểm thử:** Thêm `back-end/tests/unit/test_feedback_qa.py` (8 ca kiểm thử bao phủ đầy đủ 403/409/422, XSS sanitization, quyền chủ sở hữu và thông báo trong transaction). Đã kiểm tra cú pháp bằng `py_compile` (exit code 0); kiểm thử đầy đủ `ruff`/`mypy`/`pytest` được xác minh trên CI GitHub Actions của PR.
