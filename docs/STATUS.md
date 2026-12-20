@@ -7,7 +7,7 @@ Triển khai cô lập tính năng mở rộng sau MVP **Mục #7 F06-EXT (`FR-4
 - **Backend (`app/notifications/email.py` & `CMP-05`):** Gắn FastAPI `BackgroundTasks` (async dependency cấp app trong `app/main.py`) cùng SQLAlchemy `after_commit` / `after_rollback` cho `record_outcome` (`N1–N7`), `send_to_participants` (`N8`) và `broadcast` (`N9`); chỉ gửi bản sao cho bản ghi mới tạo của người dùng `Active` đang bật tùy chọn; bọc `try/except` ghi log an toàn khi SMTP/Resend timeout để không làm rollback `participations`/`notifications`. Thêm `GET`/`PUT /api/notifications/preferences`.
 - **Frontend (`front-end/src/notifications/EmailPreferences.tsx`):** Thêm công tắc `"Receive email notifications"` tại `/settings/notifications` dùng `apiFetch`.
 
-Local: backend `ruff check`, `ruff format --check` (109 file), `mypy app` (48 file) sạch, `pytest -q -W error tests/unit/` đạt **244/244**; frontend `eslint`, `prettier`, `tsc`, `vitest` (**25/25**), `vite build` sạch; `scripts/tests` đạt **24/24**. Integration test PostgreSQL 15 (`test_email_notifications.py`, gồm mock SMTP `TimeoutError` và downgrade `0005`) được chạy đầy đủ trên CI GitHub Actions (máy cục bộ chưa nạp `TEST_DATABASE_URL`).
+Local: backend `ruff check`, `ruff format --check` (109 file), `mypy app` (48 file) sạch, `pytest -q -W error tests/unit/` đạt **244/244**; frontend `eslint`, `prettier`, `tsc`, `vitest` (**25/25**), `vite build` sạch; `scripts/tests` đạt **24/24**. Integration test PostgreSQL 15 (`test_email_notifications_api.py`, gồm mock SMTP `TimeoutError` và downgrade `0005`) được chạy đầy đủ trên CI GitHub Actions (máy cục bộ chưa nạp `TEST_DATABASE_URL`).
 
 ## F07 Admin Event Reviews (`#40–#42`, `Closes #26, #108`) · 19/12/2026 · Ngô Trung Nghĩa
 
