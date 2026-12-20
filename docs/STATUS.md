@@ -126,3 +126,7 @@ Bản local dựa trên 20cdacd. Khi có provider #108, app khởi tạo Priorit
 ## #171 · Frontend · 19/12/2026 · Phạm Nhựt Anh
 
 Khôi phục TypeScript ~5.9 (khóa 5.9.3) do typescript-eslint 8.74.0 yêu cầu <6.1.0. Checkout riêng từ ba2ea95 trên Node 24.22.3 đạt npm ci từ cache, lint, format, typecheck, 6/6 Vitest và build. Chưa thay đổi mã nghiệp vụ.
+
+## CH-801 / CH-903 · Hồi quy PA4 và F08 · 20/12/2026 · Phạm Nhựt Anh
+
+Nhánh test/CH-801-pa4-regressions dựa trên bd07202. Chuẩn hóa 4 ca scheduler, 6 ca cạnh tranh giữa duyệt sức chứa và cấp suất, 27 unit test F08. Bộ backend đạt 750/750, trong đó 262 unit và 488 integration trên PostgreSQL 15.20. Bộ đo P07 riêng cho N1/N2 và cách chạy nằm trong [TESTING](TESTING.md). Không cộng các lần chạy lại vào tổng. TC-26 còn chờ lịch thật, TC-95-C và các trigger còn lại của TC-96 chưa đủ bằng chứng.

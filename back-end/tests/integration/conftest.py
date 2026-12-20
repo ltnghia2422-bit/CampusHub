@@ -1,6 +1,7 @@
 """PostgreSQL fixtures. Tests drop every table, so they only accept a `*_test` database."""
 
 import os
+import secrets
 from collections.abc import Iterator
 from pathlib import Path
 
@@ -9,7 +10,7 @@ from alembic.config import Config
 from sqlalchemy import Connection, Engine, make_url
 
 from alembic import command
-from app.core.config import get_settings
+from app.core.config import get_security_settings, get_settings
 from app.core.database import build_engine
 
 BACKEND = Path(__file__).resolve().parents[2]
@@ -54,3 +55,19 @@ def db(engine: Engine) -> Iterator[Connection]:
         transaction = connection.begin()
         yield connection
         transaction.rollback()
+
+
+@pytest.fixture
+def scheduler_credentials(database_url: str, monkeypatch: pytest.MonkeyPatch) -> Iterator[str]:
+    """Use the guarded integration DB and fresh credentials for the default application."""
+    secret = secrets.token_hex(32)
+    monkeypatch.setenv("DATABASE_URL", database_url)
+    monkeypatch.setenv("JWT_SECRET", secrets.token_hex(32))
+    monkeypatch.setenv("SCHEDULER_SECRET", secret)
+    get_settings.cache_clear()
+    get_security_settings.cache_clear()
+    try:
+        yield secret
+    finally:
+        get_settings.cache_clear()
+        get_security_settings.cache_clear()
