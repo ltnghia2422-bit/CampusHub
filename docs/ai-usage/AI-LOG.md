@@ -687,3 +687,9 @@ Phân tích ERESOLVE ở run 50492120612, đối chiếu peer range với phiên
 - **⚠ LỆCH PA:** Không có.
 - **Đề xuất issue mới:** Không có.
 - **Thành viên kiểm tra và chỉnh sửa:** Đã chạy lại 5 lệnh trên máy cá nhân (Node v24.19.0), sửa lại đoạn `throw`/`}` bị thiếu khi dán code. Chưa thử với backend đăng nhập thật; thông báo tài khoản bị khóa ở SCR-01 sẽ làm cùng màn hình đăng nhập.
+### AI-CH-012-F08 · 2026-12-20 · Kiểm thử phiên F08 (#142, #187)
+
+- **Thành viên:** Phạm Nhựt Anh · **Công cụ:** Codex
+- **Phạm vi:** test/CH-012-f08-session-codes, front-end/tests/F08Session.test.tsx. Kiểm tra 3 GET và 1 PATCH qua API Client của #187. Giữ 8 ca không có nội dung phản hồi và bổ sung 8 ca 403 có mã lỗi. Không thay đổi mã ứng dụng.
+- **Agent tự kiểm:** lint, format:check, typecheck, build và 32/32 Vitest đạt trên de0743f kèm bộ test mới. Thay riêng client bằng bản bd07202 để đối chứng, 4/16 ca phiên F08 thất bại do account_disabled giữ token. Đã khôi phục client. Node 22.15.0 có cảnh báo engines khi cài đặt.
+- **Giới hạn:** Mô phỏng fetch và callback đăng nhập. Chưa xác nhận điều hướng thật tới SCR-01. Không đổi baseline PA, không gán mã TC mới. Chờ thành viên kiểm tra.
