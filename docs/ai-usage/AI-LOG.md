@@ -67,6 +67,21 @@ Mở rộng sau MVP. Trang /organizer/events/:eventId/attendance, GET /api/event
 
 <!-- Agent: thêm entry mới ngay dưới dòng này -->
 
+### AI-F09A-182 · 2026-12-20 · F09-A To-Do List (#182, CR #180) · PA5
+
+- **Thành viên:** Nguyễn Trường Sơn (người điều khiển Agent)
+- **Công cụ / model:** Claude Code (Claude Sonnet 5.5)
+- **Mục đích:** Cài đặt F09-A (backend và frontend) và đăng kế hoạch F01-EXT; tính năng nâng cao ngoài MVP, xin duyệt qua CR #180.
+- **Truy vết:** PA2 FR-57, FR-57.1, NFR-10, ADR-003 (kiểm quyền backend mỗi request)
+- **Nhánh / PR:** `feat/CH-182-student-todos`
+- **File chính thay đổi:** `back-end/app/todos/`, `back-end/app/models/todos.py`, `back-end/alembic/versions/0005_student_todos.py`, `back-end/tests/integration/test_todos.py`, `front-end/src/todos/`, `front-end/tests/Todos.test.tsx`
+- **Agent tự kiểm:** PostgreSQL 15.20: `pytest` 741 đạt; ruff, format, mypy sạch; Alembic up/check/down/up sạch. Frontend: lint, format, typecheck, build đạt, 29/29 Vitest.
+- **Agent sai / sửa:** lần chạy đầu 3 test fail do lỗi trong test (token hết hạn khi đẩy đồng hồ 1 giờ; sự kiện Cancelled thiếu cột hủy; `scalar` trả cột đầu); sửa test, không sửa logic. Phát hiện client `apiFetch` khai `fields` là record trong khi API trả danh sách; xử lý ở `todoErrorMessage`, chưa sửa client chung.
+- **Chưa làm:** nút "Save to To-Do" chưa gắn vào SCR-04 (chưa có); chưa kiểm thử trình duyệt thật; F01-EXT chưa viết code (chờ duyệt).
+- ⚠ LỆCH PA: bảng `student_todos` (bảng thứ 17) và module `todos` chưa có trong PA3; PA4 loại FR-57 (Deferred); thêm cột `updated_at`. Mã FR-63 trong tài liệu nhóm không có trong PA2. Đã mở CR #180.
+- **Đề xuất issue mới:** không có
+- **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>
+
 ### AI-026 · 2026-12-19 · F07 Admin Reviews: CH-301..303 (#40, #41, #42, Closes #26, #108) · PA5
 
 - **Thành viên:** Ngô Trung Nghĩa (người điều khiển Agent)

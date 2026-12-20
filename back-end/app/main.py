@@ -17,6 +17,7 @@ from app.registrations.router import build_release_task, internal_router
 from app.registrations.router import router as registrations_router
 from app.registrations.service import PriorityReleaseTask
 from app.registrations.statistics import router as stats_router
+from app.todos.router import router as todos_router
 
 
 def create_app(*, release_task: PriorityReleaseTask | None = None) -> FastAPI:
@@ -48,6 +49,7 @@ def create_app(*, release_task: PriorityReleaseTask | None = None) -> FastAPI:
         internal_router,
         attendance_router,
         notifications_router,
+        todos_router,
     ):
         application.include_router(router)
     return application

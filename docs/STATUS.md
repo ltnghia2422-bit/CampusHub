@@ -1,5 +1,13 @@
 # Trạng thái dự án
 
+## F09-A To-Do List · #182 · 20/12/2026 · Sơn
+
+Nhánh `feat/CH-182-student-todos` (chưa merge). Tính năng nâng cao, nằm ngoài MVP và chưa có trong PA3/PA4, nên PR chờ change request [#180](https://github.com/ltnghia2422-bit/CampusHub/issues/180) được duyệt. Backend: bảng `student_todos` (migration `0005_student_todos`), module `app/todos/`, API `/api/students/me/todos` (tạo, lọc theo `academicYear`/`semester`, sửa, hoàn thành, xóa), chỉ Student Active có MSSV, kiểm lại ở mỗi request, cách ly dữ liệu giữa sinh viên, gắn sự kiện Published (FR-57.1). Frontend: `/student/todos` và `SaveToTodoButton`; SCR-04 chưa có trên `main` nên nút chưa được gắn vào màn hình nào.
+
+PostgreSQL 15.20: 741 test backend đạt (713 trên `main` + 28 mới), ruff, format, mypy sạch, Alembic up/check/down/up sạch. Frontend: lint, format, typecheck, build đạt, 29/29 Vitest. Chưa kiểm thử trình duyệt thật vì chưa có trang đăng nhập (SCR-01). Lệch PA: bảng thứ 17 và module `todos`, thêm cột `updated_at` so với tài liệu nhóm.
+
+F01-EXT Lockout ([#181](https://github.com/ltnghia2422-bit/CampusHub/issues/181)): đã đăng kế hoạch, **chưa viết code**, chờ người duyệt vì chạm xác thực và giao dịch (AGENTS §6).
+
 ## F07 Admin Event Reviews (`#40–#42`, `Closes #26, #108`) · 19/12/2026 · Ngô Trung Nghĩa
 
 Triển khai đầy đủ backend F07 trong `back-end/app/events/{review_schemas,reviews,review_router}.py` và mount `/api/admin/reviews` trong `back-end/app/main.py` (cô lập hoàn toàn với `events/{service,router,repository,tags}.py` của Lead; xếp chồng trên PR `#159`):
