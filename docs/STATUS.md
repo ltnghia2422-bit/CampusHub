@@ -3,6 +3,9 @@
 ## CH-807 (#65) · 20/12/2026 · Sơn
 
 Nhánh `feat/CH-807-cors-security-review` (từ `main` `874f25b`): `CORSMiddleware` theo `CORS_ALLOW_ORIGINS`, 14 test CORS, 9 test input safety, bằng chứng OWASP ở `docs/management/ch-807-security-review.md`. PostgreSQL 15: `pytest -W error` 985 passed, 2 skipped; ruff, mypy sạch. **Chưa kiểm chứng:** HTTPS/TLS và TLS cơ sở dữ liệu (không có cloud). Hai phát hiện chờ Lead: `fullName` không giới hạn độ dài, `/docs` luôn bật.
+## CH-803 · 20/12/2026 · Phạm Nhựt Anh
+
+[PR #211](https://github.com/ltnghia2422-bit/CampusHub/pull/211) chuẩn hóa Playwright trên PostgreSQL 15. Sáu tình huống × hai kích thước đạt 36/36 trên Chrome, Edge và Firefox ở Windows trước khi ghép #208 và #209. Ghi đăng ký và đọc lịch sử dùng fetch trong trang. Chờ #110 để kiểm tra SCR-05/06 qua UI.
 
 ## Phiên 20/12 (tối) · Sơn
 

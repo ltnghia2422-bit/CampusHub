@@ -1,0 +1,10 @@
+{
+  "name": "campushub-qa",
+  "private": true,
+  "scripts": {
+    "test": "cd ../../back-end && python -m pytest ../qa/ch803/browser.py -q --tb=short --junitxml=../qa/ch803/results/checks.xml"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.0"
+  }
+}

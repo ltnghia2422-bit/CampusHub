@@ -55,6 +55,19 @@
 
 ## Nhật ký
 
+### AI-CH803-211 · 2026-12-20 · CH-803 (#61) · PA5
+
+- **Thành viên:** Phạm Nhựt Anh
+- **Công cụ / model:** Codex
+- **Mục đích:** Kiểm tra SCR-04 và API đăng ký qua Playwright, thêm workflow PostgreSQL riêng.
+- **Truy vết:** UC-10/11, FR-24, FR-27–30, FR-36–37, AC-F04-1/4/9, AC-F05-3, SCR-04.
+- **Nhánh / PR:** test/CH-803-playwright-ci / [#211](https://github.com/ltnghia2422-bit/CampusHub/pull/211)
+- **File chính thay đổi:** qa/ch803/browser.py, browser.cjs, .github/workflows/ch803.yml
+- **Agent tự kiểm:** pytest browser.py đạt 24/24 Chromium và Firefox trước khi thêm kiểm tra DB trống, 36/36 Chrome, Edge và Firefox sau đó trên Windows. Ruff, Prettier và git diff --check đạt. PR ban đầu thiếu liên kết đóng issue, FR/UC và AI-LOG nên checks thất bại. Đã bổ sung.
+- ⚠ LỆCH PA: Đăng nhập và chi tiết dùng UI. Ghi đăng ký và đọc lịch sử dùng fetch trong trang. TC-32 chỉ kiểm tra mất phản hồi đăng ký thành công. Chưa xác nhận E2E SCR-05/06.
+- **Đề xuất issue mới:** Tiếp tục theo dõi giao diện ở #110.
+- **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>
+
 <!-- Agent: thêm entry mới ngay dưới dòng này -->
 
 ### AI-067 · AI-CH-807 · 2026-12-20 · CH-807 CORS và rà soát OWASP (#65, #67) · PA5
