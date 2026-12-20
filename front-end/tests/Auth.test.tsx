@@ -65,16 +65,14 @@ test('login with empty fields shows an error and sends nothing', () => {
 });
 
 test('login success stores the token and goes to returnTo', async () => {
-  const request = vi
-    .fn()
-    .mockResolvedValue(
-      reply(200, {
-        accessToken: 'tok',
-        tokenType: 'Bearer',
-        expiresAt: '2026-12-21T00:00:00Z',
-        user,
-      }),
-    );
+  const request = vi.fn().mockResolvedValue(
+    reply(200, {
+      accessToken: 'tok',
+      tokenType: 'Bearer',
+      expiresAt: '2026-12-21T00:00:00Z',
+      user,
+    }),
+  );
   vi.stubGlobal('fetch', request);
   visit('/login?returnTo=/done');
   type('Email', ' a@b.vn ');
@@ -91,16 +89,14 @@ test('login success stores the token and goes to returnTo', async () => {
 test('login ignores an external returnTo', async () => {
   vi.stubGlobal(
     'fetch',
-    vi
-      .fn()
-      .mockResolvedValue(
-        reply(200, {
-          accessToken: 'tok',
-          tokenType: 'Bearer',
-          expiresAt: '2026-12-21T00:00:00Z',
-          user,
-        }),
-      ),
+    vi.fn().mockResolvedValue(
+      reply(200, {
+        accessToken: 'tok',
+        tokenType: 'Bearer',
+        expiresAt: '2026-12-21T00:00:00Z',
+        user,
+      }),
+    ),
   );
   visit('/login?returnTo=//evil.example');
   type('Email', 'a@b.vn');
