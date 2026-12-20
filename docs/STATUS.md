@@ -1,8 +1,8 @@
 # Trạng thái dự án
 
-## Bằng chứng cuối PA5 phần Sơn · 20/12/2026 · Sơn
+## Báo cáo Testing và Governance của Sơn · 20/12/2026 · Sơn
 
-Nội dung `main` `2644085` (sau #212), PostgreSQL 15: 994 passed, 2 skipped (coverage 94%), ruff/mypy sạch, Vitest 74/74, `scripts/tests` 24/24, Alembic một head `0008_login_lockout`. #206–#212 đã merge (gồm CH-807 và issue #65 đã đóng). Còn mở: PR #213 (CI xanh, chưa review), CR #180 (đã phê duyệt, chưa đóng), issue #214 và #215 (`needs-triage`). E2E Chromium cho lockout, F09-A và lọc To-Do theo học kỳ đã chạy (phụ lục D.4). 48 entry AI-LOG chờ Sơn xác nhận kèm gợi ý theo bằng chứng: `docs/management/ai-log-son-confirmation-list.md`. Chưa kiểm chứng: HTTPS/TLS (không có cloud); bốn quyết định chính sách lockout chưa có trả lời bằng văn bản.
+PR #213 đã merge (Lead, không có review). Mới: `docs/management/pa4-unit-integration-report-son.md` (PA4 ENV-U/ENV-I, trạng thái Partial/Blocked/Not Run, không gán Pass chính thức) và `docs/management/repo-governance-report-son.md` (PA1 WBS 1.6.2: `main` chưa được bảo vệ, 3/68 PR có approval chính thức). PR #217 đã merge và #216, CR #191 đã đóng. Đang mở: PR #220, #218 (thiếu proxy Vite), #214, #215 (`needs-triage`), CR #180 (Lead đã phê duyệt, chưa đóng), #181 (4 quyết định lockout chưa có trả lời bằng văn bản). 51 entry AI-LOG (kết quả kiểm chứng của Agent: `docs/management/ai-log-son-verification-results.md`, 45 Verified, 6 Partially, 0 Failed; Human Verification xem AI-LOG) xác nhận: `docs/management/ai-log-son-confirmation-list.md`. Chưa kiểm chứng: HTTPS/TLS (không có cloud).
 
 ## CH-807 (#65) · 20/12/2026 · Sơn
 

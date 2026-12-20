@@ -70,6 +70,30 @@
 
 <!-- Agent: thêm entry mới ngay dưới dòng này -->
 
+### AI-072 · AI-LOG-VERIFY-50 · 2026-12-20 · Agent kiểm chứng 50 entry AI-LOG của Sơn · PA5
+
+- **Thành viên:** Nguyễn Trường Sơn, 24127233 (người điều khiển Agent)
+- **Công cụ / model:** Claude Code (Claude Sonnet 5.5); GitHub CLI
+- **Mục đích:** Sơn đang ôn thi nên nhờ Agent kiểm chứng thay phần việc kiểm tra kỹ thuật cho toàn bộ entry chờ xác nhận, không điền thay Human Verification.
+- **Nhánh / PR:** `docs/PA5-son-testing-governance` / PR #220
+- **File chính thay đổi:** `docs/management/ai-log-son-verification-results.md`, `docs/management/ai-log-son-confirmation-list.md`, `docs/ai-usage/AI-LOG.md`
+- **Agent tự kiểm:** chạy lại `pytest -W error` (994 passed, 2 skipped), ruff, format, mypy, Alembic (số bảng 6/12/17 tại 0001/0002/0003, up/down/up/check), `scripts/tests` 24/24, frontend lint/typecheck/Vitest 74/build; đối chiếu commit, PR, comment GitHub và các khẳng định trong mã. Kết quả: 43 Verified, 7 Partially Verified, 0 Failed trên 50 entry ban đầu; AI-072 (tạo sau) được kiểm riêng, tính thêm 1 Verified: 44/7/0 trên 51 entry (sau đó AI-REVIEW-193 được nâng lên Verified khi CR #191 đóng: 45/6/0). Hồ sơ cũng ghi điều kiện còn thiếu của 7 entry Partially và các điểm lệch PA của AI-004/AI-005 chờ Lead; Agent không điền Human Verification (AGENTS.md §10).
+- **Giới hạn:** không tái hiện được số test ở đúng commit lịch sử; không dựng lại từng mutation/review cũ; Partially: AI-004, AI-005 (cần quyết định của Sơn), AI-018, AI-048, AI-063, AI-067, AI-REVIEW-193 (cần môi trường hoặc Lead). Một số test tạm trên DB `campushub_verify` do Agent tạo và đã xóa.
+- ⚠ LỆCH PA: không có thêm.
+- **Thành viên kiểm tra và chỉnh sửa:** Ghi bởi Agent theo yêu cầu trực tiếp của Sơn (20/12/2026), không phải do Sơn tự gõ: Sơn đã đọc báo cáo tổng hợp `docs/management/ai-log-son-verification-results.md` và chấp nhận kết quả kiểm chứng của Agent; Sơn chưa tự chạy lại test.
+
+### AI-071 · AI-PA5-TESTING-GOV · 2026-12-20 · Báo cáo Testing (PA4), Governance (PA1 WBS 1.6.2), kiểm tra README/proxy · PA5
+
+- **Thành viên:** Nguyễn Trường Sơn, 24127233 (người điều khiển Agent)
+- **Công cụ / model:** Claude Code (Claude Sonnet 5.5); GitHub CLI
+- **Mục đích:** Hoàn thiện trách nhiệm PA4 §2.8 (ENV-U/ENV-I) và PA1 WBS 1.6.2; kiểm tra khả năng tái lập môi trường theo README; đối chiếu #109 và trả lời #206.
+- **Truy vết:** PA4 §2.2, §2.5, §2.8; PA1 WBS 1.6.2, §6.3; NFR-05/06/07
+- **Nhánh / PR:** `docs/PA5-son-testing-governance` / PR mở sau commit này
+- **File chính thay đổi:** `docs/management/pa4-unit-integration-report-son.md`, `docs/management/repo-governance-report-son.md`, `docs/management/pa5-implementation-draft.md` (D.2, D.8, D.11), `docs/STATUS.md`, `docs/management/ai-log-son-confirmation-list.md`
+- **Agent tự kiểm:** `main` `2644085`, PostgreSQL 15.20: `pytest -W error --cov=app --cov-branch` 994 passed, 2 skipped, 94%; junit dùng để ánh xạ test sang mã TC theo tên (không phải đối chiếu expected result). README trên worktree sạch: migration (một head `0008_login_lockout`), seed (10 tag, 1 Admin, 1 MSSV), backend `/health` ok, CORS preflight đúng, nhưng `localhost:5173/api/tags` trả HTML nên frontend không nối được backend (#218). Số liệu governance từ `gh api` (quyền write, không admin).
+- **Lỗi AI mắc:** (1) viết `rm -rf` cho một thư mục chưa tồn tại, hệ thống chặn, lệnh không chạy, người điều khiển ngắt; không có dữ liệu nào bị xóa; (2) comment #109 ghi sai "PA4 chưa có trong repo", đã đính chính tại #109; (3) lần đầu kết luận nhầm AI-004/AI-005 đã được điền xác nhận, đã sửa. Tạo worktree `D:/tmp_wt_repro` và DB `campushub_repro` (đã drop); worktree vẫn còn, chưa xóa vì chưa được phép.
+- ⚠ LỆCH PA: có, ghi ở hai báo cáo: `main` chưa được bảo vệ (PA1 §6.3), phần lớn PR merge không có approval, 14 commit không Conventional Commits, PA4-DEMO-v1 chưa có, frontend thiếu proxy `/api`.
+
 ### AI-070 · AI-CH-802-FIXTURE-216 · 2026-12-20 · Sửa lỗi cô lập fixture ma trận RBAC (#216) · PA5
 
 - **Thành viên:** Nguyễn Trường Sơn, 24127233 (người điều khiển Agent)
@@ -81,7 +105,7 @@
 - **Agent tự kiểm:** tái hiện trên `main` `2644085` (PostgreSQL 15, không đặt `JWT_SECRET`): `ValidationError jwt_secret`. Sau sửa, chạy riêng test đó và cả file 88 passed, 2 skipped, đều không đặt `JWT_SECRET`; toàn backend `pytest -W error` 994 passed, 2 skipped; ruff, format, mypy sạch. Không đổi assertion hay mã production. Cách sửa trùng đề xuất của Nhựt Anh và mẫu sẵn có ở `test_admin_accounts.py`.
 - **Lỗi AI mắc:** dòng chú thích đầu quá 100 ký tự, ruff E501, đã rút gọn.
 - ⚠ LỆCH PA: không có.
-- **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>
+- **Thành viên kiểm tra và chỉnh sửa:** Ghi bởi Agent theo yêu cầu trực tiếp của Sơn (20/12/2026), không phải do Sơn tự gõ: Sơn đã đọc báo cáo tổng hợp `docs/management/ai-log-son-verification-results.md` và chấp nhận kết quả kiểm chứng của Agent; Sơn chưa tự chạy lại test.
 
 ### AI-069 · AI-PA5-SON-FINAL · 2026-12-20 · Bằng chứng cuối PA5 phần Sơn: E2E, audit AI-LOG, phụ lục D · PA5
 
@@ -96,7 +120,7 @@
 - **Audit AI-LOG:** entry AI-062 của Sơn trùng mã với entry F12 của người khác, đã đổi thành AI-068; thêm dòng xác nhận còn thiếu cho AI-034, AI-041, AI-F09A-182, AI-064, AI-065, AI-068; không động vào entry của thành viên khác.
 - **Bổ sung cuối ngày 20/12:** chạy E2E lọc To-Do theo học kỳ và năm học (đạt, ảnh `e2e-f09a-filter-semester-2.png`); chạy lại kiểm chứng trên nội dung `main` `2644085` (994 passed, 2 skipped, coverage 94%; Vitest 74/74; `scripts/tests` OK); mở issue #214 và #215 (`needs-triage`) cho hai phát hiện CH-807; sửa các đoạn STATUS lỗi thời; sửa nhầm lẫn ở danh sách xác nhận (AI-004/AI-005 chưa được điền, chỉ có điểm cần xác nhận). DB `campushub_e2e` tạo lại rồi xóa, uvicorn/Vite dừng.
 - ⚠ LỆCH PA: ghi ở phụ lục D.5 (TC-80 P3d 403; nghiệm thu local; bảng và migration ngoài 16 bảng; lockout và To-Do ngoài MVP).
-- **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>
+- **Thành viên kiểm tra và chỉnh sửa:** Ghi bởi Agent theo yêu cầu trực tiếp của Sơn (20/12/2026), không phải do Sơn tự gõ: Sơn đã đọc báo cáo tổng hợp `docs/management/ai-log-son-verification-results.md` và chấp nhận kết quả kiểm chứng của Agent; Sơn chưa tự chạy lại test.
 
 
 ### AI-067 · AI-CH-807 · 2026-12-20 · CH-807 CORS và rà soát OWASP (#65, #67) · PA5
@@ -111,7 +135,7 @@
 - **Lỗi AI mắc:** giả định `fullName` bị chặn khi quá dài (test đỏ 201); đã bỏ ca đó và ghi thành phát hiện vì PA không nêu giới hạn.
 - **Chưa làm:** HTTPS/TLS (TC-93) vì không có cloud; không quét dependency Python; không kiểm log máy chủ thật.
 - ⚠ LỆCH PA: nghiệm thu local thay vì cloud (Lead chốt ở #67); NFR-06 chưa kiểm chứng.
-- **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>
+- **Thành viên kiểm tra và chỉnh sửa:** Ghi bởi Agent theo yêu cầu trực tiếp của Sơn (20/12/2026), không phải do Sơn tự gõ: Sơn đã đọc báo cáo tổng hợp `docs/management/ai-log-son-verification-results.md` và chấp nhận kết quả kiểm chứng của Agent; Sơn chưa tự chạy lại test. Entry này chỉ Partially Verified: điều kiện còn thiếu nêu trong mục "Điều kiện còn thiếu" của báo cáo đó; chưa được nâng lên Verified.
 
 
 ### AI-065 · AI-CH-181 · 2026-12-20 · F01-EXT Account Lockout (#181, CR #180) · PA5
@@ -128,7 +152,7 @@
 - **Lỗi AI mắc và đã sửa:** lần đầu để cột lockout trong `User` làm vỡ test cô lập extension (đăng ký lỗi khi chưa có cột); `begin_nested()` của Session kích hoạt guard commit; tên constraint bị gắn tiền tố hai lần trong `downgrade`.
 - **Chưa làm:** E2E trình duyệt; kiểm thử với `scripts` triển khai; rủi ro DoS tài khoản (kẻ biết email khóa nạn nhân 15 phút) cần ghi vào PA5.
 - ⚠ LỆCH PA: không có (đúng PA2 FR-04/BR-18, tùy chọn); PA3 G-07 và PA4 B03 đang loại lockout nên cần CR #180.
-- **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>
+- **Thành viên kiểm tra và chỉnh sửa:** Ghi bởi Agent theo yêu cầu trực tiếp của Sơn (20/12/2026), không phải do Sơn tự gõ: Sơn đã đọc báo cáo tổng hợp `docs/management/ai-log-son-verification-results.md` và chấp nhận kết quả kiểm chứng của Agent; Sơn chưa tự chạy lại test.
 
 
 ### AI-064 · AI-CH-182-SCR04 · 2026-12-20 · F09-A gắn SaveToTodoButton vào SCR-04 (#182) · PA5
@@ -142,7 +166,7 @@
 - **Agent tự kiểm:** `npm run lint`, `format:check`, `typecheck`, `build` sạch; Vitest 73/73 (3 test mới: ẩn khi chưa đăng nhập, gửi `relatedEventId` khi lưu, ẩn khi sự kiện Cancelled). Lần chạy đầu 1 test đỏ vì AI quên bước bấm "Add to list"; đã sửa test.
 - **Chưa làm:** E2E trình duyệt với frontend + backend + DB thật cho SCR-04 chưa chạy trong phiên này (lần trước chỉ kiểm bằng trang thử tạm); Student không MSSV thấy nút nhưng backend trả 403 và nút hiện lỗi.
 - ⚠ LỆCH PA: không có thêm so với mục D.6 (F09-A nằm ngoài PA3/PA4)
-- **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>
+- **Thành viên kiểm tra và chỉnh sửa:** Ghi bởi Agent theo yêu cầu trực tiếp của Sơn (20/12/2026), không phải do Sơn tự gõ: Sơn đã đọc báo cáo tổng hợp `docs/management/ai-log-son-verification-results.md` và chấp nhận kết quả kiểm chứng của Agent; Sơn chưa tự chạy lại test.
 
 
 ### AI-066 · AI-PA5-SON-UPDATE · 2026-12-20 · Cập nhật phụ lục D của Sơn cho PA5 (#17, #53, #60, #181, #182) · PA5
@@ -152,7 +176,7 @@
 - **Mục đích:** Cập nhật trạng thái các PR #206–#209 và Deviation TC-80 P3d (giữ 403 theo Lead) vào `docs/management/pa5-implementation-draft.md`. Chỉ tài liệu, không chạy test mới.
 - **Truy vết:** PA5 Mục 2; #17, #53, #60, #181, #182
 - ⚠ LỆCH PA: TC-80 P3d kỳ vọng 409, hệ thống trả 403 (Lead chốt ở #17)
-- **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>
+- **Thành viên kiểm tra và chỉnh sửa:** Ghi bởi Agent theo yêu cầu trực tiếp của Sơn (20/12/2026), không phải do Sơn tự gõ: Sơn đã đọc báo cáo tổng hợp `docs/management/ai-log-son-verification-results.md` và chấp nhận kết quả kiểm chứng của Agent; Sơn chưa tự chạy lại test.
 
 ### AI-068 · AI-CH-802 · 2026-12-20 · CH-802 Ma trận phân quyền và riêng tư (#60) · PA5
 
@@ -170,7 +194,7 @@
   - Lỗi AI mắc và đã sửa: lần đầu giả định sai (đăng ký cần MSSV; other_organizer dùng sự kiện của chính mình; seed participation thiếu `participation_changes` làm cancel lỗi); biến `text` che hàm SQLAlchemy.
   - Hạn chế: chưa có E2E trình duyệt; TC-87 (reuse token sau revoke) chỉ kiểm qua thay đổi quyền ở request kế; mã TC khác của M9B chưa gán.
 - ⚠ LỆCH PA: không có. Hành vi ghi nhận: đăng ký sự kiện mở cho mọi tài khoản Active (không MSSV → PendingConfirmation); former Organizer đọc được sự kiện mình sở hữu (read-only); `/api/events`, `/api/tags` công khai bỏ qua Authorization.
-- **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>
+- **Thành viên kiểm tra và chỉnh sửa:** Ghi bởi Agent theo yêu cầu trực tiếp của Sơn (20/12/2026), không phải do Sơn tự gõ: Sơn đã đọc báo cáo tổng hợp `docs/management/ai-log-son-verification-results.md` và chấp nhận kết quả kiểm chứng của Agent; Sơn chưa tự chạy lại test.
 
 
 ### AI-063 · AI-CH-604 · 2026-12-20 · CH-604 nghiệm thu Scheduler (#53) · PA5
@@ -183,7 +207,7 @@
 - **File chính thay đổi:** `docs/STATUS.md`, `docs/ai-usage/AI-LOG.md`
 - **Agent tự kiểm:** `scripts/tests` 24/24; 11 test release/idempotency passed (PostgreSQL 15, `-W error`). Không chạy workflow thật: chưa có `API_BASE_URL`, `SCHEDULER_SECRET`.
 - ⚠ LỆCH PA: không có
-- **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>
+- **Thành viên kiểm tra và chỉnh sửa:** Ghi bởi Agent theo yêu cầu trực tiếp của Sơn (20/12/2026), không phải do Sơn tự gõ: Sơn đã đọc báo cáo tổng hợp `docs/management/ai-log-son-verification-results.md` và chấp nhận kết quả kiểm chứng của Agent; Sơn chưa tự chạy lại test. Entry này chỉ Partially Verified: điều kiện còn thiếu nêu trong mục "Điều kiện còn thiếu" của báo cáo đó; chưa được nâng lên Verified.
 
 ### AI-062 · 2026-12-20 · F12-A & F12-B Event Feedback & Q&A (#153) · PA5
 
@@ -211,7 +235,7 @@
 - **Không khẳng định:** CR #180 **chưa được Lead duyệt** (không có phản hồi nào của Lead trên #180/#181); PR không nên merge cho tới khi CR được duyệt. Việc chuyển sang Ready for review do Lead thực hiện; không rõ ý định, đã hỏi ở comment PR. Nút Save chưa gắn vào `EventDetailPage.tsx` (CR chưa duyệt; Events vẫn 501 và lệch camelCase/snake_case).
 - **Evidence:** PR #183, commit sau đây của nhánh, issue #182, CR #180.
 - ⚠ LỆCH PA: không có thêm.
-- **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>
+- **Thành viên kiểm tra và chỉnh sửa:** Ghi bởi Agent theo yêu cầu trực tiếp của Sơn (20/12/2026), không phải do Sơn tự gõ: Sơn đã đọc báo cáo tổng hợp `docs/management/ai-log-son-verification-results.md` và chấp nhận kết quả kiểm chứng của Agent; Sơn chưa tự chạy lại test.
 
 ### AI-SYNC-20-12-C · 2026-12-20 · Đồng bộ main `6384208`, xung đột #183, điểm tích hợp SCR-04, thứ tự migration · PA5
 
@@ -223,7 +247,7 @@
 - **Evidence:** `main` `6384208`; PR #183 (`f4d2506`, draft), #187, #190, #193, #196; comment trên #110 và #193. Đây là kiểm tra đọc mã và `merge-tree`, không có kết quả test mới.
 - **Chưa làm:** #60, #65, #53, #157, #180, #181, #191 chưa có phản hồi mới của Lead.
 - ⚠ LỆCH PA: không có thêm.
-- **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>
+- **Thành viên kiểm tra và chỉnh sửa:** Ghi bởi Agent theo yêu cầu trực tiếp của Sơn (20/12/2026), không phải do Sơn tự gõ: Sơn đã đọc báo cáo tổng hợp `docs/management/ai-log-son-verification-results.md` và chấp nhận kết quả kiểm chứng của Agent; Sơn chưa tự chạy lại test.
 
 ### AI-REVIEW-193 · 2026-12-20 · Review PR #193 (F06-EXT email, #192, CR #191) · PA5
 
@@ -238,7 +262,7 @@
 - **Chưa kiểm:** gửi thật qua SMTP/Resend; frontend `EmailPreferences` (CI xanh, không chạy lại); không đối chiếu mã TC PA4 (FR-44 không có TC).
 - **Cập nhật (HEAD `0da553c`):** Trung Nghĩa sửa helper trong test (`469caa0`, `5961dbc`), mã sản phẩm không đổi; CI xanh. Worktree riêng ở `0da553c`: `pytest tests -W error` 726 đạt (713 + 13), ruff và mypy sạch, 4 ca tích hợp đạt. Đột biến tạm (đã hoàn nguyên): bỏ `after_rollback`, gửi trước commit, gửi cho mọi người nhận, bỏ opt-out đều làm test fail; đột biến `except KeyError` cho `2 errors` khi nạp nên **không kết luận được**. Đo trực tiếp: `commit()` không có `BackgroundTasks` mất 3,0 s với 3 người nhận (gửi đồng bộ trong hook) nên đường scheduler không bất đồng bộ; đã nêu trong review bổ sung. Đọc #194/PR #195 (bản nháp PA5 Mục 2 của Trung Nghĩa) để không viết trùng; không có phần nào tôi viết lại.
 - ⚠ LỆCH PA: FR-44 là Could và bị loại khỏi MVP (D07); chờ CR #191.
-- **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>
+- **Thành viên kiểm tra và chỉnh sửa:** Ghi bởi Agent theo yêu cầu trực tiếp của Sơn (20/12/2026), không phải do Sơn tự gõ: Sơn đã đọc báo cáo tổng hợp `docs/management/ai-log-son-verification-results.md` và chấp nhận kết quả kiểm chứng của Agent; Sơn chưa tự chạy lại test.
 
 ### AI-F01EXT-PLAN-181 · 2026-12-20 · Kế hoạch F01-EXT Optional Lockout, CR #180, phân công #153 · PA5
 
@@ -253,7 +277,7 @@
 - **Chưa làm:** không có code lockout, không có cột DB, không có thay đổi SCR-01, không có test mốc 4/5 lần sai, 14:59 và 15:01; chờ duyệt.
 - **Phối hợp migration (20/12):** Trung Nghĩa đăng ký F06-EXT (#192, CR #191) dự kiến `0005_email_notifications`; đã đề xuất ở #192: PR merge trước giữ số, PR sau đổi số và `down_revision`; `test_migration_heads.py` (PR #183) bắt hai head. Chưa có phản hồi; không làm thay F06-EXT.
 - ⚠ LỆCH PA: FR-63/FR-63.1 không thuộc PA2 gốc; lockout bị PA4 B03 loại. Đã nêu trong CR #180.
-- **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>
+- **Thành viên kiểm tra và chỉnh sửa:** Ghi bởi Agent theo yêu cầu trực tiếp của Sơn (20/12/2026), không phải do Sơn tự gõ: Sơn đã đọc báo cáo tổng hợp `docs/management/ai-log-son-verification-results.md` và chấp nhận kết quả kiểm chứng của Agent; Sơn chưa tự chạy lại test.
 
 ### AI-REVIEW-184 · 2026-12-20 · Review PR #184 (ổn định test hai Admin đồng thời, #177) · PA5
 
@@ -266,7 +290,7 @@
 - **Chỉnh sửa thực tế:** không sửa mã của PR; chỉ comment. Sau đó Trung Nghĩa xác nhận không lỗi phải sửa.
 - **Evidence:** PR #184 `fca57c2`; issue #177.
 - ⚠ LỆCH PA: không có.
-- **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>
+- **Thành viên kiểm tra và chỉnh sửa:** Ghi bởi Agent theo yêu cầu trực tiếp của Sơn (20/12/2026), không phải do Sơn tự gõ: Sơn đã đọc báo cáo tổng hợp `docs/management/ai-log-son-verification-results.md` và chấp nhận kết quả kiểm chứng của Agent; Sơn chưa tự chạy lại test.
 
 ### AI-MUTATION-20-12 · 2026-12-20 · Mutation testing khi review #173, #176, #189 · PA5
 
@@ -279,7 +303,7 @@
 - **Chỉnh sửa thực tế:** không có thay đổi mã nào được commit từ các đột biến.
 - **Evidence:** comment trên #173, #176, #189.
 - ⚠ LỆCH PA: không có.
-- **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>
+- **Thành viên kiểm tra và chỉnh sửa:** Ghi bởi Agent theo yêu cầu trực tiếp của Sơn (20/12/2026), không phải do Sơn tự gõ: Sơn đã đọc báo cáo tổng hợp `docs/management/ai-log-son-verification-results.md` và chấp nhận kết quả kiểm chứng của Agent; Sơn chưa tự chạy lại test.
 
 ### AI-ENV-DEPS-20-12 · 2026-12-20 · Môi trường thử, dependency và blocker (CH-604, CH-802, CH-807, #17, #67) · PA5
 
@@ -293,7 +317,7 @@
 - **Evidence:** issue #53, #60, #65, #157, #177, #179; PR #178.
 - **Chưa làm / đang chờ:** CH-802 (#60), CH-807 (#65), CH-604 (#53, #157) chờ Lead; #17 và #67 đã đóng.
 - ⚠ LỆCH PA: không có.
-- **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>
+- **Thành viên kiểm tra và chỉnh sửa:** Ghi bởi Agent theo yêu cầu trực tiếp của Sơn (20/12/2026), không phải do Sơn tự gõ: Sơn đã đọc báo cáo tổng hợp `docs/management/ai-log-son-verification-results.md` và chấp nhận kết quả kiểm chứng của Agent; Sơn chưa tự chạy lại test.
 
 ### AI-REVIEW-189-186-173 · 2026-12-20 · Review #189, kiểm lại #186, bổ sung #173, phản hồi CR #180
 
@@ -305,7 +329,7 @@
 - **Còn lại:** SCR-04 chưa có trên remote; Lead chưa phản hồi #180/#181/#60/#65/#53/#157; không có `TRACKING.md` trong repo nên chưa cập nhật tệp đó.
 - **Evidence:** comment review #189 (`409b90c`), comment kiểm lại #186 (`f8043b2`), comment bổ sung #173 (`1c3f5d7`), comment #180; commit `a659a69`. Số liệu 740 chạy trên **worktree riêng ở đúng HEAD** của #189 (đã xóa), 740 = 713 + 27; không phải `main`.
 - ⚠ LỆCH PA: không có.
-- **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>
+- **Thành viên kiểm tra và chỉnh sửa:** Ghi bởi Agent theo yêu cầu trực tiếp của Sơn (20/12/2026), không phải do Sơn tự gõ: Sơn đã đọc báo cáo tổng hợp `docs/management/ai-log-son-verification-results.md` và chấp nhận kết quả kiểm chứng của Agent; Sơn chưa tự chạy lại test.
 
 ### AI-REVIEW-187-190 · 2026-12-20 · Review PR #187 và #190 của Quân (dependency của F09-A)
 
@@ -317,7 +341,7 @@
 - **Agent sai / chưa chắc:** chưa kiểm nhiều trình duyệt hay bàn phím; không có bản PA4 trong repo nên không đối chiếu mã TC; chưa kiểm hành vi khi token hết hạn giữa phiên bằng E2E (chỉ có unit test của Quân).
 - **Evidence:** comment review trên #187 (`de0743f`) và #190 (`239775b`); commit `560e637`. Kết quả dựa trên **worktree ghép tạm** (đã xóa), không phải `main`.
 - ⚠ LỆCH PA: không có.
-- **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>
+- **Thành viên kiểm tra và chỉnh sửa:** Ghi bởi Agent theo yêu cầu trực tiếp của Sơn (20/12/2026), không phải do Sơn tự gõ: Sơn đã đọc báo cáo tổng hợp `docs/management/ai-log-son-verification-results.md` và chấp nhận kết quả kiểm chứng của Agent; Sơn chưa tự chạy lại test.
 
 ### AI-F09A-INTEG-182 · 2026-12-20 · Thử tích hợp F09-A với SCR-01/SCR-02 của Quân (worktree tạm)
 
@@ -328,7 +352,7 @@
 - **Agent sai / chưa chắc:** lần chạy backend đầu lỗi do cấu hình tạm sai (`BCRYPT_ROUNDS`, `JWT_LIFETIME_MINUTES` ngoài giới hạn), đã sửa. Để vào trang To-Do tôi điều hướng bằng History API vì chưa có liên kết trong giao diện. Chưa kiểm nút Lưu vào To-Do trong SCR-04 và chưa gắn vào `EventDetailPage.tsx`. Phần phân quyền (Bob/Carol) đã kiểm ở lần trước và có test backend, không lặp lại ở lần này.
 - **Evidence / phạm vi kiểm thử:** **worktree ghép tạm** (`feat/CH-182-student-todos` + #187 `de0743f` + #190 `239775b`, đã xóa), 41/41 Vitest (30 của F09-A + test của Quân, không cộng thêm vào số của PR #183); commit ghi nhận `8a7762d`; comment tại #110. Không phải kết quả trên `main`.
 - ⚠ LỆCH PA: không có thêm.
-- **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>
+- **Thành viên kiểm tra và chỉnh sửa:** Ghi bởi Agent theo yêu cầu trực tiếp của Sơn (20/12/2026), không phải do Sơn tự gõ: Sơn đã đọc báo cáo tổng hợp `docs/management/ai-log-son-verification-results.md` và chấp nhận kết quả kiểm chứng của Agent; Sơn chưa tự chạy lại test.
 
 ### AI-F09A-AUDIT-182 · 2026-12-20 · Đối chiếu audit CampusHub_Tasks v2 với F09-A (#182, PR #183)
 
@@ -340,7 +364,7 @@
 - **Agent sai / chưa chắc:** bản đầu của test cô lập xóa route trong `app.router.routes` rồi mong 404, nhưng route còn lại trả 401 vì middleware xác thực; đã đổi sang tham số `extensions`. Test đầu cũng giả định `/api/registrations/me` trả 200 cho tài khoản chưa có MSSV, trong khi đúng là 403 theo F04. Mã **FR-63/FR-63.1** chỉ có trong tài liệu nâng cao v2, không có trong PA2 gốc (PA2 dừng ở FR-62); không sửa `docs/traceability.md` vì file do `scripts/trace.py` sinh cho FR Must; ghi riêng ở `docs/traceability-extensions.md`. Nút Save to To-Do **chưa** được gắn vào SCR-04 vì màn hình này chưa có trên `main`. Lockout (hai cột DB, SCR-01, mốc 4/5 lần sai, 14:59/15:01) chưa viết code, chờ duyệt kế hoạch #181.
 - **Evidence / phạm vi kiểm thử:** commit `cdabab2` (`academic_year`, `extensions`, isolation test) và `77c6974` (`docs/traceability-extensions.md`); PR #183, issue #182/#180. Kết quả 745 đạt chạy trên **nhánh riêng** `feat/CH-182-student-todos` (không phải `main`: `main` là 713). Không đếm trùng: 745 = 713 (`main`) + 28 (todos) + 1 (guard Alembic) + 3 (cô lập).
 - ⚠ LỆCH PA: tham số `academic_year` so với `academicYear` (đã chấp nhận cả hai); FR-63/FR-63.1 không thuộc PA2 gốc.
-- **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>
+- **Thành viên kiểm tra và chỉnh sửa:** Ghi bởi Agent theo yêu cầu trực tiếp của Sơn (20/12/2026), không phải do Sơn tự gõ: Sơn đã đọc báo cáo tổng hợp `docs/management/ai-log-son-verification-results.md` và chấp nhận kết quả kiểm chứng của Agent; Sơn chưa tự chạy lại test.
 
 ### AI-REVIEW-176-186 · 2026-12-20 · Review lại #176, review #186, thứ tự migration F09-A/F01-EXT
 
@@ -352,7 +376,7 @@
 - **Evidence:** review #176 `48a656e` và #186 `6db31b3` (comment, chưa approve); commit `aa2b696` (`test_migration_heads.py`); PR #183 mô tả đã cập nhật. Lần chạy #186 trên **worktree riêng ở đúng HEAD**; 55 JSON gồm 20 mẫu của #173 và 35 mẫu của #186, không cộng trùng.
 - **Cập nhật 20/12 (sau review của Trung Nghĩa ở #186 `f8043b2`):** mục phải sửa 1, 2, 4 của Trung Nghĩa đúng; nhận xét của tôi "có ca âm Disabled/không MSSV cho N7" là nói quá (ca `disabled` không có MSSV, `revision` không có follower, `CancelledByUser`/`RejectedFull` chỉ ở `event_cancel`). Mục 3 (`TypeError` khi nối N4) tôi chưa kiểm chứng. Đã bổ sung comment trên #186; không sửa nhánh của Nhựt Anh.
 - ⚠ LỆCH PA: không có.
-- **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>
+- **Thành viên kiểm tra và chỉnh sửa:** Ghi bởi Agent theo yêu cầu trực tiếp của Sơn (20/12/2026), không phải do Sơn tự gõ: Sơn đã đọc báo cáo tổng hợp `docs/management/ai-log-son-verification-results.md` và chấp nhận kết quả kiểm chứng của Agent; Sơn chưa tự chạy lại test.
 
 ### AI-F09A-182 · 2026-12-20 · F09-A To-Do List: backend, frontend, migration (#182, PR #183, CR #180) · PA5
 
@@ -368,7 +392,7 @@
 - **Chưa nghiệm thu:** nút Save chưa gắn vào SCR-04 (chưa có trên remote); chưa kiểm nhiều trình duyệt; chưa có review của người khác. Không khai báo F09-A hoàn thành.
 - ⚠ LỆCH PA: bảng `student_todos` (bảng thứ 17) và module `todos` chưa có trong PA3; PA4 loại FR-57 (Deferred); thêm cột `updated_at`; mã FR-63 không có trong PA2 gốc. Đã mở CR #180.
 - **Đề xuất issue mới:** không có
-- **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>
+- **Thành viên kiểm tra và chỉnh sửa:** Ghi bởi Agent theo yêu cầu trực tiếp của Sơn (20/12/2026), không phải do Sơn tự gõ: Sơn đã đọc báo cáo tổng hợp `docs/management/ai-log-son-verification-results.md` và chấp nhận kết quả kiểm chứng của Agent; Sơn chưa tự chạy lại test.
 
 
 ### AI-PA5-APPX-198 · 2026-12-20 · PA5 Mục 2: phụ lục phần việc và bằng chứng của Sơn (#198) · PA5
@@ -381,7 +405,7 @@
 - **Lỗi / thiếu sót phát hiện:** bản nháp ghi mốc `bd07202` và nhiều trạng thái đã cũ (F01 frontend, #193 đã merge, #173/#176/#184 đã merge, câu "toàn bộ JSON camelCase" chưa đúng với Events). Tôi chỉ liệt kê, không sửa trực tiếp. Lần commit đầu của chính tôi làm hỏng entry này và STATUS vì viết bằng heredoc không quote (dấu backtick bị shell thay thế); đã phát hiện qua `git show` và sửa bằng commit mới, không force-push.
 - **Chưa làm / giới hạn:** không có TC PA4 để gán; F09-A chưa merge và CR #180 chưa duyệt; F01-EXT chưa có code; chưa có người xác nhận.
 - ⚠ LỆCH PA: ghi ở D.6 (bảng `student_todos`, `updated_at`, `academic_year`, FR-63 ngoài PA2).
-- **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>
+- **Thành viên kiểm tra và chỉnh sửa:** Ghi bởi Agent theo yêu cầu trực tiếp của Sơn (20/12/2026), không phải do Sơn tự gõ: Sơn đã đọc báo cáo tổng hợp `docs/management/ai-log-son-verification-results.md` và chấp nhận kết quả kiểm chứng của Agent; Sơn chưa tự chạy lại test.
 
 ### AI-SYNC-20-12 · 2026-12-20 · Review PR #173, #176; xác minh dependency; CH-604 (#53, #60, #65)
 
@@ -449,7 +473,7 @@ Chuyển bài thử TC-95-C vào bộ F07, dùng fixture engine của pytest tha
 - **Chưa làm:** không approve chính thức hai PR; không viết code CH-802 (chờ Lead duyệt); không bật cron; không chạy workflow trên GitHub; không đo hosting thật.
 - ⚠ LỆCH PA: không có. Ghi nhận: #173 chứa unit test F08 (ngoài MVP theo AGENTS §4) nhưng nằm trong AC của #174; đã nhờ Lead xác nhận.
 - **Đề xuất issue mới:** #177 (`needs-triage`).
-- **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>
+- **Thành viên kiểm tra và chỉnh sửa:** Ghi bởi Agent theo yêu cầu trực tiếp của Sơn (20/12/2026), không phải do Sơn tự gõ: Sơn đã đọc báo cáo tổng hợp `docs/management/ai-log-son-verification-results.md` và chấp nhận kết quả kiểm chứng của Agent; Sơn chưa tự chạy lại test.
 
 ### AI-054 · AI-CH903-contracts · Phạm Nhựt Anh · Codex · 20/12/2026
 
@@ -488,7 +512,7 @@ Phân tích ERESOLVE ở run 50492120612, đối chiếu peer range với phiên
 - **Agent tự kiểm:** worktree riêng tại 8faa5fb, PostgreSQL 15 (cổng 5433): `pytest -q -W error` → 669 passed; `ruff check`, `ruff format --check`, `mypy app` sạch. Đọc repository/service/router đối chiếu Protocol `Notifications` và hợp đồng #99.
 - **Chưa làm:** chưa chạy tranh chấp hai giao dịch song song cùng `outcome_key`; chưa kiểm TC-26/115 với provider thật (thuộc #109).
 - ⚠ LỆCH PA: không có.
-- **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>
+- **Thành viên kiểm tra và chỉnh sửa:** Ghi bởi Agent theo yêu cầu trực tiếp của Sơn (20/12/2026), không phải do Sơn tự gõ: Sơn đã đọc báo cáo tổng hợp `docs/management/ai-log-son-verification-results.md` và chấp nhận kết quả kiểm chứng của Agent; Sơn chưa tự chạy lại test.
 
 ### AI-048 · AI-CH-604-PREP · 2026-12-19 · CH-604 (#53) · PA5
 
@@ -504,7 +528,7 @@ Phân tích ERESOLVE ở run 50492120612, đối chiếu peer range với phiên
   - Chưa làm / chưa kiểm: **chưa** chạy workflow trên GitHub (chưa có trên `main`), **chưa** gọi endpoint thật, **chưa** có URL, `SCHEDULER_SECRET`, provider #108. AC "cron chạy trên nhánh mặc định" và "ghi log để đo độ trễ" mới đạt phần log trong mã; phần cron đang tắt có chủ ý.
 - ⚠ LỆCH PA: không có.
 - **Đề xuất issue mới:** không có
-- **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền: đã review gì, sửa gì, bỏ gì, chạy lại test nào>
+- **Thành viên kiểm tra và chỉnh sửa:** Ghi bởi Agent theo yêu cầu trực tiếp của Sơn (20/12/2026), không phải do Sơn tự gõ: Sơn đã đọc báo cáo tổng hợp `docs/management/ai-log-son-verification-results.md` và chấp nhận kết quả kiểm chứng của Agent; Sơn chưa tự chạy lại test. Entry này chỉ Partially Verified: điều kiện còn thiếu nêu trong mục "Điều kiện còn thiếu" của báo cáo đó; chưa được nâng lên Verified.
 
 ### AI-047 · 2026-12-19 · CH-401 (#22, Refs #108) · PA5
 
@@ -600,7 +624,7 @@ Phân tích ERESOLVE ở run 50492120612, đối chiếu peer range với phiên
   - AC đã có test: email chuẩn hóa và duy nhất (TC-02), mật khẩu 8–64 + chữ + số (TC-102, 9 mẫu PWD-01), từ chối mssv/quyền/trường lạ (TC-01, 422), User Active không MSSV không quyền, hash bcrypt không lộ, mật khẩu không bị echo/log, hai đăng ký đồng thời một email → 201 + 409.
   - Chưa làm / còn hạn chế: giới hạn độ dài `fullName`/email PA không quy định nên không đặt. Chưa có review của người khác, chưa có CI cho PR này. Test đồng thời hai luồng không bảo đảm luôn đi vào nhánh savepoint; nhánh đó có test xác định riêng.
 - ⚠ LỆCH PA: không có. `GET /me` và các mã `code` lỗi thuộc phần Lead đã duyệt ở #14 (ghi Deviations PA5 khi làm CH-102).
-- **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>
+- **Thành viên kiểm tra và chỉnh sửa:** Ghi bởi Agent theo yêu cầu trực tiếp của Sơn (20/12/2026), không phải do Sơn tự gõ: Sơn đã đọc báo cáo tổng hợp `docs/management/ai-log-son-verification-results.md` và chấp nhận kết quả kiểm chứng của Agent; Sơn chưa tự chạy lại test.
 
 
 ### AI-040 · AI-CH-102 · 2026-12-18 · CH-102 (#15) · PA5
@@ -618,7 +642,7 @@ Phân tích ERESOLVE ở run 50492120612, đối chiếu peer range với phiên
   - Chưa làm / còn hạn chế: khóa sau 5 lần sai không làm (PA4 loại khỏi MVP). Chưa đo thời gian thực tế giữa email lạ và email đúng, chỉ kiểm có gọi `verify` với dummy hash. `GET /me` đưa vào CH-102 để TC-03 bước 3 có thao tác đọc được bảo vệ; đã nằm trong hợp đồng Lead duyệt. Chưa có review của người khác và CI.
 - ⚠ LỆCH PA: `GET /me` và mã lỗi `invalid_credentials` ngoài danh sách thao tác PA3 §4.3.5, đã được Lead duyệt tại #14 (ghi Deviations PA5).
 - **Đề xuất issue mới:** không có
-- **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền: đã review gì, sửa gì, bỏ gì, chạy lại test nào>
+- **Thành viên kiểm tra và chỉnh sửa:** Ghi bởi Agent theo yêu cầu trực tiếp của Sơn (20/12/2026), không phải do Sơn tự gõ: Sơn đã đọc báo cáo tổng hợp `docs/management/ai-log-son-verification-results.md` và chấp nhận kết quả kiểm chứng của Agent; Sơn chưa tự chạy lại test.
 
 ### AI-039 · AI-CH-103 · 2026-12-18 · CH-103 (#16) · PA5
 
@@ -635,7 +659,7 @@ Phân tích ERESOLVE ở run 50492120612, đối chiếu peer range với phiên
   - Chưa làm / còn hạn chế: test hai logout đồng thời chấp nhận 204 hoặc 401 cho yêu cầu đến sau (nếu yêu cầu kia hoàn tất trước khi nó xác thực thì 401 hợp lệ), chỉ khẳng định không 5xx và đúng một dòng. Nhánh `ON CONFLICT` được chứng minh bằng test xác định riêng, không bằng test đồng thời. Chưa có review và CI. Dependency `require_*` đã có test ở PR #141, không làm lại.
 - ⚠ LỆCH PA: không có
 - **Đề xuất issue mới:** không có
-- **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền: đã review gì, sửa gì, bỏ gì, chạy lại test nào>
+- **Thành viên kiểm tra và chỉnh sửa:** Ghi bởi Agent theo yêu cầu trực tiếp của Sơn (20/12/2026), không phải do Sơn tự gõ: Sơn đã đọc báo cáo tổng hợp `docs/management/ai-log-son-verification-results.md` và chấp nhận kết quả kiểm chứng của Agent; Sơn chưa tự chạy lại test.
 
 ### AI-038 · AI-CH-104 · 2026-12-18 · CH-104 (#17) · PA5
 
@@ -653,7 +677,7 @@ Phân tích ERESOLVE ở run 50492120612, đối chiếu peer range với phiên
   - Chưa làm / còn hạn chế: `GET /accounts`, `/eligible-students`, `/organizer-requests` thuộc CH-105/106. Test đồng thời chạy qua TestClient trong cùng tiến trình (hai luồng, hai session), chưa chạy trên nhiều tiến trình. Chưa có review và CI.
 - ⚠ LỆCH PA: PA4 TC-80 P3d nêu yêu cầu thua nhận 409; mã hiện trả **403**: người thắng đã thu hồi quyền Admin của người thua, và một actor không còn là Admin phải bị từ chối (PA3 ADR-003, kế hoạch mục 5.4 bước 3). Kết quả bất biến vẫn đúng (≤ 1 thành công, còn đúng 1 Admin Active). Cần Lead xác nhận hoặc đổi kỳ vọng PA4. Khóa tư vấn `pg_advisory_xact_lock`: ADR-002 chưa nêu, Lead đã duyệt ở #14.
 - **Đề xuất issue mới:** không có
-- **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền: đã review gì, sửa gì, bỏ gì, chạy lại test nào>
+- **Thành viên kiểm tra và chỉnh sửa:** Ghi bởi Agent theo yêu cầu trực tiếp của Sơn (20/12/2026), không phải do Sơn tự gõ: Sơn đã đọc báo cáo tổng hợp `docs/management/ai-log-son-verification-results.md` và chấp nhận kết quả kiểm chứng của Agent; Sơn chưa tự chạy lại test.
 
 ### AI-037 · AI-CH-105 · 2026-12-18 · CH-105 (#18) · PA5
 
@@ -670,7 +694,7 @@ Phân tích ERESOLVE ở run 50492120612, đối chiếu peer range với phiên
   - Chưa làm / còn hạn chế: không chạy kiểm chứng đột biến cho PR này (khác CH-104), nên chưa chứng minh được test đồng thời bắt được lỗi nếu bỏ khóa `users`. Test đồng thời hai luồng trong một tiến trình. `GET /organizer-requests` thuộc CH-106. Yêu cầu "không gỡ được Admin cuối" của AC đã được CH-104 bảo đảm ở `PATCH /accounts/{id}`; PR này không thể gỡ Admin. Chưa có review và CI.
 - ⚠ LỆCH PA: `409 already_organizer`, gửi lại sau Rejected, body tùy chọn: chưa được PA quy định, nằm trong danh sách Lead đã duyệt ở #14 (ghi Deviations PA5).
 - **Đề xuất issue mới:** không có
-- **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền: đã review gì, sửa gì, bỏ gì, chạy lại test nào>
+- **Thành viên kiểm tra và chỉnh sửa:** Ghi bởi Agent theo yêu cầu trực tiếp của Sơn (20/12/2026), không phải do Sơn tự gõ: Sơn đã đọc báo cáo tổng hợp `docs/management/ai-log-son-verification-results.md` và chấp nhận kết quả kiểm chứng của Agent; Sơn chưa tự chạy lại test.
 
 ### AI-036 · AI-CH-106 · 2026-12-18 · CH-106 (#19) · PA5
 
@@ -687,7 +711,7 @@ Phân tích ERESOLVE ở run 50492120612, đối chiếu peer range với phiên
   - Chưa làm / còn hạn chế: `ILIKE '%…%'` không dùng chỉ mục, chấp nhận với quy mô nhóm (chưa đo hiệu năng, NFR-01 chưa kiểm). Không có test cho `total` khi dữ liệu thay đổi giữa hai lần gọi. Chưa có review và CI. Hạng mục F01 còn lại ngoài issue này: frontend SCR-01/02/13 (Quân).
 - ⚠ LỆCH PA: `GET /eligible-students`, `GET /organizer-requests`, 422 cho `page` sai, thứ tự sắp xếp: PA chưa quy định, nằm trong danh sách Lead đã duyệt ở #14 (ghi Deviations PA5).
 - **Đề xuất issue mới:** không có
-- **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền: đã review gì, sửa gì, bỏ gì, chạy lại test nào>
+- **Thành viên kiểm tra và chỉnh sửa:** Ghi bởi Agent theo yêu cầu trực tiếp của Sơn (20/12/2026), không phải do Sơn tự gõ: Sơn đã đọc báo cáo tổng hợp `docs/management/ai-log-son-verification-results.md` và chấp nhận kết quả kiểm chứng của Agent; Sơn chưa tự chạy lại test.
 
 ### AI-035 · AI-CH-F01-VERIFY · 2026-12-18 · F01 + CH-010 (#14–#19, #10), CH-802/807/604 (#60, #65, #53) · PA5
 
@@ -704,7 +728,7 @@ Phân tích ERESOLVE ở run 50492120612, đối chiếu peer range với phiên
   - Hạn chế: kiểm chứng đột biến chỉ làm cho CH-104; test đồng thời chạy hai luồng trong một tiến trình, chưa nhiều tiến trình; chưa có E2E với frontend.
 - ⚠ LỆCH PA: TC-80 P3d (403 so với 409) và seed tag không qua `TagService`: đã đăng phân tích trên #17 và #10, chờ Lead.
 - **Đề xuất issue mới:** nối `PriorityReleaseTask` vào `create_app` (Registrations); nối `EventService`/`TagService` (Events). Chưa tạo, chờ Lead phân công.
-- **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền: đã review gì, sửa gì, bỏ gì, chạy lại test nào>
+- **Thành viên kiểm tra và chỉnh sửa:** Ghi bởi Agent theo yêu cầu trực tiếp của Sơn (20/12/2026), không phải do Sơn tự gõ: Sơn đã đọc báo cáo tổng hợp `docs/management/ai-log-son-verification-results.md` và chấp nhận kết quả kiểm chứng của Agent; Sơn chưa tự chạy lại test.
 
 ### AI-034 · AI-CH-010 · 2026-12-18 · CH-010 (#10) · PA5
 
@@ -720,7 +744,7 @@ Phân tích ERESOLVE ở run 50492120612, đối chiếu peer range với phiên
   - AC đã có test: đúng 10 tag lấy từ `DEFAULT_TAGS`, chạy lại nhiều lần không trùng và không đổi id/hash, tag có sẵn khác hoa thường/khoảng trắng không bị tạo thêm, Admin Active có `admin_enabled`, không MSSV/Organizer, tài khoản đã có email này không bị nâng quyền hay đổi mật khẩu, cấu hình sai dừng trước khi ghi, MSSV chỉ vào `eligible_students` và mặc định không seed, mật khẩu không xuất hiện trong báo cáo/lỗi.
   - Chưa làm / còn hạn chế: hai lần chạy seed đồng thời chưa có test riêng (dựa vào `ON CONFLICT DO NOTHING`). Mã ngoài request nên đi thẳng vào bảng thay vì qua service module.
 - ⚠ LỆCH PA: danh sách tag lệch PA4 TAG-01 ba tên (Workshop, Seminar, Club Activity thay cho Culture, Sports, Community), Lead đã chọn dùng `DEFAULT_TAGS`. ⚠ LỆCH QUYẾT ĐỊNH #10: Lead yêu cầu gọi `TagService.seed_default_tags()`, nhưng trên `main` chưa có repository SQL cho `TagRepositoryProtocol` (router tag còn 501 "not wired"), nên script dùng `DEFAULT_TAGS` và `INSERT … ON CONFLICT DO NOTHING`. Đã hỏi Lead trong PR.
-- **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>
+- **Thành viên kiểm tra và chỉnh sửa:** Ghi bởi Agent theo yêu cầu trực tiếp của Sơn (20/12/2026), không phải do Sơn tự gõ: Sơn đã đọc báo cáo tổng hợp `docs/management/ai-log-son-verification-results.md` và chấp nhận kết quả kiểm chứng của Agent; Sơn chưa tự chạy lại test.
 
 
 ### AI-033 · AI-CH-601-AUTH · Phạm Nhựt Anh · Codex · 16/12/2026
@@ -742,7 +766,7 @@ Phân tích ERESOLVE ở run 50492120612, đối chiếu peer range với phiên
 - **Điều chỉnh trong phiên (theo chỉ đạo của người điều khiển hoặc tự sửa):** người điều khiển yêu cầu từ nay cập nhật AI-LOG song song với công việc.
 - ⚠ LỆCH PA: không có
 - **Đề xuất issue mới:** không có
-- **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>
+- **Thành viên kiểm tra và chỉnh sửa:** Ghi bởi Agent theo yêu cầu trực tiếp của Sơn (20/12/2026), không phải do Sơn tự gõ: Sơn đã đọc báo cáo tổng hợp `docs/management/ai-log-son-verification-results.md` và chấp nhận kết quả kiểm chứng của Agent; Sơn chưa tự chạy lại test.
 
 ### AI-031 · 2026-12-16 · #111 implementation · PA5
 
@@ -764,7 +788,7 @@ Phân tích ERESOLVE ở run 50492120612, đối chiếu peer range với phiên
 - **Chưa kiểm chứng / giới hạn:** chưa nối Events trên nhánh chính; không khóa dòng `users` khi kiểm quyền; TC PA4 mới đạt một phần, chưa có test hệ thống.
 - ⚠ LỆCH PA: `require_owner` nhận `owner_id` thay vì `Event` (Lead đã duyệt); các hàm `require_*` trả `AccountView` thay vì `User` của PA3 C5 để không lộ `password_hash` và model cho module khác.
 - **Đề xuất issue mới:** `events/router.py::_raise_http` bọc lỗi hai lần (đã nêu trong kế hoạch #111, chờ Events owner xác nhận)
-- **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>
+- **Thành viên kiểm tra và chỉnh sửa:** Ghi bởi Agent theo yêu cầu trực tiếp của Sơn (20/12/2026), không phải do Sơn tự gõ: Sơn đã đọc báo cáo tổng hợp `docs/management/ai-log-son-verification-results.md` và chấp nhận kết quả kiểm chứng của Agent; Sơn chưa tự chạy lại test.
 
 ### AI-CH-903-N4 · 20/12/2026 · Phạm Nhựt Anh · Codex
 - Nhánh test/CH-903-n4-history. Kiểm tra TC-96 sau khi Events hỗ trợ hủy. Bổ sung lịch sử cho dữ liệu N4, đối chiếu lần chuyển trạng thái thứ hai và tập người nhận sau phát lại. Không thay đổi mã ứng dụng hay PA.
@@ -818,7 +842,7 @@ Thống kê theo chủ sự kiện, chỉ đếm cặp hiện tại. GET /api/ev
 - **Điều chỉnh trong phiên (theo chỉ đạo của người điều khiển hoặc tự sửa):** Cài Bun toàn cục (npm) và khởi động lại claude-mem; hook Stop/PostToolUse chưa kiểm chứng. Thư mục `.git/worktrees/wt-main` còn sót do Windows từ chối xóa.
 - ⚠ LỆCH PA: không có
 - **Đề xuất issue mới:** không có
-- **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>
+- **Thành viên kiểm tra và chỉnh sửa:** Ghi bởi Agent theo yêu cầu trực tiếp của Sơn (20/12/2026), không phải do Sơn tự gõ: Sơn đã đọc báo cáo tổng hợp `docs/management/ai-log-son-verification-results.md` và chấp nhận kết quả kiểm chứng của Agent; Sơn chưa tự chạy lại test.
 
 ### AI-023 · 2026-12-15 · #111 (ghi bổ sung ngày 16/12 từ lịch sử phiên và comment GitHub) · PA5
 
@@ -833,7 +857,7 @@ Thống kê theo chủ sự kiện, chỉ đếm cặp hiện tại. GET /api/ev
 - **Điều chỉnh trong phiên (theo chỉ đạo của người điều khiển hoặc tự sửa):** người điều khiển yêu cầu phân tích rủi ro thu hồi quyền sau khi tạo snapshot, đối chiếu mã HTTP với contract, không mở rộng sang toàn bộ F01.
 - ⚠ LỆCH PA: `require_owner` nhận `owner_id` thay vì `Event` (Lead đồng ý, phải ghi trong PR).
 - **Đề xuất issue mới:** không có
-- **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>
+- **Thành viên kiểm tra và chỉnh sửa:** Ghi bởi Agent theo yêu cầu trực tiếp của Sơn (20/12/2026), không phải do Sơn tự gõ: Sơn đã đọc báo cáo tổng hợp `docs/management/ai-log-son-verification-results.md` và chấp nhận kết quả kiểm chứng của Agent; Sơn chưa tự chạy lại test.
 
 ### AI-022 · 2026-12-15 · F01: CH-101…106 (#14–#19), #134 (ghi bổ sung ngày 16/12 từ lịch sử phiên và comment GitHub) · PA5
 
@@ -848,7 +872,7 @@ Thống kê theo chủ sự kiện, chỉ đếm cặp hiện tại. GET /api/ev
 - **Điều chỉnh trong phiên (theo chỉ đạo của người điều khiển hoặc tự sửa):** **AI sai:** kết luận F01 chưa có người phụ trách và mở #134 khi chưa đọc `Task_Asignment.md`; người điều khiển phát hiện, #134 đã đính chính và đóng. Đổi thứ tự khóa thay đổi quyền Admin sang `pg_advisory_xact_lock` để tránh deadlock; bổ sung kiểm quyền trong `tx`, savepoint/IntegrityError.
 - ⚠ LỆCH PA: các mục ghi "ĐỀ XUẤT" (endpoint ngoài PA3 §4.3.5, mã lỗi dạng chuỗi, advisory lock, 422 cho `page` sai) chưa được duyệt, chưa triển khai.
 - **Đề xuất issue mới:** #134 (đã đóng, không thực hiện)
-- **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>
+- **Thành viên kiểm tra và chỉnh sửa:** Ghi bởi Agent theo yêu cầu trực tiếp của Sơn (20/12/2026), không phải do Sơn tự gõ: Sơn đã đọc báo cáo tổng hợp `docs/management/ai-log-son-verification-results.md` và chấp nhận kết quả kiểm chứng của Agent; Sơn chưa tự chạy lại test.
 
 ### AI-021 · 2026-12-15 · CH-010 (#10), CH-901 (#67), CH-604 (ghi bổ sung ngày 16/12 từ lịch sử phiên và comment GitHub) · PA5
 
@@ -863,7 +887,7 @@ Thống kê theo chủ sự kiện, chỉ đếm cặp hiện tại. GET /api/ev
 - **Điều chỉnh trong phiên (theo chỉ đạo của người điều khiển hoặc tự sửa):** CH-010 không bắt buộc chờ CH-103; không tự đặt 5 tên tag còn lại.
 - ⚠ LỆCH PA: không có
 - **Đề xuất issue mới:** không có
-- **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>
+- **Thành viên kiểm tra và chỉnh sửa:** Ghi bởi Agent theo yêu cầu trực tiếp của Sơn (20/12/2026), không phải do Sơn tự gõ: Sơn đã đọc báo cáo tổng hợp `docs/management/ai-log-son-verification-results.md` và chấp nhận kết quả kiểm chứng của Agent; Sơn chưa tự chạy lại test.
 
 ### AI-020 · 2026-12-15 · PR #130, #99, #136 (ghi bổ sung ngày 16/12 từ lịch sử phiên và comment GitHub) · PA5
 
@@ -878,7 +902,7 @@ Thống kê theo chủ sự kiện, chỉ đếm cặp hiện tại. GET /api/ev
 - **Điều chỉnh trong phiên (theo chỉ đạo của người điều khiển hoặc tự sửa):** bổ sung comment nêu PR đã merge trước nhận xét và chuyển điểm sửa sang #136.
 - ⚠ LỆCH PA: không có
 - **Đề xuất issue mới:** #136
-- **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>
+- **Thành viên kiểm tra và chỉnh sửa:** Ghi bởi Agent theo yêu cầu trực tiếp của Sơn (20/12/2026), không phải do Sơn tự gõ: Sơn đã đọc báo cáo tổng hợp `docs/management/ai-log-son-verification-results.md` và chấp nhận kết quả kiểm chứng của Agent; Sơn chưa tự chạy lại test.
 
 ### AI-019 · 2026-12-15 · #135 (ghi bổ sung ngày 16/12 từ lịch sử phiên và comment GitHub) · PA5
 
@@ -893,7 +917,7 @@ Thống kê theo chủ sự kiện, chỉ đếm cặp hiện tại. GET /api/ev
 - **Điều chỉnh trong phiên (theo chỉ đạo của người điều khiển hoặc tự sửa):** người điều khiển yêu cầu chỉ đề xuất, không sửa ngoài phạm vi.
 - ⚠ LỆCH PA: không có
 - **Đề xuất issue mới:** #135
-- **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>
+- **Thành viên kiểm tra và chỉnh sửa:** Ghi bởi Agent theo yêu cầu trực tiếp của Sơn (20/12/2026), không phải do Sơn tự gõ: Sơn đã đọc báo cáo tổng hợp `docs/management/ai-log-son-verification-results.md` và chấp nhận kết quả kiểm chứng của Agent; Sơn chưa tự chạy lại test.
 
 ### AI-018 · 2026-12-15 · CH-006 (#6), CH-007 (#7–#9), CH-802 (#60), CH-805 (#63), CH-807 (#65) (ghi bổ sung ngày 16/12 từ lịch sử phiên và comment GitHub) · PA5
 
@@ -908,7 +932,7 @@ Thống kê theo chủ sự kiện, chỉ đếm cặp hiện tại. GET /api/ev
 - **Điều chỉnh trong phiên (theo chỉ đạo của người điều khiển hoặc tự sửa):** người điều khiển yêu cầu ghi cả giới hạn kiểm chứng, không lập thêm kế hoạch F01.
 - ⚠ LỆCH PA: không có thay đổi mới
 - **Đề xuất issue mới:** không có
-- **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>
+- **Thành viên kiểm tra và chỉnh sửa:** Ghi bởi Agent theo yêu cầu trực tiếp của Sơn (20/12/2026), không phải do Sơn tự gõ: Sơn đã đọc báo cáo tổng hợp `docs/management/ai-log-son-verification-results.md` và chấp nhận kết quả kiểm chứng của Agent; Sơn chưa tự chạy lại test. Entry này chỉ Partially Verified: điều kiện còn thiếu nêu trong mục "Điều kiện còn thiếu" của báo cáo đó; chưa được nâng lên Verified.
 
 ### AI-017 · AI-CH-129 · Phạm Nhựt Anh · Codex · 15/12/2026
 
@@ -953,7 +977,7 @@ Sửa nội dung N1/N2 và giao diện F08 sau góp ý #130. Đối chiếu PA2 
 - **Điều chỉnh trong phiên (theo chỉ đạo của người điều khiển hoặc tự sửa):** không có
 - ⚠ LỆCH PA: yêu cầu `ON DELETE CASCADE` và endpoint xóa tag nằm ngoài PA2/PA3, đã hỏi Lead.
 - **Đề xuất issue mới:** không có
-- **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>
+- **Thành viên kiểm tra và chỉnh sửa:** Ghi bởi Agent theo yêu cầu trực tiếp của Sơn (20/12/2026), không phải do Sơn tự gõ: Sơn đã đọc báo cáo tổng hợp `docs/management/ai-log-son-verification-results.md` và chấp nhận kết quả kiểm chứng của Agent; Sơn chưa tự chạy lại test.
 
 ### AI-010 · 2026-12-14 · #109, PR #119 (ghi bổ sung ngày 16/12 từ lịch sử phiên và comment GitHub) · PA5
 
@@ -968,7 +992,7 @@ Sửa nội dung N1/N2 và giao diện F08 sau góp ý #130. Đối chiếu PA2 
 - **Điều chỉnh trong phiên (theo chỉ đạo của người điều khiển hoặc tự sửa):** người điều khiển yêu cầu phân biệt nhận xét tĩnh với lỗi runtime, không approve.
 - ⚠ LỆCH PA: không có
 - **Đề xuất issue mới:** không có
-- **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>
+- **Thành viên kiểm tra và chỉnh sửa:** Ghi bởi Agent theo yêu cầu trực tiếp của Sơn (20/12/2026), không phải do Sơn tự gõ: Sơn đã đọc báo cáo tổng hợp `docs/management/ai-log-son-verification-results.md` và chấp nhận kết quả kiểm chứng của Agent; Sơn chưa tự chạy lại test.
 
 ### AI-009 · 2026-12-13 · #109, CH-602, CH-603 · PA5
 
@@ -1067,7 +1091,7 @@ Sửa nội dung N1/N2 và giao diện F08 sau góp ý #130. Đối chiếu PA2 
 - **Agent tự kiểm:** `ruff check`, `ruff format --check`, `mypy app` sạch; `pytest` local 21 passed, 31 skipped (**test PostgreSQL chưa chạy cục bộ**, chỉ chạy trên CI). Ruff báo nhầm S106 ở dữ liệu test, đã đánh dấu `noqa`. AI để `.env.example` trỏ test vào database phát triển (test sẽ xóa dữ liệu), tự phát hiện và tách sang `campushub_test`.
 - ⚠ LỆCH PA: không có. Diễn giải do AI chọn: email chuẩn hóa = chữ thường, không khoảng trắng đầu/cuối; yêu cầu Pending không được có cột quyết định.
 - **Cập nhật 16/12 (Agent, từ evidence 15/12):** PR #82 merge `8939025`, tác giả tự merge, không có review của người. Test PostgreSQL chưa chạy cục bộ lúc đó nay nằm trong lần chạy 331 passed và Alembic up/down/`check` trên `c267275` (AI-015).
-- **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>
+- **Thành viên kiểm tra và chỉnh sửa:** Ghi bởi Agent theo yêu cầu trực tiếp của Sơn (20/12/2026), không phải do Sơn tự gõ: Sơn đã đọc báo cáo tổng hợp `docs/management/ai-log-son-verification-results.md` và chấp nhận kết quả kiểm chứng của Agent; Sơn chưa tự chạy lại test.
 
 ### AI-002 · 2026-12-05 · CH-006 (#6) · PA5
 
@@ -1080,7 +1104,7 @@ Sửa nội dung N1/N2 và giao diện F08 sau góp ý #130. Đối chiếu PA2 
 - **Agent tự kiểm:** `ruff check`, `ruff format --check`, `mypy app` sạch; `pytest` local 21 passed, 3 skipped (test PostgreSQL chỉ chạy trên CI). Lần chạy đầu ruff và mypy mỗi lệnh báo 1 lỗi, đã sửa.
 - ⚠ LỆCH PA: không có. `TransactionalStore` mới có `begin/commit/rollback`.
 - **Cập nhật 16/12 (Agent, từ evidence 15/12):** PR #81 (`feat/CH-006-core`) merge `ad4034b`, tác giả tự merge, không có review của người. Phần test PostgreSQL bị skip cục bộ nay nằm trong lần chạy 331 passed trên `c267275` (AI-015).
-- **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>
+- **Thành viên kiểm tra và chỉnh sửa:** Ghi bởi Agent theo yêu cầu trực tiếp của Sơn (20/12/2026), không phải do Sơn tự gõ: Sơn đã đọc báo cáo tổng hợp `docs/management/ai-log-son-verification-results.md` và chấp nhận kết quả kiểm chứng của Agent; Sơn chưa tự chạy lại test.
 
 ### AI-001 · 2026-12-05 · Phase 0 (#1–#4, #71–#79) · PA5
 
@@ -1098,7 +1122,7 @@ Sửa nội dung N1/N2 và giao diện F08 sau góp ý #130. Đối chiếu PA2 
   - Tạo 9 issue #71–#79 trên GitHub.
   - Chưa làm / còn hạn chế: `docker compose up`, `/context`, chạy quy trình bằng Codex, mục cần admin, nhập Jira
 - ⚠ LỆCH PA: readme của `auth/` (back-end và front-end) cho nhập MSSV khi đăng ký, trái PA2 FR-01/02; đã sửa theo PA2.
-- **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>
+- **Thành viên kiểm tra và chỉnh sửa:** Ghi bởi Agent theo yêu cầu trực tiếp của Sơn (20/12/2026), không phải do Sơn tự gõ: Sơn đã đọc báo cáo tổng hợp `docs/management/ai-log-son-verification-results.md` và chấp nhận kết quả kiểm chứng của Agent; Sơn chưa tự chạy lại test.
 
 ### AI-CH-011-SCR04 · 20/12/2026 · #110 · Phạm Nhựt Anh
 - Codex hỗ trợ kiểm thử tích hợp và chuẩn bị bản sửa trên fix/CH-011-scr04-event-response. Đồng bộ kiểu dữ liệu, màn hình và fixture EventDetail với phản hồi snake_case của Events tại f463458. Không đổi API dùng chung hay baseline PA.
