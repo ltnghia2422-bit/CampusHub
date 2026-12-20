@@ -9,6 +9,7 @@ from starlette.concurrency import run_in_threadpool
 from app.auth.router import router as auth_router
 from app.core.errors import register_error_handlers
 from app.core.router import router as core_router
+from app.events.feedback_qa_router import router as feedback_qa_router
 from app.events.review_router import router as admin_reviews_router
 from app.events.router import router as events_router
 from app.notifications.email import attach_email_background_tasks
@@ -47,6 +48,7 @@ def create_app(*, release_task: PriorityReleaseTask | None = None) -> FastAPI:
         core_router,
         auth_router,
         events_router,
+        feedback_qa_router,
         admin_reviews_router,
         registrations_router,
         stats_router,
