@@ -18,6 +18,10 @@ Tích hợp thử với PR của Quân (20/12, **worktree tạm, không phải `
 Thứ tự migration (cập nhật 20/12 sau khi #193 vào `main`): `main` có một head `0005_email_notifications`; F09-A là `0006_student_todos` (down_revision `0005_email_notifications`), đã đổi số từ `0005`; `alembic heads` trên nhánh cho đúng một head. F01-EXT khi được duyệt sẽ là `0007_login_lockout`. Test `test_migration_heads.py` báo lỗi khi có hơn một head.
 
 F01-EXT Lockout ([#181](https://github.com/ltnghia2422-bit/CampusHub/issues/181)): đã đăng kế hoạch, **chưa viết code**, chờ người duyệt vì chạm xác thực và giao dịch (AGENTS §6).
+## PA5 Mục 2: phụ lục của Sơn · #198 · 20/12/2026 · Sơn
+
+Thêm phụ lục D vào `docs/management/pa5-implementation-draft.md` (không viết PA5 hoàn chỉnh): phần việc đã merge, nhiệm vụ bắt buộc còn mở (#60, #65, #53/#157 chờ Lead; #17 và #67 đã đóng), trạng thái chính xác của F09-A (chưa merge, CR #180 chưa duyệt, nút Save chưa gắn vào SCR-04) và F01-EXT (chưa cài đặt), danh sách peer review, và các điểm bản nháp của Trung Nghĩa cần cập nhật. Chỉ tài liệu, không chạy test mới.
+
 ## Đồng bộ main và review #173, #176 · 20/12/2026 · Sơn
 
 `main` `bd07202`, PostgreSQL 15.20: 713 backend đạt, ruff, format, mypy (47 file) sạch; `scripts/tests` 24/24; frontend lint, format, typecheck, build đạt, 22/22 Vitest, `npm audit` 0 lỗ hổng. CI sau merge của `main` xanh. `docs/` đã có PA4.
