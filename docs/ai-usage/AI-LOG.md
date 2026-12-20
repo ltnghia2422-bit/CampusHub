@@ -81,6 +81,7 @@
 - **Agent tự kiểm:** `main` `f94aeb9`, PostgreSQL 15: `pytest -W error` 971 passed, 2 skipped, coverage 94%; ruff, format, mypy sạch; frontend lint/format/typecheck/build sạch, Vitest 74/74, `npm audit` 0; `scripts/tests` 24/24; Alembic một head, upgrade/downgrade/upgrade/check sạch.
 - **Lỗi AI mắc:** kịch bản E2E xóa nhầm cả hai mục To-Do (nút Delete đầu tiên) và một bước lọc theo học kỳ không chạy được vì kịch bản lỗi trước đó; đã ghi đúng giới hạn trong phụ lục D.4. Hết khóa 15 phút được mô phỏng bằng DB, không chờ thật. DB `campushub_e2e` và `campushub_mig` do Agent tạo và đã xóa; hai tiến trình uvicorn/Vite do Agent khởi động đã dừng.
 - **Audit AI-LOG:** entry AI-062 của Sơn trùng mã với entry F12 của người khác, đã đổi thành AI-068; thêm dòng xác nhận còn thiếu cho AI-034, AI-041, AI-F09A-182, AI-064, AI-065, AI-068; không động vào entry của thành viên khác.
+- **Bổ sung cuối ngày 20/12:** chạy E2E lọc To-Do theo học kỳ và năm học (đạt, ảnh `e2e-f09a-filter-semester-2.png`); chạy lại kiểm chứng trên nội dung `main` `2644085` (994 passed, 2 skipped, coverage 94%; Vitest 74/74; `scripts/tests` OK); mở issue #214 và #215 (`needs-triage`) cho hai phát hiện CH-807; sửa các đoạn STATUS lỗi thời; sửa nhầm lẫn ở danh sách xác nhận (AI-004/AI-005 chưa được điền, chỉ có điểm cần xác nhận). DB `campushub_e2e` tạo lại rồi xóa, uvicorn/Vite dừng.
 - ⚠ LỆCH PA: ghi ở phụ lục D.5 (TC-80 P3d 403; nghiệm thu local; bảng và migration ngoài 16 bảng; lockout và To-Do ngoài MVP).
 - **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>
 
