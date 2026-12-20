@@ -81,6 +81,17 @@
 - **Agent tự kiểm:** pytest -W error trên PostgreSQL 15 đạt 7/7 khi chạy riêng và 130/130 khi ghép nhóm Admin, Notifications, Registrations, bao gồm 7 biến thể. Đã sửa lỗi độ dài dòng và kiểm tra lại Ruff. Đối chiếu dòng mới với hộp thư, gồm cả trường hợp N5 đi cùng N3 hoặc N7. Dùng seed_pair cho RejectedFull thay vì nhập helper từ bài đo P07.
 - **Giới hạn:** TestClient và đồng hồ cố định, chưa xác nhận trên môi trường triển khai. Không thay đổi baseline.
 - **Đề xuất issue mới:** Không.
+### AI-070 · AI-CH-802-FIXTURE-216 · 2026-12-20 · Sửa lỗi cô lập fixture ma trận RBAC (#216) · PA5
+
+- **Thành viên:** Nguyễn Trường Sơn, 24127233 (người điều khiển Agent)
+- **Công cụ / model:** Claude Code (Claude Sonnet 5.5)
+- **Mục đích:** Xử lý phản hồi của Phạm Nhựt Anh tại PR #206: test `test_CH_802_no_secrets_or_other_users_data_in_responses` lỗi khi chạy riêng không có `JWT_SECRET`.
+- **Truy vết:** NFR-03/10 (CH-802); lỗi cô lập test, không đổi nghiệp vụ
+- **Nhánh / PR:** `test/CH-802-fixture-isolation-216` / PR mở sau commit này
+- **File chính thay đổi:** `back-end/tests/integration/test_rbac_privacy_matrix.py` (override `get_password_hasher` trong `client_tokens`, `PasswordHasher(4)`)
+- **Agent tự kiểm:** tái hiện trên `main` `2644085` (PostgreSQL 15, không đặt `JWT_SECRET`): `ValidationError jwt_secret`. Sau sửa, chạy riêng test đó và cả file 88 passed, 2 skipped, đều không đặt `JWT_SECRET`; toàn backend `pytest -W error` 994 passed, 2 skipped; ruff, format, mypy sạch. Không đổi assertion hay mã production. Cách sửa trùng đề xuất của Nhựt Anh và mẫu sẵn có ở `test_admin_accounts.py`.
+- **Lỗi AI mắc:** dòng chú thích đầu quá 100 ký tự, ruff E501, đã rút gọn.
+- ⚠ LỆCH PA: không có.
 - **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>
 
 ### AI-069 · AI-PA5-SON-FINAL · 2026-12-20 · Bằng chứng cuối PA5 phần Sơn: E2E, audit AI-LOG, phụ lục D · PA5
