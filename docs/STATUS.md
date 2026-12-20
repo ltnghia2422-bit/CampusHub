@@ -1,5 +1,9 @@
 # Trạng thái dự án
 
+## PA5 Mục 2: phụ lục của Sơn · #198 · 20/12/2026 · Sơn
+
+Thêm phụ lục D vào  (không viết PA5 hoàn chỉnh): phần việc đã merge, nhiệm vụ bắt buộc còn mở (#60, #65, #53/#157 chờ Lead; #17 và #67 đã đóng), trạng thái chính xác của F09-A (chưa merge, CR #180 chưa duyệt, nút Save chưa gắn vào SCR-04) và F01-EXT (chưa cài đặt), danh sách peer review, và các điểm bản nháp của Trung Nghĩa cần cập nhật. Chỉ tài liệu, không chạy test mới.
+
 ## Đồng bộ main và review #173, #176 · 20/12/2026 · Sơn
 
 `main` `bd07202`, PostgreSQL 15.20: 713 backend đạt, ruff, format, mypy (47 file) sạch; `scripts/tests` 24/24; frontend lint, format, typecheck, build đạt, 22/22 Vitest, `npm audit` 0 lỗ hổng. CI sau merge của `main` xanh. `docs/` đã có PA4.

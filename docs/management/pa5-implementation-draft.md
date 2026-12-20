@@ -225,7 +225,7 @@ pytest -W error --cov=app.notifications --cov=app.events.reviews --cov=app.event
 
 | Issue | Trạng thái | Chặn bởi |
 |---|---|---|
-| CH-802 `#60` (ma trận phân quyền và riêng tính) | mở | kế hoạch giai đoạn 1 chờ Lead duyệt; router Events vẫn trả 501 (`get_event_service`, `get_tag_service`, `get_current_user`) |
+| CH-802 `#60` (ma trận phân quyền và riêng tư) | mở | kế hoạch giai đoạn 1 chờ Lead duyệt; router Events vẫn trả 501 (`get_event_service`, `get_tag_service`, `get_current_user`) |
 | CH-807 `#65` (rà soát OWASP) | mở | phụ thuộc `#60` |
 | CH-604 `#53` / `#157` | mở | Lead chốt `#157` và xác nhận biến `API_BASE_URL`, secret `SCHEDULER_SECRET` ở repo; cron chưa bật |
 | TC-80 `#17` | đóng (hoàn thành) | |
@@ -245,7 +245,7 @@ pytest -W error --cov=app.notifications --cov=app.events.reviews --cov=app.event
 - Mốc `bd07202` đã cũ; `main` hiện ở `e07641a`. F01 phía frontend (SCR-01, SCR-02, Log Out) đã merge ở `#190`; SCR-04 ở `#196` (hiển thị chờ API Events).
 - Dòng F06-EXT ghi "chờ `#193`" nhưng `#193` đã merge; `FR-44` vẫn cần CR `#191` được duyệt trước khi tính là Done.
 - Mục 2.5 dòng 2 nói "toàn bộ JSON dùng `camelCase`": đúng cho Auth, Registrations, Notifications, F07, nhưng **Events trả `snake_case`** (`EventDetailResponse` không alias, router vẫn 501); đã báo ở `#110`.
-- Mục 2.3 liệt kê `#173`, `#176`, `#178`, `#184`, `#186` là PR đang mở: `#176`, `#178`, `#184` đã merge, `#186` đã gộp vào nhánh `#173`.
+- Mục 2.3 liệt kê `#173`, `#176`, `#178`, `#184`, `#186` là PR đang mở: cả năm đã merge (`#186` vào nhánh của `#173`).
 - Mục 2.5 dòng 6: migration hiện là `0004_attendance`, `0005_email_notifications`; F09-A dự kiến `0006_student_todos` (nếu CR được duyệt), F01-EXT số kế tiếp.
 
 **D.6 Sai lệch thiết kế cần ghi cho F09-A và F01-EXT (nếu CR được duyệt)**
