@@ -8,6 +8,10 @@
 
 PR #213 đã merge (Lead, không có review). Mới: `docs/management/pa4-unit-integration-report-son.md` (PA4 ENV-U/ENV-I, trạng thái Partial/Blocked/Not Run, không gán Pass chính thức) và `docs/management/repo-governance-report-son.md` (PA1 WBS 1.6.2: `main` chưa được bảo vệ, 3/68 PR có approval chính thức). PR #217 đã merge và #216, CR #191 đã đóng. Đang mở: PR #220, #218 (thiếu proxy Vite), #214, #215 (`needs-triage`), CR #180 (Lead đã phê duyệt, chưa đóng), #181 (4 quyết định lockout chưa có trả lời bằng văn bản). 51 entry AI-LOG (kết quả kiểm chứng của Agent: `docs/management/ai-log-son-verification-results.md`, 45 Verified, 6 Partially, 0 Failed; Human Verification xem AI-LOG) xác nhận: `docs/management/ai-log-son-confirmation-list.md`. Chưa kiểm chứng: HTTPS/TLS (không có cloud).
 
+## CH-803 · TC-32 (#222) · 20/12/2026 · Phạm Nhựt Anh
+
+Hai tình huống đăng ký và hủy bị mất phản hồi sau commit đã đạt 8/8 lượt riêng trên Chromium và Firefox với PostgreSQL 15. Dùng fetch trong trang và kiểm tra dữ liệu khi tải lại. Ca cha vẫn Blocked theo PA4 trang 121, chờ thao tác trên giao diện và đánh giá trực tiếp (#110).
+
 ## CH-807 (#65) · 20/12/2026 · Sơn
 
 > **Cập nhật cuối ngày 20/12:** PR #212 đã merge vào `main` (`2644085`) và issue #65 đã đóng. Số liệu 985 passed bên dưới là trên nhánh trước khi gộp lockout; trên nội dung `main` `2644085` là 994 passed, 2 skipped. Hai phát hiện đã thành issue `needs-triage`: #214, #215.

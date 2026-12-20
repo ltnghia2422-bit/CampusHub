@@ -21,7 +21,7 @@ npx playwright install chromium firefox
 
 ## Phạm vi
 
-Mỗi trình duyệt chạy ở 1366×768 và 360×800. Đối chiếu sáu tình huống cho từng kích thước.
+Mỗi trình duyệt chạy ở 1366×768 và 360×800. Đối chiếu bảy tình huống cho từng kích thước.
 
 | Mã | Kiểm tra |
 | --- | --- |
@@ -30,6 +30,13 @@ Mỗi trình duyệt chạy ở 1366×768 và 360×800. Đối chiếu sáu tìn
 | full | HTTP 409 event_full, không tạo lịch sử |
 | cancel | Hủy trước C trả ghế, thứ tự Registered rồi CancelledByUser |
 | withdraw | Rút Pending sau C, không hoàn thêm ghế |
-| lost | TC-32. Chuyển POST đến máy chủ, xác nhận đã ghi rồi ngắt phản hồi. Tải lại để xác minh Registered và lịch sử chỉ có một thay đổi |
+| TC32-P1 | Mất phản hồi khi đăng ký. Sau tải lại, Registered chiếm một ghế, có một N1 |
+| TC32-P2 | Mất phản hồi khi hủy ở chu kỳ 1. Sau tải lại, CancelledByUser trả lại ghế, có thêm một N2 |
 
-TC-32 chỉ kiểm tra nhánh mất phản hồi khi đăng ký thành công. Cần đối chiếu thủ công phản hồi UI và các nhánh khác theo PA4. Không dùng kết quả này làm nghiệm thu SCR-05/06 hoặc thay thế ma trận trình duyệt PA4.
+## TC-32 • Khôi phục sau khi mất phản hồi
+
+Từ back-end, dùng `python -m pytest ../qa/ch803/browser.py -k TC_32 -W error -q` với môi trường ở trên. Chọn Chromium và Firefox để chạy 8 lượt riêng hoặc 28 lượt khi chạy cả bộ. Chrome, Edge và Firefox cho 12 lượt riêng hoặc 42 lượt cả bộ.
+
+Mỗi lượt tạo một sự kiện Published độc lập có 3 ghế. Đồng hồ ứng dụng cách hạn đóng đăng ký 1 giây. P2 chuẩn bị một đăng ký trước khi bắt đầu đếm. Playwright chuyển POST đến máy chủ, xác minh mã 200 và chu kỳ rồi ngắt phản hồi. Runner kiểm tra số POST, lỗi mạng, trạng thái sau tải lại, số ghế và lịch sử. Pytest đối chiếu cặp tham gia, thứ tự chuyển trạng thái và người nhận N1/N2 trên PostgreSQL.
+
+PA4 trang 121 coi TC-32 là Hybrid. Khi chưa có điều khiển thật và đánh giá thủ công, ghi Blocked cho ca cha. Khi có SCR-05, chạy lại bằng nút đăng ký hoặc xác nhận hủy, quan sát thông báo kết quả chưa xác định, dùng nút kiểm tra trạng thái và xác nhận không gửi POST thứ hai. Người đánh giá ghi khả năng phân biệt Pending, Registered và từ chối, kèm thời gian, SHA và trình duyệt.

@@ -91,9 +91,7 @@ def configure(monkeypatch):
     return secret
 
 
-@pytest.mark.parametrize(
-    "case", ["lost", "join", "pending", "full", "cancel", "withdraw"]
-)
+@pytest.mark.parametrize("case", ["join", "pending", "full", "cancel", "withdraw"])
 @pytest.mark.parametrize(
     "channel,width", [(ch, w) for w in (1366, 360) for ch in channels]
 )
@@ -117,10 +115,80 @@ def test_scr04(engine, setup_event, monkeypatch, case, channel, width):
         user = db.get_one(User, uid)
         user.password_hash = get_password_hasher().hash(password)
         email = user.email
+    run_browser(create_app(), engine, event, email, password, case, channel, width)
+    with Session(engine) as db:
+        status = db.scalar(
+            select(Participation.status).where(
+                Participation.event_id == event, Participation.user_id == uid
+            )
+        )
+        assert (
+            status
+            == {
+                "join": "Registered",
+                "pending": "PendingConfirmation",
+                "full": None,
+                "cancel": "CancelledByUser",
+                "withdraw": "CancelledByUser",
+            }[case]
+        )
+
+
+@pytest.mark.parametrize("case", ["TC32-P1", "TC32-P2"])
+@pytest.mark.parametrize(
+    "channel,width", [(ch, w) for w in (1366, 360) for ch in channels]
+)
+def test_TC_32_lost_response(engine, monkeypatch, case, channel, width):
+    """Check the scripted recovery path. PA4 also requires a manual UI review."""
+    from datetime import datetime, timedelta
+
+    import test_admin_reviews as r
+    from app.core.clock import FixedClock, get_clock
+    from test_registration import snapshot
+
+    configure(monkeypatch)
+    password = "Aa9" + secrets.token_hex(12)
+    clock = FixedClock(datetime.fromisoformat("2030-01-10T08:59:59+07:00"))
+    cutoff = clock.now() + timedelta(seconds=1)
+    owner = r.account(engine, organizer_enabled=True)
+    uid = r.account(engine, student=True)
+    event = r._seed_event(
+        engine,
+        owner,
+        status=r.EventStatus.PUBLISHED,
+        title="Campus Fair",
+        capacity=3,
+        starts_at=cutoff + timedelta(hours=72),
+        ends_at=cutoff + timedelta(hours=74),
+        cutoff_at=cutoff,
+    )
+    with Session(engine) as db, db.begin():
+        user = db.get_one(User, uid)
+        user.password_hash = get_password_hasher().hash(password)
+        email = user.email
+    assert snapshot(engine, event) == ([], [], [])
+    app = create_app()
+    app.dependency_overrides[get_clock] = lambda: clock
+    run_browser(app, engine, event, email, password, case, channel, width)
+    pairs, history, notices = snapshot(engine, event)
+    assert len(pairs) == 1
+    expected = "Registered" if case == "TC32-P1" else "CancelledByUser"
+    assert pairs[0][:3] == (uid, expected, 1)
+    transitions = [(uid, 1, None, "Registered")]
+    kinds = ["N1"]
+    if case == "TC32-P2":
+        transitions.append((uid, 2, "Registered", "CancelledByUser"))
+        kinds.append("N2")
+    assert history == transitions
+    assert sorted(n[:2] for n in notices) == [(uid, k) for k in kinds]
+
+
+def run_browser(app, engine, event, email, password, case, channel, width):
+    from datetime import datetime, timedelta
+
     dist = backend.parent / "front-end/dist"
     out = ROOT / "results"
     out.mkdir(exist_ok=True)
-    app = create_app()
     app.mount("/assets", StaticFiles(directory=dist / "assets"))
 
     @app.get("/login")
@@ -189,20 +257,3 @@ def test_scr04(engine, setup_event, monkeypatch, case, channel, width):
             server.should_exit = True
             worker.join(timeout=10)
             assert not worker.is_alive()
-    with Session(engine) as db:
-        status = db.scalar(
-            select(Participation.status).where(
-                Participation.event_id == event, Participation.user_id == uid
-            )
-        )
-        assert (
-            status
-            == {
-                "lost": "Registered",
-                "join": "Registered",
-                "pending": "PendingConfirmation",
-                "full": None,
-                "cancel": "CancelledByUser",
-                "withdraw": "CancelledByUser",
-            }[case]
-        )

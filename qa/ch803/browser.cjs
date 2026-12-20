@@ -66,6 +66,7 @@ const origin = "http://127.0.0.1:" + QA_PORT,
     );
     if (c === "withdraw")
       expect(Date.parse(first.cutoff_at)).toBeLessThan(Date.now());
+    const recovery = c === "TC32-P1" || c === "TC32-P2";
     async function post(cancel) {
       const r = await page.evaluate(
         async ({ id, cancel }) => {
@@ -93,37 +94,60 @@ const origin = "http://127.0.0.1:" + QA_PORT,
         expect(Date.parse(j.changedAt)).toBeGreaterThanOrEqual(
           Date.parse(j.requestedAt),
         );
-        expect(j.remainingSeats).toBe(cancel || c === "pending" ? 1 : 0);
+        const expectedSeats = recovery ? 2 : cancel || c === "pending" ? 1 : 0;
+        expect(j.remainingSeats).toBe(expectedSeats);
       }
       const outcome = [status, j.status ?? j.error?.code];
       log.push(outcome);
       return outcome;
     }
-    if (c === "lost") {
-      // TC-32: the server commits, but the browser never receives the response.
-      const endpoint = origin + "/api/registrations/events/" + QA_EVENT;
-      let committed = false;
+    if (recovery) {
+      expect(first.remaining_seats).toBe(3);
+      expect(first.allowed_actions).toEqual(["register"]);
+      const cancel = c === "TC32-P2";
+      const base = origin + "/api/registrations/events/" + QA_EVENT;
+      const target = base + (cancel ? "/cancel" : "");
+      if (cancel) {
+        expect(await post(false)).toEqual([200, "Registered"]);
+        const ready = await details(() => page.reload());
+        expect(ready.my_participation.status).toBe("Registered");
+        expect(ready.allowed_actions).toEqual(["cancel"]);
+      }
+      let sends = 0,
+        failed = 0,
+        server;
+      page.on("request", (req) => {
+        if (
+          req.method() === "POST" &&
+          [base, base + "/cancel"].includes(req.url())
+        )
+          sends++;
+      });
+      page.on("requestfailed", (req) => {
+        if (req.url() === target && req.method() === "POST") failed++;
+      });
       await page.route(
-        endpoint,
+        target,
         async (route) => {
           try {
             const res = await route.fetch({ maxRetries: 0 });
-            committed =
-              res.status() === 200 &&
-              (await res.json()).status === "Registered";
+            const data = await res.json();
+            server = [res.status(), data.status, data.cycleNo];
           } finally {
             await route.abort("failed");
           }
         },
         { times: 1 },
       );
-      await expect(post(false)).rejects.toThrow();
-      expect(committed).toBe(true);
+      await expect(post(cancel)).rejects.toThrow();
+      const state = cancel ? "CancelledByUser" : "Registered";
+      expect(server).toEqual([200, state, 1]);
       const saved = await details(() => page.reload());
-      expect(saved.my_participation.status).toBe("Registered");
-      expect(saved.remaining_seats).toBe(0);
-      expect(saved.allowed_actions).toEqual(["cancel"]);
-      log.push(["lost-response", "Registered"]);
+      expect(saved.my_participation.status).toBe(state);
+      expect(saved.remaining_seats).toBe(cancel ? 3 : 2);
+      expect(saved.allowed_actions).toEqual([cancel ? "register" : "cancel"]);
+      expect([sends, failed]).toEqual([1, 1]);
+      log.push({ server, sends, failed, state });
     } else if (c !== "withdraw") {
       expect(await post(false)).toEqual(
         c === "full"
@@ -142,6 +166,7 @@ const origin = "http://127.0.0.1:" + QA_PORT,
       const d = await details(() => page.reload());
       expect(d.remaining_seats).toBe(1);
     }
+    const cancelled = c === "cancel" || c === "TC32-P2";
     const history = await page.evaluate(async () => {
       const res = await fetch("/api/registrations/me", {
         headers: {
@@ -163,11 +188,9 @@ const origin = "http://127.0.0.1:" + QA_PORT,
         const item = h.items[0];
         expect(item.eventId).toBe(Number(QA_EVENT));
         expect(item.title).toBe("Campus Fair");
-        expect(item.status).toBe(
-          c === "cancel" ? "CancelledByUser" : "Registered",
-        );
+        expect(item.status).toBe(cancelled ? "CancelledByUser" : "Registered");
         expect(item.history.map((x) => [x.changeNo, x.toStatus])).toEqual(
-          c === "cancel"
+          cancelled
             ? [
                 [1, "Registered"],
                 [2, "CancelledByUser"],
