@@ -631,6 +631,11 @@ Phân tích ERESOLVE ở run 50492120612, đối chiếu peer range với phiên
 - **Đề xuất issue mới:** `events/router.py::_raise_http` bọc lỗi hai lần (đã nêu trong kế hoạch #111, chờ Events owner xác nhận)
 - **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>
 
+### AI-CH-903-N4 · 20/12/2026 · Phạm Nhựt Anh · Codex
+- Nhánh test/CH-903-n4-history. Kiểm tra TC-96 sau khi Events hỗ trợ hủy. Bổ sung lịch sử cho dữ liệu N4, đối chiếu lần chuyển trạng thái thứ hai và tập người nhận sau phát lại. Không thay đổi mã ứng dụng hay PA.
+- Agent tự kiểm trên PostgreSQL riêng. Lượt đầu 47 đạt, 5 lỗi do thiếu lịch sử. Sau sửa 52/52 đạt, 60 thao tác, 115 lượt nhận, trong đó 15 N4. Không có tải nền P02.
+- Thành viên kiểm tra và chỉnh sửa: <chờ thành viên điền>
+
 ### AI-030 · AI-CH-903-135 · Phạm Nhựt Anh · Codex · 15/12/2026
 
 #135 · Phân biệt COMPLETED và NOT_PLANNED khi tính tiến độ và xét phụ thuộc. Chỉ coi milestone đã biết có toàn bộ issue hoàn thành là đủ điều kiện. Cần đối chiếu AC với PR và CI.
