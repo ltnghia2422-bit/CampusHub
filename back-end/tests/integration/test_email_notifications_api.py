@@ -7,7 +7,7 @@ from fastapi.testclient import TestClient
 from identity_support import T0, account, change, tokens_for
 from sqlalchemy import Engine, delete, insert, inspect, select
 from sqlalchemy.orm import Session
-from support import before_start, event_row
+from support import event_row
 
 from alembic import command
 from app.core.clock import FixedClock, get_clock
@@ -72,6 +72,7 @@ def _make_client(
 
 
 def _published_event(engine: Engine, owner_id: int, *, capacity: int = 5) -> int:
+    starts_at = T0 + timedelta(days=5)
     with engine.begin() as db:
         statement = (
             insert(Event)
@@ -79,9 +80,9 @@ def _published_event(engine: Engine, owner_id: int, *, capacity: int = 5) -> int
                 event_row(
                     owner_id,
                     status=EventStatus.PUBLISHED,
-                    starts_at=T0 + timedelta(days=5),
-                    ends_at=T0 + timedelta(days=5, hours=2),
-                    cutoff_at=before_start(T0 + timedelta(days=5), hours=72),
+                    starts_at=starts_at,
+                    ends_at=starts_at + timedelta(hours=2),
+                    cutoff_at=starts_at - timedelta(hours=72),
                     capacity=capacity,
                 )
             )
