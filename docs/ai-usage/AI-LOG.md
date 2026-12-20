@@ -964,3 +964,9 @@ Sửa nội dung N1/N2 và giao diện F08 sau góp ý #130. Đối chiếu PA2 
 - Codex hỗ trợ kiểm thử tích hợp và chuẩn bị bản sửa trên fix/CH-011-scr04-event-response. Đồng bộ kiểu dữ liệu, màn hình và fixture EventDetail với phản hồi snake_case của Events tại f463458. Không đổi API dùng chung hay baseline PA.
 - Trên Edge với FastAPI và PostgreSQL, bản gốc trả HTTP 200 nhưng lỗi Invalid time value. Bản sửa hiện đúng tiêu đề và số chỗ. Vitest 47/47, lint, format:check và build đạt. Sau khi chỉnh kỳ vọng ngày cho các múi giờ, chạy lại 3/3 test EventDetail đạt.
 - Giới hạn kiểm tra ở màn hình chi tiết, chưa nghiệm thu thao tác đăng ký hoặc hủy. Chờ Quân rà soát.
+### AI-CH-012-F08 · 2026-12-20 · Kiểm thử phiên F08 (#142, #187)
+
+- **Thành viên:** Phạm Nhựt Anh · **Công cụ:** Codex
+- **Phạm vi:** test/CH-012-f08-session-codes, front-end/tests/F08Session.test.tsx. Kiểm tra 3 GET và 1 PATCH qua API Client của #187. Giữ 8 ca không có nội dung phản hồi và bổ sung 8 ca 403 có mã lỗi. Không thay đổi mã ứng dụng.
+- **Agent tự kiểm:** lint, format:check, typecheck, build và 32/32 Vitest đạt trên de0743f kèm bộ test mới. Thay riêng client bằng bản bd07202 để đối chứng, 4/16 ca phiên F08 thất bại do account_disabled giữ token. Đã khôi phục client. Node 22.15.0 có cảnh báo engines khi cài đặt.
+- **Giới hạn:** Mô phỏng fetch và callback đăng nhập. Chưa xác nhận điều hướng thật tới SCR-01. Không đổi baseline PA, không gán mã TC mới. Chờ thành viên kiểm tra.

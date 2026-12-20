@@ -23,24 +23,51 @@ function visit(path: string) {
   );
 }
 const attendance = '/organizer/events/7/attendance';
-for (const path of [attendance, '/organizer/events/7/stats', '/organizer/stats']) {
-  test.each([401, 403])('%i response on ' + path + ' respects session state', async (status) => {
-    const request = vi.fn().mockResolvedValue(new Response(null, { status }));
-    vi.stubGlobal('fetch', request);
-    visit(path);
-    const error = await screen.findByRole('alert');
-    expect(error).toHaveTextContent(
-      status === 401 ? /Could not load/ : /Only the event owner|do not have permission/,
-    );
-    expect(request).toHaveBeenCalledTimes(1);
-    expect(request.mock.calls[0][1].headers.get('Authorization')).toBe('Bearer session');
-    expect(getToken()).toBe(status === 401 ? null : 'session');
-    expect(signIn).toHaveBeenCalledTimes(status === 401 ? 1 : 0);
-  });
+const failures = [
+  { status: 401, code: null, endsSession: true },
+  { status: 403, code: null, endsSession: false },
+  { status: 403, code: 'account_disabled', endsSession: true },
+  { status: 403, code: 'forbidden', endsSession: false },
+];
+
+function errorResponse(status: number, code: string | null) {
+  return code === null
+    ? new Response(null, { status })
+    : Response.json({ error: { code, message: 'Access denied' } }, { status });
 }
-test.each([401, 403])(
-  'attendance PATCH %i hides stale data without replay or a second login prompt',
-  async (status) => {
+
+function expectSession(endsSession: boolean) {
+  expect(getToken()).toBe(endsSession ? null : 'session');
+  expect(signIn).toHaveBeenCalledTimes(endsSession ? 1 : 0);
+}
+
+for (const [path, endpoint] of [
+  [attendance, '/api/events/7/attendance'],
+  ['/organizer/events/7/stats', '/api/events/7/stats'],
+  ['/organizer/stats', '/api/organizers/me/stats'],
+] as const) {
+  test.each(failures)(
+    'GET ' + path + ' handles $status ($code)',
+    async ({ status, code, endsSession }) => {
+      const request = vi.fn().mockResolvedValue(errorResponse(status, code));
+      vi.stubGlobal('fetch', request);
+      visit(path);
+      const error = await screen.findByRole('alert');
+      expect(error).toHaveTextContent(
+        status === 401 ? /Could not load/ : /Only the event owner|do not have permission/,
+      );
+      expect(request).toHaveBeenCalledTimes(1);
+      const [url, init] = request.mock.calls[0];
+      expect(url.split('?')[0]).toBe(endpoint);
+      expect(init.method ?? 'GET').toBe('GET');
+      expect(init.headers.get('Authorization')).toBe('Bearer session');
+      expectSession(endsSession);
+    },
+  );
+}
+test.each(failures)(
+  'attendance PATCH $status ($code) hides stale data without replay or a second login prompt',
+  async ({ status, code, endsSession }) => {
     const request = vi
       .fn()
       .mockResolvedValueOnce(
@@ -56,7 +83,7 @@ test.each([401, 403])(
           ],
         }),
       )
-      .mockResolvedValueOnce(new Response(null, { status }));
+      .mockResolvedValueOnce(errorResponse(status, code));
     vi.stubGlobal('fetch', request);
     visit(attendance);
     fireEvent.click(await screen.findByLabelText('Check in Mai'));
@@ -68,8 +95,8 @@ test.each([401, 403])(
     const [url, init] = request.mock.calls[1];
     expect(url).toBe('/api/events/7/participants/4/attendance');
     expect(init.method).toBe('PATCH');
+    expect(JSON.parse(init.body)).toEqual({ attended: true, expectedCycle: 2 });
     expect(init.headers.get('Authorization')).toBe('Bearer session');
-    expect(signIn).toHaveBeenCalledTimes(status === 401 ? 1 : 0);
-    expect(getToken()).toBe(status === 401 ? null : 'session');
+    expectSession(endsSession);
   },
 );
