@@ -57,6 +57,21 @@
 
 <!-- Agent: thêm entry mới ngay dưới dòng này -->
 
+### AI-062 · 2026-12-20 · F12-A & F12-B Event Feedback & Q&A (#153) · PA5
+
+- **Thành viên:** Lưu Trọng Nghĩa (người điều khiển Agent)
+- **Công cụ / model:** Antigravity (Gemini)
+- **Mục đích:** Triển khai mở rộng sau MVP Mục #5 F12-A (Event Feedback — `FR-64`, `FR-64.1`) và Mục #6 F12-B (Event Q&A — `FR-65`, `FR-65.1`).
+- **Truy vết:** FR-64, FR-64.1, FR-65, FR-65.1, NFR-07, ADR-002, ADR-003; `#153`
+- **Nhánh / PR:** `feat/CH-f12-event-feedback-qa` / PR #200
+- **File chính thay đổi:** `back-end/app/models/feedback_qa.py`, `back-end/app/models/__init__.py`, `back-end/alembic/versions/0006_event_feedback_qa.py`, `back-end/app/events/{feedback_qa_schemas,feedback_qa,feedback_qa_router}.py`, `back-end/app/main.py`, `back-end/tests/unit/test_feedback_qa.py`, `back-end/app/events/AI_Usage.md`
+- **Agent tự kiểm:**
+  - Lệnh đã chạy: `py_compile` đạt; `ruff check`, `ruff format --check`, `mypy app`, `pytest` xác minh trên CI GitHub Actions PostgreSQL 15 của PR #200.
+  - Chưa làm / còn hạn chế: phần giao diện Frontend (SCR-04/SCR-08) và integration test PostgreSQL tách theo dõi riêng.
+- ⚠ LỆCH PA: Tính năng mở rộng Could-Have sau MVP theo `docs/Additional/Tính năng nâng cao.pdf` (Mục #5, #6); migration cộng thêm `0006_event_feedback_qa`, cô lập hoàn toàn với MVP F01–F07.
+- **Đề xuất issue mới:** không có
+- **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>
+
 ### AI-PA5-APPX-198 · 2026-12-20 · PA5 Mục 2: phụ lục phần việc và bằng chứng của Sơn (#198) · PA5
 
 - **Thành viên:** Nguyễn Trường Sơn, 24127233 (người điều khiển Agent)

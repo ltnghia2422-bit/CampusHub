@@ -176,9 +176,9 @@ def _principal(user_id: int) -> Principal:
     )
 
 
-def _setup(now: datetime) -> tuple[
-    FeedbackQaService, FakeFeedbackQaRepository, FakeNotifications, FakeStore
-]:
+def _setup(
+    now: datetime,
+) -> tuple[FeedbackQaService, FakeFeedbackQaRepository, FakeNotifications, FakeStore]:
     store = FakeStore()
     repo = FakeFeedbackQaRepository()
     identity = FakeIdentity(owners={10})
