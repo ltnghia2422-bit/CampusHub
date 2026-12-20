@@ -228,7 +228,7 @@ pytest -W error --cov=app.notifications --cov=app.events.reviews --cov=app.event
 
 | Việc | PR/Issue | Trạng thái |
 |---|---|---|
-| CH-807 (OWASP, CORS) | PR #212 đã merge (`2644085`), issue #65 | chờ Lead đóng issue; bằng chứng ở `docs/management/ch-807-security-review.md` |
+| CH-807 (OWASP, CORS) | PR #212 đã merge (`2644085`), issue #65 đã đóng | xong; bằng chứng ở `docs/management/ch-807-security-review.md` |
 | CR #180 (F09-A, F01-EXT) | issue #180 | Lead đã phê duyệt ngày 20/12 (comment 09:07 UTC) nhưng issue chưa đóng; cần Lead xác nhận thủ tục đóng |
 
 Đóng: #17 (TC-80), #53 (CH-604), #60 (CH-802), #181, #182, #67. CH-805 (#63, phần backend) đã đóng; log static analysis ở `docs/management/evidence/ch-805-backend-static-analysis.txt`.
