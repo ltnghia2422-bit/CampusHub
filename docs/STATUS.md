@@ -1,5 +1,9 @@
 # Trạng thái dự án
 
+## CH-803 · 20/12/2026 · Phạm Nhựt Anh
+
+[PR #211](https://github.com/ltnghia2422-bit/CampusHub/pull/211) chuẩn hóa Playwright trên PostgreSQL 15. Sáu tình huống × hai kích thước đạt 36/36 trên Chrome, Edge và Firefox ở Windows trước khi ghép #208 và #209. Ghi đăng ký và đọc lịch sử dùng fetch trong trang. Chờ #110 để kiểm tra SCR-05/06 qua UI.
+
 ## Phiên 20/12 (tối) · Sơn
 
 PR mở, chưa merge: [#206](https://github.com/ltnghia2422-bit/CampusHub/pull/206) CH-802 (ma trận RBAC/riêng tư, 962 passed `-W error`), [#207](https://github.com/ltnghia2422-bit/CampusHub/pull/207) CH-604 (bằng chứng; cron vẫn tắt), [#208](https://github.com/ltnghia2422-bit/CampusHub/pull/208) F09-A nút Save trong SCR-04 (chưa có E2E trình duyệt), [#209](https://github.com/ltnghia2422-bit/CampusHub/pull/209) F01-EXT lockout (migration `0008_login_lockout`, 429), [#210](https://github.com/ltnghia2422-bit/CampusHub/pull/210) phụ lục PA5. **Bị chặn:** CH-807 (#65) chờ #60 đóng. **Chờ Lead:** xác nhận 4 quyết định chính sách lockout (#181), `API_BASE_URL`/`SCHEDULER_SECRET` cho CH-604.
