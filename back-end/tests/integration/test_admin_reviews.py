@@ -5,9 +5,10 @@ from datetime import datetime, timedelta
 from threading import Barrier
 from typing import Any
 
+import pytest
 from fastapi.testclient import TestClient
 from identity_support import account, change, tokens_for
-from sqlalchemy import Engine, delete, insert, select
+from sqlalchemy import Engine, delete, event, insert, select
 from sqlalchemy.orm import Session
 from support import START, before_start, event_row
 
@@ -37,6 +38,7 @@ from app.models.participation import (
     Notification,
     NotificationMessage,
     Participation,
+    ParticipationChange,
     ParticipationStatus,
 )
 from app.notifications.service import build_notification_service
@@ -647,22 +649,27 @@ def test_decide_review_concurrent_dual_admin_allows_only_one_decision(engine: En
     clock = FixedClock(before_start(96))
     barrier = Barrier(2, timeout=20)
 
-    def _decide(admin_id: int) -> int:
-        client, _, tokens = _make_client(engine, clock)
-        headers = _bearer(tokens.issue(admin_id).token)
-        with client:
-            barrier.wait()
-            res = client.post(
-                f"/api/admin/reviews/{review_id}/decision",
-                headers=headers,
-                json={"expectedVersion": 1, "approve": True, "note": f"By admin {admin_id}"},
-            )
-            return res.status_code
+    def _decide(client: TestClient, admin_id: int, headers: dict[str, str]) -> int:
+        barrier.wait()
+        res = client.post(
+            f"/api/admin/reviews/{review_id}/decision",
+            headers=headers,
+            json={"expectedVersion": 1, "approve": True, "note": f"By admin {admin_id}"},
+        )
+        return res.status_code
 
-    with ThreadPoolExecutor(2) as pool:
-        f1 = pool.submit(_decide, admin_1)
-        f2 = pool.submit(_decide, admin_2)
-        statuses = sorted([f1.result(timeout=30), f2.result(timeout=30)])
+    # FastAPI builds route metadata lazily. Finish setup before racing the decisions (#177).
+    first, _, tokens_1 = _make_client(engine, clock)
+    second, _, tokens_2 = _make_client(engine, clock)
+    headers_1 = _bearer(tokens_1.issue(admin_1).token)
+    headers_2 = _bearer(tokens_2.issue(admin_2).token)
+    with first, second:
+        for client, headers in ((first, headers_1), (second, headers_2)):
+            assert client.get("/api/admin/reviews", headers=headers).status_code == 200
+        with ThreadPoolExecutor(2) as pool:
+            f1 = pool.submit(_decide, first, admin_1, headers_1)
+            f2 = pool.submit(_decide, second, admin_2, headers_2)
+            statuses = sorted([f1.result(timeout=30), f2.result(timeout=30)])
 
     assert statuses == [200, 409]
     with Session(engine) as db:
@@ -948,3 +955,144 @@ def test_published_revision_cutoff_and_event_state_conflict_preserve_db_rows(
             assert rev.version == 1
             assert rev.reviewer_id is None
     assert _notice_rows(engine) == []
+
+
+class InjectedN5Error(RuntimeError):
+    pass
+
+
+def _revision_snapshot(db):
+    # Force a new PostgreSQL connection for the independent rollback check.
+    db.dispose()
+    with db.connect() as c:
+        return {
+            m.__tablename__: c.execute(select(m.__table__).order_by(*m.__table__.primary_key)).all()
+            for m in (
+                Event,
+                EventReview,
+                EventTag,
+                ReviewTag,
+                Participation,
+                ParticipationChange,
+                NotificationMessage,
+                Notification,
+            )
+        }
+
+
+@pytest.mark.parametrize("fault", [False, True], ids=["control", "rollback"])
+def test_TC_95_C(engine: Engine, fault: bool, record_testsuite_property) -> None:
+    _clear_tables(engine)
+    admin = account(engine, admin_enabled=True)
+    owner = account(engine, organizer_enabled=True)
+    users = [account(engine, student=True) for _ in range(2)]
+    tags = [_seed_tag(engine, "Career")]
+    eid = _seed_event(
+        engine,
+        owner,
+        status=EventStatus.PUBLISHED,
+        version=3,
+        capacity=4,
+        location="Room A",
+        tag_ids=tags,
+    )
+    for uid in users:
+        _seed_participation(
+            engine,
+            user_id=uid,
+            event_id=eid,
+            status=ParticipationStatus.REGISTERED,
+        )
+    rid = _seed_review(
+        engine,
+        eid,
+        kind=ReviewKind.PUBLISHED_REVISION,
+        base_event_version=3,
+        version=1,
+        proposed_capacity=4,
+        proposed_location="Room B",
+        proposed_title="T",
+        proposed_description="D",
+        proposed_image_url=None,
+        tag_ids=tags,
+    )
+    clock = FixedClock(before_start(72) - timedelta(seconds=1))
+    client, _, tokens = _make_client(engine, clock)
+    headers = _bearer(tokens.issue(admin).token)
+    with engine.begin() as conn:
+        mid = conn.scalar(
+            insert(NotificationMessage)
+            .values(
+                outcome_key=f"prior:{eid}",
+                kind="N1",
+                event_id=eid,
+                subject="Prior registration",
+                body="Existing notice",
+            )
+            .returning(NotificationMessage.id)
+        )
+        conn.execute(insert(Notification).values(message_id=mid, recipient_id=users[0]))
+    before = _revision_snapshot(engine)
+    assert len(before[Notification.__tablename__]) == 1
+    hits = []
+    seen = set()
+
+    def hook(conn, cursor, stmt, params, context, many):
+        if not context.isinsert or context.compiled.statement.table.name != "notifications":
+            return
+        row = conn.execute(
+            select(Notification.id, NotificationMessage.outcome_key)
+            .join(
+                NotificationMessage,
+                Notification.message_id == NotificationMessage.id,
+            )
+            .where(Notification.recipient_id == owner, NotificationMessage.kind == "N5")
+        ).one_or_none()
+        if row and row.id not in seen:
+            assert row.outcome_key == f"review:{rid}:N5"
+            seen.add(row.id)
+            xid = conn.exec_driver_sql("select txid_current()").scalar_one()
+            hits.append((eid, rid, owner, row.id, row.outcome_key, xid))
+            print("N5 hook (event, review, owner, notification, outcome, txid)", hits[-1])
+            if fault:
+                raise InjectedN5Error("after owner N5")
+
+    with client:
+
+        def approve():
+            return client.post(
+                f"/api/admin/reviews/{rid}/decision",
+                headers=headers,
+                json={
+                    "expectedVersion": 1,
+                    "approve": True,
+                    "note": "Schedule and venue checked",
+                },
+            )
+
+        event.listen(engine, "after_cursor_execute", hook)
+        try:
+            if fault:
+                with pytest.raises(InjectedN5Error, match="after owner N5"):
+                    approve()
+            else:
+                result = approve()
+                assert result.status_code == 200, result.text
+                assert result.json()["eventVersion"] == 4
+                assert result.json()["reviewStatus"] == "Approved"
+        finally:
+            event.remove(engine, "after_cursor_execute", hook)
+    assert len(hits) == 1
+    variant = "rollback" if fault else "control"
+    for label, value in zip(
+        ("event", "review", "owner", "notification", "outcome", "txid"), hits[0], strict=True
+    ):
+        record_testsuite_property(f"TC95C.{variant}.{label}", str(value))
+    after = _revision_snapshot(engine)
+    if fault:
+        assert after == before
+    else:
+        assert after[Event.__tablename__][0].location == "Room B"
+        assert sorted((u, k) for u, k, _ in _notice_rows(engine)) == sorted(
+            [(users[0], "N1"), (owner, "N5"), *((u, "N3") for u in users)]
+        )

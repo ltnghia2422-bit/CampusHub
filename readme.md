@@ -30,6 +30,7 @@ source .venv/Scripts/activate      # Linux/macOS: source .venv/bin/activate
 pip install -e ".[dev]"
 set -a; source ../.env; set +a     # nạp DATABASE_URL, TEST_DATABASE_URL
 alembic upgrade head               # tạo các bảng
+python -m app.seed                 # (tùy chọn, idempotent) seed 10 tag mặc định, Admin đầu tiên và MSSV mẫu nếu cấu hình SEED_* trong .env
 uvicorn app.main:app --reload      # http://127.0.0.1:8000/health
 ```
 
