@@ -20,4 +20,4 @@ import { SaveToTodoButton } from '../todos/SaveToTodoButton';
 - Show it only for a signed-in user on a **Published** event. The backend is the authority: it answers 403 for an account without MSSV and 422 for an event that is not Published, and the button shows that message inline. Do not rely on hiding it.
 - The button needs no state from SCR-04. On success it shows "Saved to your To-Do list." and does not navigate; link to `/student/todos` next to it if the design wants that.
 - It creates one item per click. It does not detect an existing item for the same event (the API allows duplicates).
-- It is not mounted anywhere yet because SCR-04 does not exist on `main`.
+- It is mounted in `EventDetailPage` (SCR-04) for a signed-in user on a Published event, next to a link to `/student/todos`.
