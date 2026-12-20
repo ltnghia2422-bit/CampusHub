@@ -3,6 +3,7 @@
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, Path, Query, Response, status
+from pydantic import AliasChoices
 
 from app.auth.dependencies import get_current_principal, get_identity_service
 from app.auth.principal import Principal
@@ -45,7 +46,12 @@ def create_todo(principal: Caller, service: Service, payload: TodoCreate) -> Tod
 def list_todos(
     principal: Caller,
     service: Service,
-    academic_year: Annotated[AcademicYear | None, Query(alias="academicYear")] = None,
+    academic_year: Annotated[
+        AcademicYear | None,
+        # `academicYear` follows the API convention of Registrations, Notifications and F07;
+        # the advanced-features specification writes `academic_year`, so both are accepted.
+        Query(validation_alias=AliasChoices("academicYear", "academic_year")),
+    ] = None,
     semester: Semester | None = None,
 ) -> TodoList:
     return service.list_todos(principal, academic_year, semester)

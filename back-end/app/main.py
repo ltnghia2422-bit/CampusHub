@@ -3,7 +3,7 @@
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI
+from fastapi import APIRouter, FastAPI
 from starlette.concurrency import run_in_threadpool
 
 from app.auth.router import router as auth_router
@@ -19,8 +19,16 @@ from app.registrations.service import PriorityReleaseTask
 from app.registrations.statistics import router as stats_router
 from app.todos.router import router as todos_router
 
+# Optional extensions outside F01-F07 (advanced-features plan v2). The core application must start
+# and work without them, so each one is mounted from this list and can be dropped here.
+EXTENSION_ROUTERS: tuple[APIRouter, ...] = (todos_router,)
 
-def create_app(*, release_task: PriorityReleaseTask | None = None) -> FastAPI:
+
+def create_app(
+    *,
+    release_task: PriorityReleaseTask | None = None,
+    extensions: tuple[APIRouter, ...] = EXTENSION_ROUTERS,
+) -> FastAPI:
     @asynccontextmanager
     async def lifespan(application: FastAPI) -> AsyncIterator[None]:
         task = (
@@ -49,7 +57,7 @@ def create_app(*, release_task: PriorityReleaseTask | None = None) -> FastAPI:
         internal_router,
         attendance_router,
         notifications_router,
-        todos_router,
+        *extensions,
     ):
         application.include_router(router)
     return application

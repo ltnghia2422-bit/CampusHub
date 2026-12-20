@@ -113,9 +113,13 @@ def test_FR_57_list_filters_by_year_and_semester(engine, client, sign_in):
     assert titles("") == ["a", "d", "b", "c"]
     assert titles("?academicYear=2026-2027") == ["a", "d", "b"]
     assert titles("?academicYear=2026-2027&semester=1") == ["a", "d"]
+    # The group specification names the parameter `academic_year`; both spellings work.
+    assert titles("?academic_year=2026-2027&semester=1") == ["a", "d"]
+    assert titles("?academic_year=2025-2026") == ["c"]
+    assert titles("?academicYear=2026-2027&academic_year=2025-2026") == ["a", "d", "b"]
     assert titles("?semester=1") == ["a", "d", "c"]
     assert titles("?academicYear=2030-2031") == []
-    for bad in ("?academicYear=2026-2028", "?semester=9"):
+    for bad in ("?academicYear=2026-2028", "?academic_year=2026-2028", "?semester=9"):
         assert client.get(f"{ROOT}{bad}", headers=headers).status_code == 422
 
 
