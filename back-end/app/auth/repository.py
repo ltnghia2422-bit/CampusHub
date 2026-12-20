@@ -1,12 +1,14 @@
 """Database access for auth; the only layer of this module that touches the database."""
 
 from collections.abc import Collection
+from dataclasses import dataclass
 from datetime import datetime
 from typing import Any
 
-from sqlalchemy import ColumnElement, Select, func, insert, select, update
+from psycopg.errors import UndefinedColumn
+from sqlalchemy import ColumnElement, Select, column, func, insert, select, table, update
 from sqlalchemy.dialects.postgresql import insert as pg_insert
-from sqlalchemy.exc import IntegrityError
+from sqlalchemy.exc import IntegrityError, ProgrammingError
 from sqlalchemy.orm import aliased
 
 from app.auth.principal import Principal
@@ -19,6 +21,16 @@ from app.models.identity import (
     TokenRevocation,
     User,
 )
+
+# Lockout columns as a Core table, so a User row never loads or inserts them (see models.User).
+_LOCKOUT = table("users", column("id"), column("failed_login_attempts"), column("locked_until"))
+
+
+@dataclass(frozen=True)
+class LoginLock:
+    attempts: int
+    locked_until: datetime | None
+
 
 EMAIL_UNIQUE = "uq_users_email"
 MSSV_UNIQUE = "uq_users_mssv"
@@ -52,6 +64,34 @@ class IdentityRepository:
 
     def find_user_by_email(self, tx: Tx, email: str) -> User | None:
         return tx.session.scalar(select(User).where(User.email == email))
+
+    def find_user_by_email_for_update(self, tx: Tx, email: str) -> User | None:
+        """Lock the account row so concurrent logins count their failures one after the other."""
+        return tx.session.scalar(select(User).where(User.email == email).with_for_update())
+
+    def login_lock(self, tx: Tx, user_id: int) -> LoginLock | None:
+        """The lockout counters, or None when the optional migration 0008 is not applied."""
+        statement = select(_LOCKOUT.c.failed_login_attempts, _LOCKOUT.c.locked_until).where(
+            _LOCKOUT.c.id == user_id
+        )
+        try:
+            # A Core savepoint: the Session's own one would fire the store's commit guard.
+            with tx.session.connection().begin_nested():
+                row = tx.session.execute(statement).one()
+        except ProgrammingError as error:
+            if isinstance(error.orig, UndefinedColumn):
+                return None
+            raise
+        return LoginLock(row.failed_login_attempts, row.locked_until)
+
+    def set_login_failures(
+        self, tx: Tx, user_id: int, attempts: int, locked_until: datetime | None
+    ) -> None:
+        tx.session.execute(
+            update(_LOCKOUT)
+            .where(_LOCKOUT.c.id == user_id)
+            .values(failed_login_attempts=attempts, locked_until=locked_until)
+        )
 
     def email_exists(self, tx: Tx, email: str) -> bool:
         return tx.session.scalar(select(User.id).where(User.email == email)) is not None

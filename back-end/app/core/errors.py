@@ -6,7 +6,7 @@ from http import HTTPStatus
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict, Field
 from starlette.exceptions import HTTPException
 
 logger = logging.getLogger(__name__)
@@ -18,9 +18,12 @@ class FieldError(BaseModel):
 
 
 class ErrorDetail(BaseModel):
+    model_config = ConfigDict(populate_by_name=True)
+
     code: str
     message: str
     fields: list[FieldError] | None = None
+    retry_after_seconds: int | None = Field(default=None, alias="retryAfterSeconds")
 
 
 class ErrorResponse(BaseModel):
@@ -32,6 +35,7 @@ class AppError(Exception):
 
     status_code: int = HTTPStatus.BAD_REQUEST
     code: str = "bad_request"
+    retry_after_seconds: int | None = None  # sent as Retry-After and retryAfterSeconds
 
     def __init__(self, message: str, code: str | None = None) -> None:
         super().__init__(message)
@@ -62,12 +66,15 @@ class ConflictError(AppError):
 def _response(
     status_code: int, detail: ErrorDetail, headers: dict[str, str] | None = None
 ) -> JSONResponse:
-    body = ErrorResponse(error=detail).model_dump(exclude_none=True)
+    body = ErrorResponse(error=detail).model_dump(exclude_none=True, by_alias=True)
     return JSONResponse(body, status_code=status_code, headers=headers)
 
 
 async def _handle_app_error(_: Request, exc: AppError) -> JSONResponse:
-    return _response(exc.status_code, ErrorDetail(code=exc.code, message=exc.message))
+    wait = exc.retry_after_seconds
+    detail = ErrorDetail(code=exc.code, message=exc.message, retry_after_seconds=wait)
+    headers = None if wait is None else {"Retry-After": str(wait)}
+    return _response(exc.status_code, detail, headers)
 
 
 async def _handle_validation_error(_: Request, exc: RequestValidationError) -> JSONResponse:
