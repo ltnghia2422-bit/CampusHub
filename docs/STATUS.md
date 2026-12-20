@@ -1,5 +1,76 @@
 # Trạng thái dự án
 
+## Đồng bộ main và review #173, #176 · 20/12/2026 · Sơn
+
+`main` `bd07202`, PostgreSQL 15.20: 713 backend đạt, ruff, format, mypy (47 file) sạch; `scripts/tests` 24/24; frontend lint, format, typecheck, build đạt, 22/22 Vitest, `npm audit` 0 lỗ hổng. CI sau merge của `main` xanh. `docs/` đã có PA4.
+
+- **Review:** [#173](https://github.com/ltnghia2422-bit/CampusHub/pull/173) (HEAD `1c3f5d7`: 750 đạt, P07 20/20 Pass, U lớn nhất 313 ms, mutation bỏ khóa dòng và đảo FIFO đều bị bắt) và [#176](https://github.com/ltnghia2422-bit/CampusHub/pull/176) (HEAD `c7dd2c2`: 715 đạt ở lần chạy thứ hai, mutation đổi rollback thành commit bị bắt). Cả hai không có lỗi *phải sửa*; chỉ có nhận xét *gợi ý*. Chưa approve chính thức: cần người duyệt xác nhận.
+- **Lỗi không thuộc hai PR:** test hai Admin đồng thời của CH-302 fail ngẫu nhiên với `-W error` (main 2/12), CI không dùng cờ này. Đã ghi [#177](https://github.com/ltnghia2422-bit/CampusHub/issues/177) (`needs-triage`).
+- **Dependency:** NotificationService thật, Registrations và PriorityReleaseTask đã có trên `main`; TC-26/115 đạt qua #173. CH-303 ([#42](https://github.com/ltnghia2422-bit/CampusHub/issues/42)) đã đóng qua #170; dependency của CH-802 thỏa. Events vẫn 501 (`get_event_service`, `get_tag_service`, `get_current_user`), nên CH-802 giai đoạn 2 bị chặn. Giai đoạn 1 chưa bắt đầu: chờ Lead duyệt kế hoạch ([#60](https://github.com/ltnghia2422-bit/CampusHub/issues/60)).
+- **CH-604:** `release-tick.yml` có trên `main`, chỉ `workflow_dispatch`, `schedule` còn comment, chưa có lần chạy nào, chưa có `API_BASE_URL` và `SCHEDULER_SECRET`. #156 đã merge khi job `checks` của PR đỏ (thiếu `Closes #`); [#157](https://github.com/ltnghia2422-bit/CampusHub/issues/157) còn mở, chờ Lead quyết cách nghiệm thu ([#53](https://github.com/ltnghia2422-bit/CampusHub/issues/53)). Không bật cron.
+- **Còn chờ Lead:** TC-80 P3d 403/409 ([#17](https://github.com/ltnghia2422-bit/CampusHub/issues/17), đã đóng nhưng chưa có quyết định ghi lại), phạm vi cloud và CORS ([#67](https://github.com/ltnghia2422-bit/CampusHub/issues/67)), CH-807 ([#65](https://github.com/ltnghia2422-bit/CampusHub/issues/65)), người phụ trách tính năng nâng cao ([#153](https://github.com/ltnghia2422-bit/CampusHub/issues/153)).
+## CH-302 · #177 · 20/12/2026 · Phạm Nhựt Anh
+
+Khởi tạo tuần tự hai TestClient và đọc hàng đợi bằng hai tài khoản Admin trước khi chạy đồng thời hai POST quyết định. Giữ barrier, kết quả 200/409, version 2 và đúng một N5, một N7. Trên PostgreSQL 15.20, 12 tiến trình pytest độc lập chạy `pytest tests/integration/test_admin_reviews.py -k dual_admin -W error` đều đạt. Phạm vi kết luận giới hạn ở test F07.
+## F06-EXT Email Notifications (`#192`, chờ CR `#191`) · 20/12/2026 · Ngô Trung Nghĩa
+
+Triển khai cô lập tính năng mở rộng sau MVP **Mục #7 F06-EXT (`FR-44`, `FR-44.1`, `BR-11`, `N11`)** trên nhánh `feat/CH-192-f06-ext-email-notifications` (chờ CR `#191` được duyệt mới merge):
+- **Database & Cấu hình:** Migration additive `0005_email_notifications` thêm `users.email_notifications_enabled BOOLEAN NOT NULL DEFAULT TRUE` (khớp `User` ORM, `alembic downgrade` sạch); cấu hình biến môi trường SMTP/Resend tùy chọn trong `.env.example` (mặc định `EMAIL_ENABLED=false`, `NoopEmailSender`).
+- **Backend (`app/notifications/email.py` & `CMP-05`):** Gắn FastAPI `BackgroundTasks` (async dependency cấp app trong `app/main.py`) cùng SQLAlchemy `after_commit` / `after_rollback` cho `record_outcome` (`N1–N7`), `send_to_participants` (`N8`) và `broadcast` (`N9`); chỉ gửi bản sao cho bản ghi mới tạo của người dùng `Active` đang bật tùy chọn; bọc `try/except` ghi log an toàn khi SMTP/Resend timeout để không làm rollback `participations`/`notifications`. Thêm `GET`/`PUT /api/notifications/preferences`.
+- **Frontend (`front-end/src/notifications/EmailPreferences.tsx`):** Thêm công tắc `"Receive email notifications"` tại `/settings/notifications` dùng `apiFetch`.
+
+- **Giới hạn & ghi chú vận hành (`FR-44.1`):**
+  - Mọi request HTTP (gồm `/api/internal/registrations/release`) đều có `BackgroundTasks` nên gửi bất đồng bộ sau commit, **không chặn phản hồi API**. Riêng luồng không đi qua HTTP request (startup catch-up / tick scheduler gọi trực tiếp trong tiến trình không có `BackgroundTasks`) hiện gửi đồng bộ trong hook `after_commit` (giới hạn `SMTP_TIMEOUT_SECONDS` mỗi người nhận, mặc định 5s; không rollback DB nhưng có thể kéo dài tick).
+  - `N9` broadcast gửi tuần tự trong một `BackgroundTask` (chưa có hàng đợi ngoài hay retry); `get_email_settings()` dùng `lru_cache` nên đổi biến môi trường cần khởi động lại service; chưa kiểm thử gửi thật qua SMTP/Resend (mới kiểm qua mock/`NoopEmailSender`).
+  - Migration `0005_email_notifications` cùng `down_revision=0004_attendance` với PR `#183` (`0005_student_todos`); PR nào merge sau sẽ đổi số và `down_revision`.
+
+Kiểm chứng: CI PostgreSQL 15 (run `50601504297` trên `0da553c`, xanh 7/7) đạt `ruff check`, `ruff format --check` (109 file), `mypy app` (48 file), **`pytest` 726 passed** (gồm 9 unit test + 4 integration test `test_email_notifications_api.py`: mock SMTP `TimeoutError`, opt-out, replay idempotent, rollback và downgrade/upgrade `0005`); frontend `eslint`, `prettier`, `tsc`, **Vitest 6/6 files (25 passed)**, `vite build`; `scripts/tests` đạt **24/24**. Local trước đó chưa nạp `TEST_DATABASE_URL` nên integration test chạy trên CI.
+
+## PA5 Mục 2 Implementation & Review đồng đội (`#194`) · 20/12/2026 · Ngô Trung Nghĩa
+
+- Hoàn thiện mục **"Thành viên kiểm tra và chỉnh sửa"** cho `AI-024` (`#158`), `AI-025` (`#159`), `AI-026` (`#170`) trong `docs/ai-usage/AI-LOG.md`.
+- Lưu bản nháp đầy đủ PA5 Mục 2 Implementation (cấu trúc mã nguồn & mapping PA3 `CMP-01..07`, trạng thái `F01–F11` & `UC-01–UC-23`, thống kê PR & ví dụ peer review, kết quả Static Analysis `0 errors / passed`, bảng Deviations và số liệu Coverage PostgreSQL 15) tại `docs/management/pa5-implementation-draft.md` để ghép cùng Nguyễn Trường Sơn và gửi số liệu cho Lead / Tester.
+- Hoàn tất rà soát và để lại nhận xét F06/F07 trên `#108`, `#173`, `#176`, `#184`, `#186` và góp ý CR `#180`; mở CR `#191`, issue `#192` và PR `#193` (xanh 7/7 CI) cho mở rộng `#7 F06-EXT`.
+
+## F07 Admin Event Reviews (`#40–#42`, `Closes #26, #108`) · 19/12/2026 · Ngô Trung Nghĩa
+
+Triển khai đầy đủ backend F07 trong `back-end/app/events/{review_schemas,reviews,review_router}.py` và mount `/api/admin/reviews` trong `back-end/app/main.py` (cô lập hoàn toàn với `events/{service,router,repository,tags}.py` của Lead; xếp chồng trên PR `#159`):
+- `CH-301` (`#40`, FR-45, FR-46): `GET /api/admin/reviews` (mặc định lọc hàng đợi mở `PendingReview`/`InReview` chưa invalidated theo FIFO khớp partial index `ix_event_reviews_queue`, hỗ trợ `status`, `kind`, `includeDecided`, `includeInvalidated`), `GET /api/admin/reviews/{reviewId}` (so sánh dữ liệu đã duyệt hiện tại + đề xuất kèm tag + lịch sử; `markInReview=true` không khóa độc quyền và không tăng `version`).
+- `CH-302` (`#41`, FR-47..49, BR-05, `#108` mục 2): `POST /api/admin/reviews/{reviewId}/decision` khóa đúng thứ tự `events -> event_reviews` (`FOR UPDATE`), kiểm lại `identity.require_admin` **sau khóa**, đọc `clock.now()` sau khóa, chặn revision khi `proposed_capacity < Registered` (`PendingConfirmation` không chặn) hoặc quá cutoff, thay `event_tags` từ `review_tags`, ghi đủ 3 cột `decision_complete` và ghi `N5`/`N6`/`N7` (chỉ lần đăng đầu, đóng `#26`)/`N3` trong cùng `Tx`.
+- `CH-303` (`#42`, FR-51, NFR-03): ma trận phân quyền 6 vai trò trên cả 3 endpoint `/api/admin/reviews/*` (mở khóa `#60` `CH-802` cho Sơn).
+
+Local: `ruff check`, `ruff format --check`, `mypy` sạch; `scripts/tests` đạt 13/13; `pytest -v -W error tests/unit/test_review_schemas.py tests/integration/test_admin_reviews.py` đạt **14/14** trên PostgreSQL 17 cục bộ (gồm race 2 Admin đồng thời bằng `Barrier(2)` và thu hồi quyền Admin sau khóa), độ bao phủ F07 đạt **97%** (`review_router` 100%, `review_schemas` 100%, `reviews` 95%).
+
+## CH-903 · 20/12/2026 · Phạm Nhựt Anh
+
+27 unit test độc lập với #173 trên bd07202. Kiểm tra phân trang, thứ tự FIFO, chuyển chu kỳ, quyền truy cập và ánh xạ lỗi HTTP. PostgreSQL 15.20 với -W error đạt 740/740, gồm 262 unit. Riêng unit của app.registrations đạt 510/570 câu lệnh và 107/128 nhánh. Kiểm tra SQL biên dịch chỉ xác minh cấu trúc truy vấn. Cần PostgreSQL để xác minh khóa thực tế.
+
+## F06 APIs (`#23–#25`, `Refs #26`) · 19/12/2026 · Ngô Trung Nghĩa
+
+Triển khai toàn bộ 7 HTTP API cho F06 trong `back-end/app/notifications/{schemas,repository,service,router}.py` (xếp chồng trên PR `#158`):
+- `CH-402` (`#23`, UC-14): `GET /api/notifications` (mới nhất trước, phân trang, `unreadCount`), `POST /api/notifications/{notificationId}/read` (404 khi chạm tin người khác, idempotent), `POST /api/notifications/read-all`.
+- `CH-403` (`#24`, UC-15): `POST /api/notifications/events/{eventId}/send` (`N8`, khóa `events` trước khi kiểm `require_owner`, chỉ gửi `Registered`, tiêu đề ≤ 120, nội dung ≤ 2000).
+- `CH-404` (`#25`, UC-16): `POST /api/notifications/broadcast` (`N9`, chỉ Admin, gửi toàn bộ tài khoản `Active` loại trùng).
+- `CH-405` (`#26`, UC-23): `PUT /api/notifications/organizers/{organizerId}/follow`, `GET /api/notifications/following` (chỉ Student có MSSV, idempotent) và `NotificationService.eligible_follower_ids(tx, organizer_id)` cho `N7` ở F07 (PR #3).
+
+Local: `ruff check .`, `ruff format --check .` (100 file), `mypy app` (44 file) sạch; `scripts/tests` đạt 13/13; `pytest -q -W error` đạt 245/245 (`tests/unit/` + `test_notifications_record_outcome.py` + `test_notifications_api.py` trên PostgreSQL 17 cục bộ), coverage `app/notifications` đạt **98%** (`router` 100%, `schemas` 100%, `service` 99%, `repository` 95%).
+
+## CH-401 (`#22`, `Refs #108`) · 19/12/2026 · Ngô Trung Nghĩa
+
+Triển khai `NotificationService.record_outcome` (PA3 CMP-05, ADR-002, hợp đồng `#99`) trong `back-end/app/notifications/{repository,service}.py` và nối provider thật `build_notification_service()` vào `get_registration_notifications()` trong `back-end/app/registrations/router.py`. `POST /api/registrations/events/{eventId}`, `.../cancel`, startup catch-up và `POST /api/internal/registrations/release` đã hết 503 khi dùng provider thật.
+
+Local: `ruff check .`, `ruff format --check .`, `mypy app` (44 file) sạch; `scripts/tests` đạt 13/13; 131/131 test `notifications` + `registrations` + `attendance` + `statistics` + HTTP concurrency đạt với `-W error` trên PostgreSQL 17 cục bộ (`app/notifications` phủ 95%, `service.py` phủ 100% câu lệnh và nhánh; CI sẽ chạy toàn bộ trên PostgreSQL 15).
+
+Giữ nguyên schema `notification_messages` chuẩn PA2/PA3 (`N1`–`N9`, `PendingFullFailure`, `(kind = 'N9') = (event_id IS NULL)`). Còn lại của Trung Nghĩa: F06 APIs (`#23–#26`), F07 Admin Reviews (`#40–#42`), và chờ Lead chốt hướng xử lý `record_tag_notification` trên `#108`.
+
+## F08 · Kiểm tra tích hợp #155 · 19/12/2026 · Phạm Nhựt Anh
+
+Ghép main ba2ea95 và bản sửa công cụ #172. Đã kiểm tra 22/22 Vitest và 5/5 ca Edge cho F08. Đăng ký, roster và lịch sử chạy qua API với Auth và Notifications thật. Chưa nghiệm thu luồng giao diện F04/F05. Đề nghị duyệt #172 trước #155.
+
+## F08 · API client #142 · 18/12/2026 · Phạm Nhựt Anh
+
+Nhánh local `feat/F08-api-client-142` ghép `main` ff998f1 với client 4448fe0 của Quân. Attendance và Statistics dùng apiFetch. PATCH bị từ chối sẽ ẩn danh sách và không tự gửi lại. 22/22 Vitest và 5/5 ca Edge đạt, gồm JWT hết hạn sau một phút. Đã kiểm tra URL chuyển hướng, còn chờ giao diện đăng nhập và tích hợp #108. Chưa phát hành.
+
 ## F01 + CH-010 · Bàn giao ngày 18/12/2026 · Sơn
 
 Lead duyệt gộp CH-101…106 và CH-010 lúc 17/12 15:59 ([#14](https://github.com/ltnghia2422-bit/CampusHub/issues/14), [#10](https://github.com/ltnghia2422-bit/CampusHub/issues/10)). Sáu PR chờ review của người khác, chưa merge, theo thứ tự xếp chồng: [#145](https://github.com/ltnghia2422-bit/CampusHub/pull/145) đăng ký → [#146](https://github.com/ltnghia2422-bit/CampusHub/pull/146) đăng nhập và `/me` → [#147](https://github.com/ltnghia2422-bit/CampusHub/pull/147) đăng xuất → [#149](https://github.com/ltnghia2422-bit/CampusHub/pull/149) Admin đổi MSSV/quyền/trạng thái → [#150](https://github.com/ltnghia2422-bit/CampusHub/pull/150) yêu cầu Organizer → PR danh sách Admin (CH-106). [#148](https://github.com/ltnghia2422-bit/CampusHub/pull/148) seed (CH-010) độc lập, tách từ `main`.
@@ -91,3 +162,19 @@ PostgreSQL 15.20, 454/454 test đạt với -W error, 13 test script đạt. Smo
 ## 18/12/2026 · CH-603 · Nối tác vụ giải phóng ưu tiên cho #53
 
 Bản local dựa trên 20cdacd. Khi có provider #108, app khởi tạo PriorityReleaseTask, chạy khôi phục lúc khởi động và dùng lại tác vụ cho endpoint nội bộ. Khi thiếu provider, tác vụ không chạy và endpoint trả 503 với secret hợp lệ. Chờ kiểm thử provider thật và URL triển khai #67 trước khi Sơn bật lịch gọi 5 phút.
+
+## CH-903 · #175 · 20/12/2026 · Phạm Nhựt Anh
+
+TC-95-C (NFR-08) kiểm tra rollback khi duyệt PublishedRevision qua HTTP. PostgreSQL 15.20 đạt 14/14 ca trong test_admin_reviews.py với -W error. Ca đối chứng xác nhận N5/N3. Ca gây lỗi sau INSERT người nhận N5 cho chủ sự kiện đối chiếu 8 bảng qua kết nối mới, kể cả N1 có sẵn. Chạy từ back-end với TEST_DATABASE_URL riêng đuôi _test và pytest tests/integration/test_admin_reviews.py -k TC_95_C -s -W error. JUnit lưu mã giao dịch, review, sự kiện và người nhận trong TC95C.control và TC95C.rollback. TestClient ném lại InjectedN5Error, không đo mã HTTP 5xx.
+
+## #171 · Frontend · 19/12/2026 · Phạm Nhựt Anh
+
+Khôi phục TypeScript ~5.9 (khóa 5.9.3) do typescript-eslint 8.74.0 yêu cầu <6.1.0. Checkout riêng từ ba2ea95 trên Node 24.22.3 đạt npm ci từ cache, lint, format, typecheck, 6/6 Vitest và build. Chưa thay đổi mã nghiệp vụ.
+
+## CH-903 · TC-96 mở rộng · 20/12/2026 · Phạm Nhựt Anh
+
+Bộ đo riêng trên nền #173 đạt 47 ca, 5 ca N4 bị chặn vì HTTP 501. PostgreSQL 15.20, TestClient không tải, tổng hai tệp 55 hành động và 100 lượt nhận, riêng #186 thêm 35 hành động và 80 lượt nhận. Xem TESTING.md để chạy lại. Chưa nghiệm thu P02.
+
+## CH-801 / CH-903 · Hồi quy PA4 và F08 · 20/12/2026 · Phạm Nhựt Anh
+
+Nhánh test/CH-801-pa4-regressions dựa trên bd07202. Chuẩn hóa 4 ca scheduler, 6 ca cạnh tranh giữa duyệt sức chứa và cấp suất, 27 unit test F08. Bộ backend đạt 750/750, trong đó 262 unit và 488 integration trên PostgreSQL 15.20. Bộ đo P07 riêng cho N1/N2 và cách chạy nằm trong [TESTING](TESTING.md). Không cộng các lần chạy lại vào tổng. TC-26 còn chờ lịch thật, TC-95-C và các trigger còn lại của TC-96 chưa đủ bằng chứng.

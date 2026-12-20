@@ -1,7 +1,8 @@
 """Registration endpoints with Bearer authentication and transactional account checks."""
 
+from collections.abc import Callable, Mapping
 from secrets import compare_digest
-from typing import Annotated
+from typing import Annotated, Any, cast
 
 from fastapi import APIRouter, Body, Depends, Header, HTTPException, Path, Query, Request
 from pydantic import SecretStr
@@ -14,8 +15,10 @@ from app.core.clock import Clock, get_clock
 from app.core.database import get_store
 from app.core.errors import AppError, ConflictError, ErrorResponse, ForbiddenError, NotFoundError
 from app.core.store import SQLAlchemyStore
-from app.core.tokens import get_token_service
+from app.core.tokens import TokenService, get_token_service
 from app.models.participation import ParticipationStatus
+from app.notifications.email import EmailSender, get_email_sender
+from app.notifications.service import build_notification_service
 from app.registrations.repository import RegistrationRepository
 from app.registrations.schemas import (
     CancellationRequest,
@@ -44,9 +47,14 @@ write_errors: dict[int | str, dict[str, object]] = {
 current_principal = get_current_principal
 
 
-def get_registration_notifications() -> Notifications | None:
-    """Bind the transactional notification provider here when #108 lands."""
-    return None
+def get_registration_notifications(
+    email_sender: Annotated[EmailSender | None, Depends(get_email_sender)] = None,
+) -> Notifications | None:
+    """Bind the transactional notification provider (#22, #99, #108, #192)."""
+    return build_notification_service(email_sender=email_sender)
+
+
+_DEFAULT_REGISTRATION_NOTIFICATIONS = get_registration_notifications
 
 
 def registration_service(
@@ -65,14 +73,35 @@ def registration_service(
     )
 
 
-def build_release_task() -> PriorityReleaseTask | None:
+def build_release_task(
+    dependency_overrides: Mapping[Callable[..., Any], Callable[..., Any]] | None = None,
+) -> PriorityReleaseTask | None:
     """Use the HTTP service wiring at startup, without opening a request session."""
-    notifications = get_registration_notifications()
+    overrides = dependency_overrides or {}
+    if get_registration_notifications in overrides:
+        notifications = cast(Notifications | None, overrides[get_registration_notifications]())
+    elif get_registration_notifications is not _DEFAULT_REGISTRATION_NOTIFICATIONS:
+        notifications = get_registration_notifications()
+    else:
+        email_sender = (
+            cast(EmailSender, overrides[get_email_sender]())
+            if get_email_sender in overrides
+            else get_email_sender()
+        )
+        notifications = get_registration_notifications(email_sender=email_sender)
     if notifications is None:
         return None
-    store = get_store()
-    clock = get_clock()
-    identity = get_identity_service(store, get_token_service(clock), clock)
+    store = cast(SQLAlchemyStore, overrides.get(get_store, get_store)())
+    clock = cast(Clock, overrides.get(get_clock, get_clock)())
+    if get_identity_service in overrides:
+        identity = cast(IdentityService, overrides[get_identity_service]())
+    else:
+        tokens = (
+            cast(TokenService, overrides[get_token_service]())
+            if get_token_service in overrides
+            else get_token_service(clock)
+        )
+        identity = get_identity_service(store, tokens, clock)
     return PriorityReleaseTask(registration_service(store, identity, clock, notifications))
 
 

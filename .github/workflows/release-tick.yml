@@ -1,0 +1,48 @@
+name: Priority release tick
+
+# CH-604 (#53), ADR-005, PA4 B06. Calls the internal release endpoint on the deployed API.
+#
+# The schedule is intentionally DISABLED. Enable it only after all three hold:
+#   1. the Lead has set the repository variable API_BASE_URL and the secret SCHEDULER_SECRET
+#      (same value as the backend SCHEDULER_SECRET);
+#   2. the NotificationService provider (#108) is deployed, otherwise the endpoint answers 503;
+#   3. a manual run (dry_run = false) returned processed >= 0 and a repeat call returned 0.
+# To enable, remove the comment marks below. GitHub runs cron only on the default branch.
+
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Validate configuration only; send no request"
+        type: boolean
+        default: true
+  # schedule:
+  #   - cron: "*/5 * * * *"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-tick
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    # A real call is allowed only from the default branch.
+    if: ${{ github.ref == 'refs/heads/main' || inputs.dry_run }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Call release endpoint
+        env:
+          API_BASE_URL: ${{ vars.API_BASE_URL }}
+          SCHEDULER_SECRET: ${{ secrets.SCHEDULER_SECRET }}
+          DRY_RUN: ${{ github.event_name == 'schedule' && 'false' || inputs.dry_run }}
+        run: |
+          echo "| Started (UTC) | Ended (UTC) | Seconds | HTTP | Processed |" >> "$GITHUB_STEP_SUMMARY"
+          echo "|---|---|---|---|---|" >> "$GITHUB_STEP_SUMMARY"
+          python scripts/release_tick.py
