@@ -70,6 +70,19 @@
 
 <!-- Agent: thêm entry mới ngay dưới dòng này -->
 
+### AI-CH903-219 · 2026-12-20 · CH-903 TC-38 (#219) · PA5
+
+- **Thành viên:** Phạm Nhựt Anh
+- **Công cụ / model:** Codex
+- **Mục đích:** Chuẩn hóa bảy biến thể TC-38 thành kiểm thử hồi quy cho CI.
+- **Truy vết:** FR-38, UC-17, AC-F06-1/6, BR-11, CMP-05.
+- **Nhánh / PR:** test/CH-903-tc38-notification-recipients, #219.
+- **File chính thay đổi:** back-end/tests/integration/test_notification_triggers.py
+- **Agent tự kiểm:** pytest -W error trên PostgreSQL 15 đạt 7/7 khi chạy riêng và 130/130 khi ghép nhóm Admin, Notifications, Registrations, bao gồm 7 biến thể. Đã sửa lỗi độ dài dòng và kiểm tra lại Ruff. Đối chiếu dòng mới với hộp thư, gồm cả trường hợp N5 đi cùng N3 hoặc N7. Dùng seed_pair cho RejectedFull thay vì nhập helper từ bài đo P07.
+- **Giới hạn:** TestClient và đồng hồ cố định, chưa xác nhận trên môi trường triển khai. Không thay đổi baseline.
+- **Đề xuất issue mới:** Không.
+- **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>
+
 ### AI-072 · AI-LOG-VERIFY-50 · 2026-12-20 · Agent kiểm chứng 50 entry AI-LOG của Sơn · PA5
 
 - **Thành viên:** Nguyễn Trường Sơn, 24127233 (người điều khiển Agent)
