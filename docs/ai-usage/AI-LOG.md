@@ -71,6 +71,17 @@
 - **Lỗi AI mắc và đã sửa:** lần đầu để cột lockout trong `User` làm vỡ test cô lập extension (đăng ký lỗi khi chưa có cột); `begin_nested()` của Session kích hoạt guard commit; tên constraint bị gắn tiền tố hai lần trong `downgrade`.
 - **Chưa làm:** E2E trình duyệt; kiểm thử với `scripts` triển khai; rủi ro DoS tài khoản (kẻ biết email khóa nạn nhân 15 phút) cần ghi vào PA5.
 - ⚠ LỆCH PA: không có (đúng PA2 FR-04/BR-18, tùy chọn); PA3 G-07 và PA4 B03 đang loại lockout nên cần CR #180.
+### AI-064 · AI-CH-182-SCR04 · 2026-12-20 · F09-A gắn SaveToTodoButton vào SCR-04 (#182) · PA5
+
+- **Thành viên:** Nguyễn Trường Sơn, 24127233 (người điều khiển Agent)
+- **Công cụ / model:** Claude Code (Claude Sonnet 5.5)
+- **Mục đích:** Gắn nút vào `EventDetailPage` (SCR-04 đã có trên `main` qua #202) cho người đã đăng nhập, sự kiện Published.
+- **Truy vết:** FR-57, FR-57.1; CR #180 (tính năng nâng cao ngoài MVP)
+- **Nhánh / PR:** `feat/CH-182-save-to-todo-scr04` / PR mở sau commit này
+- **File chính thay đổi:** `front-end/src/events/EventDetailPage.tsx`, `front-end/tests/EventDetail.test.tsx`, `front-end/src/todos/readme.md`
+- **Agent tự kiểm:** `npm run lint`, `format:check`, `typecheck`, `build` sạch; Vitest 73/73 (3 test mới: ẩn khi chưa đăng nhập, gửi `relatedEventId` khi lưu, ẩn khi sự kiện Cancelled). Lần chạy đầu 1 test đỏ vì AI quên bước bấm "Add to list"; đã sửa test.
+- **Chưa làm:** E2E trình duyệt với frontend + backend + DB thật cho SCR-04 chưa chạy trong phiên này (lần trước chỉ kiểm bằng trang thử tạm); Student không MSSV thấy nút nhưng backend trả 403 và nút hiện lỗi.
+- ⚠ LỆCH PA: không có thêm so với mục D.6 (F09-A nằm ngoài PA3/PA4)
 ### AI-066 · AI-PA5-SON-UPDATE · 2026-12-20 · Cập nhật phụ lục D của Sơn cho PA5 (#17, #53, #60, #181, #182) · PA5
 
 - **Thành viên:** Nguyễn Trường Sơn, 24127233 (người điều khiển Agent)
