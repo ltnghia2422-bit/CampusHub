@@ -57,6 +57,40 @@
 
 <!-- Agent: thêm entry mới ngay dưới dòng này -->
 
+### AI-065 · AI-CH-181 · 2026-12-20 · F01-EXT Account Lockout (#181, CR #180) · PA5
+
+- **Thành viên:** Nguyễn Trường Sơn, 24127233 (người điều khiển Agent)
+- **Công cụ / model:** Claude Code (Claude Sonnet 5.5)
+- **Mục đích:** Khóa đăng nhập 15 phút sau 5 lần sai mật khẩu liên tiếp theo kế hoạch Lead đã duyệt.
+- **Truy vết:** FR-04, BR-18; AC-F01-3 (tùy chọn); UC-02 E2
+- **Nhánh / PR:** `feat/CH-181-login-lockout` / PR mở sau commit này
+- **File chính thay đổi:** `back-end/alembic/versions/0008_login_lockout.py`, `back-end/app/auth/{service,repository,router}.py`, `back-end/app/core/errors.py`, `back-end/app/models/identity.py`, `front-end/src/auth/LoginPage.tsx`, `front-end/src/api/client.ts`, test tương ứng
+- **Quyết định tự chọn (Lead chưa trả lời 4 câu hỏi trong #181, dùng đề xuất):** HTTP **429** + `Retry-After` + `retryAfterSeconds`, mã `account_locked`; chấp nhận lộ sự tồn tại tài khoản khi bị khóa; không có Admin mở khóa sớm; tài khoản Disabled không bị đếm (hành vi F01/PA4 A10 giữ nguyên). Lần sai thứ 5 vẫn trả 401 `invalid_credentials`.
+- **Migration:** `0008_login_lockout` (down_revision `0007_event_feedback_qa`) vì #200 đã merge trước; khác `0007` ghi trong comment của Lead. Cột `users.failed_login_attempts`, `users.locked_until`; model khai báo `deferred` và repository dùng Core + savepoint, nên F01 vẫn chạy khi chưa áp migration (test `test_extension_isolation` đạt).
+- **Agent tự kiểm:** PostgreSQL 15: `pytest -W error` 883 passed (nhánh từ `main` `98bab92`, chưa gồm #206); ruff, format, mypy sạch; 9 test lockout (4/5 lần sai, 14:59 và 15:01, reset, đếm lại từ 1, 8 request đồng thời → 5×401 + 3×429, Disabled/email lạ, không lộ hash). Mutation bỏ `FOR UPDATE` → 1 test đỏ ở 3/3 lần chạy. Frontend: lint, format, typecheck, build sạch; Vitest 71/71.
+- **Lỗi AI mắc và đã sửa:** lần đầu để cột lockout trong `User` làm vỡ test cô lập extension (đăng ký lỗi khi chưa có cột); `begin_nested()` của Session kích hoạt guard commit; tên constraint bị gắn tiền tố hai lần trong `downgrade`.
+- **Chưa làm:** E2E trình duyệt; kiểm thử với `scripts` triển khai; rủi ro DoS tài khoản (kẻ biết email khóa nạn nhân 15 phút) cần ghi vào PA5.
+- ⚠ LỆCH PA: không có (đúng PA2 FR-04/BR-18, tùy chọn); PA3 G-07 và PA4 B03 đang loại lockout nên cần CR #180.
+### AI-064 · AI-CH-182-SCR04 · 2026-12-20 · F09-A gắn SaveToTodoButton vào SCR-04 (#182) · PA5
+
+- **Thành viên:** Nguyễn Trường Sơn, 24127233 (người điều khiển Agent)
+- **Công cụ / model:** Claude Code (Claude Sonnet 5.5)
+- **Mục đích:** Gắn nút vào `EventDetailPage` (SCR-04 đã có trên `main` qua #202) cho người đã đăng nhập, sự kiện Published.
+- **Truy vết:** FR-57, FR-57.1; CR #180 (tính năng nâng cao ngoài MVP)
+- **Nhánh / PR:** `feat/CH-182-save-to-todo-scr04` / PR mở sau commit này
+- **File chính thay đổi:** `front-end/src/events/EventDetailPage.tsx`, `front-end/tests/EventDetail.test.tsx`, `front-end/src/todos/readme.md`
+- **Agent tự kiểm:** `npm run lint`, `format:check`, `typecheck`, `build` sạch; Vitest 73/73 (3 test mới: ẩn khi chưa đăng nhập, gửi `relatedEventId` khi lưu, ẩn khi sự kiện Cancelled). Lần chạy đầu 1 test đỏ vì AI quên bước bấm "Add to list"; đã sửa test.
+- **Chưa làm:** E2E trình duyệt với frontend + backend + DB thật cho SCR-04 chưa chạy trong phiên này (lần trước chỉ kiểm bằng trang thử tạm); Student không MSSV thấy nút nhưng backend trả 403 và nút hiện lỗi.
+- ⚠ LỆCH PA: không có thêm so với mục D.6 (F09-A nằm ngoài PA3/PA4)
+### AI-066 · AI-PA5-SON-UPDATE · 2026-12-20 · Cập nhật phụ lục D của Sơn cho PA5 (#17, #53, #60, #181, #182) · PA5
+
+- **Thành viên:** Nguyễn Trường Sơn, 24127233 (người điều khiển Agent)
+- **Công cụ / model:** Claude Code (Claude Sonnet 5.5)
+- **Mục đích:** Cập nhật trạng thái các PR #206–#209 và Deviation TC-80 P3d (giữ 403 theo Lead) vào `docs/management/pa5-implementation-draft.md`. Chỉ tài liệu, không chạy test mới.
+- **Truy vết:** PA5 Mục 2; #17, #53, #60, #181, #182
+- ⚠ LỆCH PA: TC-80 P3d kỳ vọng 409, hệ thống trả 403 (Lead chốt ở #17)
+- **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>
+
 ### AI-062 · AI-CH-802 · 2026-12-20 · CH-802 Ma trận phân quyền và riêng tư (#60) · PA5
 
 - **Thành viên:** Nguyễn Trường Sơn, 24127233 (người điều khiển Agent)

@@ -47,7 +47,10 @@ function reply(status: number, body: unknown) {
   });
 }
 
-afterEach(() => vi.unstubAllGlobals());
+afterEach(() => {
+  vi.unstubAllGlobals();
+  window.localStorage.clear();
+});
 
 test('shows the event details', async () => {
   const request = vi.fn().mockResolvedValue(reply(200, event));
@@ -81,4 +84,36 @@ test('shows a message when the event does not exist', async () => {
   );
   visit('/events/99');
   expect(await screen.findByRole('alert')).toHaveTextContent('does not exist');
+});
+
+test('offers Save to To-Do only to a signed-in user on a Published event', async () => {
+  vi.stubGlobal('fetch', vi.fn().mockResolvedValue(reply(200, event)));
+  visit('/events/12');
+  await screen.findByRole('heading', { name: 'Career Fair' });
+  expect(screen.queryByRole('button', { name: /to-do/i })).not.toBeInTheDocument();
+});
+
+test('shows Save to To-Do for a signed-in user and posts the event link', async () => {
+  window.localStorage.setItem('campushub.token', 'tok');
+  const request = vi
+    .fn()
+    .mockResolvedValueOnce(reply(200, event))
+    .mockResolvedValueOnce(reply(201, { id: 1 }));
+  vi.stubGlobal('fetch', request);
+  visit('/events/12');
+  await screen.findByRole('heading', { name: 'Career Fair' });
+  screen.getByRole('button', { name: /to-do/i }).click();
+  (await screen.findByRole('button', { name: 'Add to list' })).click();
+  expect(await screen.findByText('Saved to your To-Do list.')).toBeInTheDocument();
+  const [url, init] = request.mock.calls[1];
+  expect(String(url)).toContain('/api/students/me/todos');
+  expect(JSON.parse(init.body).relatedEventId).toBe(12);
+});
+
+test('hides Save to To-Do on a cancelled event', async () => {
+  window.localStorage.setItem('campushub.token', 'tok');
+  vi.stubGlobal('fetch', vi.fn().mockResolvedValue(reply(200, { ...event, status: 'Cancelled' })));
+  visit('/events/12');
+  await screen.findByRole('heading', { name: 'Career Fair' });
+  expect(screen.queryByRole('button', { name: /to-do/i })).not.toBeInTheDocument();
 });

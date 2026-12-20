@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 
 import { ApiError, apiFetch } from '../api/client';
+import { getToken } from '../api/tokenStorage';
+import { SaveToTodoButton } from '../todos/SaveToTodoButton';
 import type { EventDetail } from './types';
 
 const dateTime = new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeStyle: 'short' });
@@ -95,6 +97,14 @@ function EventDetailView({ id }: { id: string }) {
         </ul>
       )}
       <p className="whitespace-pre-line">{event.description}</p>
+      {event.status === 'Published' && getToken() !== null && (
+        <section aria-label="Study Corner" className="space-y-2">
+          <SaveToTodoButton eventId={event.id} eventTitle={event.title} />
+          <Link to="/student/todos" className="text-sm underline">
+            Open my To-Do list
+          </Link>
+        </section>
+      )}
     </main>
   );
 }

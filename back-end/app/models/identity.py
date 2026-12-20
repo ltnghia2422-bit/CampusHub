@@ -49,6 +49,7 @@ class User(Base):
         CheckConstraint(nonblank("full_name"), name="full_name_nonblank"),
         CheckConstraint(nonblank("password_hash"), name="password_hash_nonblank"),
         CheckConstraint(one_of("status", AccountStatus), name="status"),
+        CheckConstraint("failed_login_attempts >= 0", name="failed_login_attempts_nonnegative"),
     )
 
     id: Mapped[int] = mapped_column(BigInteger, Identity(), primary_key=True)
@@ -60,6 +61,12 @@ class User(Base):
     organizer_enabled: Mapped[bool] = mapped_column(server_default=text("false"))
     admin_enabled: Mapped[bool] = mapped_column(server_default=text("false"))
     email_notifications_enabled: Mapped[bool] = mapped_column(server_default=text("true"))
+    # Optional lockout (PA2 FR-04, BR-18), migration 0008. Deferred and without a server default
+    # in the mapping so that inserting or loading a User never touches them: F01 keeps working on
+    # a database where the optional migration is not applied. Only the auth repository reads and
+    # writes them, through Core statements.
+    failed_login_attempts: Mapped[int] = mapped_column(deferred=True)
+    locked_until: Mapped[datetime | None] = mapped_column(deferred=True)
     created_at: Mapped[datetime] = mapped_column(server_default=func.now())
 
 
