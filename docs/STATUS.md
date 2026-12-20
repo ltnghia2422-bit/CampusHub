@@ -1,5 +1,9 @@
 # Trạng thái dự án
 
+## CH-807 (#65) · 20/12/2026 · Sơn
+
+Nhánh `feat/CH-807-cors-security-review` (từ `main` `874f25b`): `CORSMiddleware` theo `CORS_ALLOW_ORIGINS`, 14 test CORS, 9 test input safety, bằng chứng OWASP ở `docs/management/ch-807-security-review.md`. PostgreSQL 15: `pytest -W error` 985 passed, 2 skipped; ruff, mypy sạch. **Chưa kiểm chứng:** HTTPS/TLS và TLS cơ sở dữ liệu (không có cloud). Hai phát hiện chờ Lead: `fullName` không giới hạn độ dài, `/docs` luôn bật.
+
 ## Phiên 20/12 (tối) · Sơn
 
 PR mở, chưa merge: [#206](https://github.com/ltnghia2422-bit/CampusHub/pull/206) CH-802 (ma trận RBAC/riêng tư, 962 passed `-W error`), [#207](https://github.com/ltnghia2422-bit/CampusHub/pull/207) CH-604 (bằng chứng; cron vẫn tắt), [#208](https://github.com/ltnghia2422-bit/CampusHub/pull/208) F09-A nút Save trong SCR-04 (chưa có E2E trình duyệt), [#209](https://github.com/ltnghia2422-bit/CampusHub/pull/209) F01-EXT lockout (migration `0008_login_lockout`, 429), [#210](https://github.com/ltnghia2422-bit/CampusHub/pull/210) phụ lục PA5. **Bị chặn:** CH-807 (#65) chờ #60 đóng. **Chờ Lead:** xác nhận 4 quyết định chính sách lockout (#181), `API_BASE_URL`/`SCHEDULER_SECRET` cho CH-604.

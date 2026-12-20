@@ -4,9 +4,11 @@ from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
 from fastapi import APIRouter, Depends, FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 from starlette.concurrency import run_in_threadpool
 
 from app.auth.router import router as auth_router
+from app.core.config import CorsSettings
 from app.core.errors import register_error_handlers
 from app.core.router import router as core_router
 from app.events.feedback_qa_router import router as feedback_qa_router
@@ -53,6 +55,15 @@ def create_app(
     )
     application.state.release_task = release_task
     register_error_handlers(application)
+    # Bearer tokens travel in a header, never in a cookie, so credentials stay off.
+    application.add_middleware(
+        CORSMiddleware,
+        allow_origins=CorsSettings().origins,
+        allow_credentials=False,
+        allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE"],
+        allow_headers=["Authorization", "Content-Type", "Idempotency-Key"],
+        expose_headers=["Retry-After"],
+    )
     for router in (
         core_router,
         auth_router,
