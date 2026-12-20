@@ -81,6 +81,18 @@
 - **Agent tự kiểm:** `main` `2644085`, PostgreSQL 15.20: `pytest -W error --cov=app --cov-branch` 994 passed, 2 skipped, 94%; junit dùng để ánh xạ test sang mã TC theo tên (không phải đối chiếu expected result). README trên worktree sạch: migration (một head `0008_login_lockout`), seed (10 tag, 1 Admin, 1 MSSV), backend `/health` ok, CORS preflight đúng, nhưng `localhost:5173/api/tags` trả HTML nên frontend không nối được backend (#218). Số liệu governance từ `gh api` (quyền write, không admin).
 - **Lỗi AI mắc:** (1) viết `rm -rf` cho một thư mục chưa tồn tại, hệ thống chặn, lệnh không chạy, người điều khiển ngắt; không có dữ liệu nào bị xóa; (2) comment #109 ghi sai "PA4 chưa có trong repo", đã đính chính tại #109; (3) lần đầu kết luận nhầm AI-004/AI-005 đã được điền xác nhận, đã sửa. Tạo worktree `D:/tmp_wt_repro` và DB `campushub_repro` (đã drop); worktree vẫn còn, chưa xóa vì chưa được phép.
 - ⚠ LỆCH PA: có, ghi ở hai báo cáo: `main` chưa được bảo vệ (PA1 §6.3), phần lớn PR merge không có approval, 14 commit không Conventional Commits, PA4-DEMO-v1 chưa có, frontend thiếu proxy `/api`.
+
+### AI-070 · AI-CH-802-FIXTURE-216 · 2026-12-20 · Sửa lỗi cô lập fixture ma trận RBAC (#216) · PA5
+
+- **Thành viên:** Nguyễn Trường Sơn, 24127233 (người điều khiển Agent)
+- **Công cụ / model:** Claude Code (Claude Sonnet 5.5)
+- **Mục đích:** Xử lý phản hồi của Phạm Nhựt Anh tại PR #206: test `test_CH_802_no_secrets_or_other_users_data_in_responses` lỗi khi chạy riêng không có `JWT_SECRET`.
+- **Truy vết:** NFR-03/10 (CH-802); lỗi cô lập test, không đổi nghiệp vụ
+- **Nhánh / PR:** `test/CH-802-fixture-isolation-216` / PR mở sau commit này
+- **File chính thay đổi:** `back-end/tests/integration/test_rbac_privacy_matrix.py` (override `get_password_hasher` trong `client_tokens`, `PasswordHasher(4)`)
+- **Agent tự kiểm:** tái hiện trên `main` `2644085` (PostgreSQL 15, không đặt `JWT_SECRET`): `ValidationError jwt_secret`. Sau sửa, chạy riêng test đó và cả file 88 passed, 2 skipped, đều không đặt `JWT_SECRET`; toàn backend `pytest -W error` 994 passed, 2 skipped; ruff, format, mypy sạch. Không đổi assertion hay mã production. Cách sửa trùng đề xuất của Nhựt Anh và mẫu sẵn có ở `test_admin_accounts.py`.
+- **Lỗi AI mắc:** dòng chú thích đầu quá 100 ký tự, ruff E501, đã rút gọn.
+- ⚠ LỆCH PA: không có.
 - **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>
 
 ### AI-069 · AI-PA5-SON-FINAL · 2026-12-20 · Bằng chứng cuối PA5 phần Sơn: E2E, audit AI-LOG, phụ lục D · PA5
