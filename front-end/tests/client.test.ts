@@ -57,13 +57,35 @@ describe('apiFetch', () => {
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 
-  it('403 keeps the session and exposes the error code', async () => {
+  it('403 forbidden keeps the session and exposes the error code', async () => {
     setToken('ok');
-    reply(403, { error: { code: 'account_disabled', message: 'Disabled.' } });
+    reply(403, { error: { code: 'forbidden', message: 'No permission.' } });
     const err = await apiFetch('/api/x').catch((e) => e);
     expect(err).toBeInstanceOf(ApiError);
-    expect(err).toMatchObject({ status: 403, code: 'account_disabled' });
+    expect(err).toMatchObject({ status: 403, code: 'forbidden' });
     expect(getToken()).toBe('ok');
+    expect(handler).not.toHaveBeenCalled();
+  });
+
+  it('403 account_disabled ends the session', async () => {
+    setToken('ok');
+    reply(403, { error: { code: 'account_disabled', message: 'Disabled.' } });
+    await expect(apiFetch('/api/x')).rejects.toMatchObject({
+      status: 403,
+      code: 'account_disabled',
+    });
+    expect(getToken()).toBeNull();
+    expect(handler).toHaveBeenCalledTimes(1);
+  });
+
+  it('401 invalid_credentials (wrong login) does not end the session', async () => {
+    setToken('keep');
+    reply(401, { error: { code: 'invalid_credentials', message: 'Wrong email or password.' } });
+    await expect(apiFetch('/api/auth/login', { method: 'POST', json: {} })).rejects.toMatchObject({
+      status: 401,
+      code: 'invalid_credentials',
+    });
+    expect(getToken()).toBe('keep');
     expect(handler).not.toHaveBeenCalled();
   });
 
