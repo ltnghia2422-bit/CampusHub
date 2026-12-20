@@ -1,5 +1,8 @@
 # Trạng thái dự án
 
+## CH-302 · #177 · 20/12/2026 · Phạm Nhựt Anh
+
+Khởi tạo tuần tự hai TestClient và đọc hàng đợi bằng hai tài khoản Admin trước khi chạy đồng thời hai POST quyết định. Giữ barrier, kết quả 200/409, version 2 và đúng một N5, một N7. Trên PostgreSQL 15.20, 12 tiến trình pytest độc lập chạy `pytest tests/integration/test_admin_reviews.py -k dual_admin -W error` đều đạt. Phạm vi kết luận giới hạn ở test F07.
 ## F06-EXT Email Notifications (`#192`, chờ CR `#191`) · 20/12/2026 · Ngô Trung Nghĩa
 
 Triển khai cô lập tính năng mở rộng sau MVP **Mục #7 F06-EXT (`FR-44`, `FR-44.1`, `BR-11`, `N11`)** trên nhánh `feat/CH-192-f06-ext-email-notifications` (chờ CR `#191` được duyệt mới merge):

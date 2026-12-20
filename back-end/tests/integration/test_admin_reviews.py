@@ -649,22 +649,27 @@ def test_decide_review_concurrent_dual_admin_allows_only_one_decision(engine: En
     clock = FixedClock(before_start(96))
     barrier = Barrier(2, timeout=20)
 
-    def _decide(admin_id: int) -> int:
-        client, _, tokens = _make_client(engine, clock)
-        headers = _bearer(tokens.issue(admin_id).token)
-        with client:
-            barrier.wait()
-            res = client.post(
-                f"/api/admin/reviews/{review_id}/decision",
-                headers=headers,
-                json={"expectedVersion": 1, "approve": True, "note": f"By admin {admin_id}"},
-            )
-            return res.status_code
+    def _decide(client: TestClient, admin_id: int, headers: dict[str, str]) -> int:
+        barrier.wait()
+        res = client.post(
+            f"/api/admin/reviews/{review_id}/decision",
+            headers=headers,
+            json={"expectedVersion": 1, "approve": True, "note": f"By admin {admin_id}"},
+        )
+        return res.status_code
 
-    with ThreadPoolExecutor(2) as pool:
-        f1 = pool.submit(_decide, admin_1)
-        f2 = pool.submit(_decide, admin_2)
-        statuses = sorted([f1.result(timeout=30), f2.result(timeout=30)])
+    # FastAPI builds route metadata lazily. Finish setup before racing the decisions (#177).
+    first, _, tokens_1 = _make_client(engine, clock)
+    second, _, tokens_2 = _make_client(engine, clock)
+    headers_1 = _bearer(tokens_1.issue(admin_1).token)
+    headers_2 = _bearer(tokens_2.issue(admin_2).token)
+    with first, second:
+        for client, headers in ((first, headers_1), (second, headers_2)):
+            assert client.get("/api/admin/reviews", headers=headers).status_code == 200
+        with ThreadPoolExecutor(2) as pool:
+            f1 = pool.submit(_decide, first, admin_1, headers_1)
+            f2 = pool.submit(_decide, second, admin_2, headers_2)
+            statuses = sorted([f1.result(timeout=30), f2.result(timeout=30)])
 
     assert statuses == [200, 409]
     with Session(engine) as db:
