@@ -1,6 +1,7 @@
-import { Attendance } from './registrations/Attendance';
 import { Route, Routes } from 'react-router-dom';
 
+import { EmailPreferences } from './notifications/EmailPreferences';
+import { Attendance } from './registrations/Attendance';
 import { Statistics } from './registrations/Statistics';
 
 function HomePlaceholder() {
@@ -17,6 +18,7 @@ export function App() {
       <Route path="/organizer/stats" element={<Statistics />} />
       <Route path="/organizer/events/:eventId/stats" element={<Statistics />} />
       <Route path="/" element={<HomePlaceholder />} />
+      <Route path="/settings/notifications" element={<EmailPreferences />} />
       <Route path="/organizer/events/:eventId/attendance" element={<Attendance />} />
     </Routes>
   );
