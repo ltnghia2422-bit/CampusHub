@@ -70,6 +70,20 @@
 
 <!-- Agent: thêm entry mới ngay dưới dòng này -->
 
+### AI-069 · AI-PA5-SON-FINAL · 2026-12-20 · Bằng chứng cuối PA5 phần Sơn: E2E, audit AI-LOG, phụ lục D · PA5
+
+- **Thành viên:** Nguyễn Trường Sơn, 24127233 (người điều khiển Agent)
+- **Công cụ / model:** Claude Code (Claude Sonnet 5.5), Playwright MCP cho E2E trình duyệt
+- **Mục đích:** Chạy E2E Chromium cho F01-EXT (SCR-01) và F09-A (SCR-04, Study Corner) với backend và PostgreSQL thật; chạy lại toàn bộ lệnh kiểm chứng trên `main` `f94aeb9`; viết lại phụ lục D; audit AI-LOG; tạo danh sách entry chờ xác nhận.
+- **Truy vết:** FR-04, BR-18, FR-57, FR-57.1; PA5 Mục 2
+- **Nhánh / PR:** `docs/PA5-son-final-evidence` / PR mở sau commit này
+- **File chính thay đổi:** `docs/management/pa5-implementation-draft.md`, `docs/traceability-extensions.md`, `docs/management/evidence/*`, `docs/management/ai-log-son-confirmation-list.md`, `docs/ai-usage/AI-LOG.md`
+- **Agent tự kiểm:** `main` `f94aeb9`, PostgreSQL 15: `pytest -W error` 971 passed, 2 skipped, coverage 94%; ruff, format, mypy sạch; frontend lint/format/typecheck/build sạch, Vitest 74/74, `npm audit` 0; `scripts/tests` 24/24; Alembic một head, upgrade/downgrade/upgrade/check sạch.
+- **Lỗi AI mắc:** kịch bản E2E xóa nhầm cả hai mục To-Do (nút Delete đầu tiên) và một bước lọc theo học kỳ không chạy được vì kịch bản lỗi trước đó; đã ghi đúng giới hạn trong phụ lục D.4. Hết khóa 15 phút được mô phỏng bằng DB, không chờ thật. DB `campushub_e2e` và `campushub_mig` do Agent tạo và đã xóa; hai tiến trình uvicorn/Vite do Agent khởi động đã dừng.
+- **Audit AI-LOG:** entry AI-062 của Sơn trùng mã với entry F12 của người khác, đã đổi thành AI-068; thêm dòng xác nhận còn thiếu cho AI-034, AI-041, AI-F09A-182, AI-064, AI-065, AI-068; không động vào entry của thành viên khác.
+- ⚠ LỆCH PA: ghi ở phụ lục D.5 (TC-80 P3d 403; nghiệm thu local; bảng và migration ngoài 16 bảng; lockout và To-Do ngoài MVP).
+- **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>
+
 ### AI-065 · AI-CH-181 · 2026-12-20 · F01-EXT Account Lockout (#181, CR #180) · PA5
 
 - **Thành viên:** Nguyễn Trường Sơn, 24127233 (người điều khiển Agent)
@@ -84,6 +98,9 @@
 - **Lỗi AI mắc và đã sửa:** lần đầu để cột lockout trong `User` làm vỡ test cô lập extension (đăng ký lỗi khi chưa có cột); `begin_nested()` của Session kích hoạt guard commit; tên constraint bị gắn tiền tố hai lần trong `downgrade`.
 - **Chưa làm:** E2E trình duyệt; kiểm thử với `scripts` triển khai; rủi ro DoS tài khoản (kẻ biết email khóa nạn nhân 15 phút) cần ghi vào PA5.
 - ⚠ LỆCH PA: không có (đúng PA2 FR-04/BR-18, tùy chọn); PA3 G-07 và PA4 B03 đang loại lockout nên cần CR #180.
+- **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>
+
+
 ### AI-064 · AI-CH-182-SCR04 · 2026-12-20 · F09-A gắn SaveToTodoButton vào SCR-04 (#182) · PA5
 
 - **Thành viên:** Nguyễn Trường Sơn, 24127233 (người điều khiển Agent)
@@ -95,6 +112,9 @@
 - **Agent tự kiểm:** `npm run lint`, `format:check`, `typecheck`, `build` sạch; Vitest 73/73 (3 test mới: ẩn khi chưa đăng nhập, gửi `relatedEventId` khi lưu, ẩn khi sự kiện Cancelled). Lần chạy đầu 1 test đỏ vì AI quên bước bấm "Add to list"; đã sửa test.
 - **Chưa làm:** E2E trình duyệt với frontend + backend + DB thật cho SCR-04 chưa chạy trong phiên này (lần trước chỉ kiểm bằng trang thử tạm); Student không MSSV thấy nút nhưng backend trả 403 và nút hiện lỗi.
 - ⚠ LỆCH PA: không có thêm so với mục D.6 (F09-A nằm ngoài PA3/PA4)
+- **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>
+
+
 ### AI-066 · AI-PA5-SON-UPDATE · 2026-12-20 · Cập nhật phụ lục D của Sơn cho PA5 (#17, #53, #60, #181, #182) · PA5
 
 - **Thành viên:** Nguyễn Trường Sơn, 24127233 (người điều khiển Agent)
@@ -104,7 +124,9 @@
 - ⚠ LỆCH PA: TC-80 P3d kỳ vọng 409, hệ thống trả 403 (Lead chốt ở #17)
 - **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>
 
-### AI-062 · AI-CH-802 · 2026-12-20 · CH-802 Ma trận phân quyền và riêng tư (#60) · PA5
+### AI-068 · AI-CH-802 · 2026-12-20 · CH-802 Ma trận phân quyền và riêng tư (#60) · PA5
+
+> Ghi chú 20/12: entry này ban đầu ghi nhầm là AI-062, trùng mã với entry F12-A/F12-B của thành viên khác; đã đổi sang AI-068. PR #206 và STATUS còn nhắc "AI-062".
 
 - **Thành viên:** Nguyễn Trường Sơn, 24127233 (người điều khiển Agent)
 - **Công cụ / model:** Claude Code (Claude Sonnet 5.5)
@@ -118,6 +140,9 @@
   - Lỗi AI mắc và đã sửa: lần đầu giả định sai (đăng ký cần MSSV; other_organizer dùng sự kiện của chính mình; seed participation thiếu `participation_changes` làm cancel lỗi); biến `text` che hàm SQLAlchemy.
   - Hạn chế: chưa có E2E trình duyệt; TC-87 (reuse token sau revoke) chỉ kiểm qua thay đổi quyền ở request kế; mã TC khác của M9B chưa gán.
 - ⚠ LỆCH PA: không có. Hành vi ghi nhận: đăng ký sự kiện mở cho mọi tài khoản Active (không MSSV → PendingConfirmation); former Organizer đọc được sự kiện mình sở hữu (read-only); `/api/events`, `/api/tags` công khai bỏ qua Authorization.
+- **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>
+
+
 ### AI-063 · AI-CH-604 · 2026-12-20 · CH-604 nghiệm thu Scheduler (#53) · PA5
 
 - **Thành viên:** Nguyễn Trường Sơn, 24127233 (người điều khiển Agent)
@@ -313,6 +338,9 @@
 - **Chưa nghiệm thu:** nút Save chưa gắn vào SCR-04 (chưa có trên remote); chưa kiểm nhiều trình duyệt; chưa có review của người khác. Không khai báo F09-A hoàn thành.
 - ⚠ LỆCH PA: bảng `student_todos` (bảng thứ 17) và module `todos` chưa có trong PA3; PA4 loại FR-57 (Deferred); thêm cột `updated_at`; mã FR-63 không có trong PA2 gốc. Đã mở CR #180.
 - **Đề xuất issue mới:** không có
+- **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>
+
+
 ### AI-PA5-APPX-198 · 2026-12-20 · PA5 Mục 2: phụ lục phần việc và bằng chứng của Sơn (#198) · PA5
 
 - **Thành viên:** Nguyễn Trường Sơn, 24127233 (người điều khiển Agent)
@@ -542,6 +570,8 @@ Phân tích ERESOLVE ở run 50492120612, đối chiếu peer range với phiên
   - AC đã có test: email chuẩn hóa và duy nhất (TC-02), mật khẩu 8–64 + chữ + số (TC-102, 9 mẫu PWD-01), từ chối mssv/quyền/trường lạ (TC-01, 422), User Active không MSSV không quyền, hash bcrypt không lộ, mật khẩu không bị echo/log, hai đăng ký đồng thời một email → 201 + 409.
   - Chưa làm / còn hạn chế: giới hạn độ dài `fullName`/email PA không quy định nên không đặt. Chưa có review của người khác, chưa có CI cho PR này. Test đồng thời hai luồng không bảo đảm luôn đi vào nhánh savepoint; nhánh đó có test xác định riêng.
 - ⚠ LỆCH PA: không có. `GET /me` và các mã `code` lỗi thuộc phần Lead đã duyệt ở #14 (ghi Deviations PA5 khi làm CH-102).
+- **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>
+
 
 ### AI-040 · AI-CH-102 · 2026-12-18 · CH-102 (#15) · PA5
 
@@ -660,6 +690,8 @@ Phân tích ERESOLVE ở run 50492120612, đối chiếu peer range với phiên
   - AC đã có test: đúng 10 tag lấy từ `DEFAULT_TAGS`, chạy lại nhiều lần không trùng và không đổi id/hash, tag có sẵn khác hoa thường/khoảng trắng không bị tạo thêm, Admin Active có `admin_enabled`, không MSSV/Organizer, tài khoản đã có email này không bị nâng quyền hay đổi mật khẩu, cấu hình sai dừng trước khi ghi, MSSV chỉ vào `eligible_students` và mặc định không seed, mật khẩu không xuất hiện trong báo cáo/lỗi.
   - Chưa làm / còn hạn chế: hai lần chạy seed đồng thời chưa có test riêng (dựa vào `ON CONFLICT DO NOTHING`). Mã ngoài request nên đi thẳng vào bảng thay vì qua service module.
 - ⚠ LỆCH PA: danh sách tag lệch PA4 TAG-01 ba tên (Workshop, Seminar, Club Activity thay cho Culture, Sports, Community), Lead đã chọn dùng `DEFAULT_TAGS`. ⚠ LỆCH QUYẾT ĐỊNH #10: Lead yêu cầu gọi `TagService.seed_default_tags()`, nhưng trên `main` chưa có repository SQL cho `TagRepositoryProtocol` (router tag còn 501 "not wired"), nên script dùng `DEFAULT_TAGS` và `INSERT … ON CONFLICT DO NOTHING`. Đã hỏi Lead trong PR.
+- **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>
+
 
 ### AI-033 · AI-CH-601-AUTH · Phạm Nhựt Anh · Codex · 16/12/2026
 
