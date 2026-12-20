@@ -81,7 +81,7 @@ Mở rộng sau MVP. Trang /organizer/events/:eventId/attendance, GET /api/event
   - Chưa làm / còn hạn chế: Không sửa `events/{service,router,repository,tags}.py` để tránh xung đột nhánh `back-end-events` của Lead; toàn bộ bộ test PostgreSQL 15 đầy đủ được xác minh trên CI của PR.
 - ⚠ LỆCH PA: không có. Đặt file F07 trong `back-end/app/events/` đúng PA3 CMP-03 (`docs/ARCHITECTURE.md`) và giữ nguyên schema DB.
 - **Đề xuất issue mới:** không có (mở lại `#40–#42`).
-- **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền: đã review gì, sửa gì, bỏ gì, chạy lại test nào>
+- **Thành viên kiểm tra và chỉnh sửa:** Ngô Trung Nghĩa đã rà soát thứ tự khóa `events -> event_reviews` và việc gọi lại `require_admin` cùng `clock.now()` sau khi khóa; yêu cầu sửa mặc định hàng đợi `GET /api/admin/reviews` chỉ lọc attempt đang mở để khớp partial index `ix_event_reviews_queue` và bổ sung test race 2 Admin (`Barrier(2)`) cùng ma trận phân quyền 6 vai trò; đã xác minh CI PostgreSQL 15 xanh 7/7 và đối chiếu bản ghép cùng Nhựt Anh trước khi Lead merge PR `#170`.
 
 ### AI-025 · 2026-12-19 · F06 APIs: CH-402..405 (#23, #24, #25, Refs #26) · PA5
 
@@ -99,7 +99,7 @@ Mở rộng sau MVP. Trang /organizer/events/:eventId/attendance, GET /api/event
   - Chưa làm / còn hạn chế: Phần phát `N7` khi Admin duyệt lần đầu thuộc `CH-302` (`#41`, PR #3), nên giữ `Refs #26` ở PR này và đóng `#26` ở PR #3.
 - ⚠ LỆCH PA: Trả HTTP `404` (thay vì `403` ở PA2 UC-14 E1) khi đánh dấu đã đọc thông báo của người khác nhằm tránh rò rỉ sự tồn tại bản ghi theo NFR-10 và phù hợp PA4 `TC-43` (*"403/404 as designed"*). Giữ nguyên schema DB và chuẩn JSON `camelCase` + múi giờ `Asia/Ho_Chi_Minh` đồng bộ với `auth` và `registrations`.
 - **Đề xuất issue mới:** không có (mở lại `#23–#26`).
-- **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền: đã review gì, sửa gì, bỏ gì, chạy lại test nào>
+- **Thành viên kiểm tra và chỉnh sửa:** Ngô Trung Nghĩa đã rà soát quyền sở hữu `N8` (chặn vai trò Organizer trước khi khóa sự kiện), kiểm tra quy tắc riêng tư trả `404` khi đánh dấu đọc tin người khác, yêu cầu bổ sung `Idempotency-Key` chống gửi trùng cho `N8`/`N9` và giới hạn `BIGINT` ở router; đã xác minh CI PostgreSQL 15 xanh 7/7 (`app/notifications` phủ 98%) và đối chiếu commit `3e44c0b` khớp nguyên vẹn trên `main` (`bd07202`) sau khi merge PR `#159`.
 
 ### AI-024 · 2026-12-19 · CH-401 (#22, Refs #108) · PA5
 
@@ -116,10 +116,7 @@ Mở rộng sau MVP. Trang /organizer/events/:eventId/attendance, GET /api/event
   - Rà soát sau review nội bộ PR #158: truyền `application.dependency_overrides` vào `build_release_task()` trong lifespan để tránh rò rỉ `_engine()` / `SystemClock()` ở các test HTTP; tối ưu `insert_message_if_absent` dùng `.returning(NotificationMessage)` giảm 1 vòng `SELECT` và bỏ `flush()` thừa; bổ sung kiểm tra `isinstance(notice.kind, NoticeKind)`, mở rộng unit/integration tests cho đủ 8 loại thông báo tự động + 4 trường mismatch + test đồng thời 2 luồng trên PostgreSQL.
 - ⚠ LỆCH PA: không có. Giữ nguyên schema `notification_messages` chuẩn PA2 §5.3 / PA3 §5.2.16 (`record_tag_notification` nằm ngoài PA2/PA3 nên không đổi DB trong PR này, báo Lead chốt trên `#108`).
 - **Đề xuất issue mới:** không có (mở lại issue gốc `#22` cho PR #1).
-- **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền: đã review gì, sửa gì, bỏ gì, chạy lại test nào>
-
-- **Đề xuất issue mới:** không có
-- **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền: đã review gì, sửa gì, bỏ gì, chạy lại test nào>
+- **Thành viên kiểm tra và chỉnh sửa:** Ngô Trung Nghĩa đã tự kiểm tra `NotificationService.record_outcome` không tự commit và giữ nguyên schema `notification_messages` chuẩn PA2/PA3; yêu cầu truyền `application.dependency_overrides` vào `build_release_task()`, tối ưu `INSERT ... ON CONFLICT DO NOTHING RETURNING`, bổ sung test đồng thời và xác minh CI PostgreSQL 15 xanh 7/7 (được Sơn approve) trước khi Lead merge PR `#158`.
 
 ### AI-023 · 2026-12-16 · #111 implementation · PA5
 
