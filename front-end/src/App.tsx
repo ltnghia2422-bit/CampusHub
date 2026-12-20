@@ -1,5 +1,6 @@
 import { Route, Routes } from 'react-router-dom';
-
+import { AdminPage } from './admin/AdminPage';
+import { RequireAdmin } from './auth/RequireAdmin';
 import { EmailPreferences } from './notifications/EmailPreferences';
 import { Attendance } from './registrations/Attendance';
 import { LoginPage } from './auth/LoginPage';
@@ -22,6 +23,14 @@ export function App() {
       <Route path="/organizer/stats" element={<Statistics />} />
       <Route path="/organizer/events/:eventId/stats" element={<Statistics />} />
       <Route path="/student/todos" element={<TodoPage />} />
+      <Route
+        path="/admin/accounts"
+        element={
+          <RequireAdmin>
+            <AdminPage />
+          </RequireAdmin>
+        }
+      />
       <Route path="/login" element={<LoginPage />} />
       <Route path="/register" element={<RegisterPage />} />
       <Route path="/events/:eventId" element={<EventDetailPage />} />
