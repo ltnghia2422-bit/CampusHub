@@ -77,7 +77,8 @@ Mở rộng sau MVP. Trang /organizer/events/:eventId/attendance, GET /api/event
 - **File chính thay đổi:** `back-end/app/todos/`, `back-end/app/models/todos.py`, `back-end/alembic/versions/0005_student_todos.py`, `back-end/tests/integration/test_todos.py`, `front-end/src/todos/`, `front-end/tests/Todos.test.tsx`
 - **Agent tự kiểm:** PostgreSQL 15.20: `pytest` 741 đạt; ruff, format, mypy sạch; Alembic up/check/down/up sạch. Frontend: lint, format, typecheck, build đạt, 29/29 Vitest.
 - **Agent sai / sửa:** lần chạy đầu 3 test fail do lỗi trong test (token hết hạn khi đẩy đồng hồ 1 giờ; sự kiện Cancelled thiếu cột hủy; `scalar` trả cột đầu); sửa test, không sửa logic. Phát hiện client `apiFetch` khai `fields` là record trong khi API trả danh sách; xử lý ở `todoErrorMessage`, chưa sửa client chung.
-- **Chưa làm:** nút "Save to To-Do" chưa gắn vào SCR-04 (chưa có); chưa kiểm thử trình duyệt thật; F01-EXT chưa viết code (chờ duyệt).
+- **Chưa làm:** nút "Save to To-Do" chưa gắn vào SCR-04 (chưa có); chưa tích hợp với SCR-01/SCR-04; F01-EXT chưa viết code (chờ duyệt).
+- **Kiểm thử trình duyệt (20/12):** backend + Vite thật, Auth thật qua API, Playwright trên Chromium: CRUD, lọc học kỳ/năm học, cách ly Bob/Alice, 403 không MSSV, `SaveToTodoButton` với sự kiện Published và Draft. Phát hiện giao diện thiếu chức năng sửa và ô mô tả/hạn khi tạo (AI bỏ sót lần đầu, dù FR-57 yêu cầu edit); đã thêm và viết test. Frontend 30/30 Vitest. Dữ liệu thử nằm trong DB tạm đã xóa.
 - ⚠ LỆCH PA: bảng `student_todos` (bảng thứ 17) và module `todos` chưa có trong PA3; PA4 loại FR-57 (Deferred); thêm cột `updated_at`. Mã FR-63 trong tài liệu nhóm không có trong PA2. Đã mở CR #180.
 - **Đề xuất issue mới:** không có
 - **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>

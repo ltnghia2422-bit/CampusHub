@@ -85,6 +85,8 @@ test('adds, completes and deletes an item', async () => {
       academicYear: currentAcademicYear(),
       semester: '1',
       title: 'New',
+      description: null,
+      dueDate: null,
     });
   });
 
@@ -99,6 +101,34 @@ test('adds, completes and deletes an item', async () => {
   await waitFor(() =>
     expect(fetchMock.mock.calls.some(([, init]) => init?.method === 'DELETE')).toBe(true),
   );
+});
+
+test('edits title, description, due date and term of an item', async () => {
+  fetchMock.mockImplementation(async (_url: string, init?: RequestInit) =>
+    init?.method === 'PATCH'
+      ? json(200, item({ title: 'Renamed' }))
+      : json(200, { items: [item()] }),
+  );
+  render(<TodoPage />);
+  await screen.findByText('Read chapter 3');
+  fireEvent.click(screen.getByRole('button', { name: 'Edit: Read chapter 3' }));
+  fireEvent.change(screen.getByLabelText('Item title'), { target: { value: 'Renamed' } });
+  fireEvent.change(screen.getByLabelText('Item description'), { target: { value: 'Pages 40-60' } });
+  fireEvent.change(screen.getByLabelText('Item due date'), {
+    target: { value: '2026-12-25T09:30' },
+  });
+  fireEvent.change(screen.getByLabelText('Item term'), { target: { value: '2' } });
+  fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+  await waitFor(() => {
+    const patch = fetchMock.mock.calls.find(([, init]) => init?.method === 'PATCH');
+    expect(JSON.parse(patch?.[1].body)).toEqual({
+      title: 'Renamed',
+      description: 'Pages 40-60',
+      dueDate: '2026-12-25T09:30:00+07:00',
+      academicYear: currentAcademicYear(),
+      semester: '2',
+    });
+  });
 });
 
 test('titles are rendered as plain text', async () => {
