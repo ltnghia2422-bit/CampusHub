@@ -67,6 +67,16 @@ Mở rộng sau MVP. Trang /organizer/events/:eventId/attendance, GET /api/event
 
 <!-- Agent: thêm entry mới ngay dưới dòng này -->
 
+### AI-REVIEW-176-186 · 2026-12-20 · Review lại #176, review #186, thứ tự migration F09-A/F01-EXT
+
+- **Thành viên:** Nguyễn Trường Sơn (người điều khiển Agent)
+- **Công cụ / model:** Claude Code (Claude Sonnet 5.5)
+- **Mục đích:** Xem lại delta `48a656e` của #176, review #186 (đo P07 mở rộng), cập nhật mô tả PR #183, kiểm thứ tự Alembic. Không sửa code của PR người khác.
+- **Agent tự kiểm:** worktree riêng, PostgreSQL 15.20. #176: `-k TC_95_C -W error --junitxml` 2 đạt, đọc đủ thuộc tính `TC95C.*`. #186: lệnh trong `TESTING.md` → 47 đạt, 5 bỏ qua; tổng hợp 55 JSON → 100 lượt Pass. Alembic: `main` một head; thêm `test_migration_heads.py` đạt (chạy riêng, không chạy lại toàn bộ suite).
+- **Agent sai / chưa chắc:** lúc đầu tôi định tin con số "55 thao tác mới" của #186; chỉ khi tách 20 mẫu của #173 mới thấy phần mới là 35 thao tác/80 lượt. Chưa kiểm N4 (Events vẫn 501) và không có đo dưới tải P02.
+- ⚠ LỆCH PA: không có.
+- **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>
+
 ### AI-F09A-182 · 2026-12-20 · F09-A To-Do List (#182, CR #180) · PA5
 
 - **Thành viên:** Nguyễn Trường Sơn (người điều khiển Agent)
