@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom';
 
 import { ApiError, apiFetch } from '../api/client';
 import { getToken } from '../api/tokenStorage';
+import { RegistrationPanel } from '../registrations/RegistrationPanel';
 import { SaveToTodoButton } from '../todos/SaveToTodoButton';
 import type { EventDetail } from './types';
 
@@ -20,6 +21,7 @@ export function EventDetailPage() {
 function EventDetailView({ id }: { id: string }) {
   const [event, setEvent] = useState<EventDetail>();
   const [problem, setProblem] = useState('');
+  const [version, setVersion] = useState(0);
 
   useEffect(() => {
     const ctl = new AbortController();
@@ -36,7 +38,7 @@ function EventDetailView({ id }: { id: string }) {
         );
       });
     return () => ctl.abort();
-  }, [id]);
+  }, [id, version]);
 
   if (problem) {
     return (
@@ -97,6 +99,9 @@ function EventDetailView({ id }: { id: string }) {
         </ul>
       )}
       <p className="whitespace-pre-line">{event.description}</p>
+      {event.status === 'Published' && (
+        <RegistrationPanel event={event} onChanged={() => setVersion((v) => v + 1)} />
+      )}
       {event.status === 'Published' && getToken() !== null && (
         <section aria-label="Study Corner" className="space-y-2">
           <SaveToTodoButton eventId={event.id} eventTitle={event.title} />
