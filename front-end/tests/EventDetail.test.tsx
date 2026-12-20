@@ -3,29 +3,30 @@ import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { afterEach, expect, test, vi } from 'vitest';
 
 import { EventDetailPage } from '../src/events/EventDetailPage';
+import type { EventDetail } from '../src/events/types';
 
-const event = {
+const event: EventDetail = {
   id: 12,
-  ownerId: 3,
+  owner_id: 3,
   title: 'Career Fair',
   description: 'Meet employers.',
   location: 'Hall A',
-  startsAt: '2030-01-10T09:00:00+07:00',
-  endsAt: '2030-01-10T12:00:00+07:00',
+  starts_at: '2030-01-10T09:00:00+07:00',
+  ends_at: '2030-01-10T12:00:00+07:00',
   capacity: 10,
-  registeredCount: 4,
-  remainingSeats: 6,
-  cutoffAt: '2030-01-09T09:00:00+07:00',
-  imageUrl: null,
+  registered_count: 4,
+  remaining_seats: 6,
+  cutoff_at: '2030-01-09T09:00:00+07:00',
+  image_url: null,
   status: 'Published',
   version: 1,
-  cancellationReason: null,
-  cancelledAt: null,
-  createdAt: '2029-12-01T09:00:00+07:00',
+  cancellation_reason: null,
+  cancelled_at: null,
+  created_at: '2029-12-01T09:00:00+07:00',
   tags: [{ id: 1, name: 'Career' }],
-  myParticipation: null,
-  isFollowingOrganizer: false,
-  allowedActions: [],
+  my_participation: null,
+  is_following_organizer: false,
+  allowed_actions: [],
 };
 
 function visit(path: string) {
@@ -53,6 +54,7 @@ test('shows the event details', async () => {
   vi.stubGlobal('fetch', request);
   visit('/events/12');
   expect(await screen.findByRole('heading', { name: 'Career Fair' })).toBeInTheDocument();
+  expect(screen.getByText(/Jan 2030.* to .*Jan 2030/)).toBeInTheDocument();
   expect(screen.getByText('Hall A')).toBeInTheDocument();
   expect(screen.getByText('4 of 10 registered, 6 left')).toBeInTheDocument();
   expect(screen.getByText('Career')).toBeInTheDocument();
@@ -65,7 +67,7 @@ test('shows a cancelled event with its reason', async () => {
     vi
       .fn()
       .mockResolvedValue(
-        reply(200, { ...event, status: 'Cancelled', cancellationReason: 'Venue closed' }),
+        reply(200, { ...event, status: 'Cancelled', cancellation_reason: 'Venue closed' }),
       ),
   );
   visit('/events/12');

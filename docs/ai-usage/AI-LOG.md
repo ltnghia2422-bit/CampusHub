@@ -57,6 +57,21 @@
 
 <!-- Agent: thêm entry mới ngay dưới dòng này -->
 
+### AI-062 · 2026-12-20 · F12-A & F12-B Event Feedback & Q&A (#153) · PA5
+
+- **Thành viên:** Lưu Trọng Nghĩa (người điều khiển Agent)
+- **Công cụ / model:** Antigravity (Gemini)
+- **Mục đích:** Triển khai mở rộng sau MVP Mục #5 F12-A (Event Feedback — `FR-64`, `FR-64.1`) và Mục #6 F12-B (Event Q&A — `FR-65`, `FR-65.1`).
+- **Truy vết:** FR-64, FR-64.1, FR-65, FR-65.1, NFR-07, ADR-002, ADR-003; `#153`
+- **Nhánh / PR:** `feat/CH-f12-event-feedback-qa` / PR #200
+- **File chính thay đổi:** `back-end/app/models/feedback_qa.py`, `back-end/app/models/__init__.py`, `back-end/alembic/versions/0006_event_feedback_qa.py`, `back-end/app/events/{feedback_qa_schemas,feedback_qa,feedback_qa_router}.py`, `back-end/app/main.py`, `back-end/tests/unit/test_feedback_qa.py`, `back-end/app/events/AI_Usage.md`
+- **Agent tự kiểm:**
+  - Lệnh đã chạy: `py_compile` đạt; `ruff check`, `ruff format --check`, `mypy app`, `pytest` xác minh trên CI GitHub Actions PostgreSQL 15 của PR #200.
+  - Chưa làm / còn hạn chế: phần giao diện Frontend (SCR-04/SCR-08) và integration test PostgreSQL tách theo dõi riêng.
+- ⚠ LỆCH PA: Tính năng mở rộng Could-Have sau MVP theo `docs/Additional/Tính năng nâng cao.pdf` (Mục #5, #6); migration cộng thêm `0006_event_feedback_qa`, cô lập hoàn toàn với MVP F01–F07.
+- **Đề xuất issue mới:** không có
+- **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>
+
 ### AI-F09A-REBASE-182 · 2026-12-20 · Sửa nhánh F09-A sau khi Lead merge `main` vào (#183, #182) · PA5
 
 - **Thành viên:** Nguyễn Trường Sơn, 24127233 (người điều khiển Agent)
@@ -616,6 +631,11 @@ Phân tích ERESOLVE ở run 50492120612, đối chiếu peer range với phiên
 - **Đề xuất issue mới:** `events/router.py::_raise_http` bọc lỗi hai lần (đã nêu trong kế hoạch #111, chờ Events owner xác nhận)
 - **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>
 
+### AI-CH-903-N4 · 20/12/2026 · Phạm Nhựt Anh · Codex
+- Nhánh test/CH-903-n4-history. Kiểm tra TC-96 sau khi Events hỗ trợ hủy. Bổ sung lịch sử cho dữ liệu N4, đối chiếu lần chuyển trạng thái thứ hai và tập người nhận sau phát lại. Không thay đổi mã ứng dụng hay PA.
+- Agent tự kiểm trên PostgreSQL riêng. Lượt đầu 47 đạt, 5 lỗi do thiếu lịch sử. Sau sửa 52/52 đạt, 60 thao tác, 115 lượt nhận, trong đó 15 N4. Không có tải nền P02.
+- Thành viên kiểm tra và chỉnh sửa: <chờ thành viên điền>
+
 ### AI-030 · AI-CH-903-135 · Phạm Nhựt Anh · Codex · 15/12/2026
 
 #135 · Phân biệt COMPLETED và NOT_PLANNED khi tính tiến độ và xét phụ thuộc. Chỉ coi milestone đã biết có toàn bộ issue hoàn thành là đủ điều kiện. Cần đối chiếu AC với PR và CI.
@@ -944,3 +964,31 @@ Sửa nội dung N1/N2 và giao diện F08 sau góp ý #130. Đối chiếu PA2 
   - Chưa làm / còn hạn chế: `docker compose up`, `/context`, chạy quy trình bằng Codex, mục cần admin, nhập Jira
 - ⚠ LỆCH PA: readme của `auth/` (back-end và front-end) cho nhập MSSV khi đăng ký, trái PA2 FR-01/02; đã sửa theo PA2.
 - **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>
+
+### AI-CH-011-SCR04 · 20/12/2026 · #110 · Phạm Nhựt Anh
+- Codex hỗ trợ kiểm thử tích hợp và chuẩn bị bản sửa trên fix/CH-011-scr04-event-response. Đồng bộ kiểu dữ liệu, màn hình và fixture EventDetail với phản hồi snake_case của Events tại f463458. Không đổi API dùng chung hay baseline PA.
+- Trên Edge với FastAPI và PostgreSQL, bản gốc trả HTTP 200 nhưng lỗi Invalid time value. Bản sửa hiện đúng tiêu đề và số chỗ. Vitest 47/47, lint, format:check và build đạt. Sau khi chỉnh kỳ vọng ngày cho các múi giờ, chạy lại 3/3 test EventDetail đạt.
+- Giới hạn kiểm tra ở màn hình chi tiết, chưa nghiệm thu thao tác đăng ký hoặc hủy. Chờ Quân rà soát.
+### AI-CH-012-F08 · 2026-12-20 · Kiểm thử phiên F08 (#142, #187)
+
+- **Thành viên:** Phạm Nhựt Anh · **Công cụ:** Codex
+- **Phạm vi:** test/CH-012-f08-session-codes, front-end/tests/F08Session.test.tsx. Kiểm tra 3 GET và 1 PATCH qua API Client của #187. Giữ 8 ca không có nội dung phản hồi và bổ sung 8 ca 403 có mã lỗi. Không thay đổi mã ứng dụng.
+- **Agent tự kiểm:** lint, format:check, typecheck, build và 32/32 Vitest đạt trên de0743f kèm bộ test mới. Thay riêng client bằng bản bd07202 để đối chứng, 4/16 ca phiên F08 thất bại do account_disabled giữ token. Đã khôi phục client. Node 22.15.0 có cảnh báo engines khi cài đặt.
+- **Giới hạn:** Mô phỏng fetch và callback đăng nhập. Chưa xác nhận điều hướng thật tới SCR-01. Không đổi baseline PA, không gán mã TC mới. Chờ thành viên kiểm tra.
+
+### AI-CH-108 · 2026-12-20 · CH-108 SCR-13 quản lý tài khoản · PA5
+
+- **Thành viên:** Hoàng Anh Quân
+- **Công cụ/model:** Claude (Sonnet 5.5)
+- **Mục đích:** Dựng SCR-13 tại `/admin/accounts`: danh sách tài khoản (tìm theo tên, email, MSSV; lọc trạng thái; phân trang 10 dòng), sửa tài khoản (MSSV, quyền Organizer, Admin, trạng thái, ghi chú bắt buộc, bước xác nhận), tab yêu cầu Organizer (duyệt hoặc từ chối kèm ghi chú), và chặn trang khi không phải Admin.
+- **Truy vết:** CH-108; UC-03, UC-19; FR-50; SCR-13; F01 §6b
+- **Nhánh/PR:** feat/CH-108-admin-accounts
+- **File chính thay đổi:** `front-end/src/admin/` (AdminPage.tsx, AccountsPage.tsx, AccountEditor.tsx, OrganizerRequests.tsx, types.ts), `front-end/src/auth/RequireAdmin.tsx`, `front-end/src/App.tsx`, `front-end/tests/` (Accounts, OrganizerRequests, RequireAdmin)
+- **Agent tự kiểm:** `npm run format`, `lint`, `typecheck`, `test` đều pass (12 file, 70 test, trong đó 11 test mới). Chỉ gửi các trường thay đổi; `mssv: null` để thu hồi; request dùng `isOrganizer`/`isAdmin`; phân trang chỉ dùng tham số `page`. Lỗi 409 và 422 hiển thị thông điệp của API.
+- **⚠ LỆCH PA:** Không có.
+- **Đề xuất issue mới:** Tab duyệt tag (FR-52) và việc chọn MSSV từ danh sách sinh viên đủ điều kiện (`GET /api/auth/eligible-students`) chưa làm trong PR này; hiện admin gõ MSSV và backend kiểm tra tính hợp lệ.
+- **Thành viên kiểm tra và chỉnh sửa:** Đã chạy lại 4 lệnh trên máy cá nhân (Node v24.19.0, 70 test pass). Chưa thử với backend thật; phần chặn trang chỉ là lớp giao diện, quyền thật do backend kiểm tra.
+### AI-CH-804 · 20/12/2026 · Phạm Nhựt Anh · perf/CH-804-event-discovery
+- Codex hỗ trợ đo TC-88, UC-04/05, NFR-01 và gộp truy vấn danh sách. Phân trang trước khi nối tag, giữ tổng khi trang vượt phạm vi. Bổ sung 6 ca PostgreSQL cho TC-09.
+- Ruff, mypy và 874 test backend với -W error đạt. Hai lượt k6 đối chứng, mỗi lượt 1.800 phản hồi hợp lệ. Tại 25 VU, P95 danh sách 422 xuống 416 ms, lọc 552 xuống 476 ms. Tại 10 VU, danh sách tăng từ 184 lên 190 ms. Chỉ đo trên máy thử, chưa xác nhận P01. Thử nghiệm pool tách riêng, không đổi cấu hình sản phẩm.
+- Không đổi PA. Chờ nhóm rà soát mức cải thiện và tính ổn định.

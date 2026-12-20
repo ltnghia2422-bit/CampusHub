@@ -9,7 +9,7 @@ from pathlib import Path
 import pytest
 import test_admin_reviews as r
 from fastapi.testclient import TestClient
-from sqlalchemy import delete, select, update
+from sqlalchemy import delete, insert, select, update
 
 from app.core.clock import get_clock
 from app.core.tokens import get_token_service
@@ -52,6 +52,31 @@ def test_TC_96_extended(engine, scenario, mode, trial, tmp_path):
 def test_TC_96_five_sends(engine, scenario, mode, tmp_path):
     # Five distinct action IDs must target the same people, even after individual replays.
     _exercise(engine, scenario, mode, range(1, 6), tmp_path)
+
+
+def _seed_event_history(engine, eid):
+    """Mirror the history required when cancellation advances existing participation cycles."""
+    with engine.begin() as db:
+        pairs = (
+            db.execute(select(r.Participation.__table__).where(r.Participation.event_id == eid))
+            .mappings()
+            .all()
+        )
+        previous = {"CancelledByUser": "Registered", "RejectedFull": "PendingConfirmation"}
+        for pair in pairs:
+            status = pair["status"]
+            states = [previous[status], status] if status in previous else [status]
+            for index, state in enumerate(states):
+                db.execute(
+                    insert(ParticipationChange).values(
+                        participation_id=pair["id"],
+                        cycle_no=pair["cycle_no"],
+                        change_no=index + 1,
+                        from_status=states[index - 1] if index else None,
+                        to_status=state,
+                        occurred_at=pair["changed_at"],
+                    )
+                )
 
 
 def _exercise(engine, scenario, mode, trials, tmp_path):
@@ -105,6 +130,7 @@ def _exercise(engine, scenario, mode, trials, tmp_path):
     if mode == "event_cancel":
         for state in (r.ParticipationStatus.CANCELLED_BY_USER, r.ParticipationStatus.REJECTED_FULL):
             r._seed_participation(engine, user_id=make_user(), event_id=eid, status=state)
+        _seed_event_history(engine, eid)
         expected = [(uid, "N4") for uid in (u, v, pending)]
 
         def action():
@@ -249,6 +275,17 @@ def _verify(engine, mode, eid, pending, expected, count, res, action):
             replay.status_code
         )
         assert r._notice_rows(engine) == baseline
+        if mode == "event_cancel":
+            with engine.connect() as db:
+                transitions = db.execute(
+                    select(r.Participation.user_id, ParticipationChange.change_no)
+                    .join(ParticipationChange)
+                    .where(
+                        r.Participation.event_id == eid,
+                        ParticipationChange.to_status == "CancelledByOrganizer",
+                    )
+                ).all()
+                assert sorted(transitions) == sorted((uid, 2) for uid, _ in expected)
         if mode == "reject_revision":
             with engine.connect() as db:
                 assert db.execute(
