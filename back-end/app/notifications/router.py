@@ -11,6 +11,7 @@ from app.core.clock import Clock, get_clock
 from app.core.database import get_store
 from app.core.errors import ErrorResponse
 from app.core.store import SQLAlchemyStore
+from app.notifications.email import EmailSender, get_email_sender
 from app.notifications.repository import NotificationRepository
 from app.notifications.schemas import (
     CustomNoticeRequest,
@@ -20,7 +21,9 @@ from app.notifications.schemas import (
     MarkAllReadResponse,
     NotificationInboxResponse,
     NotificationItemResponse,
+    NotificationPreferencesResponse,
     SendNoticeResponse,
+    UpdateNotificationPreferencesRequest,
 )
 from app.notifications.service import NotificationApplicationService
 
@@ -35,8 +38,15 @@ def get_notification_api_service(
     store: Annotated[SQLAlchemyStore, Depends(get_store)],
     identity: Annotated[IdentityService, Depends(get_identity_service)],
     clock: Annotated[Clock, Depends(get_clock)],
+    email_sender: Annotated[EmailSender, Depends(get_email_sender)],
 ) -> NotificationApplicationService:
-    return NotificationApplicationService(store, NotificationRepository(), identity, clock)
+    return NotificationApplicationService(
+        store,
+        NotificationRepository(),
+        identity,
+        clock,
+        email_sender=email_sender,
+    )
 
 
 NotificationApi = Annotated[NotificationApplicationService, Depends(get_notification_api_service)]
@@ -145,3 +155,25 @@ def get_following(
 ) -> FollowingListResponse:
     """UC-23: list Organizers currently followed by the signed-in Student."""
     return service.list_following(principal)
+
+
+@router.get("/preferences", response_model=NotificationPreferencesResponse)
+def get_notification_preferences(
+    principal: CurrentUser,
+    service: NotificationApi,
+) -> NotificationPreferencesResponse:
+    """F06-EXT (FR-44): read the signed-in account's email notification preference."""
+    return service.get_preferences(principal)
+
+
+@router.put("/preferences", response_model=NotificationPreferencesResponse)
+def update_notification_preferences(
+    payload: UpdateNotificationPreferencesRequest,
+    principal: CurrentUser,
+    service: NotificationApi,
+) -> NotificationPreferencesResponse:
+    """F06-EXT (FR-44): toggle the signed-in account's email notification preference."""
+    return service.update_preferences(
+        principal,
+        email_notifications_enabled=payload.email_notifications_enabled,
+    )

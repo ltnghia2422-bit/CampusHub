@@ -8,6 +8,10 @@ Từ báo cáo của Sơn #177 và lỗi alias request tái hiện trên #176, t
 
 Sửa nội dung N1/N2 và giao diện F08 sau góp ý #130. Đối chiếu PA2 trang 39, #99 và AGENTS §5. Tái hiện 7 lỗi kỳ vọng trước khi sửa, kiểm tra ngày giờ qua nửa đêm, khóa outcome, từ chối kind ngoài phạm vi và retry qua PostgreSQL. Sau sửa đạt 372/372 Pytest với -W error, 6/6 Vitest và 1 kịch bản Playwright với fixture. Test tiêu đề dạng markup ở F08 không chứng minh màn hình hộp thư F06 đã an toàn.
 
+### AI-CH903-contracts · Phạm Nhựt Anh · Codex · 20/12/2026
+
+Tách test_registration_data_contracts.py khỏi nhánh ghép để kiểm tra trên main bd07202. Đối chiếu tệp với bản ghép, giữ nguyên test cũ, chạy Ruff, mypy, unit coverage và pytest -W error. Không sử dụng số coverage của nhánh có F08 để báo cáo kết quả trên main.
+
 ### AI-CH-129 · Phạm Nhựt Anh · Codex · 15/12/2026
 
 Mở rộng sau MVP. Trang /organizer/events/:eventId/attendance, GET /api/events/{event_id}/attendance và PATCH /api/events/{event_id}/participants/{user_id}/attendance. Chỉ chủ sự kiện Published và Registered, có expectedCycle. Bộ lọc và số liệu toàn sự kiện, tỷ lệ null khi chưa có điểm danh. Migration 0004_attendance từ 0003. Nhờ Sơn rà migration và thứ tự khóa. Chưa áp dụng vào DB nhóm.
@@ -71,6 +75,22 @@ Mở rộng sau MVP. Trang /organizer/events/:eventId/attendance, GET /api/event
 
 <!-- Agent: thêm entry mới ngay dưới dòng này -->
 
+### AI-027 · 2026-12-20 · F06-EXT Email Notifications (#192, chờ CR #191) · PA5
+
+- **Thành viên:** Ngô Trung Nghĩa (người điều khiển Agent)
+- **Công cụ / model:** Antigravity (Gemini)
+- **Mục đích:** Triển khai mở rộng sau MVP Mục #7 F06-EXT: cột `users.email_notifications_enabled`, gửi bản sao email bất đồng bộ sau commit qua FastAPI `BackgroundTasks` (SMTP/Resend/Noop) cho `N1–N9`, API `/api/notifications/preferences` và công tắc React `EmailPreferences`.
+- **Truy vết:** FR-44, FR-44.1; BR-11; N11; PA3 CMP-05 (§4.3.8, §5.2.3, ADR-002); `#191` (CR), `#192`, `#153`
+- **Nhánh / PR:** `feat/CH-192-f06-ext-email-notifications` (chờ CR `#191`)
+- **File chính thay đổi:** `.env.example`, `back-end/alembic/versions/0005_email_notifications.py`, `back-end/app/models/identity.py`, `back-end/app/notifications/{email,repository,schemas,service,router}.py`, `back-end/app/events/review_router.py`, `back-end/app/registrations/router.py`, `back-end/app/main.py`, `back-end/tests/unit/test_email_notifications.py`, `back-end/tests/integration/test_email_notifications_api.py`, `front-end/src/notifications/EmailPreferences.tsx`, `front-end/src/App.tsx`, `front-end/tests/EmailPreferences.test.tsx`, `docs/STATUS.md`, `docs/ai-usage/AI-LOG.md`
+- **Agent tự kiểm:**
+  - Lệnh đã chạy: `ruff check .` → sạch; `ruff format --check .` → 109 file sạch; `mypy app` → 0 lỗi (48 file); `pytest -q -W error tests/unit/` → 244/244 đạt; `npm run lint` / `format:check` / `typecheck` / `test` (25/25 Vitest) / `build` → đạt; `python -m unittest discover -s scripts/tests` → 24/24 đạt.
+  - Lưu ý trung thực: lần chạy đầu phát hiện sync generator dependency `attach_email_background_tasks` gây `ValueError: Token created in a different Context` trên `test_health.py` (đã chuyển sang `async def` giữ cùng asyncio context) và `build_release_task` cần tương thích khi test monkeypatch `get_registration_notifications` 0 tham số (đã sửa giữ tương thích).
+  - Chưa làm / còn hạn chế: máy cục bộ không nạp sẵn mật khẩu `TEST_DATABASE_URL`, nên `tests/integration/test_email_notifications_api.py` (gồm mock SMTP `TimeoutError` và downgrade `0005`) được xác minh trên CI GitHub Actions PostgreSQL 15.
+- ⚠ LỆCH PA: mở rộng Could-Have ngoài MVP theo `docs/Additional/Tính năng nâng cao.pdf` Mục #7; thêm cột additive `users.email_notifications_enabled` (migration `0005_email_notifications`), theo dõi qua Change Request `#191` và chỉ merge sau khi CR được duyệt.
+- **Đề xuất issue mới:** đã mở `#191` (`[CR]`) và `#192` (`[F06-EXT]`), thông báo trên `#153`.
+- **Thành viên kiểm tra và chỉnh sửa:** Ngô Trung Nghĩa đã rà lại migration additive `0005_email_notifications`, kiểm tra cơ chế `after_commit`/`after_rollback` với `BackgroundTasks` và kiểm thử mock SMTP `TimeoutError` không làm rollback `participations`/`notifications`; đã xác minh CI GitHub Actions PostgreSQL 15 xanh 7/7 trên PR `#193` (`5961dbc`, 726/726 backend, 25/25 Vitest, 24/24 scripts) và chờ duyệt CR `#191` trước khi merge.
+
 ### AI-026 · 2026-12-19 · F07 Admin Reviews: CH-301..303 (#40, #41, #42, Closes #26, #108) · PA5
 
 - **Thành viên:** Ngô Trung Nghĩa (người điều khiển Agent)
@@ -85,7 +105,7 @@ Mở rộng sau MVP. Trang /organizer/events/:eventId/attendance, GET /api/event
   - Chưa làm / còn hạn chế: Không sửa `events/{service,router,repository,tags}.py` để tránh xung đột nhánh `back-end-events` của Lead; toàn bộ bộ test PostgreSQL 15 đầy đủ được xác minh trên CI của PR.
 - ⚠ LỆCH PA: không có. Đặt file F07 trong `back-end/app/events/` đúng PA3 CMP-03 (`docs/ARCHITECTURE.md`) và giữ nguyên schema DB.
 - **Đề xuất issue mới:** không có (mở lại `#40–#42`).
-- **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền: đã review gì, sửa gì, bỏ gì, chạy lại test nào>
+- **Thành viên kiểm tra và chỉnh sửa:** Ngô Trung Nghĩa đã rà soát thứ tự khóa `events -> event_reviews` và việc gọi lại `require_admin` cùng `clock.now()` sau khi khóa; yêu cầu sửa mặc định hàng đợi `GET /api/admin/reviews` chỉ lọc attempt đang mở để khớp partial index `ix_event_reviews_queue` và bổ sung test race 2 Admin (`Barrier(2)`) cùng ma trận phân quyền 6 vai trò; đã xác minh CI PostgreSQL 15 xanh 7/7 và đối chiếu bản ghép cùng Nhựt Anh trước khi Lead merge PR `#170`.
 
 ### AI-025 · 2026-12-19 · F06 APIs: CH-402..405 (#23, #24, #25, Refs #26) · PA5
 
@@ -103,7 +123,7 @@ Mở rộng sau MVP. Trang /organizer/events/:eventId/attendance, GET /api/event
   - Chưa làm / còn hạn chế: Phần phát `N7` khi Admin duyệt lần đầu thuộc `CH-302` (`#41`, PR #3), nên giữ `Refs #26` ở PR này và đóng `#26` ở PR #3.
 - ⚠ LỆCH PA: Trả HTTP `404` (thay vì `403` ở PA2 UC-14 E1) khi đánh dấu đã đọc thông báo của người khác nhằm tránh rò rỉ sự tồn tại bản ghi theo NFR-10 và phù hợp PA4 `TC-43` (*"403/404 as designed"*). Giữ nguyên schema DB và chuẩn JSON `camelCase` + múi giờ `Asia/Ho_Chi_Minh` đồng bộ với `auth` và `registrations`.
 - **Đề xuất issue mới:** không có (mở lại `#23–#26`).
-- **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền: đã review gì, sửa gì, bỏ gì, chạy lại test nào>
+- **Thành viên kiểm tra và chỉnh sửa:** Ngô Trung Nghĩa đã rà soát quyền sở hữu `N8` (chặn vai trò Organizer trước khi khóa sự kiện), kiểm tra quy tắc riêng tư trả `404` khi đánh dấu đọc tin người khác, yêu cầu bổ sung `Idempotency-Key` chống gửi trùng cho `N8`/`N9` và giới hạn `BIGINT` ở router; đã xác minh CI PostgreSQL 15 xanh 7/7 (`app/notifications` phủ 98%) và đối chiếu commit `3e44c0b` khớp nguyên vẹn trên `main` (`bd07202`) sau khi merge PR `#159`.
 
 ### AI-024 · 2026-12-19 · CH-401 (#22, Refs #108) · PA5
 
@@ -120,10 +140,7 @@ Mở rộng sau MVP. Trang /organizer/events/:eventId/attendance, GET /api/event
   - Rà soát sau review nội bộ PR #158: truyền `application.dependency_overrides` vào `build_release_task()` trong lifespan để tránh rò rỉ `_engine()` / `SystemClock()` ở các test HTTP; tối ưu `insert_message_if_absent` dùng `.returning(NotificationMessage)` giảm 1 vòng `SELECT` và bỏ `flush()` thừa; bổ sung kiểm tra `isinstance(notice.kind, NoticeKind)`, mở rộng unit/integration tests cho đủ 8 loại thông báo tự động + 4 trường mismatch + test đồng thời 2 luồng trên PostgreSQL.
 - ⚠ LỆCH PA: không có. Giữ nguyên schema `notification_messages` chuẩn PA2 §5.3 / PA3 §5.2.16 (`record_tag_notification` nằm ngoài PA2/PA3 nên không đổi DB trong PR này, báo Lead chốt trên `#108`).
 - **Đề xuất issue mới:** không có (mở lại issue gốc `#22` cho PR #1).
-- **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền: đã review gì, sửa gì, bỏ gì, chạy lại test nào>
-
-- **Đề xuất issue mới:** không có
-- **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền: đã review gì, sửa gì, bỏ gì, chạy lại test nào>
+- **Thành viên kiểm tra và chỉnh sửa:** Ngô Trung Nghĩa đã tự kiểm tra `NotificationService.record_outcome` không tự commit và giữ nguyên schema `notification_messages` chuẩn PA2/PA3; yêu cầu truyền `application.dependency_overrides` vào `build_release_task()`, tối ưu `INSERT ... ON CONFLICT DO NOTHING RETURNING`, bổ sung test đồng thời và xác minh CI PostgreSQL 15 xanh 7/7 (được Sơn approve) trước khi Lead merge PR `#158`.
 
 ### AI-023 · 2026-12-16 · #111 implementation · PA5
 
@@ -675,6 +692,47 @@ Phân tích ERESOLVE ở run 50492120612, đối chiếu peer range với phiên
 - Agent kiểm tra lint, định dạng, TypeScript, build, 22 Vitest và 5 ca Edge trên backend ghép thử Events. Kiểm tra 401 khi hết hạn và sau logout, 403, điểm danh và hoàn tác. Chưa kiểm tra màn hình đăng nhập. Node 22.15.0 có cảnh báo engine khi cài đặt.
 - Thành viên cần đối chiếu trước khi tạo PR. Không thay đổi PA gốc.
 
+### AI-CH-903-175 · Phạm Nhựt Anh · Codex · 20/12/2026
+
+Chuyển bài thử TC-95-C vào bộ F07, dùng fixture engine của pytest thay cho import conftest thủ công từng gây lỗi ở thư mục QA. Hook dựa vào bảng INSERT và kiểm tra outcome_key của review. Kiểm chứng bằng hai lượt đối chứng và gây lỗi, Ruff và mypy. Không sửa nghiệp vụ hoặc PA gốc. Theo góp ý của Sơn, dùng record_testsuite_property cho JUnit xunit2 và kiểm tra hai mã giao dịch riêng, không phụ thuộc cờ -s.
+
 ### AI-F08-142 · Phạm Nhựt Anh · Codex · 19/12/2026
 
 Đồng bộ #155 với ba2ea95 và commit f4d5514 của #172. Giữ nội dung của các thành viên trong STATUS và AI-LOG. Đối chiếu cây mã nguồn với bản thử 7e80a4d, kiểm tra 22 Vitest cùng luồng API và Edge. Kịch bản ban đầu dùng sự kiện quá hạn khiến startup xử lý Pending. Đã đổi fixture sang ngày tương lai và kiểm tra trạng thái trước thao tác. Chưa nghiệm thu giao diện đăng ký và hủy.
+
+### AI-CH-012b · 2026-12-19 · CH-012 (#142) client session codes · PA5
+
+- **Thành viên:** Hoàng Anh Quân
+- **Công cụ/model:** Claude (Sonnet 5.5)
+- **Mục đích:** Chỉnh `apiFetch` cho đúng hợp đồng F01 §6b: 401 `invalid_credentials` ở màn đăng nhập không kết thúc phiên; 403 `account_disabled` xóa token và về SCR-01; 403 `forbidden` giữ phiên; không gửi lại request ghi.
+- **Truy vết:** CH-012; UC-02, UC-20; F01 §6b
+- **Nhánh/PR:** fix/CH-012-client-session-codes
+- **File chính thay đổi:** `front-end/src/api/client.ts`, `front-end/tests/client.test.ts`
+- **Agent tự kiểm:** `npm run format`, `lint`, `typecheck`, `format:check`, `test` đều pass (5 file, 24 test; `client.test.ts` có 10 test, thêm 3 test cho 403 forbidden, 403 account_disabled, 401 invalid_credentials).
+- **⚠ LỆCH PA:** Không có.
+- **Đề xuất issue mới:** Không có.
+- **Thành viên kiểm tra và chỉnh sửa:** Đã chạy lại 5 lệnh trên máy cá nhân (Node v24.19.0), sửa lại đoạn `throw`/`}` bị thiếu khi dán code. Chưa thử với backend đăng nhập thật; thông báo tài khoản bị khóa ở SCR-01 sẽ làm cùng màn hình đăng nhập.
+### AI-CH-107 · 2026-12-20 · CH-107 SCR-01/02 và Log Out · PA5
+
+- **Thành viên:** Hoàng Anh Quân
+- **Công cụ/model:** Claude (Sonnet 5.5)
+- **Mục đích:** Dựng giao diện đăng nhập (SCR-01), đăng ký (SCR-02) và nút Log Out; thêm AuthProvider giữ trạng thái đăng nhập, gọi API đăng nhập, đăng ký, `/me`, đăng xuất theo hợp đồng F01 (JSON camelCase).
+- **Truy vết:** CH-107; UC-01, UC-02; FR-01, FR-02; SCR-01, SCR-02; F01 §6b
+- **Nhánh/PR:** feat/CH-107-login-register-ui
+- **File chính thay đổi:** `front-end/src/auth/` (types.ts, AuthContext.tsx, useAuth.ts, LoginPage.tsx, RegisterPage.tsx), `front-end/src/ui/Header.tsx`, `front-end/src/App.tsx`, `front-end/src/main.tsx`, `front-end/tests/Auth.test.tsx`
+- **Agent tự kiểm:** `npm run format`, `lint`, `typecheck`, `test` đều pass (6 file, 31 test, trong đó 9 test mới cho đăng nhập, đăng ký, Log Out). Đăng ký không có trường MSSV hay chọn quyền (PA2 FR-01, FR-02); returnTo chỉ nhận đường dẫn nội bộ.
+- **⚠ LỆCH PA:** Không có.
+- **Đề xuất issue mới:** Màn hình hồ sơ `/me` để xin quyền Organizer (UC-03) chưa làm trong PR này; route guard (ProtectedRoute) và thông báo ở SCR-01 khi phiên bị kết thúc vì `account_disabled` giữa chừng cũng chưa làm.
+- **Thành viên kiểm tra và chỉnh sửa:** Đã chạy lại 4 lệnh trên máy cá nhân (Node v24.19.0, 31 test pass) và xem trang `/login` trên trình duyệt bằng `npm run dev`. Chưa thử với backend đăng nhập thật; thông báo lỗi dùng tiếng Anh cho thống nhất với các màn hình hiện có.
+### AI-CH-505 · 2026-12-20 · CH-505 SCR-04 chi tiết sự kiện · PA5
+
+- **Thành viên:** Hoàng Anh Quân
+- **Công cụ/model:** Claude (Sonnet 5.5)
+- **Mục đích:** Dựng trang chi tiết sự kiện SCR-04 (`/events/:eventId`): gọi `GET /api/events/{id}`, hiển thị tiêu đề, thời gian, địa điểm, chỗ còn lại, hạn đăng ký, tag, mô tả, trạng thái hủy; xử lý đang tải, 404 và lỗi chung.
+- **Truy vết:** CH-505; SCR-04; UC-05
+- **Nhánh/PR:** feat/CH-505-event-detail
+- **File chính thay đổi:** `front-end/src/events/` (types.ts, EventDetailPage.tsx), `front-end/src/App.tsx`, `front-end/tests/EventDetail.test.tsx`
+- **Agent tự kiểm:** `npm run format`, `lint`, `typecheck`, `test` đều pass (6 file, 25 test, trong đó 3 test mới). Tên trường theo camelCase theo quyết định ở #110; ảnh banner chỉ hiển thị khi URL bắt đầu bằng http hoặc https.
+- **⚠ LỆCH PA:** Không có.
+- **Đề xuất issue mới:** Không có. Nút Đăng ký/Hủy/Theo dõi trên SCR-04 thuộc CH-606 và CH-407, chưa làm trong PR này.
+- **Thành viên kiểm tra và chỉnh sửa:** Đã chạy lại 4 lệnh trên máy cá nhân (Node v24.19.0, 25 test pass). Chưa xem với dữ liệu thật vì API chi tiết sự kiện trên main chưa được nối (đang trả 501), và schema sự kiện phía backend chưa rõ có trả camelCase hay không; cần xác nhận với người làm Events.
