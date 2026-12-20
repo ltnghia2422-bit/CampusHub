@@ -9,6 +9,9 @@
 - **Dependency:** NotificationService thật, Registrations và PriorityReleaseTask đã có trên `main`; TC-26/115 đạt qua #173. CH-303 ([#42](https://github.com/ltnghia2422-bit/CampusHub/issues/42)) đã đóng qua #170; dependency của CH-802 thỏa. Events vẫn 501 (`get_event_service`, `get_tag_service`, `get_current_user`), nên CH-802 giai đoạn 2 bị chặn. Giai đoạn 1 chưa bắt đầu: chờ Lead duyệt kế hoạch ([#60](https://github.com/ltnghia2422-bit/CampusHub/issues/60)).
 - **CH-604:** `release-tick.yml` có trên `main`, chỉ `workflow_dispatch`, `schedule` còn comment, chưa có lần chạy nào, chưa có `API_BASE_URL` và `SCHEDULER_SECRET`. #156 đã merge khi job `checks` của PR đỏ (thiếu `Closes #`); [#157](https://github.com/ltnghia2422-bit/CampusHub/issues/157) còn mở, chờ Lead quyết cách nghiệm thu ([#53](https://github.com/ltnghia2422-bit/CampusHub/issues/53)). Không bật cron.
 - **Còn chờ Lead:** TC-80 P3d 403/409 ([#17](https://github.com/ltnghia2422-bit/CampusHub/issues/17), đã đóng nhưng chưa có quyết định ghi lại), phạm vi cloud và CORS ([#67](https://github.com/ltnghia2422-bit/CampusHub/issues/67)), CH-807 ([#65](https://github.com/ltnghia2422-bit/CampusHub/issues/65)), người phụ trách tính năng nâng cao ([#153](https://github.com/ltnghia2422-bit/CampusHub/issues/153)).
+## CH-302 · #177 · 20/12/2026 · Phạm Nhựt Anh
+
+Khởi tạo tuần tự hai TestClient và đọc hàng đợi bằng hai tài khoản Admin trước khi chạy đồng thời hai POST quyết định. Giữ barrier, kết quả 200/409, version 2 và đúng một N5, một N7. Trên PostgreSQL 15.20, 12 tiến trình pytest độc lập chạy `pytest tests/integration/test_admin_reviews.py -k dual_admin -W error` đều đạt. Phạm vi kết luận giới hạn ở test F07.
 ## F06-EXT Email Notifications (`#192`, chờ CR `#191`) · 20/12/2026 · Ngô Trung Nghĩa
 
 Triển khai cô lập tính năng mở rộng sau MVP **Mục #7 F06-EXT (`FR-44`, `FR-44.1`, `BR-11`, `N11`)** trên nhánh `feat/CH-192-f06-ext-email-notifications` (chờ CR `#191` được duyệt mới merge):
@@ -155,6 +158,10 @@ PostgreSQL 15.20, 454/454 test đạt với -W error, 13 test script đạt. Smo
 ## 18/12/2026 · CH-603 · Nối tác vụ giải phóng ưu tiên cho #53
 
 Bản local dựa trên 20cdacd. Khi có provider #108, app khởi tạo PriorityReleaseTask, chạy khôi phục lúc khởi động và dùng lại tác vụ cho endpoint nội bộ. Khi thiếu provider, tác vụ không chạy và endpoint trả 503 với secret hợp lệ. Chờ kiểm thử provider thật và URL triển khai #67 trước khi Sơn bật lịch gọi 5 phút.
+
+## CH-903 · #175 · 20/12/2026 · Phạm Nhựt Anh
+
+TC-95-C (NFR-08) kiểm tra rollback khi duyệt PublishedRevision qua HTTP. PostgreSQL 15.20 đạt 14/14 ca trong test_admin_reviews.py với -W error. Ca đối chứng xác nhận N5/N3. Ca gây lỗi sau INSERT người nhận N5 cho chủ sự kiện đối chiếu 8 bảng qua kết nối mới, kể cả N1 có sẵn. Chạy từ back-end với TEST_DATABASE_URL riêng đuôi _test và pytest tests/integration/test_admin_reviews.py -k TC_95_C -s -W error. JUnit lưu mã giao dịch, review, sự kiện và người nhận trong TC95C.control và TC95C.rollback. TestClient ném lại InjectedN5Error, không đo mã HTTP 5xx.
 
 ## #171 · Frontend · 19/12/2026 · Phạm Nhựt Anh
 

@@ -1,5 +1,9 @@
 # AI Usage Log: CampusHub (nhật ký liên tục)
 
+### AI-CH-302-177 · Phạm Nhựt Anh · Codex · 20/12/2026
+
+Từ báo cáo của Sơn #177 và lỗi alias request tái hiện trên #176, tách phần chuẩn bị tuyến FastAPI khỏi hai POST song song. Bản thử trước dùng khóa trong từng worker. Bản này chuẩn bị cả hai client trước khi tạo worker. Không lọc cảnh báo hay đổi phiên bản thư viện. Đã đối chiếu assertion, chạy lại 12 lần với -W error, Ruff, mypy và kiểm thử script.
+
 ### AI-CH903-review · Phạm Nhựt Anh · Codex · 15/12/2026
 
 Sửa nội dung N1/N2 và giao diện F08 sau góp ý #130. Đối chiếu PA2 trang 39, #99 và AGENTS §5. Tái hiện 7 lỗi kỳ vọng trước khi sửa, kiểm tra ngày giờ qua nửa đêm, khóa outcome, từ chối kind ngoài phạm vi và retry qua PostgreSQL. Sau sửa đạt 372/372 Pytest với -W error, 6/6 Vitest và 1 kịch bản Playwright với fixture. Test tiêu đề dạng markup ở F08 không chứng minh màn hình hộp thư F06 đã an toàn.
@@ -698,6 +702,10 @@ Phân tích ERESOLVE ở run 50492120612, đối chiếu peer range với phiên
 - Khi PATCH trả 401 hoặc 403, xóa dữ liệu hiển thị, tránh GET lại và không phát lại thao tác ghi. Giữ hành vi làm mới sau xung đột 409.
 - Agent kiểm tra lint, định dạng, TypeScript, build, 22 Vitest và 5 ca Edge trên backend ghép thử Events. Kiểm tra 401 khi hết hạn và sau logout, 403, điểm danh và hoàn tác. Chưa kiểm tra màn hình đăng nhập. Node 22.15.0 có cảnh báo engine khi cài đặt.
 - Thành viên cần đối chiếu trước khi tạo PR. Không thay đổi PA gốc.
+
+### AI-CH-903-175 · Phạm Nhựt Anh · Codex · 20/12/2026
+
+Chuyển bài thử TC-95-C vào bộ F07, dùng fixture engine của pytest thay cho import conftest thủ công từng gây lỗi ở thư mục QA. Hook dựa vào bảng INSERT và kiểm tra outcome_key của review. Kiểm chứng bằng hai lượt đối chứng và gây lỗi, Ruff và mypy. Không sửa nghiệp vụ hoặc PA gốc. Theo góp ý của Sơn, dùng record_testsuite_property cho JUnit xunit2 và kiểm tra hai mã giao dịch riêng, không phụ thuộc cờ -s.
 
 ### AI-F08-142 · Phạm Nhựt Anh · Codex · 19/12/2026
 
