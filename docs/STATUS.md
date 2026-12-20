@@ -1,5 +1,23 @@
 # Trạng thái dự án
 
+## Review #176 (48a656e) và #186 · 20/12/2026 · Sơn
+
+- [#176](https://github.com/ltnghia2422-bit/CampusHub/pull/176) `48a656e`: JUnit có `TC95C.control.*` và `TC95C.rollback.*` kể cả txid (48850 và 48862 trong lần chạy của tôi), không cần `-s`; hai ca đạt với `-W error`. Giới hạn: chỉ có khi chạy `--junitxml`, txid là của kết nối trong hook, TestClient ném lại `InjectedN5Error` nên không đo HTTP 5xx. Không có lỗi *phải sửa*.
+- [#186](https://github.com/ltnghia2422-bit/CampusHub/pull/186) `6db31b3` (xếp chồng trên #173): chạy lại 47 đạt, 5 bỏ qua (N4, HTTP 501), 100 lượt người nhận Pass (U lớn nhất 272 ms). Không có lỗi *phải sửa*; đề nghị sửa chữ "55 thao tác mới" (35 thao tác, 80 lượt là phần mới; 20 mẫu còn lại từ #173), ghi N4 là Blocked, giữ kết luận trong phạm vi TestClient không tải. Chưa approve chính thức.
+
+## F09-A To-Do List · #182 · 20/12/2026 · Sơn
+
+Nhánh `feat/CH-182-student-todos` (chưa merge). Tính năng nâng cao, nằm ngoài MVP và chưa có trong PA3/PA4, nên PR chờ change request [#180](https://github.com/ltnghia2422-bit/CampusHub/issues/180) được duyệt. Backend: bảng `student_todos` (migration `0006_student_todos`), module `app/todos/`, API `/api/students/me/todos` (tạo, lọc theo `academicYear`/`semester`, sửa, hoàn thành, xóa), chỉ Student Active có MSSV, kiểm lại ở mỗi request, cách ly dữ liệu giữa sinh viên, gắn sự kiện Published (FR-57.1). Frontend: `/student/todos` và `SaveToTodoButton`; SCR-04 chưa có trên `main` nên nút chưa được gắn vào màn hình nào.
+
+PostgreSQL 15.20: 741 test backend đạt (713 trên `main` + 28 mới), ruff, format, mypy sạch, Alembic up/check/down/up sạch. Frontend: lint, format, typecheck, build đạt, 29/29 Vitest. Lệch PA: bảng thứ 17 và module `todos`, thêm cột `updated_at` so với tài liệu nhóm.
+
+Cập nhật 20/12 (trình duyệt): chạy backend và Vite thật với DB riêng, đăng ký và đăng nhập qua `/api/auth/*` (token thật, không sửa SCR-01; Vite dùng proxy tạm không commit). Trên Chromium (Playwright): tạo, hoàn thành, lọc theo học kỳ, sửa (đổi năm học/học kỳ, mô tả, hạn), xóa; dữ liệu còn nguyên sau khi tải lại; Bob không thấy, không sửa, không xóa được việc của Alice (404); tài khoản không có MSSV thấy thông báo 403. `SaveToTodoButton` kiểm riêng bằng trang thử tạm: sự kiện Published lưu được và gắn `relatedEventId`, sự kiện Draft bị từ chối với thông báo. Thêm giao diện sửa và ô mô tả/hạn khi tạo vì lần chạy đầu thiếu "chỉnh sửa". Frontend: 30/30 Vitest. **Chưa nghiệm thu đầy đủ:** SCR-04 và SCR-01 chưa có nên chưa tích hợp; hướng dẫn gắn nút ở `front-end/src/todos/readme.md`; chưa kiểm trên nhiều trình duyệt hay thiết bị; chưa có người khác review.
+
+Tích hợp thử với PR của Quân (20/12, **worktree tạm, không phải `main`**): ghép `feat/CH-182-student-todos` với #187 (`de0743f`) và #190 (`239775b`, SCR-01/SCR-02/Log Out); xử lý xung đột ở `App.tsx` bằng cách giữ cả hai tuyến và xung đột AI-LOG bằng cách giữ cả hai phía. Cây ghép: typecheck, lint sạch, 41/41 Vitest. Chromium với phiên đăng nhập thật (đăng ký qua SCR-02, đăng nhập qua SCR-01, backend và DB riêng đã xóa, Vite proxy tạm): tạo, đánh dấu hoàn thành, sửa (tiêu đề, mô tả), tải lại vẫn còn, xóa; Log Out rồi vào `/student/todos` bị chuyển về `/login?returnTo=%2Fstudent%2Ftodos`. **SCR-04 chưa có**: không có nhánh hay PR nào chứa `EventDetailPage.tsx` trên remote (20/12), nên chưa gắn và chưa kiểm `SaveToTodoButton` trong màn hình sự kiện; API sự kiện trên `main` vẫn trả 501. #190 và #187 chưa merge.
+
+Thứ tự migration (cập nhật 20/12 sau khi #193 vào `main`): `main` có một head `0005_email_notifications`; F09-A là `0006_student_todos` (down_revision `0005_email_notifications`), đã đổi số từ `0005`; `alembic heads` trên nhánh cho đúng một head. F01-EXT khi được duyệt sẽ là `0007_login_lockout`. Test `test_migration_heads.py` báo lỗi khi có hơn một head.
+
+F01-EXT Lockout ([#181](https://github.com/ltnghia2422-bit/CampusHub/issues/181)): đã đăng kế hoạch, **chưa viết code**, chờ người duyệt vì chạm xác thực và giao dịch (AGENTS §6).
 ## PA5 Mục 2: phụ lục của Sơn · #198 · 20/12/2026 · Sơn
 
 Thêm phụ lục D vào `docs/management/pa5-implementation-draft.md` (không viết PA5 hoàn chỉnh): phần việc đã merge, nhiệm vụ bắt buộc còn mở (#60, #65, #53/#157 chờ Lead; #17 và #67 đã đóng), trạng thái chính xác của F09-A (chưa merge, CR #180 chưa duyệt, nút Save chưa gắn vào SCR-04) và F01-EXT (chưa cài đặt), danh sách peer review, và các điểm bản nháp của Trung Nghĩa cần cập nhật. Chỉ tài liệu, không chạy test mới.

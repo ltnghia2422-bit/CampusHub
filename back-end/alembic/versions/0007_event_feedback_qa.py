@@ -4,8 +4,8 @@ import sqlalchemy as sa
 
 from alembic import op
 
-revision = "0006_event_feedback_qa"
-down_revision = "0005_email_notifications"
+revision = "0007_event_feedback_qa"
+down_revision = "0006_student_todos"
 branch_labels = None
 depends_on = None
 
