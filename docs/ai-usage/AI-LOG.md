@@ -57,6 +57,19 @@
 
 <!-- Agent: thêm entry mới ngay dưới dòng này -->
 
+### AI-064 · AI-CH-182-SCR04 · 2026-12-20 · F09-A gắn SaveToTodoButton vào SCR-04 (#182) · PA5
+
+- **Thành viên:** Nguyễn Trường Sơn, 24127233 (người điều khiển Agent)
+- **Công cụ / model:** Claude Code (Claude Sonnet 5.5)
+- **Mục đích:** Gắn nút vào `EventDetailPage` (SCR-04 đã có trên `main` qua #202) cho người đã đăng nhập, sự kiện Published.
+- **Truy vết:** FR-57, FR-57.1; CR #180 (tính năng nâng cao ngoài MVP)
+- **Nhánh / PR:** `feat/CH-182-save-to-todo-scr04` / PR mở sau commit này
+- **File chính thay đổi:** `front-end/src/events/EventDetailPage.tsx`, `front-end/tests/EventDetail.test.tsx`, `front-end/src/todos/readme.md`
+- **Agent tự kiểm:** `npm run lint`, `format:check`, `typecheck`, `build` sạch; Vitest 73/73 (3 test mới: ẩn khi chưa đăng nhập, gửi `relatedEventId` khi lưu, ẩn khi sự kiện Cancelled). Lần chạy đầu 1 test đỏ vì AI quên bước bấm "Add to list"; đã sửa test.
+- **Chưa làm:** E2E trình duyệt với frontend + backend + DB thật cho SCR-04 chưa chạy trong phiên này (lần trước chỉ kiểm bằng trang thử tạm); Student không MSSV thấy nút nhưng backend trả 403 và nút hiện lỗi.
+- ⚠ LỆCH PA: không có thêm so với mục D.6 (F09-A nằm ngoài PA3/PA4)
+- **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>
+
 ### AI-062 · 2026-12-20 · F12-A & F12-B Event Feedback & Q&A (#153) · PA5
 
 - **Thành viên:** Lưu Trọng Nghĩa (người điều khiển Agent)
