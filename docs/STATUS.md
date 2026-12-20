@@ -125,7 +125,7 @@ Bản local dựa trên 20cdacd. Khi có provider #108, app khởi tạo Priorit
 
 ## CH-903 · #175 · 20/12/2026 · Phạm Nhựt Anh
 
-TC-95-C (NFR-08) kiểm tra rollback khi duyệt PublishedRevision qua HTTP. PostgreSQL 15.20 đạt 14/14 ca trong test_admin_reviews.py với -W error. Ca đối chứng xác nhận N5/N3. Ca gây lỗi sau INSERT người nhận N5 cho chủ sự kiện đối chiếu 8 bảng qua kết nối mới, kể cả N1 có sẵn. Chạy từ back-end với TEST_DATABASE_URL riêng đuôi _test và pytest tests/integration/test_admin_reviews.py -k TC_95_C -s -W error.
+TC-95-C (NFR-08) kiểm tra rollback khi duyệt PublishedRevision qua HTTP. PostgreSQL 15.20 đạt 14/14 ca trong test_admin_reviews.py với -W error. Ca đối chứng xác nhận N5/N3. Ca gây lỗi sau INSERT người nhận N5 cho chủ sự kiện đối chiếu 8 bảng qua kết nối mới, kể cả N1 có sẵn. Chạy từ back-end với TEST_DATABASE_URL riêng đuôi _test và pytest tests/integration/test_admin_reviews.py -k TC_95_C -s -W error. JUnit lưu mã giao dịch, review, sự kiện và người nhận trong TC95C.control và TC95C.rollback. TestClient ném lại InjectedN5Error, không đo mã HTTP 5xx.
 
 ## #171 · Frontend · 19/12/2026 · Phạm Nhựt Anh
 

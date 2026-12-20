@@ -976,7 +976,7 @@ def _revision_snapshot(db):
 
 
 @pytest.mark.parametrize("fault", [False, True], ids=["control", "rollback"])
-def test_TC_95_C(engine: Engine, fault: bool) -> None:
+def test_TC_95_C(engine: Engine, fault: bool, record_testsuite_property) -> None:
     _clear_tables(engine)
     admin = account(engine, admin_enabled=True)
     owner = account(engine, organizer_enabled=True)
@@ -1078,6 +1078,11 @@ def test_TC_95_C(engine: Engine, fault: bool) -> None:
         finally:
             event.remove(engine, "after_cursor_execute", hook)
     assert len(hits) == 1
+    variant = "rollback" if fault else "control"
+    for label, value in zip(
+        ("event", "review", "owner", "notification", "outcome", "txid"), hits[0], strict=True
+    ):
+        record_testsuite_property(f"TC95C.{variant}.{label}", str(value))
     after = _revision_snapshot(engine)
     if fault:
         assert after == before
