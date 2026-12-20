@@ -6,6 +6,7 @@ import { LoginPage } from './auth/LoginPage';
 import { RegisterPage } from './auth/RegisterPage';
 import { EventDetailPage } from './events/EventDetailPage';
 import { Statistics } from './registrations/Statistics';
+import { TodoPage } from './todos/TodoPage';
 
 function HomePlaceholder() {
   return (
@@ -20,6 +21,7 @@ export function App() {
     <Routes>
       <Route path="/organizer/stats" element={<Statistics />} />
       <Route path="/organizer/events/:eventId/stats" element={<Statistics />} />
+      <Route path="/student/todos" element={<TodoPage />} />
       <Route path="/login" element={<LoginPage />} />
       <Route path="/register" element={<RegisterPage />} />
       <Route path="/events/:eventId" element={<EventDetailPage />} />

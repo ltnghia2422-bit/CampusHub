@@ -57,6 +57,174 @@
 
 <!-- Agent: thêm entry mới ngay dưới dòng này -->
 
+### AI-F09A-REBASE-182 · 2026-12-20 · Sửa nhánh F09-A sau khi Lead merge `main` vào (#183, #182) · PA5
+
+- **Thành viên:** Nguyễn Trường Sơn, 24127233 (người điều khiển Agent)
+- **Công cụ / model:** Claude Code (Claude Sonnet 5.5)
+- **Mục đích:** Lead merge `main` vào `feat/CH-182-student-todos` (`e1c931d`, 08:54Z) và chuyển PR #183 sang "Ready for review". Nhánh lúc đó đỏ và có hai Alembic head. Chỉ sửa cơ học, không thêm nghiệp vụ.
+- **Phát hiện:** (1) CI `backend` fail ở `ruff check`: `app/main.py` import trùng `FastAPI` (kết quả gộp `APIRouter, FastAPI` của tôi và `Depends, FastAPI` của #193). (2) Hai head: `0005_email_notifications` (đã vào `main` qua #193) và `0005_student_todos`, cùng `down_revision = 0004_attendance`; CI chưa tới bước test nên chưa báo.
+- **Chỉnh sửa:** `ruff --fix` cho `main.py`; đổi `0005_student_todos` thành `0006_student_todos`, `down_revision = 0005_email_notifications`; ca `test_extension_isolation` hạ xuống `0005_email_notifications` thay vì `0004_attendance`; cập nhật đoạn migration trong STATUS. Không đổi logic To-Do.
+- **Cách kiểm chứng (worktree riêng trên ổ D:, ở nhánh sau khi sửa, PostgreSQL 15.20):** `alembic heads` một head (`0006_student_todos`); `pytest tests -W error` **787 passed**; ruff, format, mypy sạch. Frontend (`npm ci`): typecheck, lint, format:check, build đạt, **47/47 Vitest** (9 file). Số này là trên **nhánh F09-A đã gộp `main`**, không phải `main`.
+- **Không khẳng định:** CR #180 **chưa được Lead duyệt** (không có phản hồi nào của Lead trên #180/#181); PR không nên merge cho tới khi CR được duyệt. Việc chuyển sang Ready for review do Lead thực hiện; không rõ ý định, đã hỏi ở comment PR. Nút Save chưa gắn vào `EventDetailPage.tsx` (CR chưa duyệt; Events vẫn 501 và lệch camelCase/snake_case).
+- **Evidence:** PR #183, commit sau đây của nhánh, issue #182, CR #180.
+- ⚠ LỆCH PA: không có thêm.
+- **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>
+
+### AI-SYNC-20-12-C · 2026-12-20 · Đồng bộ main `6384208`, xung đột #183, điểm tích hợp SCR-04, thứ tự migration · PA5
+
+- **Thành viên:** Nguyễn Trường Sơn, 24127233 (người điều khiển Agent)
+- **Công cụ / model:** Claude Code (Claude Sonnet 5.5)
+- **Mục đích:** Sau khi #189, #190, #195, #196 merge: đồng bộ, kiểm xung đột #183, kiểm điểm gắn `SaveToTodoButton`, kiểm blocker và thứ tự migration. Không viết code mới (F09-A chờ CR #180, lockout chờ duyệt kế hoạch #181).
+- **Kết quả / cách kiểm chứng:** `git merge-tree --write-tree` giữa `feat/CH-182-student-todos` (`f4d2506`) và `main` (`6384208`): xung đột chỉ ở `docs/STATUS.md` và `front-end/src/App.tsx`; `AI-LOG.md` tự gộp. Phương án: merge `main` vào nhánh của tôi (không force-push), giữ cả hai tuyến `/student/todos` và `/events/:eventId` và cả hai phía STATUS. Chưa thực hiện vì chờ CR. `EventDetailPage.tsx` trên `main` có `event.id` (number), `event.title`, `event.status` khớp props `SaveToTodoButton`; vị trí gắn là dưới `<p>{event.description}</p>`, chỉ khi `status === 'Published'`. Blocker đọc từ mã: `get_event_service`, `get_tag_service`, `get_current_user` vẫn 501; `EventDetailResponse` là snake_case không alias, trong khi `types.ts` của SCR-04 là camelCase (đã báo ở #110). Migration: `main` chỉ có `0004_attendance`; #193 (`0005_email_notifications`) và #183 (`0005_student_todos`) cùng giữ `0005` (đã đề xuất quy ước ở #193). #187 (`2afc2d4`) và #193 (`e83b220`) chỉ có merge `main` và một commit docs, nên không review lại nội dung; CI backend của hai PR đang chạy lúc kiểm.
+- **Lỗi / thiếu sót phát hiện:** lần thử merge bằng worktree thất bại vì ổ C: đầy 100% (`No space left on device`, 0 byte trống; thư mục scratchpad chỉ 1,8 MB); đã dọn worktree hỏng, chuyển sang `merge-tree` (chỉ ghi vào `.git` trên ổ D:). Việc giải phóng ổ C: cần người dùng quyết định, tôi không xóa gì ngoài thư mục tạm của tôi. `.git/worktrees/wt-main` không xóa được (Permission denied), có từ trước.
+- **Evidence:** `main` `6384208`; PR #183 (`f4d2506`, draft), #187, #190, #193, #196; comment trên #110 và #193. Đây là kiểm tra đọc mã và `merge-tree`, không có kết quả test mới.
+- **Chưa làm:** #60, #65, #53, #157, #180, #181, #191 chưa có phản hồi mới của Lead.
+- ⚠ LỆCH PA: không có thêm.
+- **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>
+
+### AI-REVIEW-193 · 2026-12-20 · Review PR #193 (F06-EXT email, #192, CR #191) · PA5
+
+- **Thành viên:** Nguyễn Trường Sơn, 24127233 (người điều khiển Agent)
+- **Công cụ / model:** Claude Code (Claude Sonnet 5.5)
+- **Mục đích:** Review PR của Trung Nghĩa theo yêu cầu chính thức: migration, phân quyền preferences, secret, giao dịch (`after_commit`/`after_rollback`), idempotency, timeout, tác động lên F01/MVP và F09-A/F01-EXT.
+- **Kết quả AI tạo ra:** một comment review trên #193 ở `e0ab4ae`, chưa approve chính thức.
+- **Cách kiểm chứng:** **worktree riêng** ở đúng `e0ab4ae` (dựa trên `main` bd07202), PostgreSQL 15.20: `pytest tests -W error` 723 đạt, 3 lỗi; ruff, format, mypy sạch; unit mới 9/9 đạt; ca migration đạt. Đối chiếu log CI run `50599940848` (backend đỏ vì cùng 3 lỗi). Đọc `email.py`, `service.py`, `repository.py`, router, migration. Kiểm tra `EmailMessage` từ chối `\n` trong header.
+- **Lỗi / thiếu sót phát hiện:** lần fail CI đầu (`792a433`, trùng tên file) đã được sửa ở `e0ab4ae`, nhưng 3/4 ca tích hợp gọi sai helper (`account()` nhận email vị trí, cờ `organizer`/`admin`, `before_start`), nên các tiêu chí rollback, timeout, opt-out, idempotency chưa có bằng chứng chạy trên PostgreSQL. Khi vá tạm trong worktree (không commit, đã xóa) tôi gặp thêm lỗi chữ ký `before_start` nên dừng. Gửi đồng bộ trong hook khi không có `BackgroundTasks` (scheduler); N9 tuần tự không giới hạn; dependency toàn cục trên mọi route.
+- **Chỉnh sửa thực tế:** không sửa nhánh của Trung Nghĩa; chỉ comment.
+- **Evidence:** PR #193 (`e0ab4ae`), issue #192, CR #191, comment #192 về thứ tự migration. Số liệu 723/3 là trên worktree riêng, không phải `main`.
+- **Chưa kiểm:** gửi thật qua SMTP/Resend; frontend `EmailPreferences` (CI xanh, không chạy lại); không đối chiếu mã TC PA4 (FR-44 không có TC).
+- **Cập nhật (HEAD `0da553c`):** Trung Nghĩa sửa helper trong test (`469caa0`, `5961dbc`), mã sản phẩm không đổi; CI xanh. Worktree riêng ở `0da553c`: `pytest tests -W error` 726 đạt (713 + 13), ruff và mypy sạch, 4 ca tích hợp đạt. Đột biến tạm (đã hoàn nguyên): bỏ `after_rollback`, gửi trước commit, gửi cho mọi người nhận, bỏ opt-out đều làm test fail; đột biến `except KeyError` cho `2 errors` khi nạp nên **không kết luận được**. Đo trực tiếp: `commit()` không có `BackgroundTasks` mất 3,0 s với 3 người nhận (gửi đồng bộ trong hook) nên đường scheduler không bất đồng bộ; đã nêu trong review bổ sung. Đọc #194/PR #195 (bản nháp PA5 Mục 2 của Trung Nghĩa) để không viết trùng; không có phần nào tôi viết lại.
+- ⚠ LỆCH PA: FR-44 là Could và bị loại khỏi MVP (D07); chờ CR #191.
+- **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>
+
+### AI-F01EXT-PLAN-181 · 2026-12-20 · Kế hoạch F01-EXT Optional Lockout, CR #180, phân công #153 · PA5
+
+- **Thành viên:** Nguyễn Trường Sơn, 24127233 (người điều khiển Agent)
+- **Công cụ / model:** Claude Code (Claude Sonnet 5.5)
+- **Mục đích:** Đăng ký hai tính năng nâng cao #3 F09-A và #4 F01-EXT trên #153, lập change request và kế hoạch kỹ thuật cho lockout (BR-18, AC-F01-3). Lockout chạm xác thực và giao dịch nên theo AGENTS §6 chỉ đăng kế hoạch, không viết code.
+- **Kết quả AI tạo ra:** issue #180 (CR: F09-A và F01-EXT ngoài MVP), #181 (kế hoạch lockout: hai cột trên `users`, mốc khóa, quyết định còn mở), #182 (F09-A); ghi chú thứ tự migration (`0006_login_lockout` sau `0005_student_todos` nếu F09-A merge trước).
+- **Cách kiểm chứng:** đọc `docs/Additional/Tính năng nâng cao.pdf`, `CampusHub_Tasks.docx`, PA2, PA3, PA4 (bản trích văn bản của PA nằm ngoài repo); kiểm `alembic heads` (một head `0004_attendance` trên `main`).
+- **Lỗi / thiếu sót phát hiện:** PA2 dừng ở FR-62 nên FR-63/FR-63.1 không có trong PA2 gốc (chỉ trong tài liệu nâng cao v2); PA3 G-07 chỉ thêm cột lockout nếu PA4 chọn, và PA4 B03 loại lockout; PA3 chưa có bảng `student_todos`. Bốn câu hỏi chưa chốt: chính sách chống khóa tài khoản người khác (DoS), rò tồn tại tài khoản qua `account_locked`, 423 hay 429, mở khóa bởi Admin.
+- **Chỉnh sửa thực tế:** kế hoạch ban đầu dự kiến `0005_login_lockout`; sau khi F09-A chiếm `0005` tôi bổ sung comment ở #181 (không sửa phần mô tả) và thêm test `test_migration_heads.py` để bắt trường hợp hai head.
+- **Evidence:** issue #180, #181, #182, comment trên #153, #60, #65, #53. Trung Nghĩa ủng hộ Phương án 1 ở #180 (07:36Z) và đề nghị truy vết theo FR-57 và FR-04/BR-18, còn tôi ghi cả hai nguồn ở `docs/traceability-extensions.md`; **chưa có quyết định của Lead**, CR chưa được duyệt.
+- **Chưa làm:** không có code lockout, không có cột DB, không có thay đổi SCR-01, không có test mốc 4/5 lần sai, 14:59 và 15:01; chờ duyệt.
+- **Phối hợp migration (20/12):** Trung Nghĩa đăng ký F06-EXT (#192, CR #191) dự kiến `0005_email_notifications`; đã đề xuất ở #192: PR merge trước giữ số, PR sau đổi số và `down_revision`; `test_migration_heads.py` (PR #183) bắt hai head. Chưa có phản hồi; không làm thay F06-EXT.
+- ⚠ LỆCH PA: FR-63/FR-63.1 không thuộc PA2 gốc; lockout bị PA4 B03 loại. Đã nêu trong CR #180.
+- **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>
+
+### AI-REVIEW-184 · 2026-12-20 · Review PR #184 (ổn định test hai Admin đồng thời, #177) · PA5
+
+- **Thành viên:** Nguyễn Trường Sơn, 24127233 (người điều khiển Agent)
+- **Công cụ / model:** Claude Code (Claude Sonnet 5.5)
+- **Mục đích:** Kiểm tra PR của Nhựt Anh sửa ca flaky `test_decide_review_concurrent_dual_admin_allows_only_one_decision` dưới `-W error` (issue #177 tôi mở).
+- **Kết quả AI tạo ra:** comment review trên #184 (`fca57c2`), chưa approve chính thức.
+- **Cách kiểm chứng:** worktree riêng ở đúng HEAD, PostgreSQL 15.20: `-k dual_admin -W error` **0/20 lần fail**; trên `main` trước đó fail 2/12 với `-W error` và 0/12 không cờ. Cả file `test_admin_reviews.py` 12 đạt. Oracle `[200, 409]`, version 2, đúng một N5 và một N7 giữ nguyên; không đổi mã sản phẩm.
+- **Lỗi / thiếu sót phát hiện:** nguyên nhân gốc (cảnh báo pydantic `UnsupportedFieldAttributeWarning`) chưa tìm ra, PR chỉ né; đề nghị không coi #177 đã giải quyết gốc. Cả #176 và #173 cùng sửa cuối STATUS và AI-LOG nên sẽ xung đột khi merge.
+- **Chỉnh sửa thực tế:** không sửa mã của PR; chỉ comment. Sau đó Trung Nghĩa xác nhận không lỗi phải sửa.
+- **Evidence:** PR #184 `fca57c2`; issue #177.
+- ⚠ LỆCH PA: không có.
+- **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>
+
+### AI-MUTATION-20-12 · 2026-12-20 · Mutation testing khi review #173, #176, #189 · PA5
+
+- **Thành viên:** Nguyễn Trường Sơn, 24127233 (người điều khiển Agent)
+- **Công cụ / model:** Claude Code (Claude Sonnet 5.5)
+- **Mục đích:** Kiểm tra test có oracle thật (có phát hiện lỗi) thay vì chỉ đạt; sửa tạm mã sản phẩm trong worktree riêng và hoàn nguyên sau mỗi lần.
+- **Kết quả AI tạo ra:** (#173) bỏ `with_for_update` ở `lock_event` làm `test_TC_71_TC_89_capacity` fail; đảo FIFO làm 4/4 ca `test_TC_26_63_115` fail. (#176) `rollback → commit` ở `core/store.py` làm `test_TC_95_C[rollback]` fail. (#189) 8 đột biến trên `registrations/repository.py`: 7 bị unit mới bắt (FOR SHARE→UPDATE, bỏ tie-break `id` của FIFO, đảo thứ tự roster, bỏ nhánh `offset >= total`, `cycle_no += 2`, `==`→`LIKE`; bỏ `ORDER BY change_no` thì unit không bắt nhưng integration bắt 1 ca); đảo thứ tự lịch sử `changed_at`/`id` **sống sót cả 740 test**.
+- **Cách kiểm chứng:** sau mỗi lần `cp` bản gốc về và `cmp` xác nhận worktree sạch; worktree xóa sau khi xong.
+- **Lỗi / thiếu sót phát hiện:** khoảng trống oracle ở thứ tự lịch sử My Registrations (ghi là gợi ý ở #189, chưa rõ PA có quy định). Lần review đầu #173 của tôi bỏ sót vòng đời `_engine` (Trung Nghĩa nêu, tôi đã xác nhận bằng đọc mã, không bằng đột biến).
+- **Chỉnh sửa thực tế:** không có thay đổi mã nào được commit từ các đột biến.
+- **Evidence:** comment trên #173, #176, #189.
+- ⚠ LỆCH PA: không có.
+- **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>
+
+### AI-ENV-DEPS-20-12 · 2026-12-20 · Môi trường thử, dependency và blocker (CH-604, CH-802, CH-807, #17, #67) · PA5
+
+- **Thành viên:** Nguyễn Trường Sơn, 24127233 (người điều khiển Agent)
+- **Công cụ / model:** Claude Code (Claude Sonnet 5.5)
+- **Mục đích:** Chuẩn bị môi trường kiểm thử cục bộ và rà dependency/blocker của các việc bắt buộc. Phần review #173/#176 ngày 20/12 nằm ở `AI-SYNC-20-12` (PR #178, nhánh `docs/CH-604-review-sync-20-12`); không lặp lại ở đây.
+- **Kết quả AI tạo ra:** bật Docker Desktop và container PostgreSQL cổng 5433 (DB `campushub_test`); DB tạm `campushub_e2e` cho Playwright (đã xóa); xác minh `release-tick.yml` chỉ có `workflow_dispatch` với `dry_run=true`, `schedule` đang comment, chưa có lần chạy, repo chưa có biến `API_BASE_URL` và secret `SCHEDULER_SECRET`; xác minh CH-303 (#42) đã đóng nên CH-802 hết chặn dependency, nhưng router sự kiện trên `main` vẫn trả 501 và kế hoạch CH-802 giai đoạn 1 chưa được Lead duyệt.
+- **Cách kiểm chứng:** `origin/main` ở `bd07202`; `alembic heads` một head; `git ls-tree` trên toàn bộ nhánh remote cho thấy không có `EventDetail*` (SCR-04); `gh` đọc trạng thái issue/PR.
+- **Lỗi / thiếu sót phát hiện:** Docker tắt lúc đầu; ca flaky dưới `-W error` (#177); `tmp_path` mặc định lỗi quyền nên phải dùng `--basetemp`; cấu hình tạm của backend lần đầu sai (`BCRYPT_ROUNDS`, `JWT_LIFETIME_MINUTES` ngoài giới hạn). Không có `TRACKING.md` trong repo nên chưa cập nhật tệp đó.
+- **Chỉnh sửa thực tế:** thêm đề xuất đóng #157 ở #53 (để Lead quyết, #53 vẫn mở); không bật cron, không gọi production.
+- **Evidence:** issue #53, #60, #65, #157, #177, #179; PR #178.
+- **Chưa làm / đang chờ:** CH-802 (#60), CH-807 (#65), CH-604 (#53, #157) chờ Lead; #17 và #67 đã đóng.
+- ⚠ LỆCH PA: không có.
+- **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>
+
+### AI-REVIEW-189-186-173 · 2026-12-20 · Review #189, kiểm lại #186, bổ sung #173, phản hồi CR #180
+
+- **Thành viên:** Nguyễn Trường Sơn, 24127233 (người điều khiển Agent)
+- **Công cụ / model:** Claude Code (Claude Sonnet 5.5)
+- **Mục đích:** Review #189 (`409b90c`, 27 unit test dữ liệu/HTTP F04/F05) theo yêu cầu của Nhựt Anh; xác nhận delta `f8043b2` của #186; đối chiếu mục "phải sửa" của Trung Nghĩa ở #173.
+- **Agent tự kiểm:** worktree riêng ở đúng `409b90c`, PostgreSQL 15.20: file mới 27 đạt; toàn bộ 740 đạt với `-W error`; ruff, format, mypy sạch; coverage `app.registrations` 99% khi chạy cả bộ. Đột biến tạm trên `repository.py` (đã khôi phục, `cmp` đúng): 7/8 bị bắt; đảo thứ tự lịch sử `changed_at`/`id` **sống sót cả 740 test** (ghi là gợi ý ở review). #186: delta chỉ tài liệu, không chạy lại. #173: xác nhận mã `_engine` lru_cache không được dọn trong `scheduler_credentials`; review trước của tôi **đã bỏ sót** điểm này.
+- **Agent sai / chưa chắc:** bản trích PA2 của tôi bị xáo dòng nên không xác nhận được ánh xạ UC/TC của #189; không tìm thấy câu PA quy định thứ tự lịch sử. #189 cùng các nhận xét là comment, chưa approve chính thức.
+- **Còn lại:** SCR-04 chưa có trên remote; Lead chưa phản hồi #180/#181/#60/#65/#53/#157; không có `TRACKING.md` trong repo nên chưa cập nhật tệp đó.
+- **Evidence:** comment review #189 (`409b90c`), comment kiểm lại #186 (`f8043b2`), comment bổ sung #173 (`1c3f5d7`), comment #180; commit `a659a69`. Số liệu 740 chạy trên **worktree riêng ở đúng HEAD** của #189 (đã xóa), 740 = 713 + 27; không phải `main`.
+- ⚠ LỆCH PA: không có.
+- **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>
+
+### AI-REVIEW-187-190 · 2026-12-20 · Review PR #187 và #190 của Quân (dependency của F09-A)
+
+- **Thành viên:** Nguyễn Trường Sơn, 24127233 (người điều khiển Agent)
+- **Công cụ / model:** Claude Code (Claude Sonnet 5.5)
+- **Mục đích:** Rà `apiFetch` (#187, `de0743f`) và SCR-01/SCR-02/Log Out (#190, `239775b`) với hợp đồng backend F01, PA4 A10, BR-18 và F09-A. Không sửa nhánh của Quân.
+- **Cách làm:** đọc diff, đối chiếu `app/auth/router.py`, `schemas.py`, `service.py`, `core/errors.py`; dùng lại kết quả worktree ghép (HEAD không đổi): 41/41 Vitest, typecheck, lint sạch, E2E Chromium đăng nhập thật. Không chạy lại. Hai review đăng dạng comment, chưa approve chính thức.
+- **Kết luận:** không có lỗi chặn merge. Góp ý: kiểu `fields` sai so với API (danh sách, không phải record), chưa có route guard, handler 401 chưa dùng (tải lại trang), `account_disabled` giữa phiên không có giải thích. SCR-04 vẫn chưa có trên remote.
+- **Agent sai / chưa chắc:** chưa kiểm nhiều trình duyệt hay bàn phím; không có bản PA4 trong repo nên không đối chiếu mã TC; chưa kiểm hành vi khi token hết hạn giữa phiên bằng E2E (chỉ có unit test của Quân).
+- **Evidence:** comment review trên #187 (`de0743f`) và #190 (`239775b`); commit `560e637`. Kết quả dựa trên **worktree ghép tạm** (đã xóa), không phải `main`.
+- ⚠ LỆCH PA: không có.
+- **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>
+
+### AI-F09A-INTEG-182 · 2026-12-20 · Thử tích hợp F09-A với SCR-01/SCR-02 của Quân (worktree tạm)
+
+- **Thành viên:** Nguyễn Trường Sơn, 24127233 (người điều khiển Agent)
+- **Công cụ / model:** Claude Code (Claude Sonnet 5.5)
+- **Mục đích:** Quân báo SCR-01/02/Log Out và SCR-04 đã có PR; tìm PR, ghép thử để kiểm tích hợp, không sửa nhánh của Quân.
+- **Kết quả:** tìm thấy #190 (SCR-01/02/Log Out) và #187 (apiFetch), CI xanh, chưa review/merge. **Không tìm thấy PR hoặc nhánh SCR-04** (không file `EventDetail*` trên remote). Ghép thử trên worktree tạm (đã xóa): 41/41 Vitest, typecheck, lint sạch; E2E Chromium đăng ký/đăng nhập qua giao diện thật rồi tạo, hoàn thành, sửa, tải lại, xóa To-Do và Log Out đều đạt. Kết quả này **không** phải kết quả trên `main`.
+- **Agent sai / chưa chắc:** lần chạy backend đầu lỗi do cấu hình tạm sai (`BCRYPT_ROUNDS`, `JWT_LIFETIME_MINUTES` ngoài giới hạn), đã sửa. Để vào trang To-Do tôi điều hướng bằng History API vì chưa có liên kết trong giao diện. Chưa kiểm nút Lưu vào To-Do trong SCR-04 và chưa gắn vào `EventDetailPage.tsx`. Phần phân quyền (Bob/Carol) đã kiểm ở lần trước và có test backend, không lặp lại ở lần này.
+- **Evidence / phạm vi kiểm thử:** **worktree ghép tạm** (`feat/CH-182-student-todos` + #187 `de0743f` + #190 `239775b`, đã xóa), 41/41 Vitest (30 của F09-A + test của Quân, không cộng thêm vào số của PR #183); commit ghi nhận `8a7762d`; comment tại #110. Không phải kết quả trên `main`.
+- ⚠ LỆCH PA: không có thêm.
+- **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>
+
+### AI-F09A-AUDIT-182 · 2026-12-20 · Đối chiếu audit CampusHub_Tasks v2 với F09-A (#182, PR #183)
+
+- **Thành viên:** Nguyễn Trường Sơn, 24127233 (người điều khiển Agent)
+- **Công cụ / model:** Claude Code (Claude Sonnet 5.5)
+- **Mục đích:** Đọc lại `CampusHub_Tasks.docx` (v2), đối chiếu FR-57/FR-57.1, tên tham số lọc và nguyên tắc Loose Coupling; không thêm nghiệp vụ ngoài đặc tả.
+- **Thay đổi:** (1) `GET /api/students/me/todos` chấp nhận cả `academicYear` (quy ước API hiện có: Registrations, Notifications, F07) lẫn `academic_year` (cách viết trong tài liệu nâng cao); thêm ca test cho cả hai cách viết. (2) `create_app(extensions=...)`: router tính năng mở rộng gom vào `EXTENSION_ROUTERS` để gỡ được mà không ảnh hưởng lõi. (3) `tests/integration/test_extension_isolation.py` (3 ca): F01–F07 chạy khi không gắn router mở rộng và khi chưa áp migration `0005`; router được gắn mặc định.
+- **Agent tự kiểm:** `test_todos.py` 28 đạt, `test_extension_isolation.py` 3 đạt, mypy sạch trên PostgreSQL 15.20. Toàn bộ backend: 745 đạt (741 + 1 guard Alembic + 3 cô lập), ruff, format, mypy sạch. Chưa chạy lại frontend (không đổi). Thêm `docs/traceability-extensions.md` phân biệt nguồn FR-57, FR-57.1, FR-63, FR-63.1.
+- **Agent sai / chưa chắc:** bản đầu của test cô lập xóa route trong `app.router.routes` rồi mong 404, nhưng route còn lại trả 401 vì middleware xác thực; đã đổi sang tham số `extensions`. Test đầu cũng giả định `/api/registrations/me` trả 200 cho tài khoản chưa có MSSV, trong khi đúng là 403 theo F04. Mã **FR-63/FR-63.1** chỉ có trong tài liệu nâng cao v2, không có trong PA2 gốc (PA2 dừng ở FR-62); không sửa `docs/traceability.md` vì file do `scripts/trace.py` sinh cho FR Must; ghi riêng ở `docs/traceability-extensions.md`. Nút Save to To-Do **chưa** được gắn vào SCR-04 vì màn hình này chưa có trên `main`. Lockout (hai cột DB, SCR-01, mốc 4/5 lần sai, 14:59/15:01) chưa viết code, chờ duyệt kế hoạch #181.
+- **Evidence / phạm vi kiểm thử:** commit `cdabab2` (`academic_year`, `extensions`, isolation test) và `77c6974` (`docs/traceability-extensions.md`); PR #183, issue #182/#180. Kết quả 745 đạt chạy trên **nhánh riêng** `feat/CH-182-student-todos` (không phải `main`: `main` là 713). Không đếm trùng: 745 = 713 (`main`) + 28 (todos) + 1 (guard Alembic) + 3 (cô lập).
+- ⚠ LỆCH PA: tham số `academic_year` so với `academicYear` (đã chấp nhận cả hai); FR-63/FR-63.1 không thuộc PA2 gốc.
+- **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>
+
+### AI-REVIEW-176-186 · 2026-12-20 · Review lại #176, review #186, thứ tự migration F09-A/F01-EXT
+
+- **Thành viên:** Nguyễn Trường Sơn, 24127233 (người điều khiển Agent)
+- **Công cụ / model:** Claude Code (Claude Sonnet 5.5)
+- **Mục đích:** Xem lại delta `48a656e` của #176, review #186 (đo P07 mở rộng), cập nhật mô tả PR #183, kiểm thứ tự Alembic. Không sửa code của PR người khác.
+- **Agent tự kiểm:** worktree riêng, PostgreSQL 15.20. #176: `-k TC_95_C -W error --junitxml` 2 đạt, đọc đủ thuộc tính `TC95C.*`. #186: lệnh trong `TESTING.md` → 47 đạt, 5 bỏ qua; tổng hợp 55 JSON → 100 lượt Pass. Alembic: `main` một head; thêm `test_migration_heads.py` đạt (chạy riêng, không chạy lại toàn bộ suite).
+- **Agent sai / chưa chắc:** lúc đầu tôi định tin con số "55 thao tác mới" của #186; chỉ khi tách 20 mẫu của #173 mới thấy phần mới là 35 thao tác/80 lượt. Chưa kiểm N4 (Events vẫn 501) và không có đo dưới tải P02.
+- **Evidence:** review #176 `48a656e` và #186 `6db31b3` (comment, chưa approve); commit `aa2b696` (`test_migration_heads.py`); PR #183 mô tả đã cập nhật. Lần chạy #186 trên **worktree riêng ở đúng HEAD**; 55 JSON gồm 20 mẫu của #173 và 35 mẫu của #186, không cộng trùng.
+- **Cập nhật 20/12 (sau review của Trung Nghĩa ở #186 `f8043b2`):** mục phải sửa 1, 2, 4 của Trung Nghĩa đúng; nhận xét của tôi "có ca âm Disabled/không MSSV cho N7" là nói quá (ca `disabled` không có MSSV, `revision` không có follower, `CancelledByUser`/`RejectedFull` chỉ ở `event_cancel`). Mục 3 (`TypeError` khi nối N4) tôi chưa kiểm chứng. Đã bổ sung comment trên #186; không sửa nhánh của Nhựt Anh.
+- ⚠ LỆCH PA: không có.
+- **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>
+
+### AI-F09A-182 · 2026-12-20 · F09-A To-Do List: backend, frontend, migration (#182, PR #183, CR #180) · PA5
+
+- **Thành viên:** Nguyễn Trường Sơn, 24127233 (người điều khiển Agent)
+- **Công cụ / model:** Claude Code (Claude Sonnet 5.5)
+- **Mục đích:** Cài đặt F09-A (FR-57) gồm bảng `student_todos`, API `/api/students/me/todos`, trang `/student/todos` và `SaveToTodoButton`. Tính năng nâng cao ngoài MVP, chờ CR #180.
+- **Kết quả AI tạo ra:** `back-end/app/models/todos.py`, `alembic/versions/0005_student_todos.py`, `back-end/app/todos/` (router, service, repository, schemas), `back-end/tests/integration/test_todos.py`, `front-end/src/todos/` (api, TodoPage, SaveToTodoButton, readme tích hợp SCR-04), `front-end/tests/Todos.test.tsx`.
+- **Truy vết:** PA2 FR-57, NFR-10; PA3 ADR-003 (kiểm quyền backend mỗi request); FR-57.1 chỉ có trong tài liệu nâng cao v2.
+- **Cách kiểm chứng:** (a) **nhánh riêng** `feat/CH-182-student-todos`, PostgreSQL 15.20: `test_todos.py` 28 đạt; Alembic up/check/down/up sạch; ruff, format, mypy sạch. (b) Frontend: lint, format, typecheck, build đạt, 30/30 Vitest (trước khi sửa là 29). (c) Chromium (Playwright), backend + Vite thật, Auth thật qua API, DB riêng đã xóa: CRUD, lọc học kỳ/năm học, tải lại, cách ly Bob/Alice (404), 401 không token, 403 không MSSV, `SaveToTodoButton` với sự kiện Published và Draft (trang thử tạm không commit).
+- **Lỗi / thiếu sót phát hiện:** 3 test fail lần đầu do lỗi trong test (token hết hạn khi đẩy đồng hồ 1 giờ; sự kiện Cancelled thiếu `cancelled_at`; `scalar` trả cột đầu), sửa test không sửa logic. Lần chạy trình duyệt đầu cho thấy giao diện **thiếu chức năng sửa** và ô mô tả/hạn khi tạo, dù FR-57 yêu cầu edit (AI bỏ sót lần đầu). `apiFetch` khai `fields` là record trong khi API trả danh sách; xử lý ở `todoErrorMessage`, không sửa client của Quân.
+- **Chỉnh sửa thực tế:** thêm `EditForm`, ô mô tả/hạn, aria-label "Item …", 8 test frontend; đổi nhãn để hết nhầm "Term".
+- **Evidence:** commit `aac84d3` (backend + trang), `95b68d4` (sửa, mô tả, hạn, hướng dẫn SCR-04), `aa2b696` (guard Alembic); PR #183 (draft); issue #182; CR #180. Kết quả toàn bộ backend sau các commit về sau xem `AI-F09A-AUDIT-182`.
+- **Chưa nghiệm thu:** nút Save chưa gắn vào SCR-04 (chưa có trên remote); chưa kiểm nhiều trình duyệt; chưa có review của người khác. Không khai báo F09-A hoàn thành.
+- ⚠ LỆCH PA: bảng `student_todos` (bảng thứ 17) và module `todos` chưa có trong PA3; PA4 loại FR-57 (Deferred); thêm cột `updated_at`; mã FR-63 không có trong PA2 gốc. Đã mở CR #180.
+- **Đề xuất issue mới:** không có
 ### AI-PA5-APPX-198 · 2026-12-20 · PA5 Mục 2: phụ lục phần việc và bằng chứng của Sơn (#198) · PA5
 
 - **Thành viên:** Nguyễn Trường Sơn, 24127233 (người điều khiển Agent)

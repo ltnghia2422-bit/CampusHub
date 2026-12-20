@@ -30,6 +30,7 @@ from app.models.participation import (
     ParticipationChange,
     ParticipationStatus,
 )
+from app.models.todos import StudentTodo
 
 __all__ = [
     "Follow",
@@ -46,6 +47,7 @@ __all__ = [
     "ReviewKind",
     "ReviewStatus",
     "ReviewTag",
+    "StudentTodo",
     "Tag",
     "TagRequest",
     "AccountStatus",
