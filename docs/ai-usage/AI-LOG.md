@@ -70,6 +70,19 @@
 
 <!-- Agent: thêm entry mới ngay dưới dòng này -->
 
+### AI-071 · AI-PA5-TESTING-GOV · 2026-12-20 · Báo cáo Testing (PA4), Governance (PA1 WBS 1.6.2), kiểm tra README/proxy · PA5
+
+- **Thành viên:** Nguyễn Trường Sơn, 24127233 (người điều khiển Agent)
+- **Công cụ / model:** Claude Code (Claude Sonnet 5.5); GitHub CLI
+- **Mục đích:** Hoàn thiện trách nhiệm PA4 §2.8 (ENV-U/ENV-I) và PA1 WBS 1.6.2; kiểm tra khả năng tái lập môi trường theo README; đối chiếu #109 và trả lời #206.
+- **Truy vết:** PA4 §2.2, §2.5, §2.8; PA1 WBS 1.6.2, §6.3; NFR-05/06/07
+- **Nhánh / PR:** `docs/PA5-son-testing-governance` / PR mở sau commit này
+- **File chính thay đổi:** `docs/management/pa4-unit-integration-report-son.md`, `docs/management/repo-governance-report-son.md`, `docs/management/pa5-implementation-draft.md` (D.2, D.8, D.11), `docs/STATUS.md`, `docs/management/ai-log-son-confirmation-list.md`
+- **Agent tự kiểm:** `main` `2644085`, PostgreSQL 15.20: `pytest -W error --cov=app --cov-branch` 994 passed, 2 skipped, 94%; junit dùng để ánh xạ test sang mã TC theo tên (không phải đối chiếu expected result). README trên worktree sạch: migration (một head `0008_login_lockout`), seed (10 tag, 1 Admin, 1 MSSV), backend `/health` ok, CORS preflight đúng, nhưng `localhost:5173/api/tags` trả HTML nên frontend không nối được backend (#218). Số liệu governance từ `gh api` (quyền write, không admin).
+- **Lỗi AI mắc:** (1) viết `rm -rf` cho một thư mục chưa tồn tại, hệ thống chặn, lệnh không chạy, người điều khiển ngắt; không có dữ liệu nào bị xóa; (2) comment #109 ghi sai "PA4 chưa có trong repo", đã đính chính tại #109; (3) lần đầu kết luận nhầm AI-004/AI-005 đã được điền xác nhận, đã sửa. Tạo worktree `D:/tmp_wt_repro` và DB `campushub_repro` (đã drop); worktree vẫn còn, chưa xóa vì chưa được phép.
+- ⚠ LỆCH PA: có, ghi ở hai báo cáo: `main` chưa được bảo vệ (PA1 §6.3), phần lớn PR merge không có approval, 14 commit không Conventional Commits, PA4-DEMO-v1 chưa có, frontend thiếu proxy `/api`.
+- **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>
+
 ### AI-069 · AI-PA5-SON-FINAL · 2026-12-20 · Bằng chứng cuối PA5 phần Sơn: E2E, audit AI-LOG, phụ lục D · PA5
 
 - **Thành viên:** Nguyễn Trường Sơn, 24127233 (người điều khiển Agent)

@@ -58,6 +58,12 @@ Lưu ý:
 | 47 | AI-002 · 2026-12-05 · CH-006 (#6) · PA5 | chưa |
 | 48 | AI-001 · 2026-12-05 · Phase 0 (#1–#4, #71–#79) · PA5 | chưa |
 
+## Nhóm entry mới 20/12 (phiên Testing/Governance)
+| Entry | Việc | Bạn cần tự xem/chạy |
+|---|---|---|
+| AI-070 | PR #217: override `get_password_hasher` trong fixture #206 | Chạy `pytest tests/integration/test_rbac_privacy_matrix.py` trong `back-end/` **không đặt** `JWT_SECRET`; đối chiếu diff 6 dòng |
+| AI-071 | Báo cáo Testing, Governance, kiểm tra README/proxy (#218), comment #109 | Đọc hai báo cáo trong `docs/management/`; chạy lại ít nhất lệnh trong README (migration, seed, uvicorn, `curl localhost:5173/api/tags`); kiểm các số liệu governance bằng `gh pr list`; quyết định bạn có đồng ý cách phân loại Partial/Not Run |
+
 ## Gợi ý nội dung xác nhận (chỉ dùng nếu đúng sự thật; thay phần trong [ ] bằng việc bạn đã làm)
 
 Mỗi gợi ý dưới đây chỉ nêu bằng chứng đã có trong repo hoặc GitHub. Phần "Bạn cần tự làm" là việc Agent không thể thay bạn.
