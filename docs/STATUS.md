@@ -1,5 +1,11 @@
 # Trạng thái dự án
 
+## PA5 Mục 2 Implementation & Review đồng đội (`#194`) · 20/12/2026 · Ngô Trung Nghĩa
+
+- Hoàn thiện mục **"Thành viên kiểm tra và chỉnh sửa"** cho `AI-024` (`#158`), `AI-025` (`#159`), `AI-026` (`#170`) trong `docs/ai-usage/AI-LOG.md`.
+- Lưu bản nháp đầy đủ PA5 Mục 2 Implementation (cấu trúc mã nguồn & mapping PA3 `CMP-01..07`, trạng thái `F01–F11` & `UC-01–UC-23`, thống kê PR & ví dụ peer review, kết quả Static Analysis `0 errors / passed`, bảng Deviations và số liệu Coverage PostgreSQL 15) tại `docs/management/pa5-implementation-draft.md` để ghép cùng Nguyễn Trường Sơn và gửi số liệu cho Lead / Tester.
+- Hoàn tất rà soát và để lại nhận xét F06/F07 trên `#108`, `#173`, `#176`, `#184`, `#186` và góp ý CR `#180`; mở CR `#191`, issue `#192` và PR `#193` (xanh 7/7 CI) cho mở rộng `#7 F06-EXT`.
+
 ## F07 Admin Event Reviews (`#40–#42`, `Closes #26, #108`) · 19/12/2026 · Ngô Trung Nghĩa
 
 Triển khai đầy đủ backend F07 trong `back-end/app/events/{review_schemas,reviews,review_router}.py` và mount `/api/admin/reviews` trong `back-end/app/main.py` (cô lập hoàn toàn với `events/{service,router,repository,tags}.py` của Lead; xếp chồng trên PR `#159`):
@@ -8,6 +14,10 @@ Triển khai đầy đủ backend F07 trong `back-end/app/events/{review_schemas
 - `CH-303` (`#42`, FR-51, NFR-03): ma trận phân quyền 6 vai trò trên cả 3 endpoint `/api/admin/reviews/*` (mở khóa `#60` `CH-802` cho Sơn).
 
 Local: `ruff check`, `ruff format --check`, `mypy` sạch; `scripts/tests` đạt 13/13; `pytest -v -W error tests/unit/test_review_schemas.py tests/integration/test_admin_reviews.py` đạt **14/14** trên PostgreSQL 17 cục bộ (gồm race 2 Admin đồng thời bằng `Barrier(2)` và thu hồi quyền Admin sau khóa), độ bao phủ F07 đạt **97%** (`review_router` 100%, `review_schemas` 100%, `reviews` 95%).
+
+## CH-903 · 20/12/2026 · Phạm Nhựt Anh
+
+27 unit test độc lập với #173 trên bd07202. Kiểm tra phân trang, thứ tự FIFO, chuyển chu kỳ, quyền truy cập và ánh xạ lỗi HTTP. PostgreSQL 15.20 với -W error đạt 740/740, gồm 262 unit. Riêng unit của app.registrations đạt 510/570 câu lệnh và 107/128 nhánh. Kiểm tra SQL biên dịch chỉ xác minh cấu trúc truy vấn. Cần PostgreSQL để xác minh khóa thực tế.
 
 ## F06 APIs (`#23–#25`, `Refs #26`) · 19/12/2026 · Ngô Trung Nghĩa
 
