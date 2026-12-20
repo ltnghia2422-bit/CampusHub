@@ -1,5 +1,9 @@
 # AI Usage Log: CampusHub (nhật ký liên tục)
 
+### AI-CH-302-177 · Phạm Nhựt Anh · Codex · 20/12/2026
+
+Từ báo cáo của Sơn #177 và lỗi alias request tái hiện trên #176, tách phần chuẩn bị tuyến FastAPI khỏi hai POST song song. Bản thử trước dùng khóa trong từng worker. Bản này chuẩn bị cả hai client trước khi tạo worker. Không lọc cảnh báo hay đổi phiên bản thư viện. Đã đối chiếu assertion, chạy lại 12 lần với -W error, Ruff, mypy và kiểm thử script.
+
 ### AI-CH903-review · Phạm Nhựt Anh · Codex · 15/12/2026
 
 Sửa nội dung N1/N2 và giao diện F08 sau góp ý #130. Đối chiếu PA2 trang 39, #99 và AGENTS §5. Tái hiện 7 lỗi kỳ vọng trước khi sửa, kiểm tra ngày giờ qua nửa đêm, khóa outcome, từ chối kind ngoài phạm vi và retry qua PostgreSQL. Sau sửa đạt 372/372 Pytest với -W error, 6/6 Vitest và 1 kịch bản Playwright với fixture. Test tiêu đề dạng markup ở F08 không chứng minh màn hình hộp thư F06 đã an toàn.
