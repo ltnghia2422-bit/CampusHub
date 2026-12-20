@@ -11,10 +11,30 @@ Trên nhánh tích hợp, cấu hình DATABASE_URL và JWT_SECRET theo backend. 
 Gửi `POST /api/registrations/events/12` với body trống hoặc `{}`. Mã 200 trả trạng thái hiện tại của chính người gọi. Khi gọi lại với cặp đang Registered hoặc PendingConfirmation, dùng kết quả trả về để cập nhật UI.
 
 ```json
-{"eventId":12,"cycleNo":1,"status":"PendingConfirmation","requestedAt":"2030-01-10T09:00:00+07:00","changedAt":"2030-01-10T09:00:00+07:00","remainingSeats":1}
+{
+  "eventId": 12,
+  "cycleNo": 1,
+  "status": "PendingConfirmation",
+  "requestedAt": "2030-01-10T09:00:00+07:00",
+  "changedAt": "2030-01-10T09:00:00+07:00",
+  "remainingSeats": 1
+}
 ```
 
-PendingConfirmation chưa giữ chỗ. Registered đã có chỗ. RejectedFull là yêu cầu từng được nhận nhưng đã hết chỗ khi xét. Sau mốc release, đọc trạng thái trả về sau xử lý FIFO. Nếu mất phản hồi, tải lại trạng thái trước khi thông báo thành công. Events phụ trách trạng thái cá nhân và hành động được phép trên màn hình chi tiết, cần thống nhất tại #110.
+PendingConfirmation chưa giữ chỗ. Registered đã có chỗ. RejectedFull là yêu cầu từng được nhận nhưng đã hết chỗ khi xét. Sau mốc release, đọc trạng thái trả về sau xử lý FIFO. Nếu mất phản hồi, tải lại trạng thái trước khi thông báo thành công. Đọc lại `GET /api/events/{event_id}` để lấy trạng thái cá nhân và hành động hiện tại sau khi Events nối dependency.
+
+### SCR-04 · Quy tắc đã xác nhận ngày 14/12
+
+Theo [phản hồi của Lead tại #110](https://github.com/ltnghia2422-bit/CampusHub/issues/110#issuecomment-7690482232), dùng `allowed_actions` từ Event Details để chọn nút hiển thị. Backend vẫn kiểm tra lại khi thực hiện thao tác.
+
+| Giá trị          | Điều kiện phía Events                                                                  | Thao tác                        |
+| ---------------- | -------------------------------------------------------------------------------------- | ------------------------------- |
+| register         | Published, trước cutoff, còn chỗ, chưa có cặp hoặc cặp đã CancelledByUser/RejectedFull | POST đăng ký                    |
+| withdraw_pending | Published và PendingConfirmation chưa xử lý, kể cả sau cutoff                          | POST hủy với expectedCycle      |
+| cancel           | Published và Registered trước cutoff                                                   | POST hủy với expectedCycle      |
+| Danh sách rỗng   | Khách hoặc không còn hành động phù hợp                                                 | Không hiện nút thao tác đăng ký |
+
+Khi xuất phát từ SCR-04, lấy `my_participation.cycle_no` của Events làm `expectedCycle`. Khi xuất phát từ SCR-06, dùng `cycleNo` của Registrations. Không tự đoán cycle nếu thiếu dữ liệu. `remaining_seats` ở Events tương ứng `remainingSeats` ở Registrations. [Export roster ngoài MVP](https://github.com/ltnghia2422-bit/CampusHub/issues/101#issuecomment-7690484062).
 
 ## SCR-04 và SCR-06 · Hủy hoặc rút
 
@@ -31,20 +51,33 @@ Gửi `POST /api/registrations/events/12/cancel` với `{"expectedCycle":1}`, l�
 Hai API danh sách đều trả items, page, pageSize và total. Trang bắt đầu từ 1, mỗi trang 10 dòng. Ở SCR-10, total áp dụng bộ lọc, summary luôn tính toàn sự kiện.
 
 ```json
-{"items":[],"page":1,"pageSize":10,"total":0,"summary":{"capacity":5,"registered":2,"pending":1,"cancelledByUser":1,"cancelledByOrganizer":0,"rejectedFull":1}}
+{
+  "items": [],
+  "page": 1,
+  "pageSize": 10,
+  "total": 0,
+  "summary": {
+    "capacity": 5,
+    "registered": 2,
+    "pending": 1,
+    "cancelledByUser": 1,
+    "cancelledByOrganizer": 0,
+    "rejectedFull": 1
+  }
+}
 ```
 
 ## Xử lý lỗi và các điểm cần xác nhận
 
 Đọc error.code và error.message từ envelope chung. Ví dụ `{"error":{"code":"event_full","message":"Event Full"}}`.
 
-| HTTP | Xử lý đề xuất |
-| --- | --- |
-| 401 | not_authenticated hoặc invalid_token. Yêu cầu đăng nhập lại, không tự gửi lại lệnh ghi. |
-| 403 | account_disabled hoặc forbidden. Báo tài khoản bị khóa hoặc không đủ quyền. |
-| 404 | Tài nguyên không còn khả dụng |
-| 409 | Phân biệt event_full, registration_closed, event_cancelled và stale_cycle |
-| 422 | Xem error.fields và kiểm tra đầu vào |
-| 503 | Tích hợp chưa sẵn sàng, không hiển thị đăng ký thành công |
+| HTTP | Xử lý đề xuất                                                                           |
+| ---- | --------------------------------------------------------------------------------------- |
+| 401  | not_authenticated hoặc invalid_token. Yêu cầu đăng nhập lại, không tự gửi lại lệnh ghi. |
+| 403  | account_disabled hoặc forbidden. Báo tài khoản bị khóa hoặc không đủ quyền.             |
+| 404  | Tài nguyên không còn khả dụng                                                           |
+| 409  | Phân biệt event_full, registration_closed, event_cancelled và stale_cycle               |
+| 422  | Xem error.fields và kiểm tra đầu vào                                                    |
+| 503  | Tích hợp chưa sẵn sàng, không hiển thị đăng ký thành công                               |
 
-Nhờ FE và Lead xác nhận tên trường camelCase, expectedCycle, tìm chính xác, phân trang và cách ánh xạ allowed_actions từ Events. Đây là tài liệu phối hợp, chưa phải xác nhận nghiệm thu CH-011.
+Nhờ FE và Lead xác nhận chuẩn tên trường, expectedCycle, tìm chính xác và phân trang 10 dòng. Đây là tài liệu phối hợp, chưa phải xác nhận nghiệm thu CH-011.
