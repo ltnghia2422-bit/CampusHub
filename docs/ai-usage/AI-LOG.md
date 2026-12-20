@@ -67,6 +67,20 @@ Mở rộng sau MVP. Trang /organizer/events/:eventId/attendance, GET /api/event
 
 <!-- Agent: thêm entry mới ngay dưới dòng này -->
 
+### AI-REVIEW-193 · 2026-12-20 · Review PR #193 (F06-EXT email, #192, CR #191) · PA5
+
+- **Thành viên:** Nguyễn Trường Sơn, 24127233 (người điều khiển Agent)
+- **Công cụ / model:** Claude Code (Claude Sonnet 5.5)
+- **Mục đích:** Review PR của Trung Nghĩa theo yêu cầu chính thức: migration, phân quyền preferences, secret, giao dịch (`after_commit`/`after_rollback`), idempotency, timeout, tác động lên F01/MVP và F09-A/F01-EXT.
+- **Kết quả AI tạo ra:** một comment review trên #193 ở `e0ab4ae`, chưa approve chính thức.
+- **Cách kiểm chứng:** **worktree riêng** ở đúng `e0ab4ae` (dựa trên `main` bd07202), PostgreSQL 15.20: `pytest tests -W error` 723 đạt, 3 lỗi; ruff, format, mypy sạch; unit mới 9/9 đạt; ca migration đạt. Đối chiếu log CI run `50599940848` (backend đỏ vì cùng 3 lỗi). Đọc `email.py`, `service.py`, `repository.py`, router, migration. Kiểm tra `EmailMessage` từ chối `\n` trong header.
+- **Lỗi / thiếu sót phát hiện:** lần fail CI đầu (`792a433`, trùng tên file) đã được sửa ở `e0ab4ae`, nhưng 3/4 ca tích hợp gọi sai helper (`account()` nhận email vị trí, cờ `organizer`/`admin`, `before_start`), nên các tiêu chí rollback, timeout, opt-out, idempotency chưa có bằng chứng chạy trên PostgreSQL. Khi vá tạm trong worktree (không commit, đã xóa) tôi gặp thêm lỗi chữ ký `before_start` nên dừng. Gửi đồng bộ trong hook khi không có `BackgroundTasks` (scheduler); N9 tuần tự không giới hạn; dependency toàn cục trên mọi route.
+- **Chỉnh sửa thực tế:** không sửa nhánh của Trung Nghĩa; chỉ comment.
+- **Evidence:** PR #193 (`e0ab4ae`), issue #192, CR #191, comment #192 về thứ tự migration. Số liệu 723/3 là trên worktree riêng, không phải `main`.
+- **Chưa kiểm:** gửi thật qua SMTP/Resend; frontend `EmailPreferences` (CI xanh, không chạy lại); không đối chiếu mã TC PA4 (FR-44 không có TC).
+- ⚠ LỆCH PA: FR-44 là Could và bị loại khỏi MVP (D07); chờ CR #191.
+- **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>
+
 ### AI-F01EXT-PLAN-181 · 2026-12-20 · Kế hoạch F01-EXT Optional Lockout, CR #180, phân công #153 · PA5
 
 - **Thành viên:** Nguyễn Trường Sơn, 24127233 (người điều khiển Agent)
