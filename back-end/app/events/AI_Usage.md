@@ -78,3 +78,17 @@
   - `back-end/tests/unit/test_events_service.py`: Thêm bộ unit test cho `EventService` (cutoff `24h–168h`, phân trang 10/trang, lọc `AND` & `#tag`, ngày ngược, `allowed_actions`, `PublishedRevision`, Former Organizer read-only).
   - `back-end/tests/unit/test_tags_service.py`: Thêm bộ unit test cho `TagService` (seed 10 tag mặc định, luồng đề xuất/duyệt/từ chối tag, CRUD tag Admin, tìm kiếm `#tag` và sắp xếp theo `test_case.md`).
 - **Kiểm chứng:** `py_compile` đạt (exit code 0) cho cả 3 file mới/sửa; `ruff`, `mypy`, `pytest` chưa cài trong môi trường Python local (cần chạy lại trong venv/CI).
+
+
+### Bước 8 — Sửa PR #183, chuẩn hóa `AI-LOG.md`, xử lý GitHub Issues & nối Dependency thật cho `events/router.py` (2026-12-20)
+- **Chuẩn hóa `docs/ai-usage/AI-LOG.md`:** Gom 4 entry nằm lạc phía trên header vào mục `## Nhật ký`, sắp xếp lại toàn bộ 61 entry theo thứ tự thời gian (mới nhất ở đầu theo Quy tắc 1) và đánh lại STT liên tục `AI-001` → `AI-061` (loại bỏ trùng lặp STT). Không ghi thêm entry mới vào `docs/ai-usage/AI-LOG.md`.
+- **Sửa lỗi xung đột/CI của PR #183 (`feat/CH-182-student-todos`):** Merge `origin/main` vào `feat/CH-182-student-todos`, giải quyết xung đột tại `docs/STATUS.md` và `docs/ai-usage/AI-LOG.md`, push lên `origin` để kích hoạt lại CI GitHub Actions.
+- **Xử lý các GitHub Issues tồn đọng (vai trò Lead, xét PA1–PA4):**
+  - Phê duyệt & đóng `#191` (CR F06-EXT, PR #193 đã merge), đóng `#185` (PR #186 đã merge), đóng `#157` (PR #156 đã merge).
+  - Phê duyệt CR `#180` (chốt mã truy vết chính `FR-04` / `BR-18` theo PA2 cho F01-EXT), xác nhận phân công `#153`, chốt nghiệm thu `#53` (CH-604), phê duyệt kế hoạch `#60` (CH-802) và `#65` (CH-807).
+  - Cập nhật tiến độ nối dependency thật trên `#109` và `#110`.
+- **Hoàn thiện `back-end/app/events/` trên nhánh `back-end-events`:**
+  - `tags.py` & `service.py`: Chuyển `PrincipalProtocol.user_id` và `EventPrincipalProtocol.student_id` sang `@property` chỉ đọc để tương thích `mypy --strict` với `EventPrincipal` (`@dataclass(frozen=True)`).
+  - `router.py`: Thay toàn bộ placeholder `501` (`get_event_service`, `get_tag_service`, `get_current_user`, `get_optional_user`) bằng dependency thật từ `app.auth.dependencies`, `app.auth.adapters`, `app.notifications.service`, `app.registrations.router`, `app.events.repository`; bỏ `_raise_http` để `EventError` / `TagError` (`AppError`) đi thẳng qua `register_error_handlers`.
+  - Thay `Plan_v3.md` bằng `Plan_v4.md` ghi nhận các hạng mục còn lại.
+- **Kiểm chứng:** `py_compile` đạt (exit code 0) cho `tags.py`, `service.py`, `router.py`, `repository.py`; cần chạy đầy đủ `ruff`, `mypy`, `pytest` trên CI PostgreSQL 15 khi mở PR ghép `back-end-events` vào `main`.

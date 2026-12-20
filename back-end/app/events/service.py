@@ -122,7 +122,8 @@ class ParticipationRecord:
 class EventPrincipalProtocol(PrincipalProtocol, Protocol):
     """Authenticated caller identity with optional student ID and organizer flag."""
 
-    student_id: str | None
+    @property
+    def student_id(self) -> str | None: ...
 
     def can_organize(self) -> bool: ...
 

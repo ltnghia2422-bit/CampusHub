@@ -99,7 +99,8 @@ class ClockProtocol(Protocol):
 class PrincipalProtocol(Protocol):
     """Authenticated caller identity provided by auth module."""
 
-    user_id: int
+    @property
+    def user_id(self) -> int: ...
 
 
 class IdentityGuardProtocol(Protocol):
