@@ -1,5 +1,9 @@
 # Trạng thái dự án
 
+## CH-903 · TC-38 (#219) · 20/12/2026 · Phạm Nhựt Anh
+
+Đã kiểm tra P1–P7 trên PostgreSQL 15, so sánh người nhận thực tế với tám hộp thư qua API ở mỗi tình huống. Đạt 7/7 riêng và 130/130 trong nhóm có TC-38. Tính một ca cha trong PA4. Chờ xác nhận trên bản triển khai.
+
 ## Bằng chứng cuối PA5 phần Sơn · 20/12/2026 · Sơn
 
 Nội dung `main` `2644085` (sau #212), PostgreSQL 15: 994 passed, 2 skipped (coverage 94%), ruff/mypy sạch, Vitest 74/74, `scripts/tests` 24/24, Alembic một head `0008_login_lockout`. #206–#212 đã merge (gồm CH-807 và issue #65 đã đóng). Còn mở: PR #213 (CI xanh, chưa review), CR #180 (đã phê duyệt, chưa đóng), issue #214 và #215 (`needs-triage`). E2E Chromium cho lockout, F09-A và lọc To-Do theo học kỳ đã chạy (phụ lục D.4). 48 entry AI-LOG chờ Sơn xác nhận kèm gợi ý theo bằng chứng: `docs/management/ai-log-son-confirmation-list.md`. Chưa kiểm chứng: HTTPS/TLS (không có cloud); bốn quyết định chính sách lockout chưa có trả lời bằng văn bản.
