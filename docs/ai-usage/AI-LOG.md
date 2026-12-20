@@ -80,25 +80,11 @@ Mở rộng sau MVP. Trang /organizer/events/:eventId/attendance, GET /api/event
 - **Thành viên:** Nguyễn Trường Sơn, 24127233 (người điều khiển Agent)
 - **Công cụ / model:** Claude Code (Claude Sonnet 5.5)
 - **Mục đích:** Đối chiếu bản nháp PA5 Mục 2 của Trung Nghĩa (sau #195, #197) với trạng thái thật, bổ sung phần việc và bằng chứng của Sơn, ghi rõ các điểm bản nháp đã cũ. Không viết PA5 hoàn chỉnh, không sửa phần của Trung Nghĩa.
-- **Kết quả AI tạo ra:** phụ lục D trong  (D.1 đến D.7).
-- **Cách kiểm chứng:** danh sách PR merge của Sơn lấy từ 178	docs: ghi nhận đồng bộ main 20/12, review #173/#176 và kiểm tra dependency (refs #53, #60)	docs/CH-604-review-sync-20-12	MERGED	2026-12-20T02:59:57Z
-156	feat(ci): disabled-by-default release tick workflow (refs #53)	feat/CH-604-release-workflow	MERGED	2026-12-19T02:23:51Z
-151	feat(auth): Admin account, student and request lists (CH-106, #19)	feat/CH-106-admin-lists	MERGED	2026-12-18T03:17:58Z
-150	feat(auth): Organizer requests and decisions (CH-105, #18)	feat/CH-105-organizer-requests	MERGED	2026-12-18T03:14:45Z
-149	feat(auth): Admin changes MSSV, roles and status (CH-104, #17)	feat/CH-104-admin-accounts	MERGED	2026-12-18T03:10:13Z
-148	feat(seed): default tags, first Admin, optional MSSV (CH-010, #10)	feat/CH-010-seed	MERGED	2026-12-18T03:05:06Z
-147	feat(auth): logout and token revocation (CH-103, #16)	feat/CH-103-logout	MERGED	2026-12-18T03:02:33Z
-146	feat(auth): login and me (CH-102, #15)	feat/CH-102-login	MERGED	2026-12-18T03:00:46Z
-145	feat(auth): register account (CH-101, #14)	feat/CH-101-register	MERGED	2026-12-18T02:58:07Z
-141	feat(auth): IdentityService and auth dependencies for Events and Registrations (#111)	feat/CH-111-auth-dependencies	MERGED	2026-12-16T03:20:02Z
-105	feat(core): add password hashing and JWT primitives	feat/CH-006-security-core	MERGED	2026-12-13T03:24:28Z
-104	feat(db): add event, participation and notification tables (CH-007b, CH-007c)	feat/CH-007-db-schema	MERGED	2026-12-13T02:54:05Z
-82	[CH-007a] Identity models and first migration	feat/CH-007a-identity-models	MERGED	2026-12-05T10:20:44Z
-81	[CH-006] Core: config, shared transaction, clock, error format	feat/CH-006-core	MERGED	2026-12-05T10:17:58Z
-80	Phase 0: repository and engineering foundation	chore/phase0	MERGED	2026-12-05T10:00:24Z (15, gồm #178); trạng thái #17, #60, #65, #53, #157, #67 và merge của #173, #176, #178, #184, #186 đọc từ GitHub 20/12; số liệu F09-A (787 test, 47 Vitest, FAILED: No 'script_location' key found in configuration.) lấy từ lần chạy trên nhánh  đã gộp  (AI-F09A-REBASE-182), không phải . Không chạy lại test cho phần này.
-- **Lỗi / thiếu sót phát hiện:** bản nháp ghi mốc  và nhiều trạng thái đã cũ (F01 frontend, #193 đã merge, #173/#176/#184 đã merge, mô tả "toàn bộ JSON camelCase" chưa đúng với Events). Tôi chỉ liệt kê, không sửa trực tiếp.
+- **Kết quả AI tạo ra:** phụ lục D trong `docs/management/pa5-implementation-draft.md` (D.1 đến D.7).
+- **Cách kiểm chứng:** danh sách PR đã merge của Sơn lấy từ `gh pr list --author TruongSn --state merged` (15 PR, gồm #178); trạng thái #17, #60, #65, #53, #157, #67 và việc merge #173, #176, #178, #184, #186 đọc từ GitHub ngày 20/12; số liệu F09-A (787 test, 47 Vitest, `alembic heads`) lấy từ lần chạy trên nhánh `feat/CH-182-student-todos` đã gộp `main` (entry AI-F09A-REBASE-182), không phải `main`. Không chạy lại test cho phần này.
+- **Lỗi / thiếu sót phát hiện:** bản nháp ghi mốc `bd07202` và nhiều trạng thái đã cũ (F01 frontend, #193 đã merge, #173/#176/#184 đã merge, câu "toàn bộ JSON camelCase" chưa đúng với Events). Tôi chỉ liệt kê, không sửa trực tiếp. Lần commit đầu của chính tôi làm hỏng entry này và STATUS vì viết bằng heredoc không quote (dấu backtick bị shell thay thế); đã phát hiện qua `git show` và sửa bằng commit mới, không force-push.
 - **Chưa làm / giới hạn:** không có TC PA4 để gán; F09-A chưa merge và CR #180 chưa duyệt; F01-EXT chưa có code; chưa có người xác nhận.
-- ⚠ LỆCH PA: ghi ở D.6 (bảng , , , FR-63 ngoài PA2).
+- ⚠ LỆCH PA: ghi ở D.6 (bảng `student_todos`, `updated_at`, `academic_year`, FR-63 ngoài PA2).
 - **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>
 
 ### AI-SYNC-20-12 · 2026-12-20 · Review PR #173, #176; xác minh dependency; CH-604 (#53, #60, #65)
