@@ -959,3 +959,8 @@ Sửa nội dung N1/N2 và giao diện F08 sau góp ý #130. Đối chiếu PA2 
   - Chưa làm / còn hạn chế: `docker compose up`, `/context`, chạy quy trình bằng Codex, mục cần admin, nhập Jira
 - ⚠ LỆCH PA: readme của `auth/` (back-end và front-end) cho nhập MSSV khi đăng ký, trái PA2 FR-01/02; đã sửa theo PA2.
 - **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>
+
+### AI-CH-011-SCR04 · 20/12/2026 · #110 · Phạm Nhựt Anh
+- Codex hỗ trợ kiểm thử tích hợp và chuẩn bị bản sửa trên fix/CH-011-scr04-event-response. Đồng bộ kiểu dữ liệu, màn hình và fixture EventDetail với phản hồi snake_case của Events tại f463458. Không đổi API dùng chung hay baseline PA.
+- Trên Edge với FastAPI và PostgreSQL, bản gốc trả HTTP 200 nhưng lỗi Invalid time value. Bản sửa hiện đúng tiêu đề và số chỗ. Vitest 47/47, lint, format:check và build đạt. Sau khi chỉnh kỳ vọng ngày cho các múi giờ, chạy lại 3/3 test EventDetail đạt.
+- Giới hạn kiểm tra ở màn hình chi tiết, chưa nghiệm thu thao tác đăng ký hoặc hủy. Chờ Quân rà soát.

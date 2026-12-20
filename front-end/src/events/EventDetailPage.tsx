@@ -53,21 +53,21 @@ function EventDetailView({ id }: { id: string }) {
   const cancelled = event.status === 'Cancelled';
   return (
     <main className="mx-auto max-w-3xl space-y-4 p-6">
-      {event.imageUrl && /^https?:\/\//.test(event.imageUrl) && (
-        <img src={event.imageUrl} alt="" className="h-56 w-full rounded-lg object-cover" />
+      {event.image_url && /^https?:\/\//.test(event.image_url) && (
+        <img src={event.image_url} alt="" className="h-56 w-full rounded-lg object-cover" />
       )}
       <h1 className="text-2xl font-semibold">{event.title}</h1>
       {cancelled && (
         <p role="status" className="rounded-lg border border-red-300 p-3 text-red-700">
           This event was cancelled.
-          {event.cancellationReason ? ' Reason: ' + event.cancellationReason : ''}
+          {event.cancellation_reason ? ' Reason: ' + event.cancellation_reason : ''}
         </p>
       )}
       <dl className="space-y-1 text-sm">
         <div>
           <dt className="inline font-medium">When: </dt>
           <dd className="inline">
-            {formatTime(event.startsAt)} to {formatTime(event.endsAt)}
+            {formatTime(event.starts_at)} to {formatTime(event.ends_at)}
           </dd>
         </div>
         <div>
@@ -77,12 +77,12 @@ function EventDetailView({ id }: { id: string }) {
         <div>
           <dt className="inline font-medium">Seats: </dt>
           <dd className="inline">
-            {event.registeredCount} of {event.capacity} registered, {event.remainingSeats} left
+            {event.registered_count} of {event.capacity} registered, {event.remaining_seats} left
           </dd>
         </div>
         <div>
           <dt className="inline font-medium">Registration closes: </dt>
-          <dd className="inline">{formatTime(event.cutoffAt)}</dd>
+          <dd className="inline">{formatTime(event.cutoff_at)}</dd>
         </div>
       </dl>
       {event.tags.length > 0 && (
