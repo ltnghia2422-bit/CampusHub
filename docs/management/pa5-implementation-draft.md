@@ -231,7 +231,10 @@ pytest -W error --cov=app.notifications --cov=app.events.reviews --cov=app.event
 | CH-807 (OWASP, CORS) | PR #212 đã merge (`2644085`), issue #65 đã đóng | xong; bằng chứng ở `docs/management/ch-807-security-review.md` |
 | CR #180 (F09-A, F01-EXT) | issue #180 | Lead đã phê duyệt ngày 20/12 (comment 09:07 UTC); issue vẫn mở, đã nhờ Lead đóng hoặc nêu biểu quyết còn thiếu (chưa có phản hồi) |
 | #214, #215 (phát hiện CH-807) | issue `needs-triage` | chưa có triage của Lead |
-| PR #213 (bằng chứng cuối) | PR | CI xanh, mergeable, chưa có review |
+| PR #213 (bằng chứng cuối) | PR | đã merge bởi Lead (không có review nào) |
+| #216 / PR #217 (fixture RBAC #206) | issue + PR | **đã xong**: PR #217 merged, #216 đóng 20/12; Nhựt Anh tự chạy lại và xác nhận |
+| CR #191 (F06-EXT email) | issue | Lead phê duyệt và đóng 20/12 (09:07 UTC); PR #193 đã merge |
+| #218 (README: thiếu proxy Vite `/api`) | issue `needs-triage` | chờ Lead/Quân |
 
 Đóng: #17 (TC-80), #53 (CH-604), #60 (CH-802), #181, #182, #67. CH-805 (#63, phần backend) đã đóng; log static analysis ở `docs/management/evidence/ch-805-backend-static-analysis.txt`.
 
@@ -287,7 +290,7 @@ PR #173, #176, #184, #186, #187, #189, #190, #193. Kết quả đáng ghi: kiể
 - PostgreSQL 15 (docker compose, cổng 5433 trên máy Sơn). `TEST_DATABASE_URL` phải trỏ DB tên kết thúc `_test` (test xóa mọi bảng). `JWT_SECRET` ≥ 32 ký tự.
 - Backend: `cd back-end && alembic upgrade head`; seed: `python -m app.seed` (10 tag, Admin đầu tiên nếu đặt `SEED_ADMIN_EMAIL` và `SEED_ADMIN_PASSWORD`, MSSV mẫu tùy chọn). Kiểm migration: `alembic heads` (một head), upgrade, downgrade base, upgrade, `alembic check`.
 - `CORS_ALLOW_ORIGINS` (sau PR #212): danh sách origin chính xác, mặc định `http://localhost:5173`, không wildcard.
-- Chạy cục bộ: `uvicorn app.main:app --port 8000`; frontend gọi `/api/...` tương đối nên cần proxy `/api` của Vite (chưa có trong `vite.config.ts` của repo).
+- Chạy cục bộ: `uvicorn app.main:app --port 8000`; frontend gọi `/api/...` tương đối. Đã kiểm trên worktree sạch (20/12): làm đúng README thì `GET localhost:5173/api/tags` trả `text/html` (index.html), chỉ `localhost:8000/api/tags` trả JSON, nên frontend không tới được backend nếu không có proxy `/api` của Vite (chưa có trong `vite.config.ts`). Issue #218 chờ Lead/Quân; lệnh chạy được hiện nay cần cấu hình Vite tạm với `server.proxy`.
 
 **D.9 Truy vết**
 
@@ -296,3 +299,8 @@ Mã mở rộng ở `docs/traceability-extensions.md` (đã cập nhật trong c
 **D.10 Giới hạn của bằng chứng**
 
 Chưa kiểm nhiều trình duyệt hay trình đọc màn hình; chưa kiểm trên triển khai thật; không có TC PA4 cho F09-A và F01-EXT; chưa có người khác review F09-A và F01-EXT (đã merge theo quyết định của Lead). Số liệu coverage 94% là toàn `app/` trên `main` `f94aeb9`, không riêng từng module.
+
+**D.11 Báo cáo bổ sung của Sơn (20/12, sau #213)**
+
+- `docs/management/pa4-unit-integration-report-son.md`: metadata môi trường, coverage thực (94%), bảng PA4 TC → test → kết quả → trạng thái; Pass chính thức chưa gán (đa số **Partial**; TC-93 **Blocked**; 65 mã TC chưa có test gắn mã; PA4-DEMO-v1 chưa tồn tại).
+- `docs/management/repo-governance-report-son.md` (PA1 WBS 1.6.2): `main` chưa được bảo vệ; trong 68 PR đã merge (không tính Dependabot) chỉ 3 có approval chính thức; 14/191 commit không theo Conventional Commits; không thấy secret trong Git theo quét mẫu.
