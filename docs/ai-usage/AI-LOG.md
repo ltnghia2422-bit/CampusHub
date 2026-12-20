@@ -57,6 +57,15 @@
 
 <!-- Agent: thêm entry mới ngay dưới dòng này -->
 
+### AI-066 · AI-PA5-SON-UPDATE · 2026-12-20 · Cập nhật phụ lục D của Sơn cho PA5 (#17, #53, #60, #181, #182) · PA5
+
+- **Thành viên:** Nguyễn Trường Sơn, 24127233 (người điều khiển Agent)
+- **Công cụ / model:** Claude Code (Claude Sonnet 5.5)
+- **Mục đích:** Cập nhật trạng thái các PR #206–#209 và Deviation TC-80 P3d (giữ 403 theo Lead) vào `docs/management/pa5-implementation-draft.md`. Chỉ tài liệu, không chạy test mới.
+- **Truy vết:** PA5 Mục 2; #17, #53, #60, #181, #182
+- ⚠ LỆCH PA: TC-80 P3d kỳ vọng 409, hệ thống trả 403 (Lead chốt ở #17)
+- **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>
+
 ### AI-062 · AI-CH-802 · 2026-12-20 · CH-802 Ma trận phân quyền và riêng tư (#60) · PA5
 
 - **Thành viên:** Nguyễn Trường Sơn, 24127233 (người điều khiển Agent)

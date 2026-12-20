@@ -1,5 +1,9 @@
 # Trạng thái dự án
 
+## Phiên 20/12 (tối) · Sơn
+
+PR mở, chưa merge: [#206](https://github.com/ltnghia2422-bit/CampusHub/pull/206) CH-802 (ma trận RBAC/riêng tư, 962 passed `-W error`), [#207](https://github.com/ltnghia2422-bit/CampusHub/pull/207) CH-604 (bằng chứng; cron vẫn tắt), [#208](https://github.com/ltnghia2422-bit/CampusHub/pull/208) F09-A nút Save trong SCR-04 (chưa có E2E trình duyệt), [#209](https://github.com/ltnghia2422-bit/CampusHub/pull/209) F01-EXT lockout (migration `0008_login_lockout`, 429), [#210](https://github.com/ltnghia2422-bit/CampusHub/pull/210) phụ lục PA5. **Bị chặn:** CH-807 (#65) chờ #60 đóng. **Chờ Lead:** xác nhận 4 quyết định chính sách lockout (#181), `API_BASE_URL`/`SCHEDULER_SECRET` cho CH-604.
+
 ## Checkpoint CH-802 (#60) · 20/12/2026 · Sơn
 
 **Dừng giữa chừng theo yêu cầu người dùng (tắt máy).** Nhánh `test/CH-802-rbac-privacy-matrix` (từ `main` `cbbc8dd`), đã commit cục bộ, **chưa mở PR, chưa chạy lại toàn bộ suite sau lần sửa cuối**.
