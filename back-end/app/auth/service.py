@@ -1,6 +1,8 @@
 """Business rules for auth; the only entry point other modules may use."""
 
+import math
 from dataclasses import dataclass
+from datetime import timedelta
 from http import HTTPStatus
 from typing import Any
 
@@ -31,6 +33,21 @@ class AccountDisabledError(ForbiddenError):
 
     def __init__(self) -> None:
         super().__init__("This account is disabled.")
+
+
+LOCKOUT_THRESHOLD = 5  # consecutive wrong passwords (PA2 FR-04, BR-18; optional enhancement)
+LOCKOUT_DURATION = timedelta(minutes=15)
+
+
+class AccountLockedError(AppError):
+    """Login refused during a lockout, even with the right password. HTTP 429 with Retry-After."""
+
+    status_code = HTTPStatus.TOO_MANY_REQUESTS
+    code = "account_locked"
+
+    def __init__(self, retry_after_seconds: int) -> None:
+        super().__init__("Too many failed sign-in attempts. Try again later.")
+        self.retry_after_seconds = retry_after_seconds
 
 
 def forbidden() -> ForbiddenError:
@@ -209,19 +226,41 @@ class AuthService:
         self._clock = clock
 
     def login(self, email: str, password: str) -> SignedIn:
-        """Check the password first, then the status (PA4 A10); read-only, nothing is written.
+        """Check the password first, then the status (PA4 A10).
 
         An unknown email is verified against a dummy hash so the time taken is about the same.
+        The account row is locked so concurrent attempts are counted one after the other, and
+        `clock.now()` is read after the lock. A failed attempt must persist its counter, so it
+        commits first and the error is raised after the transaction (PA2 AC-F01-3, optional).
         """
+        failure: AppError
         with transaction(self._store) as tx:
-            user = self._repo.find_user_by_email(tx, email)
-            stored = user.password_hash if user is not None else self._hasher.dummy_hash
-            matches = self._hasher.verify(password, stored)
-            if user is None or not matches:
+            user = self._repo.find_user_by_email_for_update(tx, email)
+            if user is None:
+                self._hasher.verify(password, self._hasher.dummy_hash)
                 raise InvalidCredentialsError
-            if user.status != AccountStatus.ACTIVE:
+            now = self._clock.now()
+            lock = self._repo.login_lock(tx, user.id)  # None: lockout not installed
+            locked_until = None if lock is None else lock.locked_until
+            active = user.status == AccountStatus.ACTIVE
+            if active and locked_until is not None and locked_until > now:
+                wait = math.ceil((locked_until - now).total_seconds())
+                raise AccountLockedError(wait)
+            if not self._hasher.verify(password, user.password_hash):
+                if not active or lock is None:
+                    raise InvalidCredentialsError
+                expired = locked_until is not None  # a lock that has ended starts a new count
+                attempts = 1 if expired else lock.attempts + 1
+                until = now + LOCKOUT_DURATION if attempts >= LOCKOUT_THRESHOLD else None
+                self._repo.set_login_failures(tx, user.id, attempts, until)
+                failure = InvalidCredentialsError()
+            elif not active:
                 raise AccountDisabledError
-            return SignedIn(user, self._tokens.issue(user.id))
+            else:
+                if lock is not None and (lock.attempts or locked_until is not None):
+                    self._repo.set_login_failures(tx, user.id, 0, None)
+                return SignedIn(user, self._tokens.issue(user.id))
+        raise failure
 
     def me(self, user_id: int) -> User:
         with transaction(self._store) as tx:
