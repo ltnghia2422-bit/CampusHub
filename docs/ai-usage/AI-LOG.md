@@ -78,6 +78,7 @@ Mở rộng sau MVP. Trang /organizer/events/:eventId/attendance, GET /api/event
 - **Chỉnh sửa thực tế:** kế hoạch ban đầu dự kiến `0005_login_lockout`; sau khi F09-A chiếm `0005` tôi bổ sung comment ở #181 (không sửa phần mô tả) và thêm test `test_migration_heads.py` để bắt trường hợp hai head.
 - **Evidence:** issue #180, #181, #182, comment trên #153, #60, #65, #53. Trung Nghĩa ủng hộ Phương án 1 ở #180 (07:36Z) và đề nghị truy vết theo FR-57 và FR-04/BR-18, còn tôi ghi cả hai nguồn ở `docs/traceability-extensions.md`; **chưa có quyết định của Lead**, CR chưa được duyệt.
 - **Chưa làm:** không có code lockout, không có cột DB, không có thay đổi SCR-01, không có test mốc 4/5 lần sai, 14:59 và 15:01; chờ duyệt.
+- **Phối hợp migration (20/12):** Trung Nghĩa đăng ký F06-EXT (#192, CR #191) dự kiến `0005_email_notifications`; đã đề xuất ở #192: PR merge trước giữ số, PR sau đổi số và `down_revision`; `test_migration_heads.py` (PR #183) bắt hai head. Chưa có phản hồi; không làm thay F06-EXT.
 - ⚠ LỆCH PA: FR-63/FR-63.1 không thuộc PA2 gốc; lockout bị PA4 B03 loại. Đã nêu trong CR #180.
 - **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>
 
@@ -176,6 +177,7 @@ Mở rộng sau MVP. Trang /organizer/events/:eventId/attendance, GET /api/event
 - **Agent tự kiểm:** worktree riêng, PostgreSQL 15.20. #176: `-k TC_95_C -W error --junitxml` 2 đạt, đọc đủ thuộc tính `TC95C.*`. #186: lệnh trong `TESTING.md` → 47 đạt, 5 bỏ qua; tổng hợp 55 JSON → 100 lượt Pass. Alembic: `main` một head; thêm `test_migration_heads.py` đạt (chạy riêng, không chạy lại toàn bộ suite).
 - **Agent sai / chưa chắc:** lúc đầu tôi định tin con số "55 thao tác mới" của #186; chỉ khi tách 20 mẫu của #173 mới thấy phần mới là 35 thao tác/80 lượt. Chưa kiểm N4 (Events vẫn 501) và không có đo dưới tải P02.
 - **Evidence:** review #176 `48a656e` và #186 `6db31b3` (comment, chưa approve); commit `aa2b696` (`test_migration_heads.py`); PR #183 mô tả đã cập nhật. Lần chạy #186 trên **worktree riêng ở đúng HEAD**; 55 JSON gồm 20 mẫu của #173 và 35 mẫu của #186, không cộng trùng.
+- **Cập nhật 20/12 (sau review của Trung Nghĩa ở #186 `f8043b2`):** mục phải sửa 1, 2, 4 của Trung Nghĩa đúng; nhận xét của tôi "có ca âm Disabled/không MSSV cho N7" là nói quá (ca `disabled` không có MSSV, `revision` không có follower, `CancelledByUser`/`RejectedFull` chỉ ở `event_cancel`). Mục 3 (`TypeError` khi nối N4) tôi chưa kiểm chứng. Đã bổ sung comment trên #186; không sửa nhánh của Nhựt Anh.
 - ⚠ LỆCH PA: không có.
 - **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>
 
