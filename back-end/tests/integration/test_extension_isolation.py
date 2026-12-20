@@ -91,7 +91,7 @@ def test_core_features_work_when_extension_routers_are_not_mounted(engine, app_s
 def test_core_features_work_before_the_extension_migration_is_applied(
     engine, alembic_config, app_settings
 ):
-    command.downgrade(alembic_config, "0004_attendance")
+    command.downgrade(alembic_config, "0005_email_notifications")
     try:
         assert "student_todos" not in inspect(engine).get_table_names()
         with TestClient(_app(engine, without_extensions=False)) as client:

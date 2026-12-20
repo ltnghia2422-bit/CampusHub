@@ -1,7 +1,7 @@
 """F09-A student to-do items (PA2 FR-57). Additive; see change request #180.
 
-Revision ID: 0005_student_todos
-Revises: 0004_attendance
+Revision ID: 0006_student_todos
+Revises: 0005_email_notifications
 Create Date: 2026-12-20
 """
 
@@ -9,8 +9,8 @@ import sqlalchemy as sa
 
 from alembic import op
 
-revision = "0005_student_todos"
-down_revision = "0004_attendance"
+revision = "0006_student_todos"
+down_revision = "0005_email_notifications"
 branch_labels = None
 depends_on = None
 

@@ -75,6 +75,19 @@ Mở rộng sau MVP. Trang /organizer/events/:eventId/attendance, GET /api/event
 
 <!-- Agent: thêm entry mới ngay dưới dòng này -->
 
+### AI-F09A-REBASE-182 · 2026-12-20 · Sửa nhánh F09-A sau khi Lead merge `main` vào (#183, #182) · PA5
+
+- **Thành viên:** Nguyễn Trường Sơn, 24127233 (người điều khiển Agent)
+- **Công cụ / model:** Claude Code (Claude Sonnet 5.5)
+- **Mục đích:** Lead merge `main` vào `feat/CH-182-student-todos` (`e1c931d`, 08:54Z) và chuyển PR #183 sang "Ready for review". Nhánh lúc đó đỏ và có hai Alembic head. Chỉ sửa cơ học, không thêm nghiệp vụ.
+- **Phát hiện:** (1) CI `backend` fail ở `ruff check`: `app/main.py` import trùng `FastAPI` (kết quả gộp `APIRouter, FastAPI` của tôi và `Depends, FastAPI` của #193). (2) Hai head: `0005_email_notifications` (đã vào `main` qua #193) và `0005_student_todos`, cùng `down_revision = 0004_attendance`; CI chưa tới bước test nên chưa báo.
+- **Chỉnh sửa:** `ruff --fix` cho `main.py`; đổi `0005_student_todos` thành `0006_student_todos`, `down_revision = 0005_email_notifications`; ca `test_extension_isolation` hạ xuống `0005_email_notifications` thay vì `0004_attendance`; cập nhật đoạn migration trong STATUS. Không đổi logic To-Do.
+- **Cách kiểm chứng (worktree riêng trên ổ D:, ở nhánh sau khi sửa, PostgreSQL 15.20):** `alembic heads` một head (`0006_student_todos`); `pytest tests -W error` **787 passed**; ruff, format, mypy sạch. Frontend (`npm ci`): typecheck, lint, format:check, build đạt, **47/47 Vitest** (9 file). Số này là trên **nhánh F09-A đã gộp `main`**, không phải `main`.
+- **Không khẳng định:** CR #180 **chưa được Lead duyệt** (không có phản hồi nào của Lead trên #180/#181); PR không nên merge cho tới khi CR được duyệt. Việc chuyển sang Ready for review do Lead thực hiện; không rõ ý định, đã hỏi ở comment PR. Nút Save chưa gắn vào `EventDetailPage.tsx` (CR chưa duyệt; Events vẫn 501 và lệch camelCase/snake_case).
+- **Evidence:** PR #183, commit sau đây của nhánh, issue #182, CR #180.
+- ⚠ LỆCH PA: không có thêm.
+- **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>
+
 ### AI-SYNC-20-12-C · 2026-12-20 · Đồng bộ main `6384208`, xung đột #183, điểm tích hợp SCR-04, thứ tự migration · PA5
 
 - **Thành viên:** Nguyễn Trường Sơn, 24127233 (người điều khiển Agent)
