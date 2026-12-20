@@ -63,7 +63,7 @@ CampusHub/
 | **CMP-06 — Priority Release Scheduler** | `back-end/app/registrations/router.py` + `scripts/release_tick.py` + `.github/workflows/release-tick.yml` | Khôi phục khi khởi động lifespan + endpoint nội bộ có secret + cron 5 phút (`ADR-005`) |
 | **CMP-07 — Core & Persistence** | `back-end/app/core/`, `back-end/app/models/`, `back-end/alembic/` | `Clock` múi giờ `Asia/Ho_Chi_Minh`, `SQLAlchemyStore`/`Tx`, 16 bảng PostgreSQL 15 + migration |
 
-- **Kiểm tra tài liệu khởi chạy (`readme.md` & `.env.example`):** Đã có đủ hướng dẫn dựng PostgreSQL 15 bằng `docker compose up -d db`, tạo `campushub_test`, nạp `.env.example`, chạy `alembic upgrade head`, chạy `python -m app.seed` (ghi trong `.env.example`), khởi chạy `uvicorn app.main:app --reload` và `npm ci && npm run dev`. *(Lưu ý nhỏ trước khi đóng tag `v1.0.0`: bổ sung thêm 1 dòng gọi `python -m app.seed` trực tiếp vào mục Backend của `readme.md` để giảng viên chạy không cần mở `.env.example`.)*
+- **Kiểm tra tài liệu khởi chạy (`readme.md` & `.env.example`):** Đã có đủ hướng dẫn dựng PostgreSQL 15 bằng `docker compose up -d db`, tạo `campushub_test`, nạp `.env.example`, chạy `alembic upgrade head`, chạy `python -m app.seed` (seed idempotent 10 tag mặc định, Admin đầu tiên và MSSV mẫu nếu cấu hình `SEED_*`), khởi chạy `uvicorn app.main:app --reload` và `npm ci && npm run dev`.
 
 ---
 
@@ -84,7 +84,35 @@ CampusHub/
 | **F09 — Personal To-Do & DRL** | Could | *(ngoài UC-01..23)* | **Deferred under D07** *(F09-A đang chờ CR `#180` / PR `#183`)* | `F09-B` (DRL cổng trường) hoãn theo D07; `F09-A` có PR cô lập chờ duyệt CR |
 | **F10 — Volunteer Recruitment** | Could | *(ngoài UC-01..23)* | **Not done — Deferred under D07** | Loại khỏi phạm vi MVP theo quyết định D07 |
 | **F11 — Multi-Platform Sharing** | Could | *(ngoài UC-01..23)* | **Not done — Deferred under D07** | Loại khỏi phạm vi MVP theo quyết định D07 |
-| **F06-EXT (FR-44 / N11) — Email Copy** | Could | *(mở rộng F06)* | **Deferred under D07** *(triển khai nhánh CR cô lập)* | Tùy chọn bật/tắt + gửi email bất đồng bộ sau commit qua `BackgroundTasks` (chờ duyệt CR) |
+| **F06-EXT (FR-44 / N11) — Email Copy** | Could | *(mở rộng F06)* | **Deferred under D07** *(triển khai nhánh CR cô lập)* | Tùy chọn bật/tắt + gửi email bất đồng bộ sau commit qua `BackgroundTasks` (chờ duyệt CR `#191` / PR `#193`) |
+
+#### Chi tiết 23 Use Cases (`UC-01`–`UC-23`, theo tiêu đề PA2 §7)
+
+| Mã UC | Tên Use Case (PA2 §7) | Tính năng | Trạng thái trên `main` (`bd07202`) | Ghi chú / PR |
+|---|---|---|---|---|
+| **UC-01** | Register User Account | F01 | **Done (BE)** · FE PR `#190` | `POST /api/auth/register` (`#145`) |
+| **UC-02** | Log In | F01 | **Done (BE)** · FE PR `#190` | `POST /api/auth/login`, `GET /api/auth/me` (`#146`) |
+| **UC-03** | Manage MSSV and Organizer Permissions | F01 | **Done (BE)** | `PATCH /api/auth/accounts/{id}`, `/organizer-requests` (`#149`, `#150`) |
+| **UC-04** | Browse, Search and Filter Events | F02 | **Partial** | Chờ ghép nhánh `back-end-events` & FE (`#110`) |
+| **UC-05** | View Event Details | F02 | **Partial** | Chờ ghép nhánh `back-end-events` & FE (`#110`) |
+| **UC-06** | Create Event | F03 | **Partial** | Chờ ghép nhánh `back-end-events` & FE |
+| **UC-07** | Edit Event | F03 | **Partial** | Chờ ghép nhánh `back-end-events` & FE |
+| **UC-08** | Submit Event for Approval | F03 | **Partial** | Chờ ghép nhánh `back-end-events` & FE |
+| **UC-09** | Cancel Event | F03 | **Partial** | Phía Registrations `cancel_for_event` sẵn sàng; chờ ghép `back-end-events` (`#109`) |
+| **UC-10** | Register for Event | F04 | **Done (BE + Scheduler)** | `POST /api/registrations/events/{eventId}` + `PriorityReleaseTask` (`#144`, `#154`, `#156`, `#158`) |
+| **UC-11** | Cancel Registration | F04 | **Done (BE)** | Hủy `Registered` / rút `Pending` theo `cycle_no` (`#144`, `#158`) |
+| **UC-12** | View Registrant List | F05 | **Done (BE)** | Roster tìm/lọc + thống kê riêng (`#144`) |
+| **UC-13** | View My Registrations | F05 | **Done (BE)** | Lịch sử cá nhân có phân trang (`#144`) |
+| **UC-14** | View Notifications | F06 | **Done (BE)** | Hộp thư, `unreadCount`, đánh dấu đọc một/tất cả (`#159`) |
+| **UC-15** | Send Notification to Participants | F06 | **Done (BE)** | `N8` + `Idempotency-Key` (`#159`) |
+| **UC-16** | Publish Admin Notice | F06 | **Done (BE)** | `N9` + `Idempotency-Key` (`#159`) |
+| **UC-17** | Generate Automatic Notification | F06 | **Done (BE)** | `NotificationService.record_outcome` cùng `Tx` (`#158`) |
+| **UC-18** | Review and Decide on Event | F07 | **Done (BE)** | `/api/admin/reviews` hàng đợi & quyết định nguyên tử (`#170`) |
+| **UC-19** | View Registered Accounts | F07 | **Done (BE)** | Danh sách tài khoản, `eligible-students`, `organizer-requests` (`#151`) |
+| **UC-20** | Log Out | F01 | **Done (BE)** · FE PR `#190` | Thu hồi JWT server-side (`#147`) |
+| **UC-21** | Delete Draft Event | F03 | **Partial** | Chờ ghép nhánh `back-end-events` & FE |
+| **UC-22** | View My Events | F03 | **Partial** | Chờ ghép nhánh `back-end-events` & FE |
+| **UC-23** | Follow or Unfollow Organizer | F06 | **Done (BE)** | Follow/unfollow + phát `N7` lần đăng đầu (`#159`, `#170`) |
 
 ---
 
