@@ -8,6 +8,9 @@
 - **Hành vi đã ghi nhận (không phải lỗi):** đăng ký sự kiện cho mọi tài khoản Active (không MSSV → PendingConfirmation); former Organizer còn đọc `GET /api/organizer/events` của sự kiện mình sở hữu; `/api/events` và `/api/tags` công khai bỏ qua Authorization; hủy đăng ký không có bản ghi → 404.
 - **Chưa làm / bước tiếp theo:** (1) chạy lại toàn `pytest -W error`; (2) thêm entry AI-LOG (AI-062, chưa ghi); (3) push nhánh, mở PR theo template (Closes #60, NFR-03/10, PA4 M9B/TC-06/07, Lệch PA: không có), comment bàn giao #60; (4) CH-604 nghiệm thu idempotency release trên PostgreSQL; (5) CH-807 sau khi #60 merge (CORS theo #67); (6) PA5 #17 ghi Deviation TC-80 P3d giữ 403; (7) F09-A tích hợp SaveToTodoButton vào SCR-04 + E2E; (8) F01-EXT #181 migration `0007_login_lockout` (down_revision `0006_student_todos`) cần chốt HTTP status/contract.
 - **Môi trường:** `TEST_DATABASE_URL` trong scratchpad `env.sh` (cổng 5433); `JWT_SECRET` đặt tạm; dùng `--basetemp=D:/tmp_pt`.
+## CH-604 nghiệm thu (#53) · 20/12/2026 · Sơn
+
+Trên `main` `98bab92`, PostgreSQL 15: `python -m unittest discover -s scripts/tests` 24/24; `pytest -W error` cho `test_release_recovery.py`, `test_release_capacity.py` và `test_priority_release_endpoint_uses_real_notification_provider` 11 passed. Idempotency: lần gọi `POST /api/internal/registrations/release` đầu `{"processed": 2}`, lần hai `{"processed": 0}`, thông báo N1 và PendingFullFailure ghi đúng một lần mỗi người. Secret sai hoặc thiếu → 403, chưa cấu hình → 503 (CH-802). **Còn chờ:** `API_BASE_URL` và `SCHEDULER_SECRET` trên GitHub, một lần `workflow_dispatch` thật; cron vẫn tắt (comment) theo Lead.
 
 ## Review #176 (48a656e) và #186 · 20/12/2026 · Sơn
 

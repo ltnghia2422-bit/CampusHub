@@ -71,6 +71,16 @@
   - Lỗi AI mắc và đã sửa: lần đầu giả định sai (đăng ký cần MSSV; other_organizer dùng sự kiện của chính mình; seed participation thiếu `participation_changes` làm cancel lỗi); biến `text` che hàm SQLAlchemy.
   - Hạn chế: chưa có E2E trình duyệt; TC-87 (reuse token sau revoke) chỉ kiểm qua thay đổi quyền ở request kế; mã TC khác của M9B chưa gán.
 - ⚠ LỆCH PA: không có. Hành vi ghi nhận: đăng ký sự kiện mở cho mọi tài khoản Active (không MSSV → PendingConfirmation); former Organizer đọc được sự kiện mình sở hữu (read-only); `/api/events`, `/api/tags` công khai bỏ qua Authorization.
+### AI-063 · AI-CH-604 · 2026-12-20 · CH-604 nghiệm thu Scheduler (#53) · PA5
+
+- **Thành viên:** Nguyễn Trường Sơn, 24127233 (người điều khiển Agent)
+- **Công cụ / model:** Claude Code (Claude Sonnet 5.5)
+- **Mục đích:** Chạy lại và ghi bằng chứng nghiệm thu theo hướng Lead chốt ở #53; không viết mã mới.
+- **Truy vết:** FR-26; NFR-03; ADR-005; PA4 B06, TC-115
+- **Nhánh / PR:** `docs/CH-604-acceptance-evidence` / PR của #53
+- **File chính thay đổi:** `docs/STATUS.md`, `docs/ai-usage/AI-LOG.md`
+- **Agent tự kiểm:** `scripts/tests` 24/24; 11 test release/idempotency passed (PostgreSQL 15, `-W error`). Không chạy workflow thật: chưa có `API_BASE_URL`, `SCHEDULER_SECRET`.
+- ⚠ LỆCH PA: không có
 - **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>
 
 ### AI-062 · 2026-12-20 · F12-A & F12-B Event Feedback & Q&A (#153) · PA5
