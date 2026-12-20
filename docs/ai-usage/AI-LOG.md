@@ -70,6 +70,19 @@
 
 <!-- Agent: thêm entry mới ngay dưới dòng này -->
 
+### AI-CH803-TC32 · 2026-12-20 · CH-803 TC-32 P1/P2 · PA5
+
+- **Thành viên:** Phạm Nhựt Anh
+- **Công cụ / model:** Codex
+- **Mục đích:** Bổ sung hồi quy mất phản hồi khi hủy và chuẩn hóa trường hợp đăng ký trên runner Playwright.
+- **Truy vết:** #61, FR-27, FR-29, FR-32, UC-10/11, AC-F04-9, SCR-04/05.
+- **Nhánh / PR:** test/CH-803-tc32-recovery, chưa tạo PR.
+- **File chính thay đổi:** qa/ch803/browser.py, browser.cjs và README.md
+- **Agent tự kiểm:** Lần chạy cả bộ đạt 20 ca cũ rồi dừng ở P1 vì tên sự kiện mẫu không khớp lịch sử. Đặt tên rõ trong fixture, chạy lại riêng TC-32 với PostgreSQL 15 đạt 8/8 trên Chromium và Firefox ở hai kích thước. Kiểm tra một POST bị ngắt sau commit, dữ liệu khi tải lại, lịch sử và thông báo từng chu kỳ.
+- ⚠ LỆCH PA: Kích hoạt ghi qua fetch trong trang, chưa kiểm tra nút thật và thông báo khôi phục. Giữ trạng thái Blocked cho TC-32 theo PA4.
+- **Đề xuất issue mới:** Theo dõi UI ở #110.
+- **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>
+
 ### AI-070 · AI-CH-802-FIXTURE-216 · 2026-12-20 · Sửa lỗi cô lập fixture ma trận RBAC (#216) · PA5
 
 - **Thành viên:** Nguyễn Trường Sơn, 24127233 (người điều khiển Agent)
