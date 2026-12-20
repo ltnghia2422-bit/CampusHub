@@ -22,12 +22,12 @@ Căn cứ: PA4 §2.2 (Unit, Integration I-1…I-6), §2.5 (môi trường, fixtu
 Giới hạn môi trường: một máy Windows, Docker local; không có Neon/Render/Vercel (Lead chốt nghiệm thu local ở #67). Không có PostgreSQL TLS, không đo timing trên host, không k6.
 
 ## 2. Unit testing và coverage thực tế (PA4 ENV-U)
-Không đặt ngưỡng phần trăm (PA4 cấm "inventing a required percentage"). Thực đo `--cov=app --cov-branch` trên `main` `2644085`: **94%** (4349 câu lệnh, 208 chưa phủ; 760 nhánh, 90 nhánh chưa phủ). Unit: 23 file trong `back-end/tests/unit/`. Mô-đun thấp nhất: `app/events/repository.py` 73%, `app/events/feedback_qa.py` 71% (mở rộng F12, ngoài trách nhiệm Sơn), `app/events/service.py` 84%. Phần Sơn phụ trách: `app/core/` 100% (riêng `tokens.py` 98%), `app/auth/` 96–100% (`repository.py` 96%, `service.py` 98%).
+Không đặt ngưỡng phần trăm (PA4 cấm "inventing a required percentage"). Coverage mã (94%) đo dòng và nhánh được thực thi; **không** phải độ phủ Test Case PA4 và không chứng minh expected result đúng. Thực đo `--cov=app --cov-branch` trên `main` `2644085`: **94%** (4349 câu lệnh, 208 chưa phủ; 760 nhánh, 90 nhánh chưa phủ). Unit: 22 file trong `back-end/tests/unit/`. Mô-đun thấp nhất: `app/events/repository.py` 73%, `app/events/feedback_qa.py` 71% (mở rộng F12, ngoài trách nhiệm Sơn), `app/events/service.py` 84%. Phần Sơn phụ trách: `app/core/` 100% (riêng `tokens.py` 98%), `app/auth/` 96–100% (`repository.py` 96%, `service.py` 98%).
 Chưa làm: đối chiếu từng guard "both outcomes" của `requestParticipation`/`cancelParticipation`/`processDue` (PA4 exit unit); báo cáo decision coverage riêng.
 
 ## 3. Integration I-1…I-6 và cơ chế M3/M4/M6/M9
 Bảng ánh xạ **theo tên test** (hàm chứa mã `TC_nn`/`TC-nn` trong tên hoặc docstring), kết quả lấy từ `junit` của lần chạy trên. Không phải xác nhận ngữ nghĩa đầy đủ.
-Phân loại: **Partial** = có test tự động gắn mã, tất cả pass, chưa đối chiếu expected result từng bước; **Not Run** = không có test gắn mã trong repo; **Blocked** = cần môi trường chưa có; **Fail** = có test fail (không có).
+Phân loại: **Partial** = có test tự động gắn mã, tất cả pass, chưa đối chiếu expected result từng bước; **Not Run** = Sơn không thấy bằng chứng thực hiện trong repo (không có test gắn mã trong tên/docstring). Không có nghĩa TC chưa được ai chạy: có thể do người khác chạy thủ công/Playwright/k6 mà chưa lưu vào repo; **Blocked** = cần môi trường chưa có; **Fail** = có test fail (không có).
 
 | Nhóm | Test Case PA4 | Test file | Kết quả thực | Trạng thái | Ghi chú / giới hạn |
 |---|---|---|---|---|---|
@@ -37,7 +37,7 @@ Phân loại: **Partial** = có test tự động gắn mã, tất cả pass, ch
 | I-1 | TC-66 Verify stale cancellation cannot cancel a FR-27, FR-31; | `test_registration`×1 | 1 pass / 0 skip / 0 fail | Partial | tự động pass, chưa đối chiếu expected result từng bước |
 | I-2 | TC-29 Verify Registered cancel before C | `test_registration`×2, `test_registration_decisions`×1 | 6 pass / 0 skip / 0 fail | Partial | tự động pass, chưa đối chiếu expected result từng bước |
 | I-2 | TC-62 Verify accepted Pending rejected full | `test_registration`×2 | 3 pass / 0 skip / 0 fail | Partial | tự động pass, chưa đối chiếu expected result từng bước |
-| I-2 | TC-42 Verify business/history/notices are | — | 0 pass / 0 skip / 0 fail | Not Run | không có test gắn mã TC trong repo |
+| I-2 | TC-42 Verify business/history/notices are | — | 0 pass / 0 skip / 0 fail | Not Run | không thấy test gắn mã trong repo; chưa có bằng chứng thực hiện (không suy ra là chưa chạy) |
 | I-2 | TC-95  | `test_admin_reviews`×1, `test_registration`×2 | 4 pass / 0 skip / 0 fail | Partial | tự động pass, chưa đối chiếu expected result từng bước |
 | I-3 | TC-36 Verify current-MSSV own history and | `test_registration`×2 | 2 pass / 0 skip / 0 fail | Partial | tự động pass, chưa đối chiếu expected result từng bước |
 | I-3 | TC-37 Verify history and roster queries enforce FR-37; UC-11, | `test_registration`×2 | 2 pass / 0 skip / 0 fail | Partial | tự động pass, chưa đối chiếu expected result từng bước |
@@ -62,19 +62,19 @@ Phân loại: **Partial** = có test tự động gắn mã, tất cả pass, ch
 | M6 (clock) | TC-68 Verify event cancel accepts S-24h-/ | `test_event_registration`×2 | 4 pass / 0 skip / 0 fail | Partial | tự động pass, chưa đối chiếu expected result từng bước |
 | M6 (clock) | TC-96 Verify notification availability (NFR-09) | `pa4_notification_extended`×2, `pa4_notification_timing`×1 | 0 pass / 0 skip / 0 fail | Partial | file `pa4_*` không chạy mặc định (không khớp `test_*`); chạy tay trên DB rảnh, 52 pass ở 20/12; không phải đo timing P07 chính thức |
 | M9A–D (guards) | TC-06 Verify protected direct requests recheck FR-06; UC-03,  | `test_auth_dependencies`×2, `test_registration`×2, `test_registration_auth`×1 | 8 pass / 0 skip / 0 fail | Partial | tự động pass, chưa đối chiếu expected result từng bước |
-| M9A–D (guards) | TC-43 Verify other accounts cannot read/ | — | 0 pass / 0 skip / 0 fail | Not Run | không có test gắn mã TC trong repo |
+| M9A–D (guards) | TC-43 Verify other accounts cannot read/ | — | 0 pass / 0 skip / 0 fail | Not Run | không thấy test gắn mã trong repo; chưa có bằng chứng thực hiện (không suy ra là chưa chạy) |
 | M9A–D (guards) | TC-51 Verify non-Admin cannot review events, FR-51; UC-18, | `test_admin_lists`×2 | 2 pass / 0 skip / 0 fail | Partial | tự động pass, chưa đối chiếu expected result từng bước |
 | M9A–D (guards) | TC-78 Verify logout/disable/Organizer or MSSV FR-05, FR-06, F | `test_auth_dependencies`×3, `test_identity`×1, `test_logout`×1, `test_identity_service`×2 | 14 pass / 0 skip / 0 fail | Partial | tự động pass, chưa đối chiếu expected result từng bước |
 | M9A–D (guards) | TC-79 Verify JWT signature, before/at/after | `test_auth_dependencies`×1, `test_login`×1, `test_identity_service`×3 | 6 pass / 0 skip / 0 fail | Partial | tự động pass, chưa đối chiếu expected result từng bước |
 | M9A–D (guards) | TC-87 Verify former Organizer direct | `test_auth_dependencies`×1, `test_registration_auth`×1 | 2 pass / 0 skip / 0 fail | Partial | tự động pass, chưa đối chiếu expected result từng bước |
-| M9A–D (guards) | TC-90 Verify authorization under the NFR-03 NFR-03; PA2 �5.2; | — | 0 pass / 0 skip / 0 fail | Not Run | không có test gắn mã TC trong repo |
-| M9A–D (guards) | TC-91  | — | 0 pass / 0 skip / 0 fail | Not Run | không có test gắn mã TC trong repo |
-| M9A–D (guards) | TC-97 Verify privacy (NFR-10) | — | 0 pass / 0 skip / 0 fail | Not Run | không có test gắn mã TC trong repo |
+| M9A–D (guards) | TC-90 Verify authorization under the NFR-03 NFR-03; PA2 �5.2; | — | 0 pass / 0 skip / 0 fail | Not Run | không thấy test gắn mã trong repo; chưa có bằng chứng thực hiện (không suy ra là chưa chạy) |
+| M9A–D (guards) | TC-91  | — | 0 pass / 0 skip / 0 fail | Not Run | không thấy test gắn mã trong repo; chưa có bằng chứng thực hiện (không suy ra là chưa chạy) |
+| M9A–D (guards) | TC-97 Verify privacy (NFR-10) | — | 0 pass / 0 skip / 0 fail | Not Run | không thấy test gắn mã trong repo; chưa có bằng chứng thực hiện (không suy ra là chưa chạy) |
 | M3/M4 khác | TC-19 Verify reasoned owner cancel at S-24h | `test_event_registration`×1 | 3 pass / 0 skip / 0 fail | Partial | tự động pass, chưa đối chiếu expected result từng bước |
 | M3/M4 khác | TC-70 Verify repeat event cancel adds no N4 FR-19, FR-42; | `test_event_registration`×1 | 3 pass / 0 skip / 0 fail | Partial | tự động pass, chưa đối chiếu expected result từng bước |
 | M3/M4 khác | TC-106  | `test_event_registration`×2, `test_registration`×3, `test_registration_service`×1 | 14 pass / 0 skip / 0 fail | Partial | tự động pass, chưa đối chiếu expected result từng bước |
-| M3/M4 khác | TC-110  | — | 0 pass / 0 skip / 0 fail | Not Run | không có test gắn mã TC trong repo |
-| M3/M4 khác | TC-111  | — | 0 pass / 0 skip / 0 fail | Not Run | không có test gắn mã TC trong repo |
+| M3/M4 khác | TC-110  | — | 0 pass / 0 skip / 0 fail | Not Run | không thấy test gắn mã trong repo; chưa có bằng chứng thực hiện (không suy ra là chưa chạy) |
+| M3/M4 khác | TC-111  | — | 0 pass / 0 skip / 0 fail | Not Run | không thấy test gắn mã trong repo; chưa có bằng chứng thực hiện (không suy ra là chưa chạy) |
 | NFR-05..07 | TC-92 Verify credential confidentiality under the NFR-05 prof | — | 0 pass / 0 skip / 0 fail | Partial | local: không lộ hash/password (test_login, test_login_lockout, test_admin_lists, CH-802); chưa kiểm log hosted, secret trong build/Git: quét thủ công |
 | NFR-05..07 | TC-93 Verify transport under the NFR-06 profile | — | 0 pass / 0 skip / 0 fail | Blocked | cần HTTPS thật (Lead: nghiệm thu local) |
 | NFR-05..07 | TC-94 Verify input safety under the NFR-07 profile | — | 0 pass / 0 skip / 0 fail | Partial | API: SQL-like và `<script>` lưu và trả lại như văn bản (test_input_safety); hiển thị an toàn trên UI chưa kiểm (cần Quân) |
