@@ -671,6 +671,10 @@ Phân tích ERESOLVE ở run 50492120612, đối chiếu peer range với phiên
 - Agent kiểm tra lint, định dạng, TypeScript, build, 22 Vitest và 5 ca Edge trên backend ghép thử Events. Kiểm tra 401 khi hết hạn và sau logout, 403, điểm danh và hoàn tác. Chưa kiểm tra màn hình đăng nhập. Node 22.15.0 có cảnh báo engine khi cài đặt.
 - Thành viên cần đối chiếu trước khi tạo PR. Không thay đổi PA gốc.
 
+### AI-CH-903-175 · Phạm Nhựt Anh · Codex · 20/12/2026
+
+Chuyển bài thử TC-95-C vào bộ F07, dùng fixture engine của pytest thay cho import conftest thủ công từng gây lỗi ở thư mục QA. Hook dựa vào bảng INSERT và kiểm tra outcome_key của review. Kiểm chứng bằng hai lượt đối chứng và gây lỗi, Ruff và mypy. Không sửa nghiệp vụ hoặc PA gốc.
+
 ### AI-F08-142 · Phạm Nhựt Anh · Codex · 19/12/2026
 
 Đồng bộ #155 với ba2ea95 và commit f4d5514 của #172. Giữ nội dung của các thành viên trong STATUS và AI-LOG. Đối chiếu cây mã nguồn với bản thử 7e80a4d, kiểm tra 22 Vitest cùng luồng API và Edge. Kịch bản ban đầu dùng sự kiện quá hạn khiến startup xử lý Pending. Đã đổi fixture sang ngày tương lai và kiểm tra trạng thái trước thao tác. Chưa nghiệm thu giao diện đăng ký và hủy.
