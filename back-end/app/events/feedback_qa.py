@@ -427,10 +427,9 @@ class FeedbackQaService:
                 recipients=[inquiry.asker_id],
                 notice=NoticeData(
                     kind=NoticeKind.N8,
-                    event_id=event.id,
-                    title=f"Organizer answered your question on {event.title}"[:120],
+                    subject=f"Organizer answered your question on {event.title}"[:120],
                     body=payload.answer[:2000],
-                    created_at=now,
+                    event_id=event.id,
                 ),
             )
             return self._to_inquiry_item(updated)
