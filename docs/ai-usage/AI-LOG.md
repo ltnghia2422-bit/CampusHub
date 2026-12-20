@@ -67,6 +67,16 @@ Mở rộng sau MVP. Trang /organizer/events/:eventId/attendance, GET /api/event
 
 <!-- Agent: thêm entry mới ngay dưới dòng này -->
 
+### AI-F09A-INTEG-182 · 2026-12-20 · Thử tích hợp F09-A với SCR-01/SCR-02 của Quân (worktree tạm)
+
+- **Thành viên:** Nguyễn Trường Sơn (người điều khiển Agent)
+- **Công cụ / model:** Claude Code (Claude Sonnet 5.5)
+- **Mục đích:** Quân báo SCR-01/02/Log Out và SCR-04 đã có PR; tìm PR, ghép thử để kiểm tích hợp, không sửa nhánh của Quân.
+- **Kết quả:** tìm thấy #190 (SCR-01/02/Log Out) và #187 (apiFetch), CI xanh, chưa review/merge. **Không tìm thấy PR hoặc nhánh SCR-04** (không file `EventDetail*` trên remote). Ghép thử trên worktree tạm (đã xóa): 41/41 Vitest, typecheck, lint sạch; E2E Chromium đăng ký/đăng nhập qua giao diện thật rồi tạo, hoàn thành, sửa, tải lại, xóa To-Do và Log Out đều đạt. Kết quả này **không** phải kết quả trên `main`.
+- **Agent sai / chưa chắc:** lần chạy backend đầu lỗi do cấu hình tạm sai (`BCRYPT_ROUNDS`, `JWT_LIFETIME_MINUTES` ngoài giới hạn), đã sửa. Để vào trang To-Do tôi điều hướng bằng History API vì chưa có liên kết trong giao diện. Chưa kiểm nút Lưu vào To-Do trong SCR-04 và chưa gắn vào `EventDetailPage.tsx`. Phần phân quyền (Bob/Carol) đã kiểm ở lần trước và có test backend, không lặp lại ở lần này.
+- ⚠ LỆCH PA: không có thêm.
+- **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>
+
 ### AI-F09A-AUDIT-182 · 2026-12-20 · Đối chiếu audit CampusHub_Tasks v2 với F09-A (#182, PR #183)
 
 - **Thành viên:** Nguyễn Trường Sơn (người điều khiển Agent)
