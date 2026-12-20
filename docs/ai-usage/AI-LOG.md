@@ -671,3 +671,16 @@ Phân tích ERESOLVE ở run 50492120612, đối chiếu peer range với phiên
 ### AI-F08-142 · Phạm Nhựt Anh · Codex · 19/12/2026
 
 Đồng bộ #155 với ba2ea95 và commit f4d5514 của #172. Giữ nội dung của các thành viên trong STATUS và AI-LOG. Đối chiếu cây mã nguồn với bản thử 7e80a4d, kiểm tra 22 Vitest cùng luồng API và Edge. Kịch bản ban đầu dùng sự kiện quá hạn khiến startup xử lý Pending. Đã đổi fixture sang ngày tương lai và kiểm tra trạng thái trước thao tác. Chưa nghiệm thu giao diện đăng ký và hủy.
+
+### AI-CH-505 · 2026-12-20 · CH-505 SCR-04 chi tiết sự kiện · PA5
+
+- **Thành viên:** Hoàng Anh Quân
+- **Công cụ/model:** Claude (Sonnet 5.5)
+- **Mục đích:** Dựng trang chi tiết sự kiện SCR-04 (`/events/:eventId`): gọi `GET /api/events/{id}`, hiển thị tiêu đề, thời gian, địa điểm, chỗ còn lại, hạn đăng ký, tag, mô tả, trạng thái hủy; xử lý đang tải, 404 và lỗi chung.
+- **Truy vết:** CH-505; SCR-04; UC-05
+- **Nhánh/PR:** feat/CH-505-event-detail
+- **File chính thay đổi:** `front-end/src/events/` (types.ts, EventDetailPage.tsx), `front-end/src/App.tsx`, `front-end/tests/EventDetail.test.tsx`
+- **Agent tự kiểm:** `npm run format`, `lint`, `typecheck`, `test` đều pass (6 file, 25 test, trong đó 3 test mới). Tên trường theo camelCase theo quyết định ở #110; ảnh banner chỉ hiển thị khi URL bắt đầu bằng http hoặc https.
+- **⚠ LỆCH PA:** Không có.
+- **Đề xuất issue mới:** Không có. Nút Đăng ký/Hủy/Theo dõi trên SCR-04 thuộc CH-606 và CH-407, chưa làm trong PR này.
+- **Thành viên kiểm tra và chỉnh sửa:** Đã chạy lại 4 lệnh trên máy cá nhân (Node v24.19.0, 25 test pass). Chưa xem với dữ liệu thật vì API chi tiết sự kiện trên main chưa được nối (đang trả 501), và schema sự kiện phía backend chưa rõ có trả camelCase hay không; cần xác nhận với người làm Events.

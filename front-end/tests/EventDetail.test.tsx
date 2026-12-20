@@ -1,0 +1,82 @@
+import { render, screen } from '@testing-library/react';
+import { MemoryRouter, Route, Routes } from 'react-router-dom';
+import { afterEach, expect, test, vi } from 'vitest';
+
+import { EventDetailPage } from '../src/events/EventDetailPage';
+
+const event = {
+  id: 12,
+  ownerId: 3,
+  title: 'Career Fair',
+  description: 'Meet employers.',
+  location: 'Hall A',
+  startsAt: '2030-01-10T09:00:00+07:00',
+  endsAt: '2030-01-10T12:00:00+07:00',
+  capacity: 10,
+  registeredCount: 4,
+  remainingSeats: 6,
+  cutoffAt: '2030-01-09T09:00:00+07:00',
+  imageUrl: null,
+  status: 'Published',
+  version: 1,
+  cancellationReason: null,
+  cancelledAt: null,
+  createdAt: '2029-12-01T09:00:00+07:00',
+  tags: [{ id: 1, name: 'Career' }],
+  myParticipation: null,
+  isFollowingOrganizer: false,
+  allowedActions: [],
+};
+
+function visit(path: string) {
+  render(
+    <MemoryRouter initialEntries={[path]}>
+      <Routes>
+        <Route path="/events/:eventId" element={<EventDetailPage />} />
+        <Route path="/" element={<p>Events</p>} />
+      </Routes>
+    </MemoryRouter>,
+  );
+}
+
+function reply(status: number, body: unknown) {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { 'Content-Type': 'application/json' },
+  });
+}
+
+afterEach(() => vi.unstubAllGlobals());
+
+test('shows the event details', async () => {
+  const request = vi.fn().mockResolvedValue(reply(200, event));
+  vi.stubGlobal('fetch', request);
+  visit('/events/12');
+  expect(await screen.findByRole('heading', { name: 'Career Fair' })).toBeInTheDocument();
+  expect(screen.getByText('Hall A')).toBeInTheDocument();
+  expect(screen.getByText('4 of 10 registered, 6 left')).toBeInTheDocument();
+  expect(screen.getByText('Career')).toBeInTheDocument();
+  expect(request.mock.calls[0][0]).toBe('/api/events/12');
+});
+
+test('shows a cancelled event with its reason', async () => {
+  vi.stubGlobal(
+    'fetch',
+    vi
+      .fn()
+      .mockResolvedValue(
+        reply(200, { ...event, status: 'Cancelled', cancellationReason: 'Venue closed' }),
+      ),
+  );
+  visit('/events/12');
+  expect(await screen.findByRole('status')).toHaveTextContent('Reason: Venue closed');
+});
+
+test('shows a message when the event does not exist', async () => {
+  vi.stubGlobal(
+    'fetch',
+    vi.fn().mockResolvedValue(reply(404, { error: { code: 'not_found', message: 'No.' } })),
+  );
+  visit('/events/99');
+  expect(await screen.findByRole('alert')).toHaveTextContent('does not exist');
+});
