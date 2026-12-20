@@ -2,7 +2,7 @@
 
 ## Báo cáo Testing và Governance của Sơn · 20/12/2026 · Sơn
 
-PR #213 đã merge (Lead, không có review). Mới: `docs/management/pa4-unit-integration-report-son.md` (PA4 ENV-U/ENV-I, trạng thái Partial/Blocked/Not Run, không gán Pass chính thức) và `docs/management/repo-governance-report-son.md` (PA1 WBS 1.6.2: `main` chưa được bảo vệ, 3/68 PR có approval chính thức). Đang mở: PR #217 (sửa fixture CH-802, issue #216, CI xanh), #218 (thiếu proxy Vite), #214, #215 (`needs-triage`), CR #180 (Lead đã phê duyệt, chưa đóng), #181 (4 quyết định lockout chưa có trả lời bằng văn bản). 50 entry AI-LOG chờ Sơn xác nhận: `docs/management/ai-log-son-confirmation-list.md`. Chưa kiểm chứng: HTTPS/TLS (không có cloud).
+PR #213 đã merge (Lead, không có review). Mới: `docs/management/pa4-unit-integration-report-son.md` (PA4 ENV-U/ENV-I, trạng thái Partial/Blocked/Not Run, không gán Pass chính thức) và `docs/management/repo-governance-report-son.md` (PA1 WBS 1.6.2: `main` chưa được bảo vệ, 3/68 PR có approval chính thức). Đang mở: PR #217 (sửa fixture CH-802, issue #216, CI xanh), #218 (thiếu proxy Vite), #214, #215 (`needs-triage`), CR #180 (Lead đã phê duyệt, chưa đóng), #181 (4 quyết định lockout chưa có trả lời bằng văn bản). 51 entry AI-LOG chờ Sơn (đã có kết quả kiểm chứng của Agent: `docs/management/ai-log-son-verification-results.md`, 44 Verified, 7 Partially, 0 Failed) xác nhận: `docs/management/ai-log-son-confirmation-list.md`. Chưa kiểm chứng: HTTPS/TLS (không có cloud).
 
 ## CH-807 (#65) · 20/12/2026 · Sơn
 

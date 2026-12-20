@@ -18,7 +18,7 @@ Ngày 20/12/2026. Do Claude Code thực hiện theo yêu cầu của Sơn (đang
 - **Blocked** xuất hiện như thành phần trong cột "Còn tồn tại": scheduler thật, HTTPS/TLS, đo bcrypt trên Render.
 - Số test lịch sử (ví dụ 883, 985) không tái hiện được ở đúng commit cũ; đã thay bằng đối chiếu mức tăng theo module và CI của PR.
 
-## Tổng hợp: Verified 43, Partially Verified 7, Failed 0, Blocked (toàn phần) 0
+## Tổng hợp (51 entry gồm AI-072): Verified 44, Partially Verified 7, Failed 0, Blocked (toàn phần) 0
 
 | Mã | Kết quả | Bằng chứng Agent đã kiểm lại | Còn tồn tại / việc của người khác |
 |---|---|---|---|
@@ -72,8 +72,34 @@ Ngày 20/12/2026. Do Claude Code thực hiện theo yêu cầu của Sơn (đang
 | AI-069 | Verified | Chạy lại toàn bộ hôm nay trên `main` (994 pass, 94%; ruff/format/mypy; Vitest 74; lint/typecheck/build; `scripts/tests` 24; Alembic một head) khớp entry (số 971 là của `f94aeb9`, +23 từ #212) | E2E chỉ một trình duyệt; hết khóa 15 phút mô phỏng bằng DB |
 | AI-070 | Verified | PR #217 merged; Nhựt Anh tự chạy lại và xác nhận; test độc lập không `JWT_SECRET` đạt | Không |
 | AI-071 | Verified | Báo cáo Testing/Governance có số liệu đo lại (PR #220); lỗi `rm -rf` và comment #109 sai đã nêu | PR #220 chờ review; Governance cần Lead (bảo vệ `main`…) |
+| AI-072 | Verified | Entry có trong AI-LOG, còn `<chờ thành viên điền>`; các con số trong entry (994 passed, 2 skipped; 43/7/0 của danh sách ban đầu; số bảng 6/12/17) khớp lần chạy và bảng này; DB `campushub_verify` đã xóa (chỉ còn `campushub_test`) | Entry mô tả chính lần kiểm chứng này nên chỉ kiểm được độ nhất quán, không có bên thứ hai; PR #220 chờ review |
+
+## Điều kiện còn thiếu của 7 entry Partially Verified (không nâng lên Verified)
+| Entry | Điều kiện còn thiếu | Trạng thái |
+|---|---|---|
+| AI-004 | Sơn tự chạy lại/đồng ý 6 điểm lệch PA, xác nhận việc sửa `.env`; Lead duyệt các điểm lệch | Chờ Sơn và Lead |
+| AI-005 | Sơn đồng ý quyết định mật mã; đo bcrypt trên Render | Chờ Sơn; đo Render **chưa kiểm chứng** (không có cloud) |
+| AI-018 | Tệp nháp ngoài repo | Không thể kiểm; đã được thay bằng tài liệu trong repo |
+| AI-048, AI-063 | Chạy `workflow_dispatch` thật với `API_BASE_URL` và `SCHEDULER_SECRET` | **Chưa kiểm chứng**; Lead cấp secret/URL; cron giữ tắt |
+| AI-067 | HTTPS/TLS (TC-93, NFR-06); Lead triage #214, #215 | **Chưa kiểm chứng** (không có HTTPS); chờ Lead |
+| AI-REVIEW-193 | Lead xử lý CR #191 (FR-44 ngoài MVP); không kiểm secret SMTP thật | Chờ Lead |
+
+## Điểm lệch PA của AI-004 và AI-005: cần Lead quyết định (Agent không tự phê duyệt)
+| # | Điểm | Đề xuất xử lý |
+|---|---|---|
+| 004-1 | `uq_tag_requests_pending` ngoài PA3 §5.3.2 | Giữ (chống trùng yêu cầu tag đang chờ, không đổi hành vi thấy được); ghi Deviations PA5, Lead xác nhận |
+| 004-2 | `decision_complete` chặt hơn PA3 (cột quyết định NULL khi còn mở) | Giữ; ghi Deviations; Lead xác nhận |
+| 004-3 | `first_change_only`, `cycle_no >= 1`, `change_no >= 1` là diễn giải §5.2.14 | Giữ; Lead xác nhận diễn giải |
+| 004-4 | CHECK cutoff 24–168 giờ ở DB, trong khi §5.2.18 giao backend áp dụng | Giữ như phòng thủ nhiều lớp; Lead xác nhận hoặc yêu cầu bỏ CHECK |
+| 004-5 | `event_reference` buộc mọi kind khác N9 phải có `event_id` | Giữ; Lead xác nhận (PA3 chỉ nói N9 không có) |
+| 004-6 | Không seed tag trong migration | **Đã giải quyết**: CH-010 seed, Lead chốt ở #10 (18/12) |
+| 005-1 | Băm `bcrypt(base64(sha256(NFKC(mật khẩu))))` vì bcrypt 5 từ chối trên 72 byte mà BR-18 cho 64 _ký tự_; PA không chỉ định | Giữ; Lead xác nhận quyết định mật mã |
+| 005-2 | HS256; `isalpha()`/chữ số 0-9; cấm ký tự điều khiển và surrogate; không cắt khoảng trắng | Giữ; ghi Deviations; Lead xác nhận định nghĩa "chữ/số" của BR-18 |
+| 005-3 | `JWT_SECRET=change-me` cố ý ngắn hơn 32 ký tự | Giữ (ứng dụng từ chối chạy cho tới khi đặt secret thật) |
+| 005-4 | work factor 12 đo 222 ms trên máy dev | Đo trên Render **chưa kiểm chứng**; ghi giới hạn nếu không có cloud |
 
 ## Sơn cần quyết định (không cần kiểm lại từng entry)
+0. Sơn đã nói chấp nhận kết quả kỹ thuật (20/12/2026). AGENTS.md §10 giao phần kiểm chứng của người cho người điều khiển Agent, nên Agent **không** tự ghi vào AI-LOG; ghi nhận của Sơn đi qua cách ở mục dưới.
 1. Chấp nhận hay không kết quả trên. Nếu chấp nhận, ghi vào từng entry một câu đúng sự thật, ví dụ: "Đã đọc `docs/management/ai-log-son-verification-results.md` (Agent kiểm chứng 20/12/2026); chấp nhận kết quả, chưa tự chạy lại test." Không ghi "đã tự chạy" nếu chưa chạy.
 2. Chỉ AI-004 và AI-005 còn việc **chỉ Sơn làm được**: AI-004 (b) đồng ý 6 điểm lệch PA, (c) xác nhận việc sửa `.env` là của Sơn; AI-005 (b) đồng ý SHA-256 + NFKC, (c) đo bcrypt trên Render hoặc ghi "chưa đo, không có cloud".
 3. Các entry Partially còn lại (AI-018, AI-048, AI-063, AI-067, AI-REVIEW-193) chờ Lead hoặc môi trường, không cần Sơn kiểm thêm.

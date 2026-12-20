@@ -77,7 +77,7 @@
 - **Mục đích:** Sơn đang ôn thi nên nhờ Agent kiểm chứng thay phần việc kiểm tra kỹ thuật cho toàn bộ entry chờ xác nhận, không điền thay Human Verification.
 - **Nhánh / PR:** `docs/PA5-son-testing-governance` / PR #220
 - **File chính thay đổi:** `docs/management/ai-log-son-verification-results.md`, `docs/management/ai-log-son-confirmation-list.md`, `docs/ai-usage/AI-LOG.md`
-- **Agent tự kiểm:** chạy lại `pytest -W error` (994 passed, 2 skipped), ruff, format, mypy, Alembic (số bảng 6/12/17 tại 0001/0002/0003, up/down/up/check), `scripts/tests` 24/24, frontend lint/typecheck/Vitest 74/build; đối chiếu commit, PR, comment GitHub và các khẳng định trong mã. Kết quả: 43 Verified, 7 Partially Verified, 0 Failed.
+- **Agent tự kiểm:** chạy lại `pytest -W error` (994 passed, 2 skipped), ruff, format, mypy, Alembic (số bảng 6/12/17 tại 0001/0002/0003, up/down/up/check), `scripts/tests` 24/24, frontend lint/typecheck/Vitest 74/build; đối chiếu commit, PR, comment GitHub và các khẳng định trong mã. Kết quả: 43 Verified, 7 Partially Verified, 0 Failed trên 50 entry ban đầu; AI-072 (tạo sau) được kiểm riêng, tính thêm 1 Verified: 44/7/0 trên 51 entry. Hồ sơ cũng ghi điều kiện còn thiếu của 7 entry Partially và các điểm lệch PA của AI-004/AI-005 chờ Lead; Agent không điền Human Verification (AGENTS.md §10).
 - **Giới hạn:** không tái hiện được số test ở đúng commit lịch sử; không dựng lại từng mutation/review cũ; Partially: AI-004, AI-005 (cần quyết định của Sơn), AI-018, AI-048, AI-063, AI-067, AI-REVIEW-193 (cần môi trường hoặc Lead). Một số test tạm trên DB `campushub_verify` do Agent tạo và đã xóa.
 - ⚠ LỆCH PA: không có thêm.
 - **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>
