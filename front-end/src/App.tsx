@@ -1,6 +1,7 @@
-import { Attendance } from './registrations/Attendance';
 import { Route, Routes } from 'react-router-dom';
 
+import { EmailPreferences } from './notifications/EmailPreferences';
+import { Attendance } from './registrations/Attendance';
 import { LoginPage } from './auth/LoginPage';
 import { RegisterPage } from './auth/RegisterPage';
 import { EventDetailPage } from './events/EventDetailPage';
@@ -23,6 +24,7 @@ export function App() {
       <Route path="/register" element={<RegisterPage />} />
       <Route path="/events/:eventId" element={<EventDetailPage />} />
       <Route path="/" element={<HomePlaceholder />} />
+      <Route path="/settings/notifications" element={<EmailPreferences />} />
       <Route path="/organizer/events/:eventId/attendance" element={<Attendance />} />
     </Routes>
   );

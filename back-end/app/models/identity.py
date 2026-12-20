@@ -59,6 +59,7 @@ class User(Base):
     mssv: Mapped[str | None] = mapped_column(ForeignKey("eligible_students.mssv"), unique=True)
     organizer_enabled: Mapped[bool] = mapped_column(server_default=text("false"))
     admin_enabled: Mapped[bool] = mapped_column(server_default=text("false"))
+    email_notifications_enabled: Mapped[bool] = mapped_column(server_default=text("true"))
     created_at: Mapped[datetime] = mapped_column(server_default=func.now())
 
 

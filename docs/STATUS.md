@@ -1,5 +1,19 @@
 # Trạng thái dự án
 
+## F06-EXT Email Notifications (`#192`, chờ CR `#191`) · 20/12/2026 · Ngô Trung Nghĩa
+
+Triển khai cô lập tính năng mở rộng sau MVP **Mục #7 F06-EXT (`FR-44`, `FR-44.1`, `BR-11`, `N11`)** trên nhánh `feat/CH-192-f06-ext-email-notifications` (chờ CR `#191` được duyệt mới merge):
+- **Database & Cấu hình:** Migration additive `0005_email_notifications` thêm `users.email_notifications_enabled BOOLEAN NOT NULL DEFAULT TRUE` (khớp `User` ORM, `alembic downgrade` sạch); cấu hình biến môi trường SMTP/Resend tùy chọn trong `.env.example` (mặc định `EMAIL_ENABLED=false`, `NoopEmailSender`).
+- **Backend (`app/notifications/email.py` & `CMP-05`):** Gắn FastAPI `BackgroundTasks` (async dependency cấp app trong `app/main.py`) cùng SQLAlchemy `after_commit` / `after_rollback` cho `record_outcome` (`N1–N7`), `send_to_participants` (`N8`) và `broadcast` (`N9`); chỉ gửi bản sao cho bản ghi mới tạo của người dùng `Active` đang bật tùy chọn; bọc `try/except` ghi log an toàn khi SMTP/Resend timeout để không làm rollback `participations`/`notifications`. Thêm `GET`/`PUT /api/notifications/preferences`.
+- **Frontend (`front-end/src/notifications/EmailPreferences.tsx`):** Thêm công tắc `"Receive email notifications"` tại `/settings/notifications` dùng `apiFetch`.
+
+- **Giới hạn & ghi chú vận hành (`FR-44.1`):**
+  - Mọi request HTTP (gồm `/api/internal/registrations/release`) đều có `BackgroundTasks` nên gửi bất đồng bộ sau commit, **không chặn phản hồi API**. Riêng luồng không đi qua HTTP request (startup catch-up / tick scheduler gọi trực tiếp trong tiến trình không có `BackgroundTasks`) hiện gửi đồng bộ trong hook `after_commit` (giới hạn `SMTP_TIMEOUT_SECONDS` mỗi người nhận, mặc định 5s; không rollback DB nhưng có thể kéo dài tick).
+  - `N9` broadcast gửi tuần tự trong một `BackgroundTask` (chưa có hàng đợi ngoài hay retry); `get_email_settings()` dùng `lru_cache` nên đổi biến môi trường cần khởi động lại service; chưa kiểm thử gửi thật qua SMTP/Resend (mới kiểm qua mock/`NoopEmailSender`).
+  - Migration `0005_email_notifications` cùng `down_revision=0004_attendance` với PR `#183` (`0005_student_todos`); PR nào merge sau sẽ đổi số và `down_revision`.
+
+Kiểm chứng: CI PostgreSQL 15 (run `50601504297` trên `0da553c`, xanh 7/7) đạt `ruff check`, `ruff format --check` (109 file), `mypy app` (48 file), **`pytest` 726 passed** (gồm 9 unit test + 4 integration test `test_email_notifications_api.py`: mock SMTP `TimeoutError`, opt-out, replay idempotent, rollback và downgrade/upgrade `0005`); frontend `eslint`, `prettier`, `tsc`, **Vitest 6/6 files (25 passed)**, `vite build`; `scripts/tests` đạt **24/24**. Local trước đó chưa nạp `TEST_DATABASE_URL` nên integration test chạy trên CI.
+
 ## PA5 Mục 2 Implementation & Review đồng đội (`#194`) · 20/12/2026 · Ngô Trung Nghĩa
 
 - Hoàn thiện mục **"Thành viên kiểm tra và chỉnh sửa"** cho `AI-024` (`#158`), `AI-025` (`#159`), `AI-026` (`#170`) trong `docs/ai-usage/AI-LOG.md`.

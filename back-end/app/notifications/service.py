@@ -12,6 +12,14 @@ from app.core.errors import AppError, ConflictError, ForbiddenError, NotFoundErr
 from app.core.store import SQLAlchemyStore, Tx, transaction
 from app.models.identity import AccountStatus
 from app.models.participation import NoticeKind, Notification, NotificationMessage
+from app.notifications.email import (
+    EMAIL_ELIGIBLE_KINDS,
+    EmailCopy,
+    EmailSender,
+    NoopEmailSender,
+    get_email_sender,
+    stage_post_commit_emails,
+)
 from app.notifications.repository import NotificationRepository
 from app.notifications.schemas import (
     MAX_IDEMPOTENCY_KEY_LENGTH,
@@ -21,6 +29,7 @@ from app.notifications.schemas import (
     MarkAllReadResponse,
     NotificationInboxResponse,
     NotificationItemResponse,
+    NotificationPreferencesResponse,
     SendNoticeResponse,
     normalize_custom_body,
     normalize_custom_subject,
@@ -122,11 +131,52 @@ def _assert_same_message_payload(
         )
 
 
+def _stage_email_copies_if_enabled(
+    repo: NotificationRepository,
+    sender: EmailSender,
+    tx: Tx,
+    *,
+    inserted_recipient_ids: Collection[int],
+    kind: NoticeKind,
+    event_id: int | None,
+    subject: str,
+    body: str,
+) -> None:
+    """Queue post-commit email copies for newly inserted eligible deliveries (FR-44)."""
+    if (
+        isinstance(sender, NoopEmailSender)
+        or not inserted_recipient_ids
+        or kind not in EMAIL_ELIGIBLE_KINDS
+    ):
+        return
+    emails = repo.opted_in_recipient_emails(tx, inserted_recipient_ids)
+    if not emails:
+        return
+    copies = [
+        EmailCopy(
+            to_email=address,
+            subject=subject,
+            body=body,
+            kind=kind,
+            event_id=event_id,
+        )
+        for address in emails
+    ]
+    stage_post_commit_emails(tx.session, sender, copies)
+
+
 class NotificationService:
     """Transactional notification service (PA3 CMP-05, ADR-002)."""
 
-    def __init__(self, repo: NotificationRepository) -> None:
+    def __init__(
+        self,
+        repo: NotificationRepository,
+        email_sender: EmailSender | None = None,
+    ) -> None:
         self._repo = repo
+        self._email_sender: EmailSender = (
+            email_sender if email_sender is not None else NoopEmailSender()
+        )
 
     def record_outcome(
         self,
@@ -176,7 +226,21 @@ class NotificationService:
             body=notice.body,
         )
 
-        self._repo.insert_recipients_ignore_duplicates(tx, stored.id, recipient_ids)
+        if isinstance(self._email_sender, NoopEmailSender):
+            self._repo.insert_recipients_ignore_duplicates(tx, stored.id, recipient_ids)
+            return
+
+        inserted_ids = self._repo.insert_recipients_returning_ids(tx, stored.id, recipient_ids)
+        _stage_email_copies_if_enabled(
+            self._repo,
+            self._email_sender,
+            tx,
+            inserted_recipient_ids=inserted_ids,
+            kind=notice.kind,
+            event_id=notice.event_id,
+            subject=notice.subject,
+            body=notice.body,
+        )
 
     def eligible_follower_ids(self, tx: Tx, organizer_id: int) -> set[int]:
         """Return Active followers with a verified MSSV for first-publish N7 (PA3 §4.3.8)."""
@@ -192,11 +256,15 @@ class NotificationApplicationService:
         repo: NotificationRepository,
         identity: IdentityService,
         clock: Clock,
+        email_sender: EmailSender | None = None,
     ) -> None:
         self._store = store
         self._repo = repo
         self._identity = identity
         self._clock = clock
+        self._email_sender: EmailSender = (
+            email_sender if email_sender is not None else NoopEmailSender()
+        )
 
     def inbox(
         self,
@@ -307,7 +375,22 @@ class NotificationApplicationService:
                 )
                 count = self._repo.count_deliveries_for_message(tx, message.id)
                 return SendNoticeResponse(recipient_count=count)
-            self._repo.insert_recipients_ignore_duplicates(tx, message.id, recipient_ids)
+            if isinstance(self._email_sender, NoopEmailSender):
+                self._repo.insert_recipients_ignore_duplicates(tx, message.id, recipient_ids)
+            else:
+                inserted_ids = self._repo.insert_recipients_returning_ids(
+                    tx, message.id, recipient_ids
+                )
+                _stage_email_copies_if_enabled(
+                    self._repo,
+                    self._email_sender,
+                    tx,
+                    inserted_recipient_ids=inserted_ids,
+                    kind=NoticeKind.N8,
+                    event_id=event.id,
+                    subject=clean_subject,
+                    body=clean_body,
+                )
         return SendNoticeResponse(recipient_count=len(recipient_ids))
 
     def broadcast(
@@ -365,7 +448,22 @@ class NotificationApplicationService:
                 )
                 count = self._repo.count_deliveries_for_message(tx, message.id)
                 return SendNoticeResponse(recipient_count=count)
-            self._repo.insert_recipients_ignore_duplicates(tx, message.id, recipient_ids)
+            if isinstance(self._email_sender, NoopEmailSender):
+                self._repo.insert_recipients_ignore_duplicates(tx, message.id, recipient_ids)
+            else:
+                inserted_ids = self._repo.insert_recipients_returning_ids(
+                    tx, message.id, recipient_ids
+                )
+                _stage_email_copies_if_enabled(
+                    self._repo,
+                    self._email_sender,
+                    tx,
+                    inserted_recipient_ids=inserted_ids,
+                    kind=NoticeKind.N9,
+                    event_id=None,
+                    subject=clean_subject,
+                    body=clean_body,
+                )
         return SendNoticeResponse(recipient_count=len(recipient_ids))
 
     def set_following(
@@ -417,7 +515,31 @@ class NotificationApplicationService:
             ]
         return FollowingListResponse(items=items)
 
+    def get_preferences(self, principal: Principal) -> NotificationPreferencesResponse:
+        """F06-EXT (FR-44): return the signed-in user's email notification preference."""
+        with transaction(self._store) as tx:
+            self._identity.require_active(tx, principal)
+            enabled = self._repo.get_email_notifications_enabled(tx, principal.user_id)
+            return NotificationPreferencesResponse(email_notifications_enabled=enabled)
 
-def build_notification_service() -> NotificationService:
+    def update_preferences(
+        self,
+        principal: Principal,
+        *,
+        email_notifications_enabled: bool,
+    ) -> NotificationPreferencesResponse:
+        """F06-EXT (FR-44): update the signed-in user's email notification opt-in flag."""
+        with transaction(self._store) as tx:
+            self._identity.require_active(tx, principal)
+            updated = self._repo.set_email_notifications_enabled(
+                tx, principal.user_id, enabled=email_notifications_enabled
+            )
+        return NotificationPreferencesResponse(email_notifications_enabled=updated)
+
+
+def build_notification_service(
+    email_sender: EmailSender | None = None,
+) -> NotificationService:
     """Build the transactional notification service for dependency injection (#22, #108)."""
-    return NotificationService(NotificationRepository())
+    resolved_sender = email_sender if email_sender is not None else get_email_sender()
+    return NotificationService(NotificationRepository(), email_sender=resolved_sender)
