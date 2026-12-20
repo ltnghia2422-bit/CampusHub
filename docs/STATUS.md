@@ -18,6 +18,15 @@ Tích hợp thử với PR của Quân (20/12, **worktree tạm, không phải `
 Thứ tự migration (cập nhật 20/12 sau khi #193 vào `main`): `main` có một head `0005_email_notifications`; F09-A là `0006_student_todos` (down_revision `0005_email_notifications`), đã đổi số từ `0005`; `alembic heads` trên nhánh cho đúng một head. F01-EXT khi được duyệt sẽ là `0007_login_lockout`. Test `test_migration_heads.py` báo lỗi khi có hơn một head.
 
 F01-EXT Lockout ([#181](https://github.com/ltnghia2422-bit/CampusHub/issues/181)): đã đăng kế hoạch, **chưa viết code**, chờ người duyệt vì chạm xác thực và giao dịch (AGENTS §6).
+## Đồng bộ main và review #173, #176 · 20/12/2026 · Sơn
+
+`main` `bd07202`, PostgreSQL 15.20: 713 backend đạt, ruff, format, mypy (47 file) sạch; `scripts/tests` 24/24; frontend lint, format, typecheck, build đạt, 22/22 Vitest, `npm audit` 0 lỗ hổng. CI sau merge của `main` xanh. `docs/` đã có PA4.
+
+- **Review:** [#173](https://github.com/ltnghia2422-bit/CampusHub/pull/173) (HEAD `1c3f5d7`: 750 đạt, P07 20/20 Pass, U lớn nhất 313 ms, mutation bỏ khóa dòng và đảo FIFO đều bị bắt) và [#176](https://github.com/ltnghia2422-bit/CampusHub/pull/176) (HEAD `c7dd2c2`: 715 đạt ở lần chạy thứ hai, mutation đổi rollback thành commit bị bắt). Cả hai không có lỗi *phải sửa*; chỉ có nhận xét *gợi ý*. Chưa approve chính thức: cần người duyệt xác nhận.
+- **Lỗi không thuộc hai PR:** test hai Admin đồng thời của CH-302 fail ngẫu nhiên với `-W error` (main 2/12), CI không dùng cờ này. Đã ghi [#177](https://github.com/ltnghia2422-bit/CampusHub/issues/177) (`needs-triage`).
+- **Dependency:** NotificationService thật, Registrations và PriorityReleaseTask đã có trên `main`; TC-26/115 đạt qua #173. CH-303 ([#42](https://github.com/ltnghia2422-bit/CampusHub/issues/42)) đã đóng qua #170; dependency của CH-802 thỏa. Events vẫn 501 (`get_event_service`, `get_tag_service`, `get_current_user`), nên CH-802 giai đoạn 2 bị chặn. Giai đoạn 1 chưa bắt đầu: chờ Lead duyệt kế hoạch ([#60](https://github.com/ltnghia2422-bit/CampusHub/issues/60)).
+- **CH-604:** `release-tick.yml` có trên `main`, chỉ `workflow_dispatch`, `schedule` còn comment, chưa có lần chạy nào, chưa có `API_BASE_URL` và `SCHEDULER_SECRET`. #156 đã merge khi job `checks` của PR đỏ (thiếu `Closes #`); [#157](https://github.com/ltnghia2422-bit/CampusHub/issues/157) còn mở, chờ Lead quyết cách nghiệm thu ([#53](https://github.com/ltnghia2422-bit/CampusHub/issues/53)). Không bật cron.
+- **Còn chờ Lead:** TC-80 P3d 403/409 ([#17](https://github.com/ltnghia2422-bit/CampusHub/issues/17), đã đóng nhưng chưa có quyết định ghi lại), phạm vi cloud và CORS ([#67](https://github.com/ltnghia2422-bit/CampusHub/issues/67)), CH-807 ([#65](https://github.com/ltnghia2422-bit/CampusHub/issues/65)), người phụ trách tính năng nâng cao ([#153](https://github.com/ltnghia2422-bit/CampusHub/issues/153)).
 ## CH-302 · #177 · 20/12/2026 · Phạm Nhựt Anh
 
 Khởi tạo tuần tự hai TestClient và đọc hàng đợi bằng hai tài khoản Admin trước khi chạy đồng thời hai POST quyết định. Giữ barrier, kết quả 200/409, version 2 và đúng một N5, một N7. Trên PostgreSQL 15.20, 12 tiến trình pytest độc lập chạy `pytest tests/integration/test_admin_reviews.py -k dual_admin -W error` đều đạt. Phạm vi kết luận giới hạn ở test F07.
@@ -175,3 +184,11 @@ TC-95-C (NFR-08) kiểm tra rollback khi duyệt PublishedRevision qua HTTP. Pos
 ## #171 · Frontend · 19/12/2026 · Phạm Nhựt Anh
 
 Khôi phục TypeScript ~5.9 (khóa 5.9.3) do typescript-eslint 8.74.0 yêu cầu <6.1.0. Checkout riêng từ ba2ea95 trên Node 24.22.3 đạt npm ci từ cache, lint, format, typecheck, 6/6 Vitest và build. Chưa thay đổi mã nghiệp vụ.
+
+## CH-903 · TC-96 mở rộng · 20/12/2026 · Phạm Nhựt Anh
+
+Bộ đo riêng trên nền #173 đạt 47 ca, 5 ca N4 bị chặn vì HTTP 501. PostgreSQL 15.20, TestClient không tải, tổng hai tệp 55 hành động và 100 lượt nhận, riêng #186 thêm 35 hành động và 80 lượt nhận. Xem TESTING.md để chạy lại. Chưa nghiệm thu P02.
+
+## CH-801 / CH-903 · Hồi quy PA4 và F08 · 20/12/2026 · Phạm Nhựt Anh
+
+Nhánh test/CH-801-pa4-regressions dựa trên bd07202. Chuẩn hóa 4 ca scheduler, 6 ca cạnh tranh giữa duyệt sức chứa và cấp suất, 27 unit test F08. Bộ backend đạt 750/750, trong đó 262 unit và 488 integration trên PostgreSQL 15.20. Bộ đo P07 riêng cho N1/N2 và cách chạy nằm trong [TESTING](TESTING.md). Không cộng các lần chạy lại vào tổng. TC-26 còn chờ lịch thật, TC-95-C và các trigger còn lại của TC-96 chưa đủ bằng chứng.

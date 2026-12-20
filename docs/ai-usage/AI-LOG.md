@@ -243,6 +243,16 @@ Mở rộng sau MVP. Trang /organizer/events/:eventId/attendance, GET /api/event
 - **Chưa nghiệm thu:** nút Save chưa gắn vào SCR-04 (chưa có trên remote); chưa kiểm nhiều trình duyệt; chưa có review của người khác. Không khai báo F09-A hoàn thành.
 - ⚠ LỆCH PA: bảng `student_todos` (bảng thứ 17) và module `todos` chưa có trong PA3; PA4 loại FR-57 (Deferred); thêm cột `updated_at`; mã FR-63 không có trong PA2 gốc. Đã mở CR #180.
 - **Đề xuất issue mới:** không có
+### AI-SYNC-20-12 · 2026-12-20 · Review PR #173, #176; xác minh dependency; CH-604 (#53, #60, #65)
+
+- **Thành viên:** Nguyễn Trường Sơn (người điều khiển Agent)
+- **Công cụ / model:** Claude Code (Claude Sonnet 5.5)
+- **Mục đích:** Đồng bộ `main`, review hai PR của Nhựt Anh, xác minh dependency vừa merge, báo trạng thái CH-604 và CH-802. Không sửa code sản phẩm hay code của PR.
+- **Agent tự kiểm:** worktree riêng tại đúng HEAD `1c3f5d7` (#173) và `c7dd2c2` (#176), PostgreSQL 15.20 (cổng 5433). #173: `pytest tests -W error` 750 đạt; P07 20/20 Pass. #176: `-W error` lần 1 714 đạt, 1 lỗi; lần 2 715 đạt. Mutation (đã hoàn nguyên, worktree sạch): bỏ `with_for_update` ở `lock_event` làm `test_TC_71_TC_89_capacity` fail; đảo FIFO làm 4 ca `test_TC_26_63_115` fail; đổi `rollback` thành `commit` trong `core/store.py` làm `test_TC_95_C[rollback]` fail. `main`: pytest 713 đạt, ruff, format, mypy sạch, `scripts/tests` 24/24, frontend 22/22 và build đạt.
+- **Agent sai / chưa chắc:** lần chạy đầu của #176 fail một ca CH-302 mà mình chưa đoán trước; chỉ kết luận là lỗi có sẵn sau khi tái hiện trên `main` (2/12 với `-W error`, 0/12 không cờ). Chưa tìm ra nguyên nhân gốc, chỉ quan sát cảnh báo pydantic (#177). Máy này không ghi được `tmp_path` mặc định của pytest nên dùng `--basetemp`.
+- **Chưa làm:** không approve chính thức hai PR; không viết code CH-802 (chờ Lead duyệt); không bật cron; không chạy workflow trên GitHub; không đo hosting thật.
+- ⚠ LỆCH PA: không có. Ghi nhận: #173 chứa unit test F08 (ngoài MVP theo AGENTS §4) nhưng nằm trong AC của #174; đã nhờ Lead xác nhận.
+- **Đề xuất issue mới:** #177 (`needs-triage`).
 - **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>
 ### AI-027 · 2026-12-20 · F06-EXT Email Notifications (#192, chờ CR #191) · PA5
 
@@ -869,6 +879,13 @@ Chuyển bài thử TC-95-C vào bộ F07, dùng fixture engine của pytest tha
 
 Đồng bộ #155 với ba2ea95 và commit f4d5514 của #172. Giữ nội dung của các thành viên trong STATUS và AI-LOG. Đối chiếu cây mã nguồn với bản thử 7e80a4d, kiểm tra 22 Vitest cùng luồng API và Edge. Kịch bản ban đầu dùng sự kiện quá hạn khiến startup xử lý Pending. Đã đổi fixture sang ngày tương lai và kiểm tra trạng thái trước thao tác. Chưa nghiệm thu giao diện đăng ký và hủy.
 
+### AI-CH903-P07 · Phạm Nhựt Anh · Codex · 20/12/2026
+
+Chuẩn hóa phép đo hộp thư theo PA4. Thay dữ liệu Pending thiếu lịch sử bằng đăng ký HTTP trước khi lấp đầy sức chứa. Kiểm tra 5 lần gửi trên cùng tập người nhận cho N8/N9, replay và đối chiếu JSON với JUnit. Giữ N4 ở trạng thái skip khi gặp 501. Theo review của Sơn, tách riêng số liệu của #186 khỏi tổng hai tệp. Không đổi logic ứng dụng.
+
+### AI-CH-801-PA4 · Phạm Nhựt Anh · Codex · 20/12/2026
+
+Chuyển kịch bản thử cá nhân sang fixture của repo. Đối chiếu TC-60 theo 5 và 10 người, kiểm tra cutoff TC-71 và tách kết quả thời gian TC-96 khỏi CI. Đặt secret ngẫu nhiên chỉ trong fixture. Kiểm tra JUnit, snapshot và unit coverage. Khi chạy lại dưới tài khoản Windows khác, pytest không ghi được cache mặc định. Đổi đường dẫn cache và thư mục tạm trong lệnh kiểm tra, xác minh lại 30/30, giữ nguyên cảnh báo thành lỗi. Không sửa logic sản phẩm, cấu hình triển khai hoặc baseline PA.
 ### AI-CH-012b · 2026-12-19 · CH-012 (#142) client session codes · PA5
 
 - **Thành viên:** Hoàng Anh Quân
