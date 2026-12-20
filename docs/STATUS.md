@@ -1,5 +1,28 @@
 # Trạng thái dự án
 
+## CH-302 · #177 · 20/12/2026 · Phạm Nhựt Anh
+
+Khởi tạo tuần tự hai TestClient và đọc hàng đợi bằng hai tài khoản Admin trước khi chạy đồng thời hai POST quyết định. Giữ barrier, kết quả 200/409, version 2 và đúng một N5, một N7. Trên PostgreSQL 15.20, 12 tiến trình pytest độc lập chạy `pytest tests/integration/test_admin_reviews.py -k dual_admin -W error` đều đạt. Phạm vi kết luận giới hạn ở test F07.
+## F06-EXT Email Notifications (`#192`, chờ CR `#191`) · 20/12/2026 · Ngô Trung Nghĩa
+
+Triển khai cô lập tính năng mở rộng sau MVP **Mục #7 F06-EXT (`FR-44`, `FR-44.1`, `BR-11`, `N11`)** trên nhánh `feat/CH-192-f06-ext-email-notifications` (chờ CR `#191` được duyệt mới merge):
+- **Database & Cấu hình:** Migration additive `0005_email_notifications` thêm `users.email_notifications_enabled BOOLEAN NOT NULL DEFAULT TRUE` (khớp `User` ORM, `alembic downgrade` sạch); cấu hình biến môi trường SMTP/Resend tùy chọn trong `.env.example` (mặc định `EMAIL_ENABLED=false`, `NoopEmailSender`).
+- **Backend (`app/notifications/email.py` & `CMP-05`):** Gắn FastAPI `BackgroundTasks` (async dependency cấp app trong `app/main.py`) cùng SQLAlchemy `after_commit` / `after_rollback` cho `record_outcome` (`N1–N7`), `send_to_participants` (`N8`) và `broadcast` (`N9`); chỉ gửi bản sao cho bản ghi mới tạo của người dùng `Active` đang bật tùy chọn; bọc `try/except` ghi log an toàn khi SMTP/Resend timeout để không làm rollback `participations`/`notifications`. Thêm `GET`/`PUT /api/notifications/preferences`.
+- **Frontend (`front-end/src/notifications/EmailPreferences.tsx`):** Thêm công tắc `"Receive email notifications"` tại `/settings/notifications` dùng `apiFetch`.
+
+- **Giới hạn & ghi chú vận hành (`FR-44.1`):**
+  - Mọi request HTTP (gồm `/api/internal/registrations/release`) đều có `BackgroundTasks` nên gửi bất đồng bộ sau commit, **không chặn phản hồi API**. Riêng luồng không đi qua HTTP request (startup catch-up / tick scheduler gọi trực tiếp trong tiến trình không có `BackgroundTasks`) hiện gửi đồng bộ trong hook `after_commit` (giới hạn `SMTP_TIMEOUT_SECONDS` mỗi người nhận, mặc định 5s; không rollback DB nhưng có thể kéo dài tick).
+  - `N9` broadcast gửi tuần tự trong một `BackgroundTask` (chưa có hàng đợi ngoài hay retry); `get_email_settings()` dùng `lru_cache` nên đổi biến môi trường cần khởi động lại service; chưa kiểm thử gửi thật qua SMTP/Resend (mới kiểm qua mock/`NoopEmailSender`).
+  - Migration `0005_email_notifications` cùng `down_revision=0004_attendance` với PR `#183` (`0005_student_todos`); PR nào merge sau sẽ đổi số và `down_revision`.
+
+Kiểm chứng: CI PostgreSQL 15 (run `50601504297` trên `0da553c`, xanh 7/7) đạt `ruff check`, `ruff format --check` (109 file), `mypy app` (48 file), **`pytest` 726 passed** (gồm 9 unit test + 4 integration test `test_email_notifications_api.py`: mock SMTP `TimeoutError`, opt-out, replay idempotent, rollback và downgrade/upgrade `0005`); frontend `eslint`, `prettier`, `tsc`, **Vitest 6/6 files (25 passed)**, `vite build`; `scripts/tests` đạt **24/24**. Local trước đó chưa nạp `TEST_DATABASE_URL` nên integration test chạy trên CI.
+
+## PA5 Mục 2 Implementation & Review đồng đội (`#194`) · 20/12/2026 · Ngô Trung Nghĩa
+
+- Hoàn thiện mục **"Thành viên kiểm tra và chỉnh sửa"** cho `AI-024` (`#158`), `AI-025` (`#159`), `AI-026` (`#170`) trong `docs/ai-usage/AI-LOG.md`.
+- Lưu bản nháp đầy đủ PA5 Mục 2 Implementation (cấu trúc mã nguồn & mapping PA3 `CMP-01..07`, trạng thái `F01–F11` & `UC-01–UC-23`, thống kê PR & ví dụ peer review, kết quả Static Analysis `0 errors / passed`, bảng Deviations và số liệu Coverage PostgreSQL 15) tại `docs/management/pa5-implementation-draft.md` để ghép cùng Nguyễn Trường Sơn và gửi số liệu cho Lead / Tester.
+- Hoàn tất rà soát và để lại nhận xét F06/F07 trên `#108`, `#173`, `#176`, `#184`, `#186` và góp ý CR `#180`; mở CR `#191`, issue `#192` và PR `#193` (xanh 7/7 CI) cho mở rộng `#7 F06-EXT`.
+
 ## F07 Admin Event Reviews (`#40–#42`, `Closes #26, #108`) · 19/12/2026 · Ngô Trung Nghĩa
 
 Triển khai đầy đủ backend F07 trong `back-end/app/events/{review_schemas,reviews,review_router}.py` và mount `/api/admin/reviews` trong `back-end/app/main.py` (cô lập hoàn toàn với `events/{service,router,repository,tags}.py` của Lead; xếp chồng trên PR `#159`):
@@ -8,6 +31,10 @@ Triển khai đầy đủ backend F07 trong `back-end/app/events/{review_schemas
 - `CH-303` (`#42`, FR-51, NFR-03): ma trận phân quyền 6 vai trò trên cả 3 endpoint `/api/admin/reviews/*` (mở khóa `#60` `CH-802` cho Sơn).
 
 Local: `ruff check`, `ruff format --check`, `mypy` sạch; `scripts/tests` đạt 13/13; `pytest -v -W error tests/unit/test_review_schemas.py tests/integration/test_admin_reviews.py` đạt **14/14** trên PostgreSQL 17 cục bộ (gồm race 2 Admin đồng thời bằng `Barrier(2)` và thu hồi quyền Admin sau khóa), độ bao phủ F07 đạt **97%** (`review_router` 100%, `review_schemas` 100%, `reviews` 95%).
+
+## CH-903 · 20/12/2026 · Phạm Nhựt Anh
+
+27 unit test độc lập với #173 trên bd07202. Kiểm tra phân trang, thứ tự FIFO, chuyển chu kỳ, quyền truy cập và ánh xạ lỗi HTTP. PostgreSQL 15.20 với -W error đạt 740/740, gồm 262 unit. Riêng unit của app.registrations đạt 510/570 câu lệnh và 107/128 nhánh. Kiểm tra SQL biên dịch chỉ xác minh cấu trúc truy vấn. Cần PostgreSQL để xác minh khóa thực tế.
 
 ## F06 APIs (`#23–#25`, `Refs #26`) · 19/12/2026 · Ngô Trung Nghĩa
 
@@ -122,6 +149,10 @@ PostgreSQL 15.20, 454/454 test đạt với -W error, 13 test script đạt. Smo
 ## 18/12/2026 · CH-603 · Nối tác vụ giải phóng ưu tiên cho #53
 
 Bản local dựa trên 20cdacd. Khi có provider #108, app khởi tạo PriorityReleaseTask, chạy khôi phục lúc khởi động và dùng lại tác vụ cho endpoint nội bộ. Khi thiếu provider, tác vụ không chạy và endpoint trả 503 với secret hợp lệ. Chờ kiểm thử provider thật và URL triển khai #67 trước khi Sơn bật lịch gọi 5 phút.
+
+## CH-903 · #175 · 20/12/2026 · Phạm Nhựt Anh
+
+TC-95-C (NFR-08) kiểm tra rollback khi duyệt PublishedRevision qua HTTP. PostgreSQL 15.20 đạt 14/14 ca trong test_admin_reviews.py với -W error. Ca đối chứng xác nhận N5/N3. Ca gây lỗi sau INSERT người nhận N5 cho chủ sự kiện đối chiếu 8 bảng qua kết nối mới, kể cả N1 có sẵn. Chạy từ back-end với TEST_DATABASE_URL riêng đuôi _test và pytest tests/integration/test_admin_reviews.py -k TC_95_C -s -W error. JUnit lưu mã giao dịch, review, sự kiện và người nhận trong TC95C.control và TC95C.rollback. TestClient ném lại InjectedN5Error, không đo mã HTTP 5xx.
 
 ## #171 · Frontend · 19/12/2026 · Phạm Nhựt Anh
 

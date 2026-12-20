@@ -1,5 +1,6 @@
 """Database access for notifications; the only layer of this module that touches the database."""
 
+from collections.abc import Collection
 from datetime import datetime
 from typing import Any
 
@@ -105,17 +106,17 @@ class NotificationRepository:
         )
         return int(tx.session.scalar(statement) or 0)
 
-    def insert_recipients_ignore_duplicates(
+    def insert_recipients_returning_ids(
         self,
         tx: Tx,
         message_id: int,
         recipient_ids: set[int],
-    ) -> int:
-        """Insert recipient delivery rows, ignoring duplicates for the same message."""
+    ) -> list[int]:
+        """Insert recipient deliveries ignoring duplicates, returning newly inserted user IDs."""
         if not recipient_ids:
-            return 0
+            return []
         ordered = sorted(recipient_ids)
-        inserted_total = 0
+        inserted_ids: list[int] = []
         for start in range(0, len(ordered), _RECIPIENT_BATCH_SIZE):
             batch = ordered[start : start + _RECIPIENT_BATCH_SIZE]
             rows = [{"message_id": message_id, "recipient_id": uid} for uid in batch]
@@ -125,10 +126,62 @@ class NotificationRepository:
                 .on_conflict_do_nothing(
                     index_elements=[Notification.message_id, Notification.recipient_id]
                 )
+                .returning(Notification.recipient_id)
             )
-            result: CursorResult[Any] = tx.session.execute(statement)  # type: ignore[assignment]
-            inserted_total += int(result.rowcount or 0)
-        return inserted_total
+            inserted_ids.extend(int(uid) for uid in tx.session.scalars(statement).all())
+        return inserted_ids
+
+    def insert_recipients_ignore_duplicates(
+        self,
+        tx: Tx,
+        message_id: int,
+        recipient_ids: set[int],
+    ) -> int:
+        """Insert recipient delivery rows, ignoring duplicates for the same message."""
+        return len(self.insert_recipients_returning_ids(tx, message_id, recipient_ids))
+
+    def opted_in_recipient_emails(
+        self,
+        tx: Tx,
+        user_ids: Collection[int],
+    ) -> list[str]:
+        """Return distinct emails of Active users who enabled email notification copies."""
+        unique_ids = sorted(set(user_ids))
+        if not unique_ids:
+            return []
+        emails: list[str] = []
+        for start in range(0, len(unique_ids), _RECIPIENT_BATCH_SIZE):
+            batch = unique_ids[start : start + _RECIPIENT_BATCH_SIZE]
+            statement = (
+                select(User.email)
+                .where(
+                    User.id.in_(batch),
+                    User.status == AccountStatus.ACTIVE.value,
+                    User.email_notifications_enabled.is_(True),
+                )
+                .order_by(User.email.asc())
+            )
+            emails.extend(tx.session.scalars(statement).all())
+        return sorted(set(emails))
+
+    def get_email_notifications_enabled(self, tx: Tx, user_id: int) -> bool:
+        """Read the caller's email notification opt-in flag from users."""
+        statement = select(User.email_notifications_enabled).where(User.id == user_id)
+        return bool(tx.session.scalar(statement))
+
+    def set_email_notifications_enabled(
+        self,
+        tx: Tx,
+        user_id: int,
+        *,
+        enabled: bool,
+    ) -> bool:
+        """Persist the caller's email notification opt-in flag."""
+        statement = (
+            update(User).where(User.id == user_id).values(email_notifications_enabled=enabled)
+        )
+        tx.session.execute(statement)
+        return enabled
 
     def inbox_page(
         self,

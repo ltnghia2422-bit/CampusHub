@@ -123,3 +123,11 @@ class FollowedOrganizerItem(Schema):
 
 class FollowingListResponse(Schema):
     items: list[FollowedOrganizerItem]
+
+
+class NotificationPreferencesResponse(Schema):
+    email_notifications_enabled: bool
+
+
+class UpdateNotificationPreferencesRequest(Schema):
+    email_notifications_enabled: StrictBool
