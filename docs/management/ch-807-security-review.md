@@ -16,7 +16,7 @@ Người thực hiện: Nguyễn Trường Sơn (24127233). Nhánh `feat/CH-807-
 | Checklist A01 | CH-802 PR #206 (ma trận 44 endpoint × 9 chủ thể + zero mutation) | Đạt |
 | A02 (mật mã) | mật khẩu `bcrypt(base64(sha256(NFKC)))` (`app/core/passwords.py`), `JWT_SECRET` ≥ 32 ký tự bắt buộc, không lộ hash trong phản hồi (test `no_secrets_or_other_users_data`) | Đạt (local) |
 | A05 (cấu hình) | CORS không wildcard; secret qua biến môi trường; `/docs` của FastAPI còn bật (xem ghi chú) | Đạt có ghi chú |
-| A07 (xác thực) | token hết hạn/giả/thu hồi → 401 (PR #206); logout thu hồi `jti`; lockout tùy chọn ở PR #209 (chưa merge) | Đạt, lockout chờ |
+| A07 (xác thực) | token hết hạn/giả/thu hồi → 401 (PR #206); logout thu hồi `jti`; lockout tùy chọn đã merge ở PR #209 (`33b3163`) | Đạt |
 | NFR-05 | hash bcrypt, không lộ trong API (test), log không ghi mật khẩu (test login) | Đạt (không có kiểm log máy chủ thật) |
 | NFR-07 | `test_input_safety.py`, validation Pydantic ở mọi endpoint | Đạt, xem phát hiện 1 |
 | NFR-06 HTTPS, TLS cơ sở dữ liệu | **Chưa nghiệm thu**: không có triển khai cloud (Lead chốt ở #67). Không đánh dấu Pass; ghi vào Deviations PA5 | Chưa kiểm chứng |
@@ -32,7 +32,7 @@ Người thực hiện: Nguyễn Trường Sơn (24127233). Nhánh `feat/CH-807-
 1. **`fullName` không có giới hạn độ dài** (đăng ký nhận chuỗi 500 ký tự, 201). PA2/PA3 không nêu giới hạn nên không tự đặt; đề xuất issue `needs-triage` để Lead quyết định.
 2. **`/docs`, `/redoc`, `/openapi.json` luôn bật.** Thích hợp cho local/demo; nên tắt hoặc giới hạn khi triển khai thật (A05). Đề xuất issue.
 3. Đăng ký mở cho mọi tài khoản Active, không MSSV vào PendingConfirmation (theo thiết kế, ghi ở CH-802).
-4. Rủi ro Account DoS và lộ sự tồn tại tài khoản khi lockout (PR #209) chờ Lead xác nhận.
+4. Rủi ro Account DoS và lộ sự tồn tại tài khoản khi lockout (PR #209, đã merge): Lead chưa trả lời bằng văn bản bốn câu hỏi chính sách ở #181, nên coi là chấp nhận ngầm qua merge và ghi vào PA5.
 
 ## Kết quả kiểm chứng (nhánh này, PostgreSQL 15)
-`ruff check`, `ruff format --check` (138 file), `mypy app` (58 file) sạch; `pytest -W error` 985 passed, 2 skipped; `python -m unittest discover -s scripts/tests` OK; frontend `npm run build` đạt, `npm audit` 0.
+`ruff check`, `ruff format --check` (138 file), `mypy app` (58 file) sạch; `pytest -W error` 985 passed, 2 skipped (994 passed, 2 skipped sau khi merge `main` `33b3163` có lockout, HEAD `1b78fce`); `python -m unittest discover -s scripts/tests` OK; frontend `npm run build` đạt, `npm audit` 0.
