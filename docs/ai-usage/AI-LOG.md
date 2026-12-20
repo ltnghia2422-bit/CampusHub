@@ -1164,3 +1164,16 @@ Sửa nội dung N1/N2 và giao diện F08 sau góp ý #130. Đối chiếu PA2 
 - Codex hỗ trợ đo TC-88, UC-04/05, NFR-01 và gộp truy vấn danh sách. Phân trang trước khi nối tag, giữ tổng khi trang vượt phạm vi. Bổ sung 6 ca PostgreSQL cho TC-09.
 - Ruff, mypy và 874 test backend với -W error đạt. Hai lượt k6 đối chứng, mỗi lượt 1.800 phản hồi hợp lệ. Tại 25 VU, P95 danh sách 422 xuống 416 ms, lọc 552 xuống 476 ms. Tại 10 VU, danh sách tăng từ 184 lên 190 ms. Chỉ đo trên máy thử, chưa xác nhận P01. Thử nghiệm pool tách riêng, không đổi cấu hình sản phẩm.
 - Không đổi PA. Chờ nhóm rà soát mức cải thiện và tính ổn định.
+
+### AI-CH-606 · 2026-12-20 · CH-606 SCR-04 đăng ký, hủy, rút · PA5
+
+- **Thành viên:** Hoàng Anh Quân
+- **Công cụ/model:** Claude (Sonnet 5.5)
+- **Mục đích:** Thêm khối Registration vào trang chi tiết sự kiện SCR-04: nút Register, Cancel registration, Withdraw request theo `allowed_actions` của API; hủy và rút có bước xác nhận; hiển thị rõ trạng thái Pending (không giữ chỗ), Registered, Rejected Full, Cancelled; sau mỗi thao tác, kể cả lỗi hoặc mất kết nối, tải lại trạng thái từ API.
+- **Truy vết:** CH-606; UC-10, UC-11; FR-32; NFR-11; SCR-04
+- **Nhánh/PR:** feat/CH-606-registration-actions
+- **File chính thay đổi:** `front-end/src/registrations/RegistrationPanel.tsx`, `front-end/src/events/EventDetailPage.tsx`, `front-end/tests/Registration.test.tsx`
+- **Agent tự kiểm:** `npm run format`, `lint`, `typecheck`, `test` đều pass (13 file, 79 test, trong đó 5 test mới). Đăng ký gọi `POST /api/registrations/events/{id}` không có body; hủy và rút gọi `POST .../cancel` với `expectedCycle` lấy từ `my_participation.cycle_no`.
+- **⚠ LỆCH PA:** Không có.
+- **Đề xuất issue mới:** Màn hình kết quả riêng SCR-05 và nút Theo dõi Organizer (CH-407) chưa làm trong PR này; trạng thái hiện hiển thị ngay trên SCR-04.
+- **Thành viên kiểm tra và chỉnh sửa:** Đã chạy lại các lệnh trên máy cá nhân (Node v24.19.0, 79 test pass). Chưa thử với backend thật; thông báo lỗi 409 lấy nguyên văn từ API nên cần kiểm lại khi router sự kiện được nối.
