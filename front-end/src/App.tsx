@@ -1,6 +1,8 @@
 import { Attendance } from './registrations/Attendance';
 import { Route, Routes } from 'react-router-dom';
 
+import { LoginPage } from './auth/LoginPage';
+import { RegisterPage } from './auth/RegisterPage';
 import { Statistics } from './registrations/Statistics';
 
 function HomePlaceholder() {
@@ -16,6 +18,8 @@ export function App() {
     <Routes>
       <Route path="/organizer/stats" element={<Statistics />} />
       <Route path="/organizer/events/:eventId/stats" element={<Statistics />} />
+      <Route path="/login" element={<LoginPage />} />
+      <Route path="/register" element={<RegisterPage />} />
       <Route path="/" element={<HomePlaceholder />} />
       <Route path="/organizer/events/:eventId/attendance" element={<Attendance />} />
     </Routes>
