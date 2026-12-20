@@ -71,6 +71,39 @@
 - **Lỗi AI mắc và đã sửa:** lần đầu để cột lockout trong `User` làm vỡ test cô lập extension (đăng ký lỗi khi chưa có cột); `begin_nested()` của Session kích hoạt guard commit; tên constraint bị gắn tiền tố hai lần trong `downgrade`.
 - **Chưa làm:** E2E trình duyệt; kiểm thử với `scripts` triển khai; rủi ro DoS tài khoản (kẻ biết email khóa nạn nhân 15 phút) cần ghi vào PA5.
 - ⚠ LỆCH PA: không có (đúng PA2 FR-04/BR-18, tùy chọn); PA3 G-07 và PA4 B03 đang loại lockout nên cần CR #180.
+### AI-066 · AI-PA5-SON-UPDATE · 2026-12-20 · Cập nhật phụ lục D của Sơn cho PA5 (#17, #53, #60, #181, #182) · PA5
+
+- **Thành viên:** Nguyễn Trường Sơn, 24127233 (người điều khiển Agent)
+- **Công cụ / model:** Claude Code (Claude Sonnet 5.5)
+- **Mục đích:** Cập nhật trạng thái các PR #206–#209 và Deviation TC-80 P3d (giữ 403 theo Lead) vào `docs/management/pa5-implementation-draft.md`. Chỉ tài liệu, không chạy test mới.
+- **Truy vết:** PA5 Mục 2; #17, #53, #60, #181, #182
+- ⚠ LỆCH PA: TC-80 P3d kỳ vọng 409, hệ thống trả 403 (Lead chốt ở #17)
+- **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>
+
+### AI-062 · AI-CH-802 · 2026-12-20 · CH-802 Ma trận phân quyền và riêng tư (#60) · PA5
+
+- **Thành viên:** Nguyễn Trường Sơn, 24127233 (người điều khiển Agent)
+- **Công cụ / model:** Claude Code (Claude Sonnet 5.5)
+- **Mục đích:** Viết test ma trận RBAC và riêng tư cho F01–F07 trên PostgreSQL thật (chỉ thêm test, không sửa mã sản xuất).
+- **Truy vết:** NFR-03, NFR-10; PA3 ADR-003; PA4 cơ chế M9B (TC-06, TC-07)
+- **Nhánh / PR:** `test/CH-802-rbac-privacy-matrix` / PR của #60
+- **File chính thay đổi:** `back-end/tests/integration/test_rbac_privacy_matrix.py`
+- **Agent tự kiểm:**
+  - PostgreSQL 15 (cổng 5433), sau khi merge `origin/main` `98bab92`: `pytest -q -W error` → 962 passed, 2 skipped; `ruff check`, `ruff format --check`, `mypy app` (58 file) sạch.
+  - Mutation: bỏ kiểm owner ở roster, bỏ kiểm Admin ở broadcast, bỏ lọc `user_id` của To-Do → test đỏ ở cả ba.
+  - Lỗi AI mắc và đã sửa: lần đầu giả định sai (đăng ký cần MSSV; other_organizer dùng sự kiện của chính mình; seed participation thiếu `participation_changes` làm cancel lỗi); biến `text` che hàm SQLAlchemy.
+  - Hạn chế: chưa có E2E trình duyệt; TC-87 (reuse token sau revoke) chỉ kiểm qua thay đổi quyền ở request kế; mã TC khác của M9B chưa gán.
+- ⚠ LỆCH PA: không có. Hành vi ghi nhận: đăng ký sự kiện mở cho mọi tài khoản Active (không MSSV → PendingConfirmation); former Organizer đọc được sự kiện mình sở hữu (read-only); `/api/events`, `/api/tags` công khai bỏ qua Authorization.
+### AI-063 · AI-CH-604 · 2026-12-20 · CH-604 nghiệm thu Scheduler (#53) · PA5
+
+- **Thành viên:** Nguyễn Trường Sơn, 24127233 (người điều khiển Agent)
+- **Công cụ / model:** Claude Code (Claude Sonnet 5.5)
+- **Mục đích:** Chạy lại và ghi bằng chứng nghiệm thu theo hướng Lead chốt ở #53; không viết mã mới.
+- **Truy vết:** FR-26; NFR-03; ADR-005; PA4 B06, TC-115
+- **Nhánh / PR:** `docs/CH-604-acceptance-evidence` / PR của #53
+- **File chính thay đổi:** `docs/STATUS.md`, `docs/ai-usage/AI-LOG.md`
+- **Agent tự kiểm:** `scripts/tests` 24/24; 11 test release/idempotency passed (PostgreSQL 15, `-W error`). Không chạy workflow thật: chưa có `API_BASE_URL`, `SCHEDULER_SECRET`.
+- ⚠ LỆCH PA: không có
 - **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>
 
 ### AI-062 · 2026-12-20 · F12-A & F12-B Event Feedback & Q&A (#153) · PA5
