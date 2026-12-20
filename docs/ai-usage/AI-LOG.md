@@ -988,3 +988,7 @@ Sửa nội dung N1/N2 và giao diện F08 sau góp ý #130. Đối chiếu PA2 
 - **⚠ LỆCH PA:** Không có.
 - **Đề xuất issue mới:** Tab duyệt tag (FR-52) và việc chọn MSSV từ danh sách sinh viên đủ điều kiện (`GET /api/auth/eligible-students`) chưa làm trong PR này; hiện admin gõ MSSV và backend kiểm tra tính hợp lệ.
 - **Thành viên kiểm tra và chỉnh sửa:** Đã chạy lại 4 lệnh trên máy cá nhân (Node v24.19.0, 70 test pass). Chưa thử với backend thật; phần chặn trang chỉ là lớp giao diện, quyền thật do backend kiểm tra.
+### AI-CH-804 · 20/12/2026 · Phạm Nhựt Anh · perf/CH-804-event-discovery
+- Codex hỗ trợ đo TC-88, UC-04/05, NFR-01 và gộp truy vấn danh sách. Phân trang trước khi nối tag, giữ tổng khi trang vượt phạm vi. Bổ sung 6 ca PostgreSQL cho TC-09.
+- Ruff, mypy và 874 test backend với -W error đạt. Hai lượt k6 đối chứng, mỗi lượt 1.800 phản hồi hợp lệ. Tại 25 VU, P95 danh sách 422 xuống 416 ms, lọc 552 xuống 476 ms. Tại 10 VU, danh sách tăng từ 184 lên 190 ms. Chỉ đo trên máy thử, chưa xác nhận P01. Thử nghiệm pool tách riêng, không đổi cấu hình sản phẩm.
+- Không đổi PA. Chờ nhóm rà soát mức cải thiện và tính ổn định.
