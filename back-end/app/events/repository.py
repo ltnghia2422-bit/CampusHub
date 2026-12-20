@@ -6,8 +6,8 @@ from dataclasses import replace
 from datetime import datetime, time
 from zoneinfo import ZoneInfo
 
-from sqlalchemy import delete, func, or_, select, update
-from sqlalchemy.orm import Session
+from sqlalchemy import ColumnElement, delete, func, or_, select, update
+from sqlalchemy.orm import Session, aliased
 
 from app.core.store import Tx
 from app.events.schemas import (
@@ -206,31 +206,53 @@ class SqlAlchemyEventRepository:
             )
             stmt = stmt.where(name_exists)
 
-        total = int(self._session.scalar(select(func.count()).select_from(stmt.subquery())) or 0)
-        if total == 0:
-            return [], 0
-
+        order: tuple[ColumnElement[int] | ColumnElement[datetime], ...]
         if filter_params.sort_by == EventSortBy.STARTS_AT_DESC:
-            stmt = stmt.order_by(Event.starts_at.desc(), Event.id.desc())
+            order = (Event.starts_at.desc(), Event.id.desc())
         elif filter_params.sort_by == EventSortBy.CREATED_AT_DESC:
-            stmt = stmt.order_by(Event.created_at.desc(), Event.id.desc())
+            order = (Event.created_at.desc(), Event.id.desc())
         elif filter_params.sort_by == EventSortBy.REMAINING_SEATS_DESC:
-            stmt = stmt.order_by((Event.capacity - reg_count_expr).desc(), Event.starts_at.asc())
-        else:
-            stmt = stmt.order_by(Event.starts_at.asc(), Event.id.asc())
-
-        rows = self._session.execute(stmt.limit(limit).offset(offset)).all()
-        event_ids = [row[0].id for row in rows]
-        tags_map = self._tags_by_event(event_ids)
-        records = [
-            self._to_record(
-                event_row,
-                tags=tags_map.get(event_row.id, []),
-                registered_count=int(reg_count),
+            order = (
+                (Event.capacity - reg_count_expr).desc(),
+                Event.starts_at.asc(),
+                Event.id.asc(),
             )
-            for event_row, reg_count in rows
-        ]
-        return records, total
+        else:
+            order = (Event.starts_at.asc(), Event.id.asc())
+
+        # Count and page events before joining tags so a multi-tag event occupies one slot.
+        page = (
+            stmt.add_columns(
+                func.count().over().label("total"),
+                func.row_number().over(order_by=order).label("position"),
+            )
+            .order_by(*order)
+            .limit(limit)
+            .offset(offset)
+            .subquery()
+        )
+        paged_event = aliased(Event, page)
+        rows = self._session.execute(
+            select(paged_event, page.c.registered_count, page.c.total, Tag)
+            .outerjoin(EventTag, EventTag.event_id == page.c.id)
+            .outerjoin(Tag, Tag.id == EventTag.tag_id)
+            .order_by(page.c.position, Tag.id)
+        ).all()
+        if not rows:
+            # An out-of-range page has no row from which to read the window count.
+            if offset == 0 and limit > 0:
+                return [], 0
+            return [], int(
+                self._session.scalar(select(func.count()).select_from(stmt.subquery())) or 0
+            )
+
+        records: list[EventRecord] = []
+        for event, count, _, tag in rows:
+            if not records or records[-1].id != event.id:
+                records.append(self._to_record(event, tags=[], registered_count=int(count)))
+            if tag is not None:
+                records[-1].tags.append(TagRecord(tag.id, tag.name, tag.created_at))
+        return records, int(rows[0][2])
 
     def get_event_with_details(self, event_id: int) -> EventRecord | None:
         row = self._session.get(Event, event_id)
