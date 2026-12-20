@@ -20,6 +20,7 @@ from support import START, before_start, event_row
 
 from app.core.clock import FixedClock, get_clock
 from app.core.database import build_session_factory, get_store
+from app.core.passwords import PasswordHasher, get_password_hasher
 from app.core.store import SQLAlchemyStore
 from app.core.tokens import TokenService, get_token_service
 from app.main import create_app
@@ -196,6 +197,9 @@ def build_world(engine: Engine) -> World:
     return world
 
 
+_HASHER = PasswordHasher(4)
+
+
 @pytest.fixture
 def client_tokens(engine: Engine) -> Iterator[tuple[TestClient, TokenService]]:
     clock = FixedClock(NOW)
@@ -205,6 +209,8 @@ def client_tokens(engine: Engine) -> Iterator[tuple[TestClient, TokenService]]:
     app.dependency_overrides[get_store] = lambda: store
     app.dependency_overrides[get_clock] = lambda: clock
     app.dependency_overrides[get_token_service] = lambda: tokens
+    # /api/auth/me builds the hasher; without this the test needs an external JWT_SECRET (#216).
+    app.dependency_overrides[get_password_hasher] = lambda: _HASHER
     with TestClient(app) as client:
         yield client, tokens
 
