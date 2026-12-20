@@ -210,46 +210,89 @@ pytest -W error --cov=app.notifications --cov=app.events.reviews --cov=app.event
 
 ### D. Phần việc và bằng chứng của Nguyễn Trường Sơn (24127233) cho PA5 Mục 2
 
-> Bản nháp, ghi trạng thái ngày 20/12/2026 trên `main` `e07641a`. Chỉ ghi việc đã kiểm chứng; chưa phải báo cáo PA5 hoàn chỉnh. Phần xác nhận của thành viên (human verification) nằm ở `docs/ai-usage/AI-LOG.md` và do Sơn tự điền.
+> Bản nháp ghi trạng thái ngày 20/12/2026. Số liệu kiểm chứng chạy trên nội dung `main` `2644085` (sau PR #212; kiểm lại trên nhánh `docs/PA5-son-final-evidence` đã gộp `main`), PostgreSQL 15, trừ khi ghi khác. Chưa phải báo cáo PA5 hoàn chỉnh. Phần xác nhận của thành viên (human verification) nằm ở `docs/ai-usage/AI-LOG.md` và do Sơn tự điền.
 
-**D.1 Đã merge vào `main` (phần Sơn)**
+**D.1 Đã merge vào `main`**
 
-| Nhóm | PR | Ghi chú |
+| Nhóm | PR | Nội dung |
 |---|---|---|
-| Nền tảng (Phase 0, core, models, migration) | `#80`, `#81`, `#82`, `#104`, `#105` | cấu hình, giao dịch dùng chung, `Clock`, lỗi chuẩn, bảng danh tính/sự kiện/tham gia/thông báo, băm mật khẩu và JWT |
-| F01 backend | `#141`, `#145`, `#146`, `#147`, `#148`, `#149`, `#150`, `#151` | `IdentityService`, đăng ký, đăng nhập và `me`, đăng xuất và thu hồi token, seed, Admin đổi MSSV/vai trò/trạng thái, yêu cầu Organizer, danh sách |
-| CI và vận hành | `#156` | `release-tick.yml` chỉ chạy tay, `dry_run` mặc định `true`, lịch (cron) đang tắt |
-| Tài liệu | `#178` | đồng bộ STATUS/AI-LOG 20/12 |
+| Nền tảng | #80, #81, #82, #104, #105 | Phase 0, core (cấu hình, giao dịch, Clock, lỗi chuẩn), models và migration, băm mật khẩu và JWT |
+| F01 | #141, #145–#151 | IdentityService và dependency phân quyền, đăng ký, đăng nhập, đăng xuất và thu hồi token, seed, Admin đổi MSSV/vai trò/trạng thái, yêu cầu Organizer, danh sách tài khoản |
+| CH-604 | #156, #207 | workflow release tick (chỉ `workflow_dispatch`, cron tắt), bằng chứng nghiệm thu |
+| CH-802 | #206 | ma trận RBAC và riêng tư: 44 endpoint × Visitor và 9 chủ thể, kiểm không đổi dữ liệu khi bị từ chối |
+| F09-A (nâng cao) | #183, #208 | To-Do theo học kỳ và nút Save to To-Do ở SCR-04 |
+| F01-EXT (nâng cao) | #209 | khóa đăng nhập 15 phút sau 5 lần sai |
+| Tài liệu PA5 | #178, #199, #210 | đồng bộ trạng thái, phụ lục D |
 
-**D.2 Nhiệm vụ bắt buộc còn lại (trạng thái GitHub 20/12, chưa có phản hồi mới của Lead)**
+**D.2 Đang mở**
 
-| Issue | Trạng thái | Chặn bởi |
+| Việc | PR/Issue | Trạng thái |
 |---|---|---|
-| CH-802 `#60` (ma trận phân quyền và riêng tư) | PR `#206` chờ review | 44 endpoint × Visitor + 9 chủ thể trên PostgreSQL 15; `pytest -W error` 962 passed; 3/3 mutation bị bắt; không phát hiện lỗ hổng |
-| CH-807 `#65` (rà soát OWASP) | mở, chưa bắt đầu | phụ thuộc `#60` chưa đóng (PR `#206`); CORS theo `#67` (`CORS_ALLOW_ORIGINS`, không wildcard) làm sau |
-| CH-604 `#53` / `#157` | PR `#207` (bằng chứng) | `scripts/tests` 24/24; idempotency release trên PostgreSQL: tick 1 `processed 2`, tick 2 `processed 0`; cron vẫn tắt, chờ `API_BASE_URL`, `SCHEDULER_SECRET` và một lần `workflow_dispatch` thật |
-| TC-80 `#17` | đóng | Lead giữ **403** cho P3d (hai Admin thu hồi chéo): sau khóa người thua không còn quyền Admin (PA3 ADR-003, PA4 A9); **Deviation:** TC-80 P3d kỳ vọng 409 |
-| CH-901 `#67` (triển khai Neon, Render, Vercel) | đóng (`not_planned`) | |
+| CH-807 (OWASP, CORS) | PR #212 đã merge (`2644085`), issue #65 đã đóng | xong; bằng chứng ở `docs/management/ch-807-security-review.md` |
+| CR #180 (F09-A, F01-EXT) | issue #180 | Lead đã phê duyệt ngày 20/12 (comment 09:07 UTC); issue vẫn mở, đã nhờ Lead đóng hoặc nêu biểu quyết còn thiếu (chưa có phản hồi) |
+| #214, #215 (phát hiện CH-807) | issue `needs-triage` | chưa có triage của Lead |
+| PR #213 (bằng chứng cuối) | PR | CI xanh, mergeable, chưa có review |
 
-**D.3 Tính năng nâng cao tự đăng ký (ngoài MVP, chờ Change Request)**
+Đóng: #17 (TC-80), #53 (CH-604), #60 (CH-802), #181, #182, #67. CH-805 (#63, phần backend) đã đóng; log static analysis ở `docs/management/evidence/ch-805-backend-static-analysis.txt`.
 
-| Tính năng | Trạng thái chính xác | Bằng chứng |
-|---|---|---|
-| F09-A To-Do (`FR-57`, `FR-57.1`; issue `#182`, CR `#180`) | **Đã merge `#183`** (backend, `/student/todos`, migration `0006_student_todos`). PR `#208` gắn `SaveToTodoButton` vào SCR-04 (Vitest 73/73); **chưa có E2E trình duyệt cho SCR-04** | `#208` chờ review; không có TC PA4 |
-| F01-EXT Lockout (`BR-18`, `AC-F01-3`; issue `#181`) | **Đã cài đặt ở PR `#209`, chờ review.** Migration `0008_login_lockout`; 429 `account_locked`; 9 test lockout, `pytest -W error` 883 passed trên nhánh; mutation bỏ `FOR UPDATE` bị bắt | rủi ro DoS tài khoản cần ghi vào PA5; 4 quyết định chính sách dùng đề xuất, chờ Lead xác nhận |
+**D.3 Kết quả kiểm chứng trên nội dung `main` `2644085` (PostgreSQL 15)**
 
-**D.4 Peer review đã đăng (comment, không phải approval chính thức)**
-`#173`, `#176`, `#184`, `#186`, `#187`, `#189`, `#190`, `#193`. Kết quả đáng ghi: kiểm đột biến cho thấy test khóa/FIFO của `#173`, rollback của `#176` và 7 trong 8 đột biến trên repository của `#189` được test bắt; thứ tự lịch sử My Registrations sống sót cả bộ test (khoảng trống oracle); review `#186` của tôi đã nói quá về ca âm N7 (Trung Nghĩa chỉ ra, đã đính chính); `#193` lúc đầu có 3 ca tích hợp chưa chạy được vì gọi sai helper, sau đó đã sửa; đo trực tiếp cho thấy đường scheduler gửi email đồng bộ (đã ghi trong STATUS của `#193`).
+| Hạng mục | Kết quả |
+|---|---|
+| `ruff check .`, `ruff format --check .` (140 file), `mypy app` (58 file) | sạch |
+| `pytest -W error` | 994 passed, 2 skipped |
+| Coverage backend (`--cov=app`, có nhánh) | 94% (4349 câu lệnh, 208 chưa phủ) |
+| Frontend `lint`, `format:check`, `typecheck`, `build` | sạch |
+| Vitest | 74/74 (12 file) |
+| `npm audit` | 0 vulnerabilities |
+| `python -m unittest discover -s scripts/tests` | 24/24 |
+| Alembic (DB riêng, tạo rồi xóa) | một head `0008_login_lockout`; upgrade, downgrade base, upgrade, `check` sạch |
+| CodeQL | 0 alert mở (kiểm qua API, 20/12) |
 
-**D.5 Điểm bản nháp (mục 2.2, 2.3, 2.5) cần Trung Nghĩa cập nhật khi chốt, sau `#190`, `#193`, `#196`, `#197`**
-- Mốc `bd07202` đã cũ; `main` hiện ở `e07641a`. F01 phía frontend (SCR-01, SCR-02, Log Out) đã merge ở `#190`; SCR-04 ở `#196` (hiển thị chờ API Events).
-- Dòng F06-EXT ghi "chờ `#193`" nhưng `#193` đã merge; `FR-44` vẫn cần CR `#191` được duyệt trước khi tính là Done.
-- Mục 2.5 dòng 2 nói "toàn bộ JSON dùng `camelCase`": đúng cho Auth, Registrations, Notifications, F07, nhưng **Events trả `snake_case`** (`EventDetailResponse` không alias, router vẫn 501); đã báo ở `#110`.
-- Mục 2.3 liệt kê `#173`, `#176`, `#178`, `#184`, `#186` là PR đang mở: cả năm đã merge (`#186` vào nhánh của `#173`).
-- Mục 2.5 dòng 6: migration hiện là `0004_attendance`, `0005_email_notifications`; F09-A dự kiến `0006_student_todos` (nếu CR được duyệt), F01-EXT số kế tiếp.
+Kết quả 971 passed (coverage 94%, 4328 câu lệnh) trên `main` `f94aeb9` trước PR #212 đã được thay bằng số liệu trên. PR #212 (CORS) đã vào `main` ở `2644085`.
 
-**D.6 Sai lệch thiết kế cần ghi cho F09-A và F01-EXT (nếu CR được duyệt)**
-Bảng thứ 17 `student_todos` và module `todos` chưa có trong PA3; thêm cột `updated_at` so với tài liệu nhóm; PA4 loại FR-57 (Deferred) và loại lockout (B03); tham số lọc `academic_year` (tài liệu nâng cao) khác `academicYear` (quy ước API), endpoint nhận cả hai; `FR-57.1`, `FR-63`, `FR-63.1` không có trong PA2 gốc (PA2 dừng ở `FR-62`), xem `docs/traceability-extensions.md` trên nhánh `#183`.
+**D.4 Bằng chứng E2E trình duyệt (Chromium qua Playwright MCP, 20/12/2026)**
 
-**D.7 Giới hạn của bằng chứng**
-Chưa kiểm nhiều trình duyệt hay trình đọc màn hình; chưa kiểm trên triển khai thật; không có TC PA4 cho F09-A, F01-EXT; chưa có người khác review PR `#183`; các số liệu 787 và 47 là trên nhánh `#183` chứ không phải `main`; bản PA4 chưa có trong repo nên không gán mã TC.
+Môi trường: backend uvicorn trên DB PostgreSQL 15 riêng (`campushub_e2e`, đã xóa sau khi chạy), Vite với proxy `/api` tạm (file cấu hình tạm, không commit), `CORS_ALLOW_ORIGINS=http://localhost:5173`. Chạy trên cây làm việc gồm `main` `33b3163` (có lockout, F09-A) cộng nhánh CH-807; lần bổ sung 20/12 chạy trên nhánh `docs/PA5-son-final-evidence` đã gộp `main` `2644085`. Ảnh ở `docs/management/evidence/`.
+
+- **F01-EXT trên SCR-01:** 5 lần sai liên tiếp đều hiện "Email or password is incorrect."; lần 6 với **mật khẩu đúng** hiện "Too many failed attempts. Try again in 15 minutes." và không có token (`e2e-f01ext-lockout-scr01.png`). DB ghi `failed_login_attempts = 5`. Hết khóa được mô phỏng bằng cách đặt `locked_until` về quá khứ trong DB (không chờ 15 phút thật): đăng nhập đúng thành công. Mốc 14:59 và 15:01 chỉ được kiểm bằng test tích hợp có `FixedClock`.
+- **F09-A:** Student có MSSV đăng nhập, mở SCR-04 sự kiện Published, bấm Save to To-Do rồi Add to list, hiện "Saved to your To-Do list." (`e2e-f09a-save-from-scr04.png`); mục xuất hiện ở Study Corner kèm `event #1` và `relatedEventId = 1` (`e2e-f09a-study-corner.png`). Đã kiểm tạo mục mới, đánh dấu hoàn thành (còn sau reload), sửa tiêu đề và mô tả (còn sau reload), xóa, lọc theo học kỳ. Lần gọi xóa trong kịch bản chọn nhầm nút Delete đầu tiên nên cả hai mục bị xóa; kết quả xóa vẫn đúng. Lọc theo học kỳ được kiểm riêng ở lần chạy bổ sung (DB tạm `campushub_e2e`, 4 mục ở năm 2026-2027 học kỳ 1/2/Hè và năm 2025-2026): chọn Semester 1 chỉ hiện mục học kỳ 1, Semester 2 chỉ mục học kỳ 2, Summer chỉ mục Hè, đổi năm học sang 2025-2026 chỉ hiện mục năm đó, quay lại 2026-2027 học kỳ 1 hiện lại đúng mục (`e2e-f09a-filter-semester-2.png`). Trạng thái bộ lọc không được giữ sau reload (chưa kiểm cụ thể; không có yêu cầu).
+- **Cách ly và quyền:** Student thứ hai thấy danh sách rỗng, `PATCH` và `DELETE` mục của người khác trả 404; tài khoản không có MSSV thấy "Only students with an assigned MSSV can use the To-Do list." (`e2e-f09a-user-without-mssv.png`); Visitor không thấy nút Save và `/student/todos` chuyển về `/login?returnTo=...`; sự kiện Draft hiện "This event does not exist or is not available." và không có nút Save.
+- **Giới hạn:** một trình duyệt (Chromium), một cỡ màn hình; hết khóa 15 phút của lockout chỉ mô phỏng bằng DB; kịch bản xóa lần đầu chọn nhầm nút nên xóa cả hai mục (kết quả xóa vẫn đúng); không có E2E tự động hóa trong repo cho hai tính năng này (khác với `#211` của Nhựt Anh cho SCR-04 và đăng ký).
+
+**D.5 Sai lệch so với PA (Deviations) cần đưa vào PA5**
+
+1. **TC-80 P3d:** PA4 kỳ vọng 409 khi hai Admin thu hồi quyền chéo; hệ thống trả **403** vì sau khóa người thua không còn quyền Admin (ADR-003, Assumption A9). Lead giữ 403 tại #17.
+2. **Nghiệm thu local thay vì cloud:** Lead chốt tại #67 chỉ nghiệm thu PostgreSQL + FastAPI + Vite cục bộ và CI GitHub Actions. **NFR-06 (HTTPS) và TC-93, TLS của cơ sở dữ liệu chưa được kiểm chứng**, không đánh dấu Pass. Cron Scheduler tắt cho tới khi có `API_BASE_URL` và `SCHEDULER_SECRET` trên GitHub và một lần `workflow_dispatch` thật.
+3. **Bảng và migration ngoài PA3 (16 bảng):** `student_todos` (F09-A, `0006_student_todos`), cột `users.email_notifications_enabled` (F06-EXT, `0005`), bảng feedback/Q&A của người khác (`0007`), cột `users.failed_login_attempts`, `users.locked_until` (F01-EXT, `0008_login_lockout`). Tất cả additive, `downgrade` sạch.
+4. **F01-EXT:** PA3 G-07 và PA4 B03 loại lockout; được CR #180 cho phép. Truy vết chính **FR-04 / BR-18 / AC-F01-3**; FR-63/FR-63.1 chỉ là tham chiếu sang tài liệu nâng cao (PA2 dừng ở FR-62). Hợp đồng lỗi: HTTP **429**, mã `account_locked`, header `Retry-After`, trường `retryAfterSeconds`; lần sai thứ 5 vẫn trả 401 `invalid_credentials`. Tài khoản Disabled không bị đếm. Cột lockout khai báo `deferred` và truy cập bằng Core để F01 vẫn chạy khi chưa áp migration 0008.
+5. **F09-A:** FR-57 thuộc PA2 (Could, ngoài MVP); FR-57.1 chỉ có ở tài liệu nâng cao. Không có TC PA4. Endpoint nhận cả `academicYear` và `academic_year`.
+6. **Hợp đồng JSON của Events:** API sự kiện dùng `snake_case`, các module khác dùng `camelCase`; frontend xử lý theo từng module.
+
+**D.6 Rủi ro và phát hiện bảo mật cần ghi**
+
+- **Account DoS:** kẻ biết email có thể khóa nạn nhân 15 phút liên tục (đúng PA2, không có giới hạn theo IP).
+- **Account Enumeration:** phản hồi 429 `account_locked` chỉ xảy ra với email có thật.
+- Không có Admin mở khóa sớm (PA2 không yêu cầu).
+- Lead đã merge PR #209 nhưng **chưa trả lời bằng văn bản** bốn câu hỏi chính sách ở #181 (429, enumeration, không mở khóa sớm, DoS); các điểm trên đang theo đề xuất của Sơn.
+- Phát hiện từ CH-807, đã mở issue `needs-triage` chờ Lead: #214 (`fullName` không giới hạn độ dài), #215 (`/docs` và `/openapi.json` luôn bật). Chi tiết ở `docs/management/ch-807-security-review.md`.
+- Hành vi theo thiết kế (CH-802): đăng ký sự kiện mở cho mọi tài khoản Active (không MSSV vào PendingConfirmation); former Organizer vẫn đọc được sự kiện mình sở hữu; `/api/events` và `/api/tags` công khai bỏ qua `Authorization`.
+
+**D.7 Peer review đã đăng (comment, không phải approval chính thức)**
+
+PR #173, #176, #184, #186, #187, #189, #190, #193. Kết quả đáng ghi: kiểm đột biến cho thấy test khóa/FIFO của #173, rollback của #176 và 7 trong 8 đột biến trên repository của #189 được test bắt; thứ tự lịch sử My Registrations sống sót cả bộ test (khoảng trống oracle); review #186 của Sơn đã nói quá về ca âm N7 (Trung Nghĩa chỉ ra, đã đính chính); #193 lúc đầu có 3 ca tích hợp chưa chạy được vì gọi sai helper, sau đó đã sửa; đo trực tiếp cho thấy đường scheduler gửi email đồng bộ (đã ghi trong STATUS của #193).
+
+**D.8 Môi trường kiểm thử và hướng dẫn tái lập**
+
+- PostgreSQL 15 (docker compose, cổng 5433 trên máy Sơn). `TEST_DATABASE_URL` phải trỏ DB tên kết thúc `_test` (test xóa mọi bảng). `JWT_SECRET` ≥ 32 ký tự.
+- Backend: `cd back-end && alembic upgrade head`; seed: `python -m app.seed` (10 tag, Admin đầu tiên nếu đặt `SEED_ADMIN_EMAIL` và `SEED_ADMIN_PASSWORD`, MSSV mẫu tùy chọn). Kiểm migration: `alembic heads` (một head), upgrade, downgrade base, upgrade, `alembic check`.
+- `CORS_ALLOW_ORIGINS` (sau PR #212): danh sách origin chính xác, mặc định `http://localhost:5173`, không wildcard.
+- Chạy cục bộ: `uvicorn app.main:app --port 8000`; frontend gọi `/api/...` tương đối nên cần proxy `/api` của Vite (chưa có trong `vite.config.ts` của repo).
+
+**D.9 Truy vết**
+
+Mã mở rộng ở `docs/traceability-extensions.md` (đã cập nhật trong cùng PR). `docs/traceability.md` do `scripts/trace.py` sinh, không sửa tay.
+
+**D.10 Giới hạn của bằng chứng**
+
+Chưa kiểm nhiều trình duyệt hay trình đọc màn hình; chưa kiểm trên triển khai thật; không có TC PA4 cho F09-A và F01-EXT; chưa có người khác review F09-A và F01-EXT (đã merge theo quyết định của Lead). Số liệu coverage 94% là toàn `app/` trên `main` `f94aeb9`, không riêng từng module.
