@@ -38,6 +38,9 @@ export function RegistrationResultPage() {
       <Link to={back} className="primary">
         Back to the event
       </Link>
+      <p>
+        <Link to="/registrations">My registrations</Link>
+      </p>
     </main>
   );
 }

@@ -68,6 +68,11 @@ export function Home() {
           {user && (
             <nav aria-label="Quick links" className="shortcuts">
               <h2>Quick links</h2>
+              {user.mssv && (
+                <Link to="/registrations">
+                  <strong>My registrations</strong>Review requests and cancellations
+                </Link>
+              )}
               {user.isStudent && (
                 <Link to="/student/todos">
                   <strong>Study Corner</strong>Plan tasks by semester
