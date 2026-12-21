@@ -44,6 +44,14 @@ export function App() {
           </RequireAdmin>
         }
       />
+      <Route
+        path="/admin/notices"
+        element={
+          <RequireAdmin>
+            <AdminPage initialTab="notices" />
+          </RequireAdmin>
+        }
+      />
       <Route path="/login" element={<LoginPage />} />
       <Route path="/register" element={<RegisterPage />} />
       <Route path="/events" element={<Discovery />} />
