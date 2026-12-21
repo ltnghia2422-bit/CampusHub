@@ -59,17 +59,24 @@
 
 - **Thành viên:** Ngô Trung Nghĩa (người điều khiển Agent)
 - **Công cụ / model:** Antigravity (Gemini)
-- **Mục đích:** Sửa các lỗi review PR #246 trong `CampusHub-PA1-PA5-Showcase.pptx` (dữ liệu PA3 AI-log, trích dẫn mục PA1/PA2, đồng bộ PR #244/#245, XML chart `<c:axId>`, PowerPoint sections, embedded `.xlsx`, speaker notes và căn chỉnh thị giác).
-- **Truy vết:** PA1 §1–§5; PA2 §4–§7; PA3 p. 121–123 (`9 AI Usage Log`); PA5 `d34f95a` (PR #244, #245); `#70`; PR #246, #247
-- **Nhánh / PR:** `docs/CH-904-fix-pa5-presentation-slides` / xem PR gắn `#70`
+- **Mục đích:** Sửa các lỗi review PR #246 và góp ý review của `TruongSn` trên PR #252 (`#issuecomment-7912839493`) trong `CampusHub-PA1-PA5-Showcase.pptx` (dữ liệu PA3 AI-log, trích dẫn PA1/PA2, đồng bộ PR #244/#245, sơ đồ Slide 9, số liệu review Slide 7, phân biệt CI vs local Playwright, lộ trình demo & speaker notes 15 phút, XML `<c:axId>`, sections, embedded `.xlsx`).
+- **Truy vết:** PA1 §1–§5 (WP 1.6.3); PA2 §4–§7; PA3 p. 121–123 (`9 AI Usage Log`); PA5 `d34f95a` (PR #244, #245); `#70`; PR #246, #247, #252
+- **Nhánh / PR:** `docs/CH-904-fix-pa5-presentation-slides` / #252
 - **File chính thay đổi:** `CampusHub-PA1-PA5-Showcase.pptx`, `docs/ai-usage/AI-LOG.md`
 - **Agent tự kiểm:**
-  - Sửa `chart10.xml` + `Microsoft_Excel_Worksheet10.xlsx` (PA3 AI Log `18 → 5`, khớp `PA3-SoftwareDesign.docx.pdf` pp. 121–123) và chú thích Slide 18 (`115` mục repo / `79` gắn `PA5`).
-  - Cập nhật trạng thái PR #244–#245 trên Slide 1, 2, 3, 5, 10, 14 (`chart5.xml` + `Microsoft_Excel_Worksheet5.xlsx`: `19/23` UCs, `11/14` màn hình — `SCR-14` Done, `N8` trong `Attendance`, `4,794` LOC TS), 17 và 19.
-  - Sửa trích dẫn mục PA1/PA2 trên Slide 2–8; làm rõ chú thích Slide 3 (`47` vs `39` PR) & Slide 16 (`TC-88`); sửa `σ_total → σ total` (Slide 6), native bullets (Slide 9), top-align AS-IS/TO-BE (Slide 4), spacing footnote (Slide 5), rút gọn roadmap tránh đè pill `Q & A` (Slide 19).
-  - Xóa 9 `<c:axId val="2094734556"/>` không khai báo khỏi `chart1–3, chart5–10`; chuyển 19 slide từ `Default-1..5` về 5 named sections; thêm speaker notes cho đủ 19/19 slide (`169,512` bytes).
-  - Kiểm chứng OOXML (`zipfile` CRC, `116` XML/rels, `0` dangling rels, `0` undeclared `axId`, `xlsx` khớp cache) + render LibreOffice PDF (`19` trang) và kiểm tra thị giác PNG các slide đã sửa (phát hiện và sửa tràn chữ Slide 19, căn bullet Slide 9, bố cục UC-16 Slide 14).
-  - Chưa làm / còn hạn chế: chưa mở trực tiếp bằng Microsoft PowerPoint desktop; chưa xuất bản `docs/management/CampusHub-Final-Slides.pdf` & script demo riêng; chưa chạy `validate.py` của skill do sandbox từ chối đọc thư mục skill (`Access is denied`).
+  - Vòng 1 (`e291f2e`): sửa `chart10.xml` + `xlsx10` (PA3 AI Log `18 → 5`); đồng bộ `d34f95a` / PR #244–#245 (`chart5.xml` + `xlsx5`: `19/23` UCs, `11/14` màn hình, `4,794` LOC TS); sửa trích dẫn PA1/PA2 (Slide 2–8); xóa 9 `<c:axId val="2094734556"/>`; khôi phục 5 named sections; thêm speaker notes `19/19`; sửa thị giác Slide 4, 5, 6, 9, 14, 19.
+  - Vòng 2 (theo góp ý `TruongSn` trên PR #252):
+    - Slide 14: liệt kê đủ 4 UC Partial (`UC-03`, `UC-12`, `UC-15`, `UC-18`) trong hộp Partial; chuyển ghi chú `SCR-14 / UC-16 (#244)` sang hộp xanh.
+    - Slide 7: sửa `64/89` → `74/89 PR chưa có review hình thức (64 không review lẫn cmt)` khớp biểu đồ Slide 15 (`3 + 12 = 15` formal).
+    - Slide 3: bỏ ghi chú "cần đối chiếu 47 vs 39" khỏi slide, chuyển giải thích (`39` đến `#231`, `47` đến `21/12`) vào speaker notes.
+    - Slide 6: ghi rõ Plan vs Actual (`+15 ngày`, `23/23 BE + CR`, giờ công thực tế chưa chốt trong repo — chờ đồng bộ PA5 Doc); cập nhật speaker notes phân bổ nháp 15 phút (mỗi người `≥ 2:00`).
+    - Slide 9: vẽ lại nhánh `Published ↗ Edit → PublishedRevision` và `↘ Cancel → Cancelled` thay chuỗi tuyến tính gây hiểu nhầm.
+    - Slide 10: đổi `HTTPS / JSON` → `HTTP / JSON (chưa TLS)` tránh mâu thuẫn Slide 17.
+    - Slide 1, 2, 15, 16: ghi mốc `117 Vitest (050c75c)` và tách rõ `CH-803 CI (PR) 28/28` với `PW local 42/42`.
+    - Slide 18: ghi rõ đơn vị cột ở chú thích biểu đồ AI-LOG (`PA1–PA4` PDF vs `PA5` tổng hợp).
+    - Slide 19: ưu tiên 4 bước lõi (`Lõi`) + 2 bước phụ (`Phụ`), gắn điều kiện PR `#253` cho duyệt UI `SCR-12`, thêm phương án dự phòng vào slide & notes.
+  - OOXML & thị giác: `19 slides, 19 notes`, `116 XML/rels`, `0` dangling rels, `0` undeclared `axId`, 5 named sections; render LibreOffice PDF (`19` trang) và kiểm tra trực tiếp PNG các slide `1, 2, 3, 6, 7, 9, 10, 14, 15, 16, 18, 19`.
+  - Chưa làm / chờ nhóm quyết định: (1) ngôn ngữ thuyết trình `English` theo tiêu chí Delivery PA5 — chưa dịch cả deck khi chưa xác nhận với giảng viên/nhóm; (2) tinh gọn mật độ chữ/vẽ lại Slide 8 (UC diagram) & Slide 12 (ERD); (3) chưa đồng bộ PR `#248/#249` (`9f8098b`) & `#253` đang mở vào số liệu chính; (4) chưa mở trực tiếp bằng Microsoft PowerPoint desktop / chưa xuất `docs/management/CampusHub-Final-Slides.pdf`.
 - ⚠ LỆCH PA: không có (không sửa baseline `docs/PA*`).
 - **Đề xuất issue mới:** không có
 - **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>
