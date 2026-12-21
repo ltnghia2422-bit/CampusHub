@@ -4,6 +4,7 @@ import { Link, useParams } from 'react-router-dom';
 import { ApiError, apiFetch } from '../api/client';
 import { getToken } from '../api/tokenStorage';
 import { RegistrationPanel } from '../registrations/RegistrationPanel';
+import { FollowButton } from './FollowButton';
 import { SaveToTodoButton } from '../todos/SaveToTodoButton';
 import type { EventDetail } from './types';
 
@@ -101,6 +102,13 @@ function EventDetailView({ id }: { id: string }) {
       <p className="whitespace-pre-line">{event.description}</p>
       {event.status === 'Published' && (
         <RegistrationPanel event={event} onChanged={() => setVersion((v) => v + 1)} />
+      )}
+      {event.status === 'Published' && (
+        <FollowButton
+          key={event.owner_id + ':' + event.is_following_organizer}
+          organizerId={event.owner_id}
+          initiallyFollowing={event.is_following_organizer}
+        />
       )}
       {event.status === 'Published' && getToken() !== null && (
         <section aria-label="Study Corner" className="space-y-2">

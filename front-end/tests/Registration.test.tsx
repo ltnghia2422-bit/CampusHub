@@ -3,8 +3,10 @@ import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 
 import { clearToken, setToken } from '../src/api/tokenStorage';
+import { AuthProvider } from '../src/auth/AuthContext';
 import { EventDetailPage } from '../src/events/EventDetailPage';
 import type { EventDetail } from '../src/events/types';
+import { RegistrationResultPage } from '../src/registrations/RegistrationResultPage';
 
 const base: EventDetail = {
   id: 12,
@@ -30,6 +32,26 @@ const base: EventDetail = {
   allowed_actions: ['register'],
 };
 
+const student = {
+  id: 1,
+  email: 'a@b.vn',
+  fullName: 'An Nguyen',
+  status: 'Active',
+  mssv: '24127111',
+  isStudent: true,
+  canOrganize: false,
+  canAdminister: false,
+};
+
+const outcome = (status: string) => ({
+  eventId: 12,
+  cycleNo: 1,
+  status,
+  requestedAt: '2030-01-05T09:00:00+07:00',
+  changedAt: '2030-01-05T09:00:00+07:00',
+  remainingSeats: 6,
+});
+
 function reply(status: number, body: unknown) {
   return new Response(JSON.stringify(body), {
     status,
@@ -37,24 +59,30 @@ function reply(status: number, body: unknown) {
   });
 }
 
-function visit() {
+function visit(path = '/events/12') {
   render(
-    <MemoryRouter initialEntries={['/events/12']}>
-      <Routes>
-        <Route path="/events/:eventId" element={<EventDetailPage />} />
-      </Routes>
+    <MemoryRouter initialEntries={[path]}>
+      <AuthProvider>
+        <Routes>
+          <Route path="/events/:eventId" element={<EventDetailPage />} />
+          <Route path="/events/:eventId/result" element={<RegistrationResultPage />} />
+        </Routes>
+      </AuthProvider>
     </MemoryRouter>,
   );
 }
 
-const outcome = {
-  eventId: 12,
-  cycleNo: 1,
-  status: 'PendingConfirmation',
-  requestedAt: '',
-  changedAt: '',
-  remainingSeats: 6,
-};
+// Answers /me, the event, and POST/PUT calls from one place.
+function server(details: EventDetail, write: (path: string, init: RequestInit) => Response) {
+  return vi.fn().mockImplementation((path: string, init?: RequestInit) => {
+    if (init?.method === 'POST' || init?.method === 'PUT')
+      return Promise.resolve(write(path, init));
+    return Promise.resolve(path.endsWith('/me') ? reply(200, student) : reply(200, details));
+  });
+}
+
+const writes = (request: ReturnType<typeof vi.fn>) =>
+  request.mock.calls.filter(([, init]) => init?.method === 'POST' || init?.method === 'PUT');
 
 beforeEach(() => setToken('tok'));
 afterEach(() => {
@@ -62,28 +90,36 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-test('registering sends the request and reloads the status', async () => {
-  let details = base;
-  const request = vi.fn().mockImplementation((_path: string, init?: RequestInit) => {
-    if (init?.method === 'POST') {
-      details = {
-        ...base,
-        my_participation: { status: 'PendingConfirmation', cycle_no: 1 },
-        allowed_actions: ['withdraw_pending'],
-      };
-      return Promise.resolve(reply(200, outcome));
-    }
-    return Promise.resolve(reply(200, details));
-  });
+test('registering opens the result page with the outcome', async () => {
+  const request = server(base, () => reply(200, outcome('PendingConfirmation')));
   vi.stubGlobal('fetch', request);
   visit();
   fireEvent.click(await screen.findByRole('button', { name: 'Register' }));
-  expect(await screen.findByText(/Pending. This request does not hold a seat/)).toBeInTheDocument();
-  const post = request.mock.calls.find(([, init]) => init?.method === 'POST')!;
+  expect(await screen.findByRole('heading', { name: 'Registration result' })).toBeInTheDocument();
+  expect(screen.getByRole('status')).toHaveTextContent(
+    'Pending. This request does not hold a seat',
+  );
+  expect(screen.getByText(/does not reserve a seat/)).toBeInTheDocument();
+  expect(screen.getByText('Seats left: 6')).toBeInTheDocument();
+  const [post] = writes(request);
   expect(post[0]).toBe('/api/registrations/events/12');
   expect(post[1].body).toBeUndefined();
-  expect(screen.getByRole('status')).toHaveTextContent('Your request was sent.');
-  expect(screen.getByRole('button', { name: 'Withdraw request' })).toBeInTheDocument();
+  expect(screen.getByRole('link', { name: 'Back to the event' })).toHaveAttribute(
+    'href',
+    '/events/12',
+  );
+});
+
+test('a full event shows the rejection on the result page', async () => {
+  vi.stubGlobal(
+    'fetch',
+    server(base, () => reply(200, outcome('RejectedFull'))),
+  );
+  visit();
+  fireEvent.click(await screen.findByRole('button', { name: 'Register' }));
+  expect(await screen.findByRole('status')).toHaveTextContent(
+    'rejected because the event was full',
+  );
 });
 
 test('withdrawing a pending request needs a confirmation and sends the cycle', async () => {
@@ -92,18 +128,14 @@ test('withdrawing a pending request needs a confirmation and sends the cycle', a
     my_participation: { status: 'PendingConfirmation', cycle_no: 2 },
     allowed_actions: ['withdraw_pending'],
   };
-  const request = vi
-    .fn()
-    .mockImplementation((_path: string, init?: RequestInit) =>
-      Promise.resolve(init?.method === 'POST' ? reply(200, outcome) : reply(200, pending)),
-    );
+  const request = server(pending, () => reply(200, outcome('CancelledByUser')));
   vi.stubGlobal('fetch', request);
   visit();
   fireEvent.click(await screen.findByRole('button', { name: 'Withdraw request' }));
-  expect(request.mock.calls.some(([, init]) => init?.method === 'POST')).toBe(false);
+  expect(writes(request)).toHaveLength(0);
   fireEvent.click(screen.getByRole('button', { name: 'Yes, withdraw request' }));
   expect(await screen.findByRole('status')).toHaveTextContent('Your request was withdrawn.');
-  const post = request.mock.calls.find(([, init]) => init?.method === 'POST')!;
+  const [post] = writes(request);
   expect(post[0]).toBe('/api/registrations/events/12/cancel');
   expect(JSON.parse(post[1].body)).toEqual({ expectedCycle: 2 });
 });
@@ -114,7 +146,10 @@ test('cancelling a confirmed registration asks first', async () => {
     my_participation: { status: 'Registered', cycle_no: 1 },
     allowed_actions: ['cancel'],
   };
-  vi.stubGlobal('fetch', vi.fn().mockResolvedValue(reply(200, registered)));
+  vi.stubGlobal(
+    'fetch',
+    server(registered, () => reply(200, outcome('CancelledByUser'))),
+  );
   visit();
   expect(await screen.findByText('You are registered.')).toBeInTheDocument();
   fireEvent.click(screen.getByRole('button', { name: 'Cancel registration' }));
@@ -124,29 +159,80 @@ test('cancelling a confirmed registration asks first', async () => {
 });
 
 test('a conflict from the API is shown and the status is reloaded', async () => {
-  const request = vi
-    .fn()
-    .mockImplementation((_path: string, init?: RequestInit) =>
-      Promise.resolve(
-        init?.method === 'POST'
-          ? reply(409, { error: { code: 'event_full', message: 'The event is full.' } })
-          : reply(200, base),
-      ),
-    );
+  const request = server(base, () =>
+    reply(409, { error: { code: 'event_full', message: 'The event is full.' } }),
+  );
   vi.stubGlobal('fetch', request);
   visit();
   fireEvent.click(await screen.findByRole('button', { name: 'Register' }));
   expect(await screen.findByRole('alert')).toHaveTextContent(
     'The event is full. The status below was refreshed.',
   );
-  const gets = request.mock.calls.filter(([, init]) => init?.method !== 'POST');
-  expect(gets.length).toBeGreaterThanOrEqual(2);
+  const reads = request.mock.calls.filter(
+    ([path, init]) => String(path).endsWith('/events/12') && !init?.method,
+  );
+  expect(reads.length).toBeGreaterThanOrEqual(2);
+  expect(screen.queryByRole('heading', { name: 'Registration result' })).not.toBeInTheDocument();
+});
+
+test('the result page reads the status from the server when opened directly', async () => {
+  const registered: EventDetail = {
+    ...base,
+    my_participation: { status: 'Registered', cycle_no: 1 },
+    allowed_actions: ['cancel'],
+  };
+  vi.stubGlobal(
+    'fetch',
+    server(registered, () => reply(200, {})),
+  );
+  visit('/events/12/result');
+  expect(await screen.findByText('You are registered.')).toBeInTheDocument();
+  expect(screen.getByText('Seats left: 6')).toBeInTheDocument();
 });
 
 test('a guest is asked to sign in', async () => {
   clearToken();
-  vi.stubGlobal('fetch', vi.fn().mockResolvedValue(reply(200, { ...base, allowed_actions: [] })));
+  vi.stubGlobal(
+    'fetch',
+    server({ ...base, allowed_actions: [] }, () => reply(200, {})),
+  );
   visit();
   const link = await screen.findByRole('link', { name: 'Sign in' });
   expect(link).toHaveAttribute('href', '/login?returnTo=%2Fevents%2F12');
+});
+
+test('a student can follow and unfollow the organizer', async () => {
+  const request = server(base, (_path, init) =>
+    reply(200, { organizerId: 3, following: JSON.parse(String(init.body)).following }),
+  );
+  vi.stubGlobal('fetch', request);
+  visit();
+  fireEvent.click(await screen.findByRole('button', { name: 'Follow organizer' }));
+  expect(await screen.findByRole('button', { name: 'Following organizer' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+  const put = writes(request).find(([, init]) => init?.method === 'PUT')!;
+  expect(put[0]).toBe('/api/notifications/organizers/3/follow');
+  expect(JSON.parse(put[1].body)).toEqual({ following: true });
+  fireEvent.click(screen.getByRole('button', { name: 'Following organizer' }));
+  expect(await screen.findByRole('button', { name: 'Follow organizer' })).toBeInTheDocument();
+});
+
+test('the follow button is hidden for people who are not students', async () => {
+  vi.stubGlobal(
+    'fetch',
+    vi
+      .fn()
+      .mockImplementation((path: string) =>
+        Promise.resolve(
+          path.endsWith('/me')
+            ? reply(200, { ...student, isStudent: false, mssv: null })
+            : reply(200, base),
+        ),
+      ),
+  );
+  visit();
+  await screen.findByRole('button', { name: 'Register' });
+  expect(screen.queryByRole('button', { name: /organizer/i })).not.toBeInTheDocument();
 });

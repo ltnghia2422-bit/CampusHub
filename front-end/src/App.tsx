@@ -3,6 +3,7 @@ import { AdminPage } from './admin/AdminPage';
 import { RequireAdmin } from './auth/RequireAdmin';
 import { EmailPreferences } from './notifications/EmailPreferences';
 import { Attendance } from './registrations/Attendance';
+import { RegistrationResultPage } from './registrations/RegistrationResultPage';
 import { LoginPage } from './auth/LoginPage';
 import { RegisterPage } from './auth/RegisterPage';
 import { EventDetailPage } from './events/EventDetailPage';
@@ -34,6 +35,7 @@ export function App() {
       <Route path="/login" element={<LoginPage />} />
       <Route path="/register" element={<RegisterPage />} />
       <Route path="/events/:eventId" element={<EventDetailPage />} />
+      <Route path="/events/:eventId/result" element={<RegistrationResultPage />} />
       <Route path="/" element={<HomePlaceholder />} />
       <Route path="/settings/notifications" element={<EmailPreferences />} />
       <Route path="/organizer/events/:eventId/attendance" element={<Attendance />} />
