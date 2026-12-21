@@ -1,5 +1,9 @@
 # Trạng thái dự án
 
+## CH-504 · SCR-03 · 21/12/2026 · Bản tích hợp thử
+
+Trang /events dùng query hiện có để tìm kiếm theo từ khóa, thẻ đồng thời, khoảng ngày, chỗ trống và sắp xếp. Hỗ trợ xóa điều kiện, phân trang và quay lại qua lịch sử trình duyệt. Frontend đạt 93/93. Edge đã kiểm tra với API demo ở 360/768/1280. Nhánh này tách khỏi nhánh discovery của Quân, cần đối chiếu trước khi gửi PR.
+
 ## CH-234 · Rà soát lần hai · 21/12/2026 · Phạm Nhựt Anh
 
 Trang chủ dùng danh sách sự kiện công khai hoặc sự kiện của nhà tổ chức theo quyền. Thêm liên kết tới thống kê và điểm danh, tối ưu bảng, form, thanh điều hướng và bố cục di động. Trên nhánh feat/CH-234-campus-ui, 90/90 test frontend đạt. Kiểm tra với API thật cho cả ba vai trò thay cho dữ liệu mô phỏng lần đầu. 19 trạng thái trên Edge ở 360/768/1280/1366 và Chrome, Firefox ở 360/1366, tổng cộng 152 lượt hiển thị. Không ghi nhận tràn ngang toàn trang, chữ dưới 16 px hoặc tương phản chữ dưới 4,5:1 trong mẫu đo.

@@ -6,6 +6,7 @@ import { Attendance } from './registrations/Attendance';
 import { RegistrationResultPage } from './registrations/RegistrationResultPage';
 import { LoginPage } from './auth/LoginPage';
 import { RegisterPage } from './auth/RegisterPage';
+import { Discovery } from './events/Discovery';
 import { EventDetailPage } from './events/EventDetailPage';
 import { Statistics } from './registrations/Statistics';
 import { TodoPage } from './todos/TodoPage';
@@ -27,6 +28,7 @@ export function App() {
       />
       <Route path="/login" element={<LoginPage />} />
       <Route path="/register" element={<RegisterPage />} />
+      <Route path="/events" element={<Discovery />} />
       <Route path="/events/:eventId" element={<EventDetailPage />} />
       <Route path="/events/:eventId/result" element={<RegistrationResultPage />} />
       <Route path="/" element={<Home />} />

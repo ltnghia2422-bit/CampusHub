@@ -56,7 +56,7 @@ export function Home() {
               <Link className="primary" to="/register">
                 Create account
               </Link>
-              <Link to="/login">Sign in</Link>
+              <Link to="/events">Discover events</Link>
             </div>
           )}
         </div>
@@ -68,6 +68,9 @@ export function Home() {
           {user && (
             <nav aria-label="Quick links" className="shortcuts">
               <h2>Quick links</h2>
+              <Link to="/events">
+                <strong>Discover events</strong>Search by date and tag
+              </Link>
               {user.isStudent && (
                 <Link to="/student/todos">
                   <strong>Study Corner</strong>Plan tasks by semester
