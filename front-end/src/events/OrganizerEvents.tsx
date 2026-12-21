@@ -107,6 +107,7 @@ function Actions({ row, reload }: { row: Row; reload: (message: string) => void 
         <>
           <Link to={'/organizer/events/' + row.id + '/stats'}>Statistics</Link>
           <Link to={'/organizer/events/' + row.id + '/attendance'}>Attendance</Link>
+          <Link to={'/organizer/events/' + row.id + '/registrants'}>Registrants</Link>
         </>
       )}
       {(draft || row.status === 'Rejected' || (published && !pending)) && (

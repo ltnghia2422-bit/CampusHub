@@ -1,3 +1,4 @@
+import { Registrants } from './registrations/Registrants';
 import { ReviewDetail } from './admin/ReviewDetail';
 import { ReviewQueue } from './admin/ReviewQueue';
 import { MyRegistrations } from './registrations/MyRegistrations';
@@ -21,6 +22,7 @@ import { Home } from './ui/Campus';
 export function App() {
   return (
     <Routes>
+      <Route path="/organizer/events/:eventId/registrants" element={<Registrants />} />
       <Route
         path="/admin/reviews/:reviewId"
         element={
