@@ -55,7 +55,9 @@
 
 ## Nhật ký
 
-### AI-CH904-SLIDES · 2026-12-21 · CH-904 (#70) · PA5
+<!-- Agent: thêm entry mới ngay dưới dòng này -->
+
+### AI-121 · AI-CH904-SLIDES · 2026-12-21 · CH-904 (#70) · PA5
 
 - **Thành viên:** Ngô Trung Nghĩa (người điều khiển Agent)
 - **Công cụ / model:** Antigravity (Gemini)
@@ -72,7 +74,7 @@
 - **Đề xuất issue mới:** không có
 - **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>
 
-### AI-CH504-CI · 2026-12-21 · CH-504 (PR #238) · PA5
+### AI-120 · AI-CH504-CI · 2026-12-21 · CH-504 (PR #238) · PA5
 
 - **Thành viên:** Lưu Trọng Nghĩa (người điều khiển Agent)
 - **Công cụ / model:** Antigravity (Gemini)
@@ -84,7 +86,7 @@
 - ⚠ LỆCH PA: không có
 - **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>
 
-### AI-CH504-RETURN · 2026-12-21 · CH-504 · PA5
+### AI-119 · AI-CH504-RETURN · 2026-12-21 · CH-504 · PA5
 
 - **Thành viên:** Phạm Nhựt Anh
 - **Công cụ:** Codex
@@ -92,14 +94,28 @@
 - **Tự kiểm:** 117/117 test frontend trên bản ghép, bấm quay về danh sách từ chi tiết và trang 404 trên Edge. Hai trạng thái SCR-06 kiểm tra bằng Vitest.
 - **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>
 
-### AI-CH304-DEC21 · 2026-12-21 · CH-304 · PA5
+### AI-118 · AI-CH703-DEC21 · 2026-12-21 · CH-703 · PA5
+
+- **Thành viên:** Phạm Nhựt Anh
+- **Công cụ:** Codex
+- **Mục đích và tự kiểm:** SCR-10, UC-12 · Danh sách người đăng ký, tìm theo tên đầy đủ hoặc MSSV chính xác, lọc, phân trang và số liệu tổng. Đã kiểm tra Vitest, Edge và ghép với #244 tại máy.
+- **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>
+
+### AI-117 · AI-CH305-DEC21 · 2026-12-21 · CH-305 · PA5
+
+- **Thành viên:** Phạm Nhựt Anh
+- **Công cụ:** Codex
+- **Mục đích và tự kiểm:** SCR-12, UC-18 · Duyệt hoặc từ chối sau xác nhận và ghi chú bắt buộc. So sánh phiên bản, tải lại khi xung đột. Đã kiểm tra Vitest và Edge trên bản ghép.
+- **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>
+
+### AI-116 · AI-CH304-DEC21 · 2026-12-21 · CH-304 · PA5
 
 - **Thành viên:** Phạm Nhựt Anh
 - **Công cụ:** Codex
 - **Mục đích và tự kiểm:** SCR-11, UC-18 · Hàng đợi, lọc trạng thái, phân biệt đề xuất mới và chỉnh sửa, phân trang, tải lại. Đã kiểm tra Vitest và Edge trên bản ghép.
 - **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>
 
-### AI-CH-406-UI · 2026-12-21 · CH-406 · PA5
+### AI-115 · AI-CH-406-UI · 2026-12-21 · CH-406 · PA5
 
 - **Thành viên:** Phạm Nhựt Anh
 - **Công cụ:** Codex
@@ -107,21 +123,22 @@
 - **Tự kiểm:** Lint, build, format, typecheck và 106 test đạt. Kiểm tra thao tác ghi bằng mock. Chưa nghiệm thu RC.
 - **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>
 
-### AI-CH803-DEC21 · 2026-12-21 · CH-803 · PA5
+### AI-114 · AI-CH803-DEC21 · 2026-12-21 · CH-803 · PA5
 
 - **Thành viên:** Phạm Nhựt Anh
 - **Công cụ:** Codex
 - **Mục đích và tự kiểm:** UC-10, UC-11, UC-13 · Bổ sung kiểm tra giao diện SCR-06 sau SCR-04/05, phục vụ /registrations trong runner. Playwright 42/42 trên Chrome, Edge, Firefox ở 1366 và 360 px với PostgreSQL riêng. Kiểm tra 42 ảnh, 42 JSON và JUnit. Chưa chạy trên RC.
 - **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>
 
-### AI-CH504-UI · 2026-12-21 · CH-504 · PA5
+### AI-113 · AI-CH504-UI · 2026-12-21 · CH-504 · PA5
 
 - **Thành viên:** Phạm Nhựt Anh
 - **Công cụ:** Codex
 - **Mục đích và truy vết:** SCR-03, UC-04, #110. Bộ lọc theo hợp đồng API Events trên main.
 - **Nhánh và file:** feat/CH-504-discovery-filters, Discovery.tsx, discovery.css, EventAgenda.tsx, App.tsx, Campus.tsx và test.
 - **Tự kiểm:** Vitest và Edge phát hiện trùng key giữa form và danh sách. Đã tách khóa, bổ sung kiểm tra số form. Định dạng lại CSS. Lint, typecheck, format, build và 93 test frontend đạt. Edge kiểm tra nhiều thẻ, gợi ý, lọc, quay lại, xóa lọc và trạng thái rỗng. Phân trang kiểm tra bằng dữ liệu mô phỏng.
-### AI-CH-210-UI · 2026-12-21 · CH-210 · PA5
+
+### AI-112 · AI-CH-210-UI · 2026-12-21 · CH-210 · PA5
 
 - **Thành viên:** Phạm Nhựt Anh
 - **Công cụ:** Codex
@@ -129,7 +146,7 @@
 - **Tự kiểm:** 111/111 frontend trên nhánh form. Trên bản demo tích hợp cả SCR-07, 107/107 frontend, lint, typecheck, format, build và Ruff, mypy đạt. Sửa fixture dùng đúng chuỗi token. PostgreSQL vào recovery khi chạy toàn bộ backend, 850 đạt, 2 bỏ qua, 160 lỗi kết nối. Chạy lại 160/160 đạt. Edge và API demo đã tạo, đọc, sửa, gửi duyệt một sự kiện mới ở 360/768/1280. Không gửi email hoặc thực hiện duyệt thật trong kiểm thử UI. Chưa nghiệm thu RC.
 - **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>
 
-### AI-CH-209-UI · 2026-12-21 · CH-209 · PA5
+### AI-111 · AI-CH-209-UI · 2026-12-21 · CH-209 · PA5
 
 - **Thành viên:** Phạm Nhựt Anh
 - **Công cụ:** Codex
@@ -137,7 +154,7 @@
 - **Tự kiểm:** 107 test frontend đạt, trong đó có kiểm tra thao tác qua mock. Chưa nghiệm thu RC.
 - **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>
 
-### AI-CH607-UI · 2026-12-21 · CH-607 · PA5
+### AI-110 · AI-CH607-UI · 2026-12-21 · CH-607 · PA5
 
 - **Thành viên:** Phạm Nhựt Anh
 - **Công cụ:** Codex
@@ -146,7 +163,7 @@
 - **Tự kiểm:** lint, typecheck, format, build, 95 test frontend đạt. 5 test mới kiểm tra MSSV, lịch sử, phân trang, hủy/rút và chu kỳ cũ. Edge với API thật dừng ở giữ chỗ. Chưa thử ghi hủy trên dữ liệu demo.
 - **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>
 
-### AI-CH234-02 · 2026-12-21 · CH-234 · PA5
+### AI-109 · AI-CH234-02 · 2026-12-21 · CH-234 · PA5
 
 - **Thành viên:** Phạm Nhựt Anh
 - **Công cụ:** Codex, Playwright
@@ -157,7 +174,7 @@
 - **Agent tự kiểm:** lint, format, typecheck, build và Vitest 90/90 đạt. Thêm 3 test về thời gian, phân trang, quyền, thử lại và dữ liệu trống. API từ chối hạn đăng ký dưới 24 giờ, đã chỉnh dữ liệu demo đúng quy tắc. Rà ảnh và sửa lệch chỉ số thống kê, phân trang, bảng và công tắc. Kiểm tra 152 lượt hiển thị trên ba trình duyệt với API thật. Kiểm tra chữ, focus và tràn ngang theo mẫu, không thay thế nghiệm thu hay thử toàn bộ hành vi PA4.
 - **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>
 
-### AI-CH234 · 2026-12-21 · CH-234 · PA5
+### AI-108 · AI-CH234 · 2026-12-21 · CH-234 · PA5
 
 - **Thành viên:** Phạm Nhựt Anh
 - **Công cụ:** Codex
@@ -167,7 +184,8 @@
 - **File chính:** front-end/src/index.css, ui/Campus.tsx, ui/Header.tsx, App.tsx, auth, events, registrations, admin, public và tests/Campus.test.tsx.
 - **Agent tự kiểm:** npm ci, lint, typecheck, build và 87 test đạt, bao gồm 3 test mới về điều hướng. Prettier báo hai tệp quản trị, đã định dạng lại và kiểm tra đạt. Qua Edge phát hiện xung đột kiểu nút với công tắc và nhãn ẩn làm tràn bảng. Đã sửa CSS và giới hạn mô phỏng API đúng đường dẫn. Kiểm tra lại 42 tổ hợp trạng thái và kích thước, lấy mẫu focus, cỡ chữ và tương phản. Chưa kiểm tra mọi trạng thái lỗi, quyền quản trị và tổ chức dùng dữ liệu mô phỏng.
 - **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>
-### AI-FIX-218 · 2026-12-21 · #218 · PA5
+
+### AI-107 · AI-FIX-218 · 2026-12-21 · #218 · PA5
 
 - **Công cụ:** Codex
 - **Yêu cầu và kết quả:** Chuyển tiếp /api từ Vite tới 127.0.0.1:8000 trong môi trường dev và bổ sung cách kiểm tra trong readme.
@@ -177,7 +195,7 @@
 - **Agent tự kiểm:** npm ci, lint, format, typecheck, 84 test và build đạt. Edge qua Vite trả JSON cho /api/tags. Đăng nhập, đăng ký, F5 và hủy trả đủ 30 ghế. Trang gốc chỉ hiển thị tiêu đề. Chưa kiểm tra production.
 - **Người kiểm chứng:** Chờ review.
 
-### AI-CH804-TC88 · 2026-12-21 · CH-804 · PA5
+### AI-106 · AI-CH804-TC88 · 2026-12-21 · CH-804 · PA5
 
 - **Công cụ:** Codex
 - **Yêu cầu:** Phân tích P95 và thử tái sử dụng kết nối mà không tăng trần mỗi worker.
@@ -187,7 +205,7 @@
 - **Tự kiểm:** 337 unit, 67 integration Events, Ruff, mypy đạt. k6 7.200 yêu cầu, A 10/12 và B 12/12 nhóm dưới 1 giây. Chưa có xác nhận P01. Chưa chứng minh pool là nguyên nhân duy nhất.
 - **Người kiểm chứng:** Chờ review.
 
-### AI-FIX-214 · 2026-12-21 · #214 · PA5
+### AI-105 · AI-FIX-214 · 2026-12-21 · #214 · PA5
 
 - **Công cụ:** Codex
 - **Yêu cầu và kết quả:** Giới hạn fullName khi đăng ký ở 120 ký tự theo quyết định của Lead. Không thay đổi tên đã lưu.
@@ -197,7 +215,7 @@
 - **Agent tự kiểm:** Trước sửa, 121 và 500 ký tự được chấp nhận. Sau sửa, API trả 422 và không tạo tài khoản. Tên Unicode 120 ký tự trả 201. Đạt 382 test unit và tích hợp đăng ký, Ruff và mypy.
 - **Người kiểm chứng:** Chờ review.
 
-### AI-CH-803-SCR05 · 2026-12-21 · CH-803 · PA5
+### AI-104 · AI-CH-803-SCR05 · 2026-12-21 · CH-803 · PA5
 
 - **Công cụ:** Codex
 - **Yêu cầu và kết quả:** Playwright bấm nút đăng ký, xác nhận hủy/rút trên SCR-04 và kiểm tra trạng thái cùng số ghế trên SCR-05.
@@ -207,7 +225,43 @@
 - **Agent tự kiểm:** 42/42 lượt trên Chrome, Edge và Firefox ở hai kích thước, gồm 12 lượt TC-32. Theo PA4 tr. 121, ca Hybrid còn mở. SCR-04 tự đọc lại sau lỗi và chưa có nút kiểm tra lại riêng. Lịch sử dùng API cho tới khi có SCR-06.
 - **Người kiểm chứng:** Chờ review.
 
-### AI-CH803-211 · 2026-12-20 · CH-803 (#61) · PA5
+### AI-103 · AI-CH-407-SCR05 · 2026-12-21 · CH-407 · PA5
+
+- **Công cụ:** Codex
+- **Yêu cầu và kết quả:** SCR-05 chỉ dùng kết quả vừa ghi khi điều hướng PUSH. Khi tải lại hoặc quay lại, đọc trạng thái hiện tại từ máy chủ.
+- **Truy vết:** FR-32, UC-10, UC-11, SCR-05, #225
+- **Nhánh:** fix/CH-407-scr05-reload
+- **File chính thay đổi:** front-end/src/registrations/RegistrationResultPage.tsx, front-end/tests/Registration.test.tsx
+- **Agent tự kiểm:** Test hồi quy thất bại trước sửa. Sau sửa 84/84 Vitest, lint, format, typecheck và build đạt. Chromium với API mô phỏng đọc lại một lần khi F5 và hiển thị đúng trạng thái đã hủy. Chưa chạy trên RC.
+- **Người kiểm chứng:** Chờ review.
+
+### AI-102 · AI-CH-408 · 2026-12-21 · CH-408 SCR-10/14 thông báo · PA5
+
+- **Thành viên:** Hoàng Anh Quân
+- **Công cụ/model:** Claude (Sonnet 5.5), ChatGPT
+- **Mục đích:** Triển khai chức năng gửi thông báo cho Organizer tại SCR-10 (đến người đăng ký sự kiện) và Admin tại SCR-14 (thông báo toàn hệ thống). Thêm form dùng chung, xem lại và xác nhận trước khi gửi, kiểm tra dữ liệu đầu vào, xử lý lỗi API và hiển thị số lượng người nhận.
+- **Truy vết:** CH-408; SCR-10; SCR-14; UC-15, UC-16
+- **Nhánh/PR:** feat/CH-408-notices
+- **File chính thay đổi:** `front-end/src/notifications/NoticeForm.tsx`, `front-end/src/admin/NoticesTab.tsx`, `front-end/src/admin/AdminPage.tsx`, `front-end/src/registrations/Attendance.tsx`, `front-end/src/App.tsx` và các test liên quan.
+- **Agent tự kiểm:** `npm test -- --run` → toàn bộ test suite pass. Có test cho form thông báo, validation, xử lý lỗi và idempotency. Sử dụng `Idempotency-Key` để hỗ trợ retry an toàn.
+- ⚠ LỆCH PA: Không có.
+- **Đề xuất issue mới:** Không.
+- **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>
+
+### AI-101 · AI-CH-504-fix · 2026-12-21 · CH-504 gỡ trang khám phá trùng · PA5
+
+- **Thành viên:** Hoàng Anh Quân
+- **Công cụ/model:** Claude (Sonnet 5.5)
+- **Mục đích:** Gỡ `DiscoveryPage` do PR #238 thêm trùng với `Discovery` của PR #236 (cùng là SCR-03). Trên `main` route `/` bị khai báo hai lần nên `Home` bị che; sau thay đổi `/` trở lại `Home` và SCR-03 chỉ còn `Discovery` ở `/events`.
+- **Truy vết:** CH-504; UC-04; SCR-03; PR #236, PR #238
+- **Nhánh/PR:** fix/CH-504-remove-duplicate-discovery
+- **File chính thay đổi:** `front-end/src/events/DiscoveryPage.tsx` (xóa), `front-end/tests/DiscoveryPage.test.tsx` (xóa), `front-end/src/App.tsx`, `front-end/tests/App.test.tsx`
+- **Agent tự kiểm:** `npm run format`, `lint`, `typecheck`, `test` đều pass (17 file, 98 test). Không còn tham chiếu tới `DiscoveryPage` trong `src` và `tests`.
+- **⚠ LỆCH PA:** Không có.
+- **Đề xuất issue mới:** Không.
+- **Thành viên kiểm tra và chỉnh sửa:** Đã chạy lại các lệnh trên máy cá nhân (Node v24.19.0).
+
+### AI-100 · AI-CH803-211 · 2026-12-20 · CH-803 (#61) · PA5
 
 - **Thành viên:** Phạm Nhựt Anh
 - **Công cụ / model:** Codex
@@ -220,9 +274,7 @@
 - **Đề xuất issue mới:** Tiếp tục theo dõi giao diện ở #110.
 - **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>
 
-<!-- Agent: thêm entry mới ngay dưới dòng này -->
-
-### AI-CH903-219 · 2026-12-20 · CH-903 TC-38 (#219) · PA5
+### AI-099 · AI-CH903-219 · 2026-12-20 · CH-903 TC-38 (#219) · PA5
 
 - **Thành viên:** Phạm Nhựt Anh
 - **Công cụ / model:** Codex
@@ -235,17 +287,7 @@
 - **Đề xuất issue mới:** Không.
 - **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>
 
-### AI-CH-407-SCR05 · 2026-12-21 · CH-407 · PA5
-
-- **Công cụ:** Codex
-- **Yêu cầu và kết quả:** SCR-05 chỉ dùng kết quả vừa ghi khi điều hướng PUSH. Khi tải lại hoặc quay lại, đọc trạng thái hiện tại từ máy chủ.
-- **Truy vết:** FR-32, UC-10, UC-11, SCR-05, #225
-- **Nhánh:** fix/CH-407-scr05-reload
-- **File chính thay đổi:** front-end/src/registrations/RegistrationResultPage.tsx, front-end/tests/Registration.test.tsx
-- **Agent tự kiểm:** Test hồi quy thất bại trước sửa. Sau sửa 84/84 Vitest, lint, format, typecheck và build đạt. Chromium với API mô phỏng đọc lại một lần khi F5 và hiển thị đúng trạng thái đã hủy. Chưa chạy trên RC.
-- **Người kiểm chứng:** Chờ review.
-
-### AI-072 · AI-LOG-VERIFY-50 · 2026-12-20 · Agent kiểm chứng 50 entry AI-LOG của Sơn · PA5
+### AI-098 · AI-LOG-VERIFY-50 · 2026-12-20 · Agent kiểm chứng 50 entry AI-LOG của Sơn · PA5
 
 - **Thành viên:** Nguyễn Trường Sơn, 24127233 (người điều khiển Agent)
 - **Công cụ / model:** Claude Code (Claude Sonnet 5.5); GitHub CLI
@@ -257,7 +299,7 @@
 - ⚠ LỆCH PA: không có thêm.
 - **Thành viên kiểm tra và chỉnh sửa:** Ghi bởi Agent theo yêu cầu trực tiếp của Sơn (20/12/2026), không phải do Sơn tự gõ: Sơn đã đọc báo cáo tổng hợp `docs/management/ai-log-son-verification-results.md` và chấp nhận kết quả kiểm chứng của Agent; Sơn chưa tự chạy lại test.
 
-### AI-071 · AI-PA5-TESTING-GOV · 2026-12-20 · Báo cáo Testing (PA4), Governance (PA1 WBS 1.6.2), kiểm tra README/proxy · PA5
+### AI-097 · AI-PA5-TESTING-GOV · 2026-12-20 · Báo cáo Testing (PA4), Governance (PA1 WBS 1.6.2), kiểm tra README/proxy · PA5
 
 - **Thành viên:** Nguyễn Trường Sơn, 24127233 (người điều khiển Agent)
 - **Công cụ / model:** Claude Code (Claude Sonnet 5.5); GitHub CLI
@@ -269,7 +311,7 @@
 - **Lỗi AI mắc:** (1) viết `rm -rf` cho một thư mục chưa tồn tại, hệ thống chặn, lệnh không chạy, người điều khiển ngắt; không có dữ liệu nào bị xóa; (2) comment #109 ghi sai "PA4 chưa có trong repo", đã đính chính tại #109; (3) lần đầu kết luận nhầm AI-004/AI-005 đã được điền xác nhận, đã sửa. Tạo worktree `D:/tmp_wt_repro` và DB `campushub_repro` (đã drop); worktree vẫn còn, chưa xóa vì chưa được phép.
 - ⚠ LỆCH PA: có, ghi ở hai báo cáo: `main` chưa được bảo vệ (PA1 §6.3), phần lớn PR merge không có approval, 14 commit không Conventional Commits, PA4-DEMO-v1 chưa có, frontend thiếu proxy `/api`.
 
-### AI-CH803-TC32 · 2026-12-20 · CH-803 TC-32 P1/P2 · PA5
+### AI-096 · AI-CH803-TC32 · 2026-12-20 · CH-803 TC-32 P1/P2 · PA5
 
 - **Thành viên:** Phạm Nhựt Anh
 - **Công cụ / model:** Codex
@@ -282,7 +324,7 @@
 - **Đề xuất issue mới:** Theo dõi UI ở #110.
 - **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>
 
-### AI-070 · AI-CH-802-FIXTURE-216 · 2026-12-20 · Sửa lỗi cô lập fixture ma trận RBAC (#216) · PA5
+### AI-095 · AI-CH-802-FIXTURE-216 · 2026-12-20 · Sửa lỗi cô lập fixture ma trận RBAC (#216) · PA5
 
 - **Thành viên:** Nguyễn Trường Sơn, 24127233 (người điều khiển Agent)
 - **Công cụ / model:** Claude Code (Claude Sonnet 5.5)
@@ -295,7 +337,7 @@
 - ⚠ LỆCH PA: không có.
 - **Thành viên kiểm tra và chỉnh sửa:** Ghi bởi Agent theo yêu cầu trực tiếp của Sơn (20/12/2026), không phải do Sơn tự gõ: Sơn đã đọc báo cáo tổng hợp `docs/management/ai-log-son-verification-results.md` và chấp nhận kết quả kiểm chứng của Agent; Sơn chưa tự chạy lại test.
 
-### AI-069 · AI-PA5-SON-FINAL · 2026-12-20 · Bằng chứng cuối PA5 phần Sơn: E2E, audit AI-LOG, phụ lục D · PA5
+### AI-094 · AI-PA5-SON-FINAL · 2026-12-20 · Bằng chứng cuối PA5 phần Sơn: E2E, audit AI-LOG, phụ lục D · PA5
 
 - **Thành viên:** Nguyễn Trường Sơn, 24127233 (người điều khiển Agent)
 - **Công cụ / model:** Claude Code (Claude Sonnet 5.5), Playwright MCP cho E2E trình duyệt
@@ -310,8 +352,7 @@
 - ⚠ LỆCH PA: ghi ở phụ lục D.5 (TC-80 P3d 403; nghiệm thu local; bảng và migration ngoài 16 bảng; lockout và To-Do ngoài MVP).
 - **Thành viên kiểm tra và chỉnh sửa:** Ghi bởi Agent theo yêu cầu trực tiếp của Sơn (20/12/2026), không phải do Sơn tự gõ: Sơn đã đọc báo cáo tổng hợp `docs/management/ai-log-son-verification-results.md` và chấp nhận kết quả kiểm chứng của Agent; Sơn chưa tự chạy lại test.
 
-
-### AI-067 · AI-CH-807 · 2026-12-20 · CH-807 CORS và rà soát OWASP (#65, #67) · PA5
+### AI-093 · AI-CH-807 · 2026-12-20 · CH-807 CORS và rà soát OWASP (#65, #67) · PA5
 
 - **Thành viên:** Nguyễn Trường Sơn, 24127233 (người điều khiển Agent)
 - **Công cụ / model:** Claude Code (Claude Sonnet 5.5)
@@ -325,8 +366,7 @@
 - ⚠ LỆCH PA: nghiệm thu local thay vì cloud (Lead chốt ở #67); NFR-06 chưa kiểm chứng.
 - **Thành viên kiểm tra và chỉnh sửa:** Ghi bởi Agent theo yêu cầu trực tiếp của Sơn (20/12/2026), không phải do Sơn tự gõ: Sơn đã đọc báo cáo tổng hợp `docs/management/ai-log-son-verification-results.md` và chấp nhận kết quả kiểm chứng của Agent; Sơn chưa tự chạy lại test. Entry này chỉ Partially Verified: điều kiện còn thiếu nêu trong mục "Điều kiện còn thiếu" của báo cáo đó; chưa được nâng lên Verified.
 
-
-### AI-065 · AI-CH-181 · 2026-12-20 · F01-EXT Account Lockout (#181, CR #180) · PA5
+### AI-092 · AI-CH-181 · 2026-12-20 · F01-EXT Account Lockout (#181, CR #180) · PA5
 
 - **Thành viên:** Nguyễn Trường Sơn, 24127233 (người điều khiển Agent)
 - **Công cụ / model:** Claude Code (Claude Sonnet 5.5)
@@ -342,8 +382,7 @@
 - ⚠ LỆCH PA: không có (đúng PA2 FR-04/BR-18, tùy chọn); PA3 G-07 và PA4 B03 đang loại lockout nên cần CR #180.
 - **Thành viên kiểm tra và chỉnh sửa:** Ghi bởi Agent theo yêu cầu trực tiếp của Sơn (20/12/2026), không phải do Sơn tự gõ: Sơn đã đọc báo cáo tổng hợp `docs/management/ai-log-son-verification-results.md` và chấp nhận kết quả kiểm chứng của Agent; Sơn chưa tự chạy lại test.
 
-
-### AI-064 · AI-CH-182-SCR04 · 2026-12-20 · F09-A gắn SaveToTodoButton vào SCR-04 (#182) · PA5
+### AI-091 · AI-CH-182-SCR04 · 2026-12-20 · F09-A gắn SaveToTodoButton vào SCR-04 (#182) · PA5
 
 - **Thành viên:** Nguyễn Trường Sơn, 24127233 (người điều khiển Agent)
 - **Công cụ / model:** Claude Code (Claude Sonnet 5.5)
@@ -356,8 +395,7 @@
 - ⚠ LỆCH PA: không có thêm so với mục D.6 (F09-A nằm ngoài PA3/PA4)
 - **Thành viên kiểm tra và chỉnh sửa:** Ghi bởi Agent theo yêu cầu trực tiếp của Sơn (20/12/2026), không phải do Sơn tự gõ: Sơn đã đọc báo cáo tổng hợp `docs/management/ai-log-son-verification-results.md` và chấp nhận kết quả kiểm chứng của Agent; Sơn chưa tự chạy lại test.
 
-
-### AI-066 · AI-PA5-SON-UPDATE · 2026-12-20 · Cập nhật phụ lục D của Sơn cho PA5 (#17, #53, #60, #181, #182) · PA5
+### AI-090 · AI-PA5-SON-UPDATE · 2026-12-20 · Cập nhật phụ lục D của Sơn cho PA5 (#17, #53, #60, #181, #182) · PA5
 
 - **Thành viên:** Nguyễn Trường Sơn, 24127233 (người điều khiển Agent)
 - **Công cụ / model:** Claude Code (Claude Sonnet 5.5)
@@ -366,7 +404,7 @@
 - ⚠ LỆCH PA: TC-80 P3d kỳ vọng 409, hệ thống trả 403 (Lead chốt ở #17)
 - **Thành viên kiểm tra và chỉnh sửa:** Ghi bởi Agent theo yêu cầu trực tiếp của Sơn (20/12/2026), không phải do Sơn tự gõ: Sơn đã đọc báo cáo tổng hợp `docs/management/ai-log-son-verification-results.md` và chấp nhận kết quả kiểm chứng của Agent; Sơn chưa tự chạy lại test.
 
-### AI-068 · AI-CH-802 · 2026-12-20 · CH-802 Ma trận phân quyền và riêng tư (#60) · PA5
+### AI-089 · AI-CH-802 · 2026-12-20 · CH-802 Ma trận phân quyền và riêng tư (#60) · PA5
 
 > Ghi chú 20/12: entry này ban đầu ghi nhầm là AI-062, trùng mã với entry F12-A/F12-B của thành viên khác; đã đổi sang AI-068. PR #206 và STATUS còn nhắc "AI-062".
 
@@ -384,8 +422,7 @@
 - ⚠ LỆCH PA: không có. Hành vi ghi nhận: đăng ký sự kiện mở cho mọi tài khoản Active (không MSSV → PendingConfirmation); former Organizer đọc được sự kiện mình sở hữu (read-only); `/api/events`, `/api/tags` công khai bỏ qua Authorization.
 - **Thành viên kiểm tra và chỉnh sửa:** Ghi bởi Agent theo yêu cầu trực tiếp của Sơn (20/12/2026), không phải do Sơn tự gõ: Sơn đã đọc báo cáo tổng hợp `docs/management/ai-log-son-verification-results.md` và chấp nhận kết quả kiểm chứng của Agent; Sơn chưa tự chạy lại test.
 
-
-### AI-063 · AI-CH-604 · 2026-12-20 · CH-604 nghiệm thu Scheduler (#53) · PA5
+### AI-088 · AI-CH-604 · 2026-12-20 · CH-604 nghiệm thu Scheduler (#53) · PA5
 
 - **Thành viên:** Nguyễn Trường Sơn, 24127233 (người điều khiển Agent)
 - **Công cụ / model:** Claude Code (Claude Sonnet 5.5)
@@ -397,7 +434,7 @@
 - ⚠ LỆCH PA: không có
 - **Thành viên kiểm tra và chỉnh sửa:** Ghi bởi Agent theo yêu cầu trực tiếp của Sơn (20/12/2026), không phải do Sơn tự gõ: Sơn đã đọc báo cáo tổng hợp `docs/management/ai-log-son-verification-results.md` và chấp nhận kết quả kiểm chứng của Agent; Sơn chưa tự chạy lại test. Entry này chỉ Partially Verified: điều kiện còn thiếu nêu trong mục "Điều kiện còn thiếu" của báo cáo đó; chưa được nâng lên Verified.
 
-### AI-062 · 2026-12-20 · F12-A & F12-B Event Feedback & Q&A (#153) · PA5
+### AI-087 · 2026-12-20 · F12-A & F12-B Event Feedback & Q&A (#153) · PA5
 
 - **Thành viên:** Lưu Trọng Nghĩa (người điều khiển Agent)
 - **Công cụ / model:** Antigravity (Gemini)
@@ -412,7 +449,7 @@
 - **Đề xuất issue mới:** không có
 - **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>
 
-### AI-F09A-REBASE-182 · 2026-12-20 · Sửa nhánh F09-A sau khi Lead merge `main` vào (#183, #182) · PA5
+### AI-086 · AI-F09A-REBASE-182 · 2026-12-20 · Sửa nhánh F09-A sau khi Lead merge `main` vào (#183, #182) · PA5
 
 - **Thành viên:** Nguyễn Trường Sơn, 24127233 (người điều khiển Agent)
 - **Công cụ / model:** Claude Code (Claude Sonnet 5.5)
@@ -425,7 +462,7 @@
 - ⚠ LỆCH PA: không có thêm.
 - **Thành viên kiểm tra và chỉnh sửa:** Ghi bởi Agent theo yêu cầu trực tiếp của Sơn (20/12/2026), không phải do Sơn tự gõ: Sơn đã đọc báo cáo tổng hợp `docs/management/ai-log-son-verification-results.md` và chấp nhận kết quả kiểm chứng của Agent; Sơn chưa tự chạy lại test.
 
-### AI-SYNC-20-12-C · 2026-12-20 · Đồng bộ main `6384208`, xung đột #183, điểm tích hợp SCR-04, thứ tự migration · PA5
+### AI-085 · AI-SYNC-20-12-C · 2026-12-20 · Đồng bộ main `6384208`, xung đột #183, điểm tích hợp SCR-04, thứ tự migration · PA5
 
 - **Thành viên:** Nguyễn Trường Sơn, 24127233 (người điều khiển Agent)
 - **Công cụ / model:** Claude Code (Claude Sonnet 5.5)
@@ -437,7 +474,7 @@
 - ⚠ LỆCH PA: không có thêm.
 - **Thành viên kiểm tra và chỉnh sửa:** Ghi bởi Agent theo yêu cầu trực tiếp của Sơn (20/12/2026), không phải do Sơn tự gõ: Sơn đã đọc báo cáo tổng hợp `docs/management/ai-log-son-verification-results.md` và chấp nhận kết quả kiểm chứng của Agent; Sơn chưa tự chạy lại test.
 
-### AI-REVIEW-193 · 2026-12-20 · Review PR #193 (F06-EXT email, #192, CR #191) · PA5
+### AI-084 · AI-REVIEW-193 · 2026-12-20 · Review PR #193 (F06-EXT email, #192, CR #191) · PA5
 
 - **Thành viên:** Nguyễn Trường Sơn, 24127233 (người điều khiển Agent)
 - **Công cụ / model:** Claude Code (Claude Sonnet 5.5)
@@ -452,7 +489,7 @@
 - ⚠ LỆCH PA: FR-44 là Could và bị loại khỏi MVP (D07); chờ CR #191.
 - **Thành viên kiểm tra và chỉnh sửa:** Ghi bởi Agent theo yêu cầu trực tiếp của Sơn (20/12/2026), không phải do Sơn tự gõ: Sơn đã đọc báo cáo tổng hợp `docs/management/ai-log-son-verification-results.md` và chấp nhận kết quả kiểm chứng của Agent; Sơn chưa tự chạy lại test.
 
-### AI-F01EXT-PLAN-181 · 2026-12-20 · Kế hoạch F01-EXT Optional Lockout, CR #180, phân công #153 · PA5
+### AI-083 · AI-F01EXT-PLAN-181 · 2026-12-20 · Kế hoạch F01-EXT Optional Lockout, CR #180, phân công #153 · PA5
 
 - **Thành viên:** Nguyễn Trường Sơn, 24127233 (người điều khiển Agent)
 - **Công cụ / model:** Claude Code (Claude Sonnet 5.5)
@@ -467,7 +504,7 @@
 - ⚠ LỆCH PA: FR-63/FR-63.1 không thuộc PA2 gốc; lockout bị PA4 B03 loại. Đã nêu trong CR #180.
 - **Thành viên kiểm tra và chỉnh sửa:** Ghi bởi Agent theo yêu cầu trực tiếp của Sơn (20/12/2026), không phải do Sơn tự gõ: Sơn đã đọc báo cáo tổng hợp `docs/management/ai-log-son-verification-results.md` và chấp nhận kết quả kiểm chứng của Agent; Sơn chưa tự chạy lại test.
 
-### AI-REVIEW-184 · 2026-12-20 · Review PR #184 (ổn định test hai Admin đồng thời, #177) · PA5
+### AI-082 · AI-REVIEW-184 · 2026-12-20 · Review PR #184 (ổn định test hai Admin đồng thời, #177) · PA5
 
 - **Thành viên:** Nguyễn Trường Sơn, 24127233 (người điều khiển Agent)
 - **Công cụ / model:** Claude Code (Claude Sonnet 5.5)
@@ -480,7 +517,7 @@
 - ⚠ LỆCH PA: không có.
 - **Thành viên kiểm tra và chỉnh sửa:** Ghi bởi Agent theo yêu cầu trực tiếp của Sơn (20/12/2026), không phải do Sơn tự gõ: Sơn đã đọc báo cáo tổng hợp `docs/management/ai-log-son-verification-results.md` và chấp nhận kết quả kiểm chứng của Agent; Sơn chưa tự chạy lại test.
 
-### AI-MUTATION-20-12 · 2026-12-20 · Mutation testing khi review #173, #176, #189 · PA5
+### AI-081 · AI-MUTATION-20-12 · 2026-12-20 · Mutation testing khi review #173, #176, #189 · PA5
 
 - **Thành viên:** Nguyễn Trường Sơn, 24127233 (người điều khiển Agent)
 - **Công cụ / model:** Claude Code (Claude Sonnet 5.5)
@@ -493,7 +530,7 @@
 - ⚠ LỆCH PA: không có.
 - **Thành viên kiểm tra và chỉnh sửa:** Ghi bởi Agent theo yêu cầu trực tiếp của Sơn (20/12/2026), không phải do Sơn tự gõ: Sơn đã đọc báo cáo tổng hợp `docs/management/ai-log-son-verification-results.md` và chấp nhận kết quả kiểm chứng của Agent; Sơn chưa tự chạy lại test.
 
-### AI-ENV-DEPS-20-12 · 2026-12-20 · Môi trường thử, dependency và blocker (CH-604, CH-802, CH-807, #17, #67) · PA5
+### AI-080 · AI-ENV-DEPS-20-12 · 2026-12-20 · Môi trường thử, dependency và blocker (CH-604, CH-802, CH-807, #17, #67) · PA5
 
 - **Thành viên:** Nguyễn Trường Sơn, 24127233 (người điều khiển Agent)
 - **Công cụ / model:** Claude Code (Claude Sonnet 5.5)
@@ -507,7 +544,7 @@
 - ⚠ LỆCH PA: không có.
 - **Thành viên kiểm tra và chỉnh sửa:** Ghi bởi Agent theo yêu cầu trực tiếp của Sơn (20/12/2026), không phải do Sơn tự gõ: Sơn đã đọc báo cáo tổng hợp `docs/management/ai-log-son-verification-results.md` và chấp nhận kết quả kiểm chứng của Agent; Sơn chưa tự chạy lại test.
 
-### AI-REVIEW-189-186-173 · 2026-12-20 · Review #189, kiểm lại #186, bổ sung #173, phản hồi CR #180
+### AI-079 · AI-REVIEW-189-186-173 · 2026-12-20 · Review #189, kiểm lại #186, bổ sung #173, phản hồi CR #180
 
 - **Thành viên:** Nguyễn Trường Sơn, 24127233 (người điều khiển Agent)
 - **Công cụ / model:** Claude Code (Claude Sonnet 5.5)
@@ -519,7 +556,7 @@
 - ⚠ LỆCH PA: không có.
 - **Thành viên kiểm tra và chỉnh sửa:** Ghi bởi Agent theo yêu cầu trực tiếp của Sơn (20/12/2026), không phải do Sơn tự gõ: Sơn đã đọc báo cáo tổng hợp `docs/management/ai-log-son-verification-results.md` và chấp nhận kết quả kiểm chứng của Agent; Sơn chưa tự chạy lại test.
 
-### AI-REVIEW-187-190 · 2026-12-20 · Review PR #187 và #190 của Quân (dependency của F09-A)
+### AI-078 · AI-REVIEW-187-190 · 2026-12-20 · Review PR #187 và #190 của Quân (dependency của F09-A)
 
 - **Thành viên:** Nguyễn Trường Sơn, 24127233 (người điều khiển Agent)
 - **Công cụ / model:** Claude Code (Claude Sonnet 5.5)
@@ -531,7 +568,7 @@
 - ⚠ LỆCH PA: không có.
 - **Thành viên kiểm tra và chỉnh sửa:** Ghi bởi Agent theo yêu cầu trực tiếp của Sơn (20/12/2026), không phải do Sơn tự gõ: Sơn đã đọc báo cáo tổng hợp `docs/management/ai-log-son-verification-results.md` và chấp nhận kết quả kiểm chứng của Agent; Sơn chưa tự chạy lại test.
 
-### AI-F09A-INTEG-182 · 2026-12-20 · Thử tích hợp F09-A với SCR-01/SCR-02 của Quân (worktree tạm)
+### AI-077 · AI-F09A-INTEG-182 · 2026-12-20 · Thử tích hợp F09-A với SCR-01/SCR-02 của Quân (worktree tạm)
 
 - **Thành viên:** Nguyễn Trường Sơn, 24127233 (người điều khiển Agent)
 - **Công cụ / model:** Claude Code (Claude Sonnet 5.5)
@@ -542,7 +579,7 @@
 - ⚠ LỆCH PA: không có thêm.
 - **Thành viên kiểm tra và chỉnh sửa:** Ghi bởi Agent theo yêu cầu trực tiếp của Sơn (20/12/2026), không phải do Sơn tự gõ: Sơn đã đọc báo cáo tổng hợp `docs/management/ai-log-son-verification-results.md` và chấp nhận kết quả kiểm chứng của Agent; Sơn chưa tự chạy lại test.
 
-### AI-F09A-AUDIT-182 · 2026-12-20 · Đối chiếu audit CampusHub_Tasks v2 với F09-A (#182, PR #183)
+### AI-076 · AI-F09A-AUDIT-182 · 2026-12-20 · Đối chiếu audit CampusHub_Tasks v2 với F09-A (#182, PR #183)
 
 - **Thành viên:** Nguyễn Trường Sơn, 24127233 (người điều khiển Agent)
 - **Công cụ / model:** Claude Code (Claude Sonnet 5.5)
@@ -554,7 +591,7 @@
 - ⚠ LỆCH PA: tham số `academic_year` so với `academicYear` (đã chấp nhận cả hai); FR-63/FR-63.1 không thuộc PA2 gốc.
 - **Thành viên kiểm tra và chỉnh sửa:** Ghi bởi Agent theo yêu cầu trực tiếp của Sơn (20/12/2026), không phải do Sơn tự gõ: Sơn đã đọc báo cáo tổng hợp `docs/management/ai-log-son-verification-results.md` và chấp nhận kết quả kiểm chứng của Agent; Sơn chưa tự chạy lại test.
 
-### AI-REVIEW-176-186 · 2026-12-20 · Review lại #176, review #186, thứ tự migration F09-A/F01-EXT
+### AI-075 · AI-REVIEW-176-186 · 2026-12-20 · Review lại #176, review #186, thứ tự migration F09-A/F01-EXT
 
 - **Thành viên:** Nguyễn Trường Sơn, 24127233 (người điều khiển Agent)
 - **Công cụ / model:** Claude Code (Claude Sonnet 5.5)
@@ -566,7 +603,7 @@
 - ⚠ LỆCH PA: không có.
 - **Thành viên kiểm tra và chỉnh sửa:** Ghi bởi Agent theo yêu cầu trực tiếp của Sơn (20/12/2026), không phải do Sơn tự gõ: Sơn đã đọc báo cáo tổng hợp `docs/management/ai-log-son-verification-results.md` và chấp nhận kết quả kiểm chứng của Agent; Sơn chưa tự chạy lại test.
 
-### AI-F09A-182 · 2026-12-20 · F09-A To-Do List: backend, frontend, migration (#182, PR #183, CR #180) · PA5
+### AI-074 · AI-F09A-182 · 2026-12-20 · F09-A To-Do List: backend, frontend, migration (#182, PR #183, CR #180) · PA5
 
 - **Thành viên:** Nguyễn Trường Sơn, 24127233 (người điều khiển Agent)
 - **Công cụ / model:** Claude Code (Claude Sonnet 5.5)
@@ -582,8 +619,7 @@
 - **Đề xuất issue mới:** không có
 - **Thành viên kiểm tra và chỉnh sửa:** Ghi bởi Agent theo yêu cầu trực tiếp của Sơn (20/12/2026), không phải do Sơn tự gõ: Sơn đã đọc báo cáo tổng hợp `docs/management/ai-log-son-verification-results.md` và chấp nhận kết quả kiểm chứng của Agent; Sơn chưa tự chạy lại test.
 
-
-### AI-PA5-APPX-198 · 2026-12-20 · PA5 Mục 2: phụ lục phần việc và bằng chứng của Sơn (#198) · PA5
+### AI-073 · AI-PA5-APPX-198 · 2026-12-20 · PA5 Mục 2: phụ lục phần việc và bằng chứng của Sơn (#198) · PA5
 
 - **Thành viên:** Nguyễn Trường Sơn, 24127233 (người điều khiển Agent)
 - **Công cụ / model:** Claude Code (Claude Sonnet 5.5)
@@ -595,9 +631,9 @@
 - ⚠ LỆCH PA: ghi ở D.6 (bảng `student_todos`, `updated_at`, `academic_year`, FR-63 ngoài PA2).
 - **Thành viên kiểm tra và chỉnh sửa:** Ghi bởi Agent theo yêu cầu trực tiếp của Sơn (20/12/2026), không phải do Sơn tự gõ: Sơn đã đọc báo cáo tổng hợp `docs/management/ai-log-son-verification-results.md` và chấp nhận kết quả kiểm chứng của Agent; Sơn chưa tự chạy lại test.
 
-### AI-SYNC-20-12 · 2026-12-20 · Review PR #173, #176; xác minh dependency; CH-604 (#53, #60, #65)
+### AI-072 · AI-SYNC-20-12 · 2026-12-20 · Review PR #173, #176; xác minh dependency; CH-604 (#53, #60, #65)
 
-### AI-061 · AI-CH-505 · 2026-12-20 · CH-505 SCR-04 chi tiết sự kiện · PA5
+### AI-071 · AI-CH-505 · 2026-12-20 · CH-505 SCR-04 chi tiết sự kiện · PA5
 
 - **Thành viên:** Hoàng Anh Quân
 - **Công cụ/model:** Claude (Sonnet 5.5)
@@ -610,7 +646,7 @@
 - **Đề xuất issue mới:** Không có. Nút Đăng ký/Hủy/Theo dõi trên SCR-04 thuộc CH-606 và CH-407, chưa làm trong PR này.
 - **Thành viên kiểm tra và chỉnh sửa:** Đã chạy lại 4 lệnh trên máy cá nhân (Node v24.19.0, 25 test pass). Chưa xem với dữ liệu thật vì API chi tiết sự kiện trên main chưa được nối (đang trả 501), và schema sự kiện phía backend chưa rõ có trả camelCase hay không; cần xác nhận với người làm Events.
 
-### AI-060 · AI-CH-107 · 2026-12-20 · CH-107 SCR-01/02 và Log Out · PA5
+### AI-070 · AI-CH-107 · 2026-12-20 · CH-107 SCR-01/02 và Log Out · PA5
 
 - **Thành viên:** Hoàng Anh Quân
 - **Công cụ/model:** Claude (Sonnet 5.5)
@@ -623,19 +659,19 @@
 - **Đề xuất issue mới:** Màn hình hồ sơ `/me` để xin quyền Organizer (UC-03) chưa làm trong PR này; route guard (ProtectedRoute) và thông báo ở SCR-01 khi phiên bị kết thúc vì `account_disabled` giữa chừng cũng chưa làm.
 - **Thành viên kiểm tra và chỉnh sửa:** Đã chạy lại 4 lệnh trên máy cá nhân (Node v24.19.0, 31 test pass) và xem trang `/login` trên trình duyệt bằng `npm run dev`. Chưa thử với backend đăng nhập thật; thông báo lỗi dùng tiếng Anh cho thống nhất với các màn hình hiện có.
 
-### AI-059 · AI-CH-801-PA4 · Phạm Nhựt Anh · Codex · 20/12/2026
+### AI-069 · AI-CH-801-PA4 · Phạm Nhựt Anh · Codex · 20/12/2026
 
 Chuyển kịch bản thử cá nhân sang fixture của repo. Đối chiếu TC-60 theo 5 và 10 người, kiểm tra cutoff TC-71 và tách kết quả thời gian TC-96 khỏi CI. Đặt secret ngẫu nhiên chỉ trong fixture. Kiểm tra JUnit, snapshot và unit coverage. Khi chạy lại dưới tài khoản Windows khác, pytest không ghi được cache mặc định. Đổi đường dẫn cache và thư mục tạm trong lệnh kiểm tra, xác minh lại 30/30, giữ nguyên cảnh báo thành lỗi. Không sửa logic sản phẩm, cấu hình triển khai hoặc baseline PA.
 
-### AI-058 · AI-CH903-P07 · Phạm Nhựt Anh · Codex · 20/12/2026
+### AI-068 · AI-CH903-P07 · Phạm Nhựt Anh · Codex · 20/12/2026
 
 Chuẩn hóa phép đo hộp thư theo PA4. Thay dữ liệu Pending thiếu lịch sử bằng đăng ký HTTP trước khi lấp đầy sức chứa. Kiểm tra 5 lần gửi trên cùng tập người nhận cho N8/N9, replay và đối chiếu JSON với JUnit. Giữ N4 ở trạng thái skip khi gặp 501. Theo review của Sơn, tách riêng số liệu của #186 khỏi tổng hai tệp. Không đổi logic ứng dụng.
 
-### AI-057 · AI-CH-903-175 · Phạm Nhựt Anh · Codex · 20/12/2026
+### AI-067 · AI-CH-903-175 · Phạm Nhựt Anh · Codex · 20/12/2026
 
 Chuyển bài thử TC-95-C vào bộ F07, dùng fixture engine của pytest thay cho import conftest thủ công từng gây lỗi ở thư mục QA. Hook dựa vào bảng INSERT và kiểm tra outcome_key của review. Kiểm chứng bằng hai lượt đối chứng và gây lỗi, Ruff và mypy. Không sửa nghiệp vụ hoặc PA gốc. Theo góp ý của Sơn, dùng record_testsuite_property cho JUnit xunit2 và kiểm tra hai mã giao dịch riêng, không phụ thuộc cờ -s.
 
-### AI-056 · 2026-12-20 · F06-EXT Email Notifications (#192, chờ CR #191) · PA5
+### AI-066 · 2026-12-20 · F06-EXT Email Notifications (#192, chờ CR #191) · PA5
 
 - **Thành viên:** Ngô Trung Nghĩa (người điều khiển Agent)
 - **Công cụ / model:** Antigravity (Gemini)
@@ -651,7 +687,7 @@ Chuyển bài thử TC-95-C vào bộ F07, dùng fixture engine của pytest tha
 - **Đề xuất issue mới:** đã mở `#191` (`[CR]`) và `#192` (`[F06-EXT]`), thông báo trên `#153`.
 - **Thành viên kiểm tra và chỉnh sửa:** Ngô Trung Nghĩa đã rà lại migration additive `0005_email_notifications`, kiểm tra cơ chế `after_commit`/`after_rollback` với `BackgroundTasks` và kiểm thử mock SMTP `TimeoutError` không làm rollback `participations`/`notifications`; đã xác minh CI GitHub Actions PostgreSQL 15 xanh 7/7 trên PR `#193` (`5961dbc`, 726/726 backend, 25/25 Vitest, 24/24 scripts) và chờ duyệt CR `#191` trước khi merge.
 
-### AI-055 · AI-SYNC-20-12 · 2026-12-20 · Review PR #173, #176; xác minh dependency; CH-604 (#53, #60, #65)
+### AI-065 · AI-SYNC-20-12 · 2026-12-20 · Review PR #173, #176; xác minh dependency; CH-604 (#53, #60, #65)
 
 - **Thành viên:** Nguyễn Trường Sơn (người điều khiển Agent)
 - **Công cụ / model:** Claude Code (Claude Sonnet 5.5)
@@ -663,15 +699,78 @@ Chuyển bài thử TC-95-C vào bộ F07, dùng fixture engine của pytest tha
 - **Đề xuất issue mới:** #177 (`needs-triage`).
 - **Thành viên kiểm tra và chỉnh sửa:** Ghi bởi Agent theo yêu cầu trực tiếp của Sơn (20/12/2026), không phải do Sơn tự gõ: Sơn đã đọc báo cáo tổng hợp `docs/management/ai-log-son-verification-results.md` và chấp nhận kết quả kiểm chứng của Agent; Sơn chưa tự chạy lại test.
 
-### AI-054 · AI-CH903-contracts · Phạm Nhựt Anh · Codex · 20/12/2026
+### AI-064 · AI-CH903-contracts · Phạm Nhựt Anh · Codex · 20/12/2026
 
 Tách test_registration_data_contracts.py khỏi nhánh ghép để kiểm tra trên main bd07202. Đối chiếu tệp với bản ghép, giữ nguyên test cũ, chạy Ruff, mypy, unit coverage và pytest -W error. Không sử dụng số coverage của nhánh có F08 để báo cáo kết quả trên main.
 
-### AI-053 · AI-CH-302-177 · Phạm Nhựt Anh · Codex · 20/12/2026
+### AI-063 · AI-CH-302-177 · Phạm Nhựt Anh · Codex · 20/12/2026
 
 Từ báo cáo của Sơn #177 và lỗi alias request tái hiện trên #176, tách phần chuẩn bị tuyến FastAPI khỏi hai POST song song. Bản thử trước dùng khóa trong từng worker. Bản này chuẩn bị cả hai client trước khi tạo worker. Không lọc cảnh báo hay đổi phiên bản thư viện. Đã đối chiếu assertion, chạy lại 12 lần với -W error, Ruff, mypy và kiểm thử script.
 
-### AI-052 · AI-CH-012b · 2026-12-19 · CH-012 (#142) client session codes · PA5
+### AI-062 · AI-CH-903-N4 · 20/12/2026 · Phạm Nhựt Anh · Codex
+- Nhánh test/CH-903-n4-history. Kiểm tra TC-96 sau khi Events hỗ trợ hủy. Bổ sung lịch sử cho dữ liệu N4, đối chiếu lần chuyển trạng thái thứ hai và tập người nhận sau phát lại. Không thay đổi mã ứng dụng hay PA.
+- Agent tự kiểm trên PostgreSQL riêng. Lượt đầu 47 đạt, 5 lỗi do thiếu lịch sử. Sau sửa 52/52 đạt, 60 thao tác, 115 lượt nhận, trong đó 15 N4. Không có tải nền P02.
+- Thành viên kiểm tra và chỉnh sửa: <chờ thành viên điền>
+
+### AI-061 · AI-CH-011-SCR04 · 20/12/2026 · #110 · Phạm Nhựt Anh
+- Codex hỗ trợ kiểm thử tích hợp và chuẩn bị bản sửa trên fix/CH-011-scr04-event-response. Đồng bộ kiểu dữ liệu, màn hình và fixture EventDetail với phản hồi snake_case của Events tại f463458. Không đổi API dùng chung hay baseline PA.
+- Trên Edge với FastAPI và PostgreSQL, bản gốc trả HTTP 200 nhưng lỗi Invalid time value. Bản sửa hiện đúng tiêu đề và số chỗ. Vitest 47/47, lint, format:check và build đạt. Sau khi chỉnh kỳ vọng ngày cho các múi giờ, chạy lại 3/3 test EventDetail đạt.
+- Giới hạn kiểm tra ở màn hình chi tiết, chưa nghiệm thu thao tác đăng ký hoặc hủy. Chờ Quân rà soát.
+
+### AI-060 · AI-CH-012-F08 · 2026-12-20 · Kiểm thử phiên F08 (#142, #187)
+
+- **Thành viên:** Phạm Nhựt Anh · **Công cụ:** Codex
+- **Phạm vi:** test/CH-012-f08-session-codes, front-end/tests/F08Session.test.tsx. Kiểm tra 3 GET và 1 PATCH qua API Client của #187. Giữ 8 ca không có nội dung phản hồi và bổ sung 8 ca 403 có mã lỗi. Không thay đổi mã ứng dụng.
+- **Agent tự kiểm:** lint, format:check, typecheck, build và 32/32 Vitest đạt trên de0743f kèm bộ test mới. Thay riêng client bằng bản bd07202 để đối chứng, 4/16 ca phiên F08 thất bại do account_disabled giữ token. Đã khôi phục client. Node 22.15.0 có cảnh báo engines khi cài đặt.
+- **Giới hạn:** Mô phỏng fetch và callback đăng nhập. Chưa xác nhận điều hướng thật tới SCR-01. Không đổi baseline PA, không gán mã TC mới. Chờ thành viên kiểm tra.
+
+### AI-059 · AI-CH-108 · 2026-12-20 · CH-108 SCR-13 quản lý tài khoản · PA5
+
+- **Thành viên:** Hoàng Anh Quân
+- **Công cụ/model:** Claude (Sonnet 5.5)
+- **Mục đích:** Dựng SCR-13 tại `/admin/accounts`: danh sách tài khoản (tìm theo tên, email, MSSV; lọc trạng thái; phân trang 10 dòng), sửa tài khoản (MSSV, quyền Organizer, Admin, trạng thái, ghi chú bắt buộc, bước xác nhận), tab yêu cầu Organizer (duyệt hoặc từ chối kèm ghi chú), và chặn trang khi không phải Admin.
+- **Truy vết:** CH-108; UC-03, UC-19; FR-50; SCR-13; F01 §6b
+- **Nhánh/PR:** feat/CH-108-admin-accounts
+- **File chính thay đổi:** `front-end/src/admin/` (AdminPage.tsx, AccountsPage.tsx, AccountEditor.tsx, OrganizerRequests.tsx, types.ts), `front-end/src/auth/RequireAdmin.tsx`, `front-end/src/App.tsx`, `front-end/tests/` (Accounts, OrganizerRequests, RequireAdmin)
+- **Agent tự kiểm:** `npm run format`, `lint`, `typecheck`, `test` đều pass (12 file, 70 test, trong đó 11 test mới). Chỉ gửi các trường thay đổi; `mssv: null` để thu hồi; request dùng `isOrganizer`/`isAdmin`; phân trang chỉ dùng tham số `page`. Lỗi 409 và 422 hiển thị thông điệp của API.
+- **⚠ LỆCH PA:** Không có.
+- **Đề xuất issue mới:** Tab duyệt tag (FR-52) và việc chọn MSSV từ danh sách sinh viên đủ điều kiện (`GET /api/auth/eligible-students`) chưa làm trong PR này; hiện admin gõ MSSV và backend kiểm tra tính hợp lệ.
+- **Thành viên kiểm tra và chỉnh sửa:** Đã chạy lại 4 lệnh trên máy cá nhân (Node v24.19.0, 70 test pass). Chưa thử với backend thật; phần chặn trang chỉ là lớp giao diện, quyền thật do backend kiểm tra.
+
+### AI-058 · AI-CH-804 · 20/12/2026 · Phạm Nhựt Anh · perf/CH-804-event-discovery
+- Codex hỗ trợ đo TC-88, UC-04/05, NFR-01 và gộp truy vấn danh sách. Phân trang trước khi nối tag, giữ tổng khi trang vượt phạm vi. Bổ sung 6 ca PostgreSQL cho TC-09.
+- Ruff, mypy và 874 test backend với -W error đạt. Hai lượt k6 đối chứng, mỗi lượt 1.800 phản hồi hợp lệ. Tại 25 VU, P95 danh sách 422 xuống 416 ms, lọc 552 xuống 476 ms. Tại 10 VU, danh sách tăng từ 184 lên 190 ms. Chỉ đo trên máy thử, chưa xác nhận P01. Thử nghiệm pool tách riêng, không đổi cấu hình sản phẩm.
+- Không đổi PA. Chờ nhóm rà soát mức cải thiện và tính ổn định.
+
+### AI-057 · AI-CH-606 · 2026-12-20 · CH-606 SCR-04 đăng ký, hủy, rút · PA5
+
+- **Thành viên:** Hoàng Anh Quân
+- **Công cụ/model:** Claude (Sonnet 5.5)
+- **Mục đích:** Thêm khối Registration vào trang chi tiết sự kiện SCR-04: nút Register, Cancel registration, Withdraw request theo `allowed_actions` của API; hủy và rút có bước xác nhận; hiển thị rõ trạng thái Pending (không giữ chỗ), Registered, Rejected Full, Cancelled; sau mỗi thao tác, kể cả lỗi hoặc mất kết nối, tải lại trạng thái từ API.
+- **Truy vết:** CH-606; UC-10, UC-11; FR-32; NFR-11; SCR-04
+- **Nhánh/PR:** feat/CH-606-registration-actions
+- **File chính thay đổi:** `front-end/src/registrations/RegistrationPanel.tsx`, `front-end/src/events/EventDetailPage.tsx`, `front-end/tests/Registration.test.tsx`
+- **Agent tự kiểm:** `npm run format`, `lint`, `typecheck`, `test` đều pass (13 file, 79 test, trong đó 5 test mới). Đăng ký gọi `POST /api/registrations/events/{id}` không có body; hủy và rút gọi `POST .../cancel` với `expectedCycle` lấy từ `my_participation.cycle_no`.
+- **⚠ LỆCH PA:** Không có.
+- **Đề xuất issue mới:** Màn hình kết quả riêng SCR-05 và nút Theo dõi Organizer (CH-407) chưa làm trong PR này; trạng thái hiện hiển thị ngay trên SCR-04.
+- **Thành viên kiểm tra và chỉnh sửa:** Đã chạy lại các lệnh trên máy cá nhân (Node v24.19.0, 79 test pass). Chưa thử với backend thật; thông báo lỗi 409 lấy nguyên văn từ API nên cần kiểm lại khi router sự kiện được nối.
+
+### AI-056 · AI-EVENTS-04 · 2026-12-20 · #183 #109 #110 · PA5
+
+- **Thành viên:** Lưu Trọng Nghĩa (người điều khiển Agent)
+- **Công cụ / model:** Antigravity (Gemini)
+- **Mục đích:** Giải quyết xung đột PR #183, chuẩn hóa `AI-LOG.md`, phê duyệt/đóng các GitHub Issues tồn đọng (vai trò Lead) và nối dependency thật cho `back-end/app/events/router.py`.
+- **Truy vết:** CMP-02; `#183`, `#191`, `#185`, `#157`, `#180`, `#153`, `#53`, `#60`, `#65`, `#109`, `#110`; `back-end/app/events/AI_Usage.md` (Bước 8)
+- **Nhánh / PR:** `back-end-events`, `feat/CH-182-student-todos` (PR #183)
+- **File chính thay đổi:** `back-end/app/events/tags.py`, `back-end/app/events/service.py`, `back-end/app/events/router.py`, `docs/STATUS.md`, `docs/ai-usage/AI-LOG.md`
+- **Agent tự kiểm:**
+  - Lệnh đã chạy: `py_compile` đạt (exit code 0) cho `tags.py`, `service.py`, `router.py`, `repository.py`; thay toàn bộ placeholder 501 trong `router.py` bằng dependency thật và chuyển `PrincipalProtocol` sang `@property` tương thích `mypy --strict`.
+  - Chưa làm / còn hạn chế: chạy đầy đủ `ruff`, `mypy`, `pytest` trên CI PostgreSQL 15 khi mở PR ghép `back-end-events` vào `main`.
+- ⚠ LỆCH PA: không có
+- **Đề xuất issue mới:** không có
+- **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>
+
+### AI-055 · AI-CH-012b · 2026-12-19 · CH-012 (#142) client session codes · PA5
 
 - **Thành viên:** Hoàng Anh Quân
 - **Công cụ/model:** Claude (Sonnet 5.5)
@@ -684,15 +783,15 @@ Từ báo cáo của Sơn #177 và lỗi alias request tái hiện trên #176, t
 - **Đề xuất issue mới:** Không có.
 - **Thành viên kiểm tra và chỉnh sửa:** Đã chạy lại 5 lệnh trên máy cá nhân (Node v24.19.0), sửa lại đoạn `throw`/`}` bị thiếu khi dán code. Chưa thử với backend đăng nhập thật; thông báo tài khoản bị khóa ở SCR-01 sẽ làm cùng màn hình đăng nhập.
 
-### AI-051 · AI-F08-142 · Phạm Nhựt Anh · Codex · 19/12/2026
+### AI-054 · AI-F08-142 · Phạm Nhựt Anh · Codex · 19/12/2026
 
 Đồng bộ #155 với ba2ea95 và commit f4d5514 của #172. Giữ nội dung của các thành viên trong STATUS và AI-LOG. Đối chiếu cây mã nguồn với bản thử 7e80a4d, kiểm tra 22 Vitest cùng luồng API và Edge. Kịch bản ban đầu dùng sự kiện quá hạn khiến startup xử lý Pending. Đã đổi fixture sang ngày tương lai và kiểm tra trạng thái trước thao tác. Chưa nghiệm thu giao diện đăng ký và hủy.
 
-### AI-050 · AI-CH-171 · Phạm Nhựt Anh · Codex · 19/12/2026
+### AI-053 · AI-CH-171 · Phạm Nhựt Anh · Codex · 19/12/2026
 
 Phân tích ERESOLVE ở run 50492120612, đối chiếu peer range với phiên bản trước #169. Giữ các cập nhật khác, kiểm tra diff lockfile và cài sạch không dùng force hoặc legacy-peer-deps. Lint, Prettier, typecheck, 6 Vitest và build đạt trên nhánh độc lập.
 
-### AI-049 · AI-REVIEW-PR158 · 2026-12-19 · Review PR #158 (CH-401, #22, refs #108)
+### AI-052 · AI-REVIEW-PR158 · 2026-12-19 · Review PR #158 (CH-401, #22, refs #108)
 
 - **Thành viên:** Nguyễn Trường Sơn (người điều khiển Agent)
 - **Công cụ / model:** Claude Code (Claude Sonnet 5.5)
@@ -702,7 +801,7 @@ Phân tích ERESOLVE ở run 50492120612, đối chiếu peer range với phiên
 - ⚠ LỆCH PA: không có.
 - **Thành viên kiểm tra và chỉnh sửa:** Ghi bởi Agent theo yêu cầu trực tiếp của Sơn (20/12/2026), không phải do Sơn tự gõ: Sơn đã đọc báo cáo tổng hợp `docs/management/ai-log-son-verification-results.md` và chấp nhận kết quả kiểm chứng của Agent; Sơn chưa tự chạy lại test.
 
-### AI-048 · AI-CH-604-PREP · 2026-12-19 · CH-604 (#53) · PA5
+### AI-051 · AI-CH-604-PREP · 2026-12-19 · CH-604 (#53) · PA5
 
 - **Thành viên:** Nguyễn Trường Sơn (người điều khiển Agent)
 - **Công cụ / model:** Claude Code (Claude Sonnet 5.5)
@@ -718,7 +817,7 @@ Phân tích ERESOLVE ở run 50492120612, đối chiếu peer range với phiên
 - **Đề xuất issue mới:** không có
 - **Thành viên kiểm tra và chỉnh sửa:** Ghi bởi Agent theo yêu cầu trực tiếp của Sơn (20/12/2026), không phải do Sơn tự gõ: Sơn đã đọc báo cáo tổng hợp `docs/management/ai-log-son-verification-results.md` và chấp nhận kết quả kiểm chứng của Agent; Sơn chưa tự chạy lại test. Entry này chỉ Partially Verified: điều kiện còn thiếu nêu trong mục "Điều kiện còn thiếu" của báo cáo đó; chưa được nâng lên Verified.
 
-### AI-047 · 2026-12-19 · CH-401 (#22, Refs #108) · PA5
+### AI-050 · 2026-12-19 · CH-401 (#22, Refs #108) · PA5
 
 - **Thành viên:** Ngô Trung Nghĩa (người điều khiển Agent)
 - **Công cụ / model:** Antigravity (Gemini)
@@ -735,7 +834,7 @@ Phân tích ERESOLVE ở run 50492120612, đối chiếu peer range với phiên
 - **Đề xuất issue mới:** không có (mở lại issue gốc `#22` cho PR #1).
 - **Thành viên kiểm tra và chỉnh sửa:** Ngô Trung Nghĩa đã tự kiểm tra `NotificationService.record_outcome` không tự commit và giữ nguyên schema `notification_messages` chuẩn PA2/PA3; yêu cầu truyền `application.dependency_overrides` vào `build_release_task()`, tối ưu `INSERT ... ON CONFLICT DO NOTHING RETURNING`, bổ sung test đồng thời và xác minh CI PostgreSQL 15 xanh 7/7 (được Sơn approve) trước khi Lead merge PR `#158`.
 
-### AI-046 · 2026-12-19 · F06 APIs: CH-402..405 (#23, #24, #25, Refs #26) · PA5
+### AI-049 · 2026-12-19 · F06 APIs: CH-402..405 (#23, #24, #25, Refs #26) · PA5
 
 - **Thành viên:** Ngô Trung Nghĩa (người điều khiển Agent)
 - **Công cụ / model:** Antigravity (Gemini)
@@ -753,7 +852,7 @@ Phân tích ERESOLVE ở run 50492120612, đối chiếu peer range với phiên
 - **Đề xuất issue mới:** không có (mở lại `#23–#26`).
 - **Thành viên kiểm tra và chỉnh sửa:** Ngô Trung Nghĩa đã rà soát quyền sở hữu `N8` (chặn vai trò Organizer trước khi khóa sự kiện), kiểm tra quy tắc riêng tư trả `404` khi đánh dấu đọc tin người khác, yêu cầu bổ sung `Idempotency-Key` chống gửi trùng cho `N8`/`N9` và giới hạn `BIGINT` ở router; đã xác minh CI PostgreSQL 15 xanh 7/7 (`app/notifications` phủ 98%) và đối chiếu commit `3e44c0b` khớp nguyên vẹn trên `main` (`bd07202`) sau khi merge PR `#159`.
 
-### AI-045 · 2026-12-19 · F07 Admin Reviews: CH-301..303 (#40, #41, #42, Closes #26, #108) · PA5
+### AI-048 · 2026-12-19 · F07 Admin Reviews: CH-301..303 (#40, #41, #42, Closes #26, #108) · PA5
 
 - **Thành viên:** Ngô Trung Nghĩa (người điều khiển Agent)
 - **Công cụ / model:** Antigravity (Gemini)
@@ -769,20 +868,20 @@ Phân tích ERESOLVE ở run 50492120612, đối chiếu peer range với phiên
 - **Đề xuất issue mới:** không có (mở lại `#40–#42`).
 - **Thành viên kiểm tra và chỉnh sửa:** Ngô Trung Nghĩa đã rà soát thứ tự khóa `events -> event_reviews` và việc gọi lại `require_admin` cùng `clock.now()` sau khi khóa; yêu cầu sửa mặc định hàng đợi `GET /api/admin/reviews` chỉ lọc attempt đang mở để khớp partial index `ix_event_reviews_queue` và bổ sung test race 2 Admin (`Barrier(2)`) cùng ma trận phân quyền 6 vai trò; đã xác minh CI PostgreSQL 15 xanh 7/7 và đối chiếu bản ghép cùng Nhựt Anh trước khi Lead merge PR `#170`.
 
-### AI-044 · AI-F08-142 · Phạm Nhựt Anh · Codex · 18/12/2026
+### AI-047 · AI-F08-142 · Phạm Nhựt Anh · Codex · 18/12/2026
 
 - Mục tiêu #142 trên `feat/F08-api-client-142` · nối hai màn hình F08 với API Client của Quân và bổ sung F08Session.test.tsx. Giữ nguyên client dùng chung.
 - Khi PATCH trả 401 hoặc 403, xóa dữ liệu hiển thị, tránh GET lại và không phát lại thao tác ghi. Giữ hành vi làm mới sau xung đột 409.
 - Agent kiểm tra lint, định dạng, TypeScript, build, 22 Vitest và 5 ca Edge trên backend ghép thử Events. Kiểm tra 401 khi hết hạn và sau logout, 403, điểm danh và hoàn tác. Chưa kiểm tra màn hình đăng nhập. Node 22.15.0 có cảnh báo engine khi cài đặt.
 - Thành viên cần đối chiếu trước khi tạo PR. Không thay đổi PA gốc.
 
-### AI-043 · AI-CH-603-WIRING · Phạm Nhựt Anh · Codex · 18/12/2026
+### AI-046 · AI-CH-603-WIRING · Phạm Nhựt Anh · Codex · 18/12/2026
 
 - Hỗ trợ ghép PriorityReleaseTask vào vòng đời FastAPI và tái sử dụng đăng ký service hiện có. Giữ đường truyền tác vụ tường minh cho kiểm thử.
 - Kiểm chứng TC-26/115 trên PostgreSQL 15 với hai cấu hình. Khi có bộ ghi thử, startup xử lý Pending và lần gọi lại không ghi trùng. Khi thiếu provider, hàng chờ giữ nguyên. Không cấu hình secret trong Git.
 - 638/638 backend đạt với cảnh báo thành lỗi, Ruff và mypy đạt, 13/13 test script đạt. Chưa kiểm thử provider #108 và lịch chạy thật.
 
-### AI-042 · AI-CH-012 · 2026-12-18 · CH-012 (#142) API client · PA5
+### AI-045 · AI-CH-012 · 2026-12-18 · CH-012 (#142) API client · PA5
 
 - **Thành viên:** Hoàng Anh Quân (người điều khiển Agent)
 - **Công cụ / model:** Claude (Sonnet 5.5)
@@ -798,7 +897,7 @@ Phân tích ERESOLVE ở run 50492120612, đối chiếu peer range với phiên
 - **Đề xuất issue mới:** không có
 - **Thành viên kiểm tra và chỉnh sửa:** Tự chạy lại `npm run lint`, `typecheck`, `format:check`, `npm test` trên Windows (Node v24.19.0): đều đạt, 14 test. `format:check` ban đầu báo 3 file chưa đúng định dạng, đã chạy `npm run format` để sửa rồi chạy lại đạt. Tự tạo 3 file từ bản Claude soạn.
 
-### AI-041 · AI-CH-101 · 2026-12-18 · CH-101 (#14) · PA5
+### AI-044 · AI-CH-101 · 2026-12-18 · CH-101 (#14) · PA5
 
 - **Thành viên:** Nguyễn Trường Sơn (người điều khiển Agent)
 - **Công cụ / model:** Claude Code (Claude Sonnet 5.5)
@@ -814,8 +913,7 @@ Phân tích ERESOLVE ở run 50492120612, đối chiếu peer range với phiên
 - ⚠ LỆCH PA: không có. `GET /me` và các mã `code` lỗi thuộc phần Lead đã duyệt ở #14 (ghi Deviations PA5 khi làm CH-102).
 - **Thành viên kiểm tra và chỉnh sửa:** Ghi bởi Agent theo yêu cầu trực tiếp của Sơn (20/12/2026), không phải do Sơn tự gõ: Sơn đã đọc báo cáo tổng hợp `docs/management/ai-log-son-verification-results.md` và chấp nhận kết quả kiểm chứng của Agent; Sơn chưa tự chạy lại test.
 
-
-### AI-040 · AI-CH-102 · 2026-12-18 · CH-102 (#15) · PA5
+### AI-043 · AI-CH-102 · 2026-12-18 · CH-102 (#15) · PA5
 
 - **Thành viên:** Nguyễn Trường Sơn (người điều khiển Agent)
 - **Công cụ / model:** Claude Code (Claude Sonnet 5.5)
@@ -832,7 +930,7 @@ Phân tích ERESOLVE ở run 50492120612, đối chiếu peer range với phiên
 - **Đề xuất issue mới:** không có
 - **Thành viên kiểm tra và chỉnh sửa:** Ghi bởi Agent theo yêu cầu trực tiếp của Sơn (20/12/2026), không phải do Sơn tự gõ: Sơn đã đọc báo cáo tổng hợp `docs/management/ai-log-son-verification-results.md` và chấp nhận kết quả kiểm chứng của Agent; Sơn chưa tự chạy lại test.
 
-### AI-039 · AI-CH-103 · 2026-12-18 · CH-103 (#16) · PA5
+### AI-042 · AI-CH-103 · 2026-12-18 · CH-103 (#16) · PA5
 
 - **Thành viên:** Nguyễn Trường Sơn (người điều khiển Agent)
 - **Công cụ / model:** Claude Code (Claude Sonnet 5.5)
@@ -849,7 +947,7 @@ Phân tích ERESOLVE ở run 50492120612, đối chiếu peer range với phiên
 - **Đề xuất issue mới:** không có
 - **Thành viên kiểm tra và chỉnh sửa:** Ghi bởi Agent theo yêu cầu trực tiếp của Sơn (20/12/2026), không phải do Sơn tự gõ: Sơn đã đọc báo cáo tổng hợp `docs/management/ai-log-son-verification-results.md` và chấp nhận kết quả kiểm chứng của Agent; Sơn chưa tự chạy lại test.
 
-### AI-038 · AI-CH-104 · 2026-12-18 · CH-104 (#17) · PA5
+### AI-041 · AI-CH-104 · 2026-12-18 · CH-104 (#17) · PA5
 
 - **Thành viên:** Nguyễn Trường Sơn (người điều khiển Agent)
 - **Công cụ / model:** Claude Code (Claude Sonnet 5.5)
@@ -867,7 +965,7 @@ Phân tích ERESOLVE ở run 50492120612, đối chiếu peer range với phiên
 - **Đề xuất issue mới:** không có
 - **Thành viên kiểm tra và chỉnh sửa:** Ghi bởi Agent theo yêu cầu trực tiếp của Sơn (20/12/2026), không phải do Sơn tự gõ: Sơn đã đọc báo cáo tổng hợp `docs/management/ai-log-son-verification-results.md` và chấp nhận kết quả kiểm chứng của Agent; Sơn chưa tự chạy lại test.
 
-### AI-037 · AI-CH-105 · 2026-12-18 · CH-105 (#18) · PA5
+### AI-040 · AI-CH-105 · 2026-12-18 · CH-105 (#18) · PA5
 
 - **Thành viên:** Nguyễn Trường Sơn (người điều khiển Agent)
 - **Công cụ / model:** Claude Code (Claude Sonnet 5.5)
@@ -884,7 +982,7 @@ Phân tích ERESOLVE ở run 50492120612, đối chiếu peer range với phiên
 - **Đề xuất issue mới:** không có
 - **Thành viên kiểm tra và chỉnh sửa:** Ghi bởi Agent theo yêu cầu trực tiếp của Sơn (20/12/2026), không phải do Sơn tự gõ: Sơn đã đọc báo cáo tổng hợp `docs/management/ai-log-son-verification-results.md` và chấp nhận kết quả kiểm chứng của Agent; Sơn chưa tự chạy lại test.
 
-### AI-036 · AI-CH-106 · 2026-12-18 · CH-106 (#19) · PA5
+### AI-039 · AI-CH-106 · 2026-12-18 · CH-106 (#19) · PA5
 
 - **Thành viên:** Nguyễn Trường Sơn (người điều khiển Agent)
 - **Công cụ / model:** Claude Code (Claude Sonnet 5.5)
@@ -901,7 +999,7 @@ Phân tích ERESOLVE ở run 50492120612, đối chiếu peer range với phiên
 - **Đề xuất issue mới:** không có
 - **Thành viên kiểm tra và chỉnh sửa:** Ghi bởi Agent theo yêu cầu trực tiếp của Sơn (20/12/2026), không phải do Sơn tự gõ: Sơn đã đọc báo cáo tổng hợp `docs/management/ai-log-son-verification-results.md` và chấp nhận kết quả kiểm chứng của Agent; Sơn chưa tự chạy lại test.
 
-### AI-035 · AI-CH-F01-VERIFY · 2026-12-18 · F01 + CH-010 (#14–#19, #10), CH-802/807/604 (#60, #65, #53) · PA5
+### AI-038 · AI-CH-F01-VERIFY · 2026-12-18 · F01 + CH-010 (#14–#19, #10), CH-802/807/604 (#60, #65, #53) · PA5
 
 - **Thành viên:** Nguyễn Trường Sơn (người điều khiển Agent)
 - **Công cụ / model:** Claude Code (Claude Sonnet 5.5)
@@ -918,7 +1016,7 @@ Phân tích ERESOLVE ở run 50492120612, đối chiếu peer range với phiên
 - **Đề xuất issue mới:** nối `PriorityReleaseTask` vào `create_app` (Registrations); nối `EventService`/`TagService` (Events). Chưa tạo, chờ Lead phân công.
 - **Thành viên kiểm tra và chỉnh sửa:** Ghi bởi Agent theo yêu cầu trực tiếp của Sơn (20/12/2026), không phải do Sơn tự gõ: Sơn đã đọc báo cáo tổng hợp `docs/management/ai-log-son-verification-results.md` và chấp nhận kết quả kiểm chứng của Agent; Sơn chưa tự chạy lại test.
 
-### AI-034 · AI-CH-010 · 2026-12-18 · CH-010 (#10) · PA5
+### AI-037 · AI-CH-010 · 2026-12-18 · CH-010 (#10) · PA5
 
 - **Thành viên:** Nguyễn Trường Sơn (người điều khiển Agent)
 - **Công cụ / model:** Claude Code (Claude Sonnet 5.5)
@@ -934,14 +1032,13 @@ Phân tích ERESOLVE ở run 50492120612, đối chiếu peer range với phiên
 - ⚠ LỆCH PA: danh sách tag lệch PA4 TAG-01 ba tên (Workshop, Seminar, Club Activity thay cho Culture, Sports, Community), Lead đã chọn dùng `DEFAULT_TAGS`. ⚠ LỆCH QUYẾT ĐỊNH #10: Lead yêu cầu gọi `TagService.seed_default_tags()`, nhưng trên `main` chưa có repository SQL cho `TagRepositoryProtocol` (router tag còn 501 "not wired"), nên script dùng `DEFAULT_TAGS` và `INSERT … ON CONFLICT DO NOTHING`. Đã hỏi Lead trong PR.
 - **Thành viên kiểm tra và chỉnh sửa:** Ghi bởi Agent theo yêu cầu trực tiếp của Sơn (20/12/2026), không phải do Sơn tự gõ: Sơn đã đọc báo cáo tổng hợp `docs/management/ai-log-son-verification-results.md` và chấp nhận kết quả kiểm chứng của Agent; Sơn chưa tự chạy lại test.
 
-
-### AI-033 · AI-CH-601-AUTH · Phạm Nhựt Anh · Codex · 16/12/2026
+### AI-036 · AI-CH-601-AUTH · Phạm Nhựt Anh · Codex · 16/12/2026
 
 - Sau #141, nối get_current_principal và RegistrationsIdentity cho UC-10–13 và F08. Cập nhật hợp đồng OpenAPI F04/F05 và hướng dẫn client #142. Không sửa Auth hoặc schema DB.
 - Năm ca mới phát hiện dependency tạm và hợp đồng thiếu Bearer trước sửa. Hai ca cũ cần fixture Auth và kỳ vọng 401 khi thiếu token. Sau sửa 454/454 test đạt. Ruff, format, mypy và scripts đạt.
 - Kiểm tra quyền, thu hồi phiên, không ghi dở khi thiếu #108. Một ca dùng mock thông báo để tạo dữ liệu, sau đó bỏ override để kiểm tra hủy. Smoke độc lập không thay dependency. Cần review và kiểm thử lại với provider thật.
 
-### AI-032 · 2026-12-16 · AI-LOG (chưa gắn issue) · PA5
+### AI-035 · 2026-12-16 · AI-LOG (chưa gắn issue) · PA5
 
 - **Thành viên:** Nguyen Truong Son (người điều khiển Agent)
 - **Công cụ / model:** Claude Code (Claude Sonnet 5.5)
@@ -956,7 +1053,7 @@ Phân tích ERESOLVE ở run 50492120612, đối chiếu peer range với phiên
 - **Đề xuất issue mới:** không có
 - **Thành viên kiểm tra và chỉnh sửa:** Ghi bởi Agent theo yêu cầu trực tiếp của Sơn (20/12/2026), không phải do Sơn tự gõ: Sơn đã đọc báo cáo tổng hợp `docs/management/ai-log-son-verification-results.md` và chấp nhận kết quả kiểm chứng của Agent; Sơn chưa tự chạy lại test.
 
-### AI-031 · 2026-12-16 · #111 implementation · PA5
+### AI-034 · 2026-12-16 · #111 implementation · PA5
 
 - **Thành viên:** Nguyen Truong Son (người điều khiển Agent)
 - **Công cụ / model:** Claude Code (Claude Sonnet 5.5)
@@ -978,46 +1075,41 @@ Phân tích ERESOLVE ở run 50492120612, đối chiếu peer range với phiên
 - **Đề xuất issue mới:** `events/router.py::_raise_http` bọc lỗi hai lần (đã nêu trong kế hoạch #111, chờ Events owner xác nhận)
 - **Thành viên kiểm tra và chỉnh sửa:** Ghi bởi Agent theo yêu cầu trực tiếp của Sơn (20/12/2026), không phải do Sơn tự gõ: Sơn đã đọc báo cáo tổng hợp `docs/management/ai-log-son-verification-results.md` và chấp nhận kết quả kiểm chứng của Agent; Sơn chưa tự chạy lại test.
 
-### AI-CH-903-N4 · 20/12/2026 · Phạm Nhựt Anh · Codex
-- Nhánh test/CH-903-n4-history. Kiểm tra TC-96 sau khi Events hỗ trợ hủy. Bổ sung lịch sử cho dữ liệu N4, đối chiếu lần chuyển trạng thái thứ hai và tập người nhận sau phát lại. Không thay đổi mã ứng dụng hay PA.
-- Agent tự kiểm trên PostgreSQL riêng. Lượt đầu 47 đạt, 5 lỗi do thiếu lịch sử. Sau sửa 52/52 đạt, 60 thao tác, 115 lượt nhận, trong đó 15 N4. Không có tải nền P02.
-- Thành viên kiểm tra và chỉnh sửa: <chờ thành viên điền>
-
-### AI-030 · AI-CH-903-135 · Phạm Nhựt Anh · Codex · 15/12/2026
+### AI-033 · AI-CH-903-135 · Phạm Nhựt Anh · Codex · 15/12/2026
 
 #135 · Phân biệt COMPLETED và NOT_PLANNED khi tính tiến độ và xét phụ thuộc. Chỉ coi milestone đã biết có toàn bộ issue hoàn thành là đủ điều kiện. Cần đối chiếu AC với PR và CI.
 
 Bốn test hồi quy phát hiện lỗi trước sửa. Sau sửa 13/13 test scripts đạt, Ruff đạt. Đối chiếu GitHub cho F01 thấy 0/8 hoàn thành và 8 đóng không làm. Chưa có review độc lập.
 
-### AI-029 · AI-CH-903-99 · Phạm Nhựt Anh · Codex · 15/12/2026
+### AI-032 · AI-CH-903-99 · Phạm Nhựt Anh · Codex · 15/12/2026
 
 UC-10/11 · Chuẩn hóa N1, N2 và PendingFullFailure theo #99. Caller truyền recipients và NoticeData qua tx hiện tại. Cần ghép provider #108 và Auth #111.
 
 Ghép thử backend với back-end-events 130965d, 422/422 kiểm tra local, gồm 27 ca hợp đồng, 12 ca F07 mô phỏng. Auth và Notifications dùng fixture. N4 còn adapter. Đã sửa body PendingFullFailure theo đặc tả.
 
-### AI-028 · AI-CH903-unit · 15/12/2026 · CH-903 · PA5 · Phạm Nhựt Anh · Codex
+### AI-031 · AI-CH903-unit · 15/12/2026 · CH-903 · PA5 · Phạm Nhựt Anh · Codex
 
 - Bổ sung 33 ca unit F04/F05, đo coverage trước và sau, rà cảnh báo. Dùng httpx2 trong dev vì Starlette 1.10 cảnh báo khi chuyển sang httpx. Gọi /health chưa xử lý hết khởi tạo router, nên chuẩn bị OpenAPI trước khi chạy các worker tranh ghế. Giữ nguyên barrier và kiểm tra DB.
 - Kiểm chứng trên c267275 cùng thay đổi local, PostgreSQL 15.20. Pytest -W error đạt 364/364, unit riêng 173/173. Ruff, format, mypy và 9 test scripts đạt. Chưa có review của thành viên cho phần thay đổi này.
 
-### AI-027 · AI-CH-128 · Phạm Nhựt Anh · Codex · 15/12/2026
+### AI-030 · AI-CH-128 · Phạm Nhựt Anh · Codex · 15/12/2026
 
 Thống kê theo chủ sự kiện, chỉ đếm cặp hiện tại. GET /api/events/{event_id}/stats và /api/organizers/me/stats. Hai trang /organizer/stats và /organizer/events/:eventId/stats hoạt động độc lập với điểm danh khi có Auth và service. Chờ ghép vào SCR-08, SCR-10.
 
 1 ca PostgreSQL với nhiều bước gồm kiểm tra 403, dữ liệu rỗng, hủy và đăng ký lại. 3 Vitest đạt, build, lint, format và mypy đạt. Dùng fixture Identity.
 
-### AI-026 · CH-903 · 15/12/2026 · #122 · Phạm Nhựt Anh · Codex
+### AI-029 · CH-903 · 15/12/2026 · #122 · Phạm Nhựt Anh · Codex
 
 - TC-06/24/25/27/31/62. Tách bốn ca hồi quy Registrations dùng fixture hiện có trên main. Kiểm tra trạng thái DB và khóa thông báo sau khi gọi lặp.
 - Lượt đầu đặt lần đăng ký lại đúng cutoff nên bị từ chối. Đã sửa thời gian giả lập về trước cutoff, giữ nguyên quy tắc nghiệp vụ. Kiểm chứng bằng pytest trên PostgreSQL 15, Ruff và mypy.
 - Kiểm tra ghép với #119 và #121 trên bản sao cục bộ. Tách vị trí ghi nhật ký và trạng thái để giữ đủ nội dung ba nhánh.
 
-### AI-025 · CH-801 · 15/12/2026 · #124 · Phạm Nhựt Anh · Codex
+### AI-028 · CH-801 · 15/12/2026 · #124 · Phạm Nhựt Anh · Codex
 
 - TC-27/60/65 và một phần TC-89. Chuyển năm kịch bản HTTP từ bộ QA local sang fixture có sẵn trên main. Tách ứng dụng theo người dùng khi tranh ghế, giữ chung DB, không thêm dependency hoặc mã ứng dụng.
 - Kiểm chứng bằng pytest và PostgreSQL 15. Đối chiếu PID, thứ tự lấy khóa, trạng thái HTTP, số ghế, lịch sử và thông báo. Identity và Notices dùng fixture kiểm thử.
 
-### AI-024 · 2026-12-15 · Audit repository, baseline môi trường (ghi bổ sung ngày 16/12 từ lịch sử phiên và comment GitHub) · PA5
+### AI-027 · 2026-12-15 · Audit repository, baseline môi trường (ghi bổ sung ngày 16/12 từ lịch sử phiên và comment GitHub) · PA5
 
 - **Thành viên:** Nguyen Truong Son (người điều khiển Agent)
 - **Công cụ / model:** Claude Code (Claude Sonnet 5.5)
@@ -1032,7 +1124,7 @@ Thống kê theo chủ sự kiện, chỉ đếm cặp hiện tại. GET /api/ev
 - **Đề xuất issue mới:** không có
 - **Thành viên kiểm tra và chỉnh sửa:** Ghi bởi Agent theo yêu cầu trực tiếp của Sơn (20/12/2026), không phải do Sơn tự gõ: Sơn đã đọc báo cáo tổng hợp `docs/management/ai-log-son-verification-results.md` và chấp nhận kết quả kiểm chứng của Agent; Sơn chưa tự chạy lại test.
 
-### AI-023 · 2026-12-15 · #111 (ghi bổ sung ngày 16/12 từ lịch sử phiên và comment GitHub) · PA5
+### AI-026 · 2026-12-15 · #111 (ghi bổ sung ngày 16/12 từ lịch sử phiên và comment GitHub) · PA5
 
 - **Thành viên:** Nguyen Truong Son (người điều khiển Agent)
 - **Công cụ / model:** Claude Code (Claude Sonnet 5.5)
@@ -1047,7 +1139,7 @@ Thống kê theo chủ sự kiện, chỉ đếm cặp hiện tại. GET /api/ev
 - **Đề xuất issue mới:** không có
 - **Thành viên kiểm tra và chỉnh sửa:** Ghi bởi Agent theo yêu cầu trực tiếp của Sơn (20/12/2026), không phải do Sơn tự gõ: Sơn đã đọc báo cáo tổng hợp `docs/management/ai-log-son-verification-results.md` và chấp nhận kết quả kiểm chứng của Agent; Sơn chưa tự chạy lại test.
 
-### AI-022 · 2026-12-15 · F01: CH-101…106 (#14–#19), #134 (ghi bổ sung ngày 16/12 từ lịch sử phiên và comment GitHub) · PA5
+### AI-025 · 2026-12-15 · F01: CH-101…106 (#14–#19), #134 (ghi bổ sung ngày 16/12 từ lịch sử phiên và comment GitHub) · PA5
 
 - **Thành viên:** Nguyen Truong Son (người điều khiển Agent)
 - **Công cụ / model:** Claude Code (Claude Sonnet 5.5)
@@ -1062,7 +1154,7 @@ Thống kê theo chủ sự kiện, chỉ đếm cặp hiện tại. GET /api/ev
 - **Đề xuất issue mới:** #134 (đã đóng, không thực hiện)
 - **Thành viên kiểm tra và chỉnh sửa:** Ghi bởi Agent theo yêu cầu trực tiếp của Sơn (20/12/2026), không phải do Sơn tự gõ: Sơn đã đọc báo cáo tổng hợp `docs/management/ai-log-son-verification-results.md` và chấp nhận kết quả kiểm chứng của Agent; Sơn chưa tự chạy lại test.
 
-### AI-021 · 2026-12-15 · CH-010 (#10), CH-901 (#67), CH-604 (ghi bổ sung ngày 16/12 từ lịch sử phiên và comment GitHub) · PA5
+### AI-024 · 2026-12-15 · CH-010 (#10), CH-901 (#67), CH-604 (ghi bổ sung ngày 16/12 từ lịch sử phiên và comment GitHub) · PA5
 
 - **Thành viên:** Nguyen Truong Son (người điều khiển Agent)
 - **Công cụ / model:** Claude Code (Claude Sonnet 5.5)
@@ -1077,7 +1169,7 @@ Thống kê theo chủ sự kiện, chỉ đếm cặp hiện tại. GET /api/ev
 - **Đề xuất issue mới:** không có
 - **Thành viên kiểm tra và chỉnh sửa:** Ghi bởi Agent theo yêu cầu trực tiếp của Sơn (20/12/2026), không phải do Sơn tự gõ: Sơn đã đọc báo cáo tổng hợp `docs/management/ai-log-son-verification-results.md` và chấp nhận kết quả kiểm chứng của Agent; Sơn chưa tự chạy lại test.
 
-### AI-020 · 2026-12-15 · PR #130, #99, #136 (ghi bổ sung ngày 16/12 từ lịch sử phiên và comment GitHub) · PA5
+### AI-023 · 2026-12-15 · PR #130, #99, #136 (ghi bổ sung ngày 16/12 từ lịch sử phiên và comment GitHub) · PA5
 
 - **Thành viên:** Nguyen Truong Son (người điều khiển Agent)
 - **Công cụ / model:** Claude Code (Claude Sonnet 5.5)
@@ -1092,7 +1184,7 @@ Thống kê theo chủ sự kiện, chỉ đếm cặp hiện tại. GET /api/ev
 - **Đề xuất issue mới:** #136
 - **Thành viên kiểm tra và chỉnh sửa:** Ghi bởi Agent theo yêu cầu trực tiếp của Sơn (20/12/2026), không phải do Sơn tự gõ: Sơn đã đọc báo cáo tổng hợp `docs/management/ai-log-son-verification-results.md` và chấp nhận kết quả kiểm chứng của Agent; Sơn chưa tự chạy lại test.
 
-### AI-019 · 2026-12-15 · #135 (ghi bổ sung ngày 16/12 từ lịch sử phiên và comment GitHub) · PA5
+### AI-022 · 2026-12-15 · #135 (ghi bổ sung ngày 16/12 từ lịch sử phiên và comment GitHub) · PA5
 
 - **Thành viên:** Nguyen Truong Son (người điều khiển Agent)
 - **Công cụ / model:** Claude Code (Claude Sonnet 5.5)
@@ -1107,7 +1199,7 @@ Thống kê theo chủ sự kiện, chỉ đếm cặp hiện tại. GET /api/ev
 - **Đề xuất issue mới:** #135
 - **Thành viên kiểm tra và chỉnh sửa:** Ghi bởi Agent theo yêu cầu trực tiếp của Sơn (20/12/2026), không phải do Sơn tự gõ: Sơn đã đọc báo cáo tổng hợp `docs/management/ai-log-son-verification-results.md` và chấp nhận kết quả kiểm chứng của Agent; Sơn chưa tự chạy lại test.
 
-### AI-018 · 2026-12-15 · CH-006 (#6), CH-007 (#7–#9), CH-802 (#60), CH-805 (#63), CH-807 (#65) (ghi bổ sung ngày 16/12 từ lịch sử phiên và comment GitHub) · PA5
+### AI-021 · 2026-12-15 · CH-006 (#6), CH-007 (#7–#9), CH-802 (#60), CH-805 (#63), CH-807 (#65) (ghi bổ sung ngày 16/12 từ lịch sử phiên và comment GitHub) · PA5
 
 - **Thành viên:** Nguyen Truong Son (người điều khiển Agent)
 - **Công cụ / model:** Claude Code (Claude Sonnet 5.5)
@@ -1122,37 +1214,37 @@ Thống kê theo chủ sự kiện, chỉ đếm cặp hiện tại. GET /api/ev
 - **Đề xuất issue mới:** không có
 - **Thành viên kiểm tra và chỉnh sửa:** Ghi bởi Agent theo yêu cầu trực tiếp của Sơn (20/12/2026), không phải do Sơn tự gõ: Sơn đã đọc báo cáo tổng hợp `docs/management/ai-log-son-verification-results.md` và chấp nhận kết quả kiểm chứng của Agent; Sơn chưa tự chạy lại test. Entry này chỉ Partially Verified: điều kiện còn thiếu nêu trong mục "Điều kiện còn thiếu" của báo cáo đó; chưa được nâng lên Verified.
 
-### AI-017 · AI-CH-129 · Phạm Nhựt Anh · Codex · 15/12/2026
+### AI-020 · AI-CH-129 · Phạm Nhựt Anh · Codex · 15/12/2026
 
 Mở rộng sau MVP. Trang /organizer/events/:eventId/attendance, GET /api/events/{event_id}/attendance và PATCH /api/events/{event_id}/participants/{user_id}/attendance. Chỉ chủ sự kiện Published và Registered, có expectedCycle. Bộ lọc và số liệu toàn sự kiện, tỷ lệ null khi chưa có điểm danh. Migration 0004_attendance từ 0003. Nhờ Sơn rà migration và thứ tự khóa. Chưa áp dụng vào DB nhóm.
 
 110 kiểm thử PostgreSQL gồm 4 ca mới và downgrade. Vitest 3/3, frontend build, lint, format và mypy đạt. Chưa có E2E với Auth thật.
 
-### AI-016 · AI-CH903-review · Phạm Nhựt Anh · Codex · 15/12/2026
+### AI-019 · AI-CH903-review · Phạm Nhựt Anh · Codex · 15/12/2026
 
 Sửa nội dung N1/N2 và giao diện F08 sau góp ý #130. Đối chiếu PA2 trang 39, #99 và AGENTS §5. Tái hiện 7 lỗi kỳ vọng trước khi sửa, kiểm tra ngày giờ qua nửa đêm, khóa outcome, từ chối kind ngoài phạm vi và retry qua PostgreSQL. Sau sửa đạt 372/372 Pytest với -W error, 6/6 Vitest và 1 kịch bản Playwright với fixture. Test tiêu đề dạng markup ở F08 không chứng minh màn hình hộp thư F06 đã an toàn.
 
-### AI-015 · CH-601 HTTP · Phạm Nhựt Anh · Codex
+### AI-018 · AI-EVENTS-03 · 2026-12-15 · #99 #101 #109 #110 #111 · PA5
 
-- FR-24/25/27/28, UC-10. Thêm POST /api/registrations/events/{eventId}, ánh xạ lỗi dùng chung với hủy và kiểm tra OpenAPI. Chấp nhận body trống hoặc {}. Principal do dependency cung cấp.
-- Kiểm tra HTTP TC-24/27/28/58/61 trên PostgreSQL 15 với adapter. Toàn backend 312 test đạt, coverage registrations 97%. Ruff, format, mypy và 8 test scripts đạt. Chưa tích hợp Auth, Notifications hoặc bàn giao FE.
-- Bàn giao #110 · Đối chiếu bốn route và 14 schema với app.openapi(), bổ sung OpenAPI cùng ví dụ SCR-04/05/06/10 trong docs/design. Chờ Quân và Lead xác nhận CH-011.
+- **Thành viên:** Lưu Trọng Nghĩa (người điều khiển Agent)
+- **Công cụ / model:** Antigravity (Gemini)
+- **Mục đích:** Review 6 GitHub Issues đang mở (#99, #101, #108–#111), triển khai đầy đủ `SqlAlchemyEventRepository` & `SqlAlchemyTagRepository` và bổ sung unit tests cho `EventService` & `TagService`.
+- **Truy vết:** UC-04..09, UC-18, UC-19; FR-09..23; CMP-02; `back-end/app/events/AI_Usage.md` (Bước 7)
+- **Nhánh / PR:** `back-end-events`
+- **File chính thay đổi:** `back-end/app/events/repository.py`, `back-end/tests/unit/test_events_service.py`, `back-end/tests/unit/test_tags_service.py`
+- **Agent tự kiểm:**
+  - Lệnh đã chạy: `py_compile` đạt (exit code 0) cho cả 3 file; đóng issue #101 và cập nhật comment trên #99, #109, #110, #111.
+  - Chưa làm / còn hạn chế: `ruff`, `mypy`, `pytest` chưa cài trong môi trường local tại thời điểm chạy, xác minh tiếp trên venv/CI.
+- ⚠ LỆCH PA: không có
+- **Đề xuất issue mới:** không có
+- **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>
 
-### AI-014 · 14/12/2026 · #120 · Phạm Nhựt Anh · Codex
+### AI-017 · 14/12/2026 · #120 · Phạm Nhựt Anh · Codex
 
 - CH-903 · Phân biệt mã FR với NFR trong script truy vết PA5. Thêm kiểm thử hồi quy và sinh lại bảng từ backlog.
 - Kiểm chứng bằng test thất bại trên mã cũ, 9 test scripts đạt sau sửa, hai lần sinh cho cùng SHA-256. Đối chiếu 18 liên kết bị loại với cột Truy vết của backlog. Còn đủ 53/53 FR Must có issue.
 
-### AI-013 · CH-702 · Phạm Nhựt Anh · Codex
-
-- UC-13, FR-36/37. Truy vấn lịch sử theo tài khoản có MSSV hiện tại, phân trang theo sự kiện, giữ chi tiết đã hủy và thứ tự chuyển trạng thái. TC-36/37 với HIS-01 và 11 sự kiện qua hai trang.
-- Backend 310 test đạt trên PostgreSQL 15.20, coverage registrations 96%. Ruff check, format, mypy và 8 test scripts đạt. Chờ Auth thật, SCR-06 và review.
-
-### AI-012 · CH-701 · Phạm Nhựt Anh · Codex
-
-- UC-12, FR-33–35/37. Danh sách hiện tại, bộ lọc chính xác và thống kê toàn event. Hai test PostgreSQL/HTTP ROS-01 đạt cho TC-33/34/35/37. Chờ nối Auth, review và xác nhận SCR-10.
-
-### AI-011 · 2026-12-14 · #100, #111 (ghi bổ sung ngày 16/12 từ lịch sử phiên và comment GitHub) · PA5
+### AI-016 · 2026-12-14 · #100, #111 (ghi bổ sung ngày 16/12 từ lịch sử phiên và comment GitHub) · PA5
 
 - **Thành viên:** Nguyen Truong Son (người điều khiển Agent)
 - **Công cụ / model:** Claude Code (Claude Sonnet 5.5)
@@ -1167,7 +1259,7 @@ Sửa nội dung N1/N2 và giao diện F08 sau góp ý #130. Đối chiếu PA2 
 - **Đề xuất issue mới:** không có
 - **Thành viên kiểm tra và chỉnh sửa:** Ghi bởi Agent theo yêu cầu trực tiếp của Sơn (20/12/2026), không phải do Sơn tự gõ: Sơn đã đọc báo cáo tổng hợp `docs/management/ai-log-son-verification-results.md` và chấp nhận kết quả kiểm chứng của Agent; Sơn chưa tự chạy lại test.
 
-### AI-010 · 2026-12-14 · #109, PR #119 (ghi bổ sung ngày 16/12 từ lịch sử phiên và comment GitHub) · PA5
+### AI-015 · 2026-12-14 · #109, PR #119 (ghi bổ sung ngày 16/12 từ lịch sử phiên và comment GitHub) · PA5
 
 - **Thành viên:** Nguyen Truong Son (người điều khiển Agent)
 - **Công cụ / model:** Claude Code (Claude Sonnet 5.5)
@@ -1182,7 +1274,7 @@ Sửa nội dung N1/N2 và giao diện F08 sau góp ý #130. Đối chiếu PA2 
 - **Đề xuất issue mới:** không có
 - **Thành viên kiểm tra và chỉnh sửa:** Ghi bởi Agent theo yêu cầu trực tiếp của Sơn (20/12/2026), không phải do Sơn tự gõ: Sơn đã đọc báo cáo tổng hợp `docs/management/ai-log-son-verification-results.md` và chấp nhận kết quả kiểm chứng của Agent; Sơn chưa tự chạy lại test.
 
-### AI-009 · 2026-12-13 · #109, CH-602, CH-603 · PA5
+### AI-014 · 2026-12-13 · #109, CH-602, CH-603 · PA5
 
 - **Thành viên:** Phạm Nhựt Anh
 - **Công cụ / model:** Codex
@@ -1194,7 +1286,7 @@ Sửa nội dung N1/N2 và giao diện F08 sau góp ý #130. Đối chiếu PA2 
 - **Giới hạn:** Events chưa có repository. TC-71 chưa chạy đủ luồng revision. TC-89 mới kiểm các thao tác tranh khóa phía đăng ký. Adapter test cho Auth và Notifications. Route hủy chưa nối dependency thật, startup cần truyền release_task và lịch gọi chờ CH-604. Chưa nghiệm thu deployment.
 - **Thành viên kiểm tra và chỉnh sửa:** Chờ review.
 
-### AI-008 · 2026-12-13 · CH-601 · PA5
+### AI-013 · 2026-12-13 · CH-601 · PA5
 
 - **Thành viên:** Phạm Nhựt Anh
 - **Công cụ / model:** Codex
@@ -1206,15 +1298,7 @@ Sửa nội dung N1/N2 và giao diện F08 sau góp ý #130. Đối chiếu PA2 
 - **Giới hạn:** Dùng Protocol cho Identity, Notifications và Release. Adapter test ghi N1 trong cùng Tx. Chờ #99, Auth, release thật và API contract. Chưa có HTTP endpoint hay nghiệm thu toàn hệ thống.
 - **Thành viên kiểm tra và chỉnh sửa:** Chờ review.
 
-### AI-007 · CH-602 · Phạm Nhựt Anh · Codex
-
-- UC-11, FR-29–31. Hủy theo cycle và rút Pending qua service và router. 9 ca nghiệp vụ và 1 ca HTTP đạt local. Auth và N2 dùng adapter test, chờ tích hợp và review.
-
-### AI-006 · #109 · Phạm Nhựt Anh · Codex
-
-- Chia sẻ Tx khi Events hủy sự kiện. TC-106 và rollback N4 qua adapter PostgreSQL. Chờ Events nối repository thật và kiểm TC-71/89. Chờ thành viên rà soát.
-
-### AI-005 · 2026-12-13 · chưa có issue (đề xuất `feat/CH-006-security-core`) · PA5
+### AI-012 · 2026-12-13 · chưa có issue (đề xuất `feat/CH-006-security-core`) · PA5
 
 - **Thành viên:** Nguyen Truong Son (người điều khiển Agent)
 - **Công cụ / model:** Claude Code (Claude Sonnet 5.5)
@@ -1238,7 +1322,7 @@ Sửa nội dung N1/N2 và giao diện F08 sau góp ý #130. Đối chiếu PA2 
 - **Cập nhật 16/12 (Agent, từ evidence 15/12):** đã push và mở PR #105, merge `3289b2e` (người merge `ltnghia2422-bit`); thay cho dòng "chưa mở PR" và "chưa push, chưa có CI" ở trên. Các lần CI cuối của PR và merge commit có `backend` và `frontend` đỏ; `main` xanh lại từ `06bfc55`. Chỉ có review của bot; cảnh báo CodeQL #1 đã bị dismiss "false positive". bcrypt chưa đo trên Render.
 - **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền: Trường Sơn xác nhận (a) đã tự chạy lại ruff, mypy, pytest trên máy mình; (b) đồng ý SHA-256 + NFKC và các định nghĩa chữ/số/ký tự cấm ở trên; (c) đo lại thời gian băm bcrypt trên môi trường Render.>
 
-### AI-004 · 2026-12-13 · CH-007b (#8), CH-007c (#9) · PA5
+### AI-011 · 2026-12-13 · CH-007b (#8), CH-007c (#9) · PA5
 
 - **Thành viên:** Nguyen Truong Son (người điều khiển Agent)
 - **Công cụ / model:** Claude Code (Claude Sonnet 5.5)
@@ -1268,7 +1352,36 @@ Sửa nội dung N1/N2 và giao diện F08 sau góp ý #130. Đối chiếu PA2 
 - **Cập nhật 16/12 (Agent, từ evidence 15/12):** PR #104 merge `bc2dba6` (người merge `ltnghia2422-bit`), không có review của người. CI `backend` trên merge commit đỏ ở `ruff check`; `main` xanh lại từ `06bfc55`. Migration 0004 (PR #133, của thành viên khác) chưa được kiểm trong lần chạy 331 test.
 - **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền: Trường Sơn xác nhận (a) đã tự chạy lại alembic up/down/up và test trên máy của mình; (b) đồng ý 6 điểm ở mục LỆCH PA; (c) việc sửa `.env` ở trên là do mình làm.>
 
-### AI-003 · 2026-12-05 · CH-007a (#7) · PA5
+### AI-010 · AI-EVENTS-01 · 2026-12-13 · CH-events-tags · PA5
+
+- **Thành viên:** Lưu Trọng Nghĩa (người điều khiển Agent)
+- **Công cụ / model:** Antigravity (Gemini)
+- **Mục đích:** Hoàn thiện Back-end quản lý tag cho Admin (CRUD), hook gửi thông báo đơn xin tag, tìm kiếm `#tag` / lọc nhiều tag / sắp xếp (`sort_by`) và tạo bộ 19 ca kiểm thử UX/UI trong `test_case.md`.
+- **Truy vết:** UC-04, UC-06, UC-19; FR-09, FR-10, FR-11; CMP-02; `back-end/app/events/AI_Usage.md` (Bước 1–4)
+- **Nhánh / PR:** `back-end-events`
+- **File chính thay đổi:** `back-end/app/events/schemas.py`, `back-end/app/events/tags.py`, `back-end/app/events/router.py`, `back-end/app/events/test_case.md`, `back-end/app/events/AI_Usage.md`
+- **Agent tự kiểm:**
+  - Rà soát hiện trạng `tags.py`, `router.py`, `schemas.py`, `service.py`; bổ sung `TagCreate`, `TagUpdate`, `EventSortBy`, `TagSortBy`, `extract_hashtag_filters`, CRUD tag Admin (`POST/PUT/DELETE /api/admin/tags`) và hook thông báo trong transaction.
+  - Tạo 19 test case UX/UI trong `test_case.md` và ghi nhận phần Front-end còn thiếu.
+- ⚠ LỆCH PA: không có
+- **Đề xuất issue mới:** Xử lý tag nhiều từ có khoảng trắng khi tìm `#tag`; hiển thị số sự kiện đang gắn tag trước khi Admin xóa.
+- **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>
+
+### AI-009 · AI-EVENTS-02 · 2026-12-13 · #101 · PA5
+
+- **Thành viên:** Lưu Trọng Nghĩa (người điều khiển Agent)
+- **Công cụ / model:** Antigravity (Gemini)
+- **Mục đích:** Hoàn thiện Issue #101 (`allowed_actions` cho SCR-04), chuyển `EventError`/`TagError` kế thừa `AppError`, sửa lỗi CI Ruff và lập `Plan_v3.md` cùng 4 GitHub Issues (#108–#111).
+- **Truy vết:** SCR-04, UC-05; `#101`, `#108`, `#109`, `#110`, `#111`; `back-end/app/events/AI_Usage.md` (Bước 5–6)
+- **Nhánh / PR:** `feat/events`, `back-end-events`
+- **File chính thay đổi:** `back-end/app/events/schemas.py`, `back-end/app/events/service.py`, `back-end/app/events/tags.py`, `back-end/app/events/router.py`
+- **Agent tự kiểm:**
+  - Lệnh đã chạy: `ruff check` (sửa `E501`/`UP042` sang `StrEnum`), `ruff format`; tạo trực tiếp 4 issue #108–#111 qua `gh` CLI và gom tài liệu kế hoạch vào `Plan_v3.md`.
+- ⚠ LỆCH PA: không có
+- **Đề xuất issue mới:** #108, #109, #110, #111
+- **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>
+
+### AI-008 · 2026-12-05 · CH-007a (#7) · PA5
 
 - **Thành viên:** Nguyen Truong Son (người điều khiển Agent)
 - **Công cụ / model:** Claude Code (Claude Sonnet 5.5)
@@ -1281,7 +1394,7 @@ Sửa nội dung N1/N2 và giao diện F08 sau góp ý #130. Đối chiếu PA2 
 - **Cập nhật 16/12 (Agent, từ evidence 15/12):** PR #82 merge `8939025`, tác giả tự merge, không có review của người. Test PostgreSQL chưa chạy cục bộ lúc đó nay nằm trong lần chạy 331 passed và Alembic up/down/`check` trên `c267275` (AI-015).
 - **Thành viên kiểm tra và chỉnh sửa:** Ghi bởi Agent theo yêu cầu trực tiếp của Sơn (20/12/2026), không phải do Sơn tự gõ: Sơn đã đọc báo cáo tổng hợp `docs/management/ai-log-son-verification-results.md` và chấp nhận kết quả kiểm chứng của Agent; Sơn chưa tự chạy lại test.
 
-### AI-002 · 2026-12-05 · CH-006 (#6) · PA5
+### AI-007 · 2026-12-05 · CH-006 (#6) · PA5
 
 - **Thành viên:** Nguyen Truong Son (người điều khiển Agent)
 - **Công cụ / model:** Claude Code (Claude Sonnet 5.5)
@@ -1294,7 +1407,7 @@ Sửa nội dung N1/N2 và giao diện F08 sau góp ý #130. Đối chiếu PA2 
 - **Cập nhật 16/12 (Agent, từ evidence 15/12):** PR #81 (`feat/CH-006-core`) merge `ad4034b`, tác giả tự merge, không có review của người. Phần test PostgreSQL bị skip cục bộ nay nằm trong lần chạy 331 passed trên `c267275` (AI-015).
 - **Thành viên kiểm tra và chỉnh sửa:** Ghi bởi Agent theo yêu cầu trực tiếp của Sơn (20/12/2026), không phải do Sơn tự gõ: Sơn đã đọc báo cáo tổng hợp `docs/management/ai-log-son-verification-results.md` và chấp nhận kết quả kiểm chứng của Agent; Sơn chưa tự chạy lại test.
 
-### AI-001 · 2026-12-05 · Phase 0 (#1–#4, #71–#79) · PA5
+### AI-006 · 2026-12-05 · Phase 0 (#1–#4, #71–#79) · PA5
 
 - **Thành viên:** Nguyen Truong Son (người điều khiển Agent)
 - **Công cụ / model:** Claude Code (Claude Sonnet 5.5)
@@ -1312,60 +1425,24 @@ Sửa nội dung N1/N2 và giao diện F08 sau góp ý #130. Đối chiếu PA2 
 - ⚠ LỆCH PA: readme của `auth/` (back-end và front-end) cho nhập MSSV khi đăng ký, trái PA2 FR-01/02; đã sửa theo PA2.
 - **Thành viên kiểm tra và chỉnh sửa:** Ghi bởi Agent theo yêu cầu trực tiếp của Sơn (20/12/2026), không phải do Sơn tự gõ: Sơn đã đọc báo cáo tổng hợp `docs/management/ai-log-son-verification-results.md` và chấp nhận kết quả kiểm chứng của Agent; Sơn chưa tự chạy lại test.
 
-### AI-CH-011-SCR04 · 20/12/2026 · #110 · Phạm Nhựt Anh
-- Codex hỗ trợ kiểm thử tích hợp và chuẩn bị bản sửa trên fix/CH-011-scr04-event-response. Đồng bộ kiểu dữ liệu, màn hình và fixture EventDetail với phản hồi snake_case của Events tại f463458. Không đổi API dùng chung hay baseline PA.
-- Trên Edge với FastAPI và PostgreSQL, bản gốc trả HTTP 200 nhưng lỗi Invalid time value. Bản sửa hiện đúng tiêu đề và số chỗ. Vitest 47/47, lint, format:check và build đạt. Sau khi chỉnh kỳ vọng ngày cho các múi giờ, chạy lại 3/3 test EventDetail đạt.
-- Giới hạn kiểm tra ở màn hình chi tiết, chưa nghiệm thu thao tác đăng ký hoặc hủy. Chờ Quân rà soát.
-### AI-CH-012-F08 · 2026-12-20 · Kiểm thử phiên F08 (#142, #187)
+### AI-005 · CH-601 HTTP · Phạm Nhựt Anh · Codex
 
-- **Thành viên:** Phạm Nhựt Anh · **Công cụ:** Codex
-- **Phạm vi:** test/CH-012-f08-session-codes, front-end/tests/F08Session.test.tsx. Kiểm tra 3 GET và 1 PATCH qua API Client của #187. Giữ 8 ca không có nội dung phản hồi và bổ sung 8 ca 403 có mã lỗi. Không thay đổi mã ứng dụng.
-- **Agent tự kiểm:** lint, format:check, typecheck, build và 32/32 Vitest đạt trên de0743f kèm bộ test mới. Thay riêng client bằng bản bd07202 để đối chứng, 4/16 ca phiên F08 thất bại do account_disabled giữ token. Đã khôi phục client. Node 22.15.0 có cảnh báo engines khi cài đặt.
-- **Giới hạn:** Mô phỏng fetch và callback đăng nhập. Chưa xác nhận điều hướng thật tới SCR-01. Không đổi baseline PA, không gán mã TC mới. Chờ thành viên kiểm tra.
+- FR-24/25/27/28, UC-10. Thêm POST /api/registrations/events/{eventId}, ánh xạ lỗi dùng chung với hủy và kiểm tra OpenAPI. Chấp nhận body trống hoặc {}. Principal do dependency cung cấp.
+- Kiểm tra HTTP TC-24/27/28/58/61 trên PostgreSQL 15 với adapter. Toàn backend 312 test đạt, coverage registrations 97%. Ruff, format, mypy và 8 test scripts đạt. Chưa tích hợp Auth, Notifications hoặc bàn giao FE.
+- Bàn giao #110 · Đối chiếu bốn route và 14 schema với app.openapi(), bổ sung OpenAPI cùng ví dụ SCR-04/05/06/10 trong docs/design. Chờ Quân và Lead xác nhận CH-011.
 
-### AI-CH-108 · 2026-12-20 · CH-108 SCR-13 quản lý tài khoản · PA5
+### AI-004 · CH-702 · Phạm Nhựt Anh · Codex
 
-- **Thành viên:** Hoàng Anh Quân
-- **Công cụ/model:** Claude (Sonnet 5.5)
-- **Mục đích:** Dựng SCR-13 tại `/admin/accounts`: danh sách tài khoản (tìm theo tên, email, MSSV; lọc trạng thái; phân trang 10 dòng), sửa tài khoản (MSSV, quyền Organizer, Admin, trạng thái, ghi chú bắt buộc, bước xác nhận), tab yêu cầu Organizer (duyệt hoặc từ chối kèm ghi chú), và chặn trang khi không phải Admin.
-- **Truy vết:** CH-108; UC-03, UC-19; FR-50; SCR-13; F01 §6b
-- **Nhánh/PR:** feat/CH-108-admin-accounts
-- **File chính thay đổi:** `front-end/src/admin/` (AdminPage.tsx, AccountsPage.tsx, AccountEditor.tsx, OrganizerRequests.tsx, types.ts), `front-end/src/auth/RequireAdmin.tsx`, `front-end/src/App.tsx`, `front-end/tests/` (Accounts, OrganizerRequests, RequireAdmin)
-- **Agent tự kiểm:** `npm run format`, `lint`, `typecheck`, `test` đều pass (12 file, 70 test, trong đó 11 test mới). Chỉ gửi các trường thay đổi; `mssv: null` để thu hồi; request dùng `isOrganizer`/`isAdmin`; phân trang chỉ dùng tham số `page`. Lỗi 409 và 422 hiển thị thông điệp của API.
-- **⚠ LỆCH PA:** Không có.
-- **Đề xuất issue mới:** Tab duyệt tag (FR-52) và việc chọn MSSV từ danh sách sinh viên đủ điều kiện (`GET /api/auth/eligible-students`) chưa làm trong PR này; hiện admin gõ MSSV và backend kiểm tra tính hợp lệ.
-- **Thành viên kiểm tra và chỉnh sửa:** Đã chạy lại 4 lệnh trên máy cá nhân (Node v24.19.0, 70 test pass). Chưa thử với backend thật; phần chặn trang chỉ là lớp giao diện, quyền thật do backend kiểm tra.
-### AI-CH-804 · 20/12/2026 · Phạm Nhựt Anh · perf/CH-804-event-discovery
-- Codex hỗ trợ đo TC-88, UC-04/05, NFR-01 và gộp truy vấn danh sách. Phân trang trước khi nối tag, giữ tổng khi trang vượt phạm vi. Bổ sung 6 ca PostgreSQL cho TC-09.
-- Ruff, mypy và 874 test backend với -W error đạt. Hai lượt k6 đối chứng, mỗi lượt 1.800 phản hồi hợp lệ. Tại 25 VU, P95 danh sách 422 xuống 416 ms, lọc 552 xuống 476 ms. Tại 10 VU, danh sách tăng từ 184 lên 190 ms. Chỉ đo trên máy thử, chưa xác nhận P01. Thử nghiệm pool tách riêng, không đổi cấu hình sản phẩm.
-- Không đổi PA. Chờ nhóm rà soát mức cải thiện và tính ổn định.
+- UC-13, FR-36/37. Truy vấn lịch sử theo tài khoản có MSSV hiện tại, phân trang theo sự kiện, giữ chi tiết đã hủy và thứ tự chuyển trạng thái. TC-36/37 với HIS-01 và 11 sự kiện qua hai trang.
+- Backend 310 test đạt trên PostgreSQL 15.20, coverage registrations 96%. Ruff check, format, mypy và 8 test scripts đạt. Chờ Auth thật, SCR-06 và review.
 
-### AI-CH-606 · 2026-12-20 · CH-606 SCR-04 đăng ký, hủy, rút · PA5
+### AI-003 · CH-701 · Phạm Nhựt Anh · Codex
 
-- **Thành viên:** Hoàng Anh Quân
-- **Công cụ/model:** Claude (Sonnet 5.5)
-- **Mục đích:** Thêm khối Registration vào trang chi tiết sự kiện SCR-04: nút Register, Cancel registration, Withdraw request theo `allowed_actions` của API; hủy và rút có bước xác nhận; hiển thị rõ trạng thái Pending (không giữ chỗ), Registered, Rejected Full, Cancelled; sau mỗi thao tác, kể cả lỗi hoặc mất kết nối, tải lại trạng thái từ API.
-- **Truy vết:** CH-606; UC-10, UC-11; FR-32; NFR-11; SCR-04
-- **Nhánh/PR:** feat/CH-606-registration-actions
-- **File chính thay đổi:** `front-end/src/registrations/RegistrationPanel.tsx`, `front-end/src/events/EventDetailPage.tsx`, `front-end/tests/Registration.test.tsx`
-- **Agent tự kiểm:** `npm run format`, `lint`, `typecheck`, `test` đều pass (13 file, 79 test, trong đó 5 test mới). Đăng ký gọi `POST /api/registrations/events/{id}` không có body; hủy và rút gọi `POST .../cancel` với `expectedCycle` lấy từ `my_participation.cycle_no`.
-- **⚠ LỆCH PA:** Không có.
-- **Đề xuất issue mới:** Màn hình kết quả riêng SCR-05 và nút Theo dõi Organizer (CH-407) chưa làm trong PR này; trạng thái hiện hiển thị ngay trên SCR-04.
-- **Thành viên kiểm tra và chỉnh sửa:** Đã chạy lại các lệnh trên máy cá nhân (Node v24.19.0, 79 test pass). Chưa thử với backend thật; thông báo lỗi 409 lấy nguyên văn từ API nên cần kiểm lại khi router sự kiện được nối.
+- UC-12, FR-33–35/37. Danh sách hiện tại, bộ lọc chính xác và thống kê toàn event. Hai test PostgreSQL/HTTP ROS-01 đạt cho TC-33/34/35/37. Chờ nối Auth, review và xác nhận SCR-10.
 
-### AI-CH-408 · 2026-12-21 · CH-408 SCR-10/14 thông báo · PA5
+### AI-002 · CH-602 · Phạm Nhựt Anh · Codex
 
-- **Thành viên:** Hoàng Anh Quân
-- **Công cụ/model:** Claude (Sonnet 5.5), ChatGPT
-- **Mục đích:** Triển khai chức năng gửi thông báo cho Organizer tại SCR-10 (đến người đăng ký sự kiện) và Admin tại SCR-14 (thông báo toàn hệ thống). Thêm form dùng chung, xem lại và xác nhận trước khi gửi, kiểm tra dữ liệu đầu vào, xử lý lỗi API và hiển thị số lượng người nhận.
-- **Truy vết:** CH-408; SCR-10; SCR-14; UC-15, UC-16
-- **Nhánh/PR:** feat/CH-408-notices
-- **File chính thay đổi:** `front-end/src/notifications/NoticeForm.tsx`, `front-end/src/admin/NoticesTab.tsx`, `front-end/src/admin/AdminPage.tsx`, `front-end/src/registrations/Attendance.tsx`, `front-end/src/App.tsx` và các test liên quan.
-- **Agent tự kiểm:** `npm test -- --run` → toàn bộ test suite pass. Có test cho form thông báo, validation, xử lý lỗi và idempotency. Sử dụng `Idempotency-Key` để hỗ trợ retry an toàn.
-- ⚠ LỆCH PA: Không có.
-- **Đề xuất issue mới:** Không.
-- **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>
-### AI-CH-504-fix · 2026-12-21 · CH-504 gỡ trang khám phá trùng · PA5
+- UC-11, FR-29–31. Hủy theo cycle và rút Pending qua service và router. 9 ca nghiệp vụ và 1 ca HTTP đạt local. Auth và N2 dùng adapter test, chờ tích hợp và review.
 
 - **Thành viên:** Hoàng Anh Quân
 - **Công cụ/model:** Claude (Sonnet 5.5)
@@ -1395,3 +1472,6 @@ Sửa nội dung N1/N2 và giao diện F08 sau góp ý #130. Đối chiếu PA2 
 - **⚠ LỆCH PA:** Chưa xác nhận có lệch so với baseline; cần đối chiếu khi review.
 - **Đề xuất issue mới:** Bổ sung API cho người dùng xem trạng thái yêu cầu Organizer của chính mình.
 - **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>
+### AI-001 · #109 · Phạm Nhựt Anh · Codex
+
+- Chia sẻ Tx khi Events hủy sự kiện. TC-106 và rollback N4 qua adapter PostgreSQL. Chờ Events nối repository thật và kiểm TC-71/89. Chờ thành viên rà soát.
