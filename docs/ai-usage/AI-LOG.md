@@ -55,6 +55,24 @@
 
 ## Nhật ký
 
+### AI-CH904-SLIDES-SYNC · 2026-12-21 · CH-904 (#70) · PA5
+
+- **Thành viên:** Ngô Trung Nghĩa (người điều khiển Agent)
+- **Công cụ / model:** Antigravity (Gemini) + skills `pptx`, `data-storytelling`, `humanizer`
+- **Mục đích:** Đồng bộ toàn bộ `CampusHub-PA1-PA5-Showcase.pptx` (bản tiếng Anh, 20 slide) theo `origin/main` mới nhất (`55c020f`) sau khi các PR `#246, #248, #249, #250, #251, #253` đã merge.
+- **Truy vết:** `origin/main` `55c020f` (PR `#248` `CH-803`, `#249` `CH-304` SCR-11, `#250` `CH-305` SCR-12, `#251` `CH-703` SCR-10, `#253` integration); PA5 baseline `050c75c` / `05e6afe`; `#70`; PR `#252`
+- **Nhánh / PR:** `docs/CH-904-fix-pa5-presentation-slides` / #252
+- **File chính thay đổi:** `CampusHub-PA1-PA5-Showcase.pptx`, `docs/ai-usage/AI-LOG.md`
+- **Agent tự kiểm:**
+  - Cập nhật số liệu kiểm chứng trực tiếp từ `origin/main` (`55c020f`): **`14/14` màn hình PA3** (đã có `SCR-10`, `SCR-11`, `SCR-12`), **`21/23` full-stack UCs Done** (chỉ còn `UC-03` nút tự gửi yêu cầu Organizer và `UC-15` chuyển form N8 sang `SCR-10`), `5,330` TS/TSX LOC, `1,568` CSS LOC, `55` file `src`, `222/237` conventional commits, `119` mục `AI-LOG.md` trên `main`, cập nhật kịch bản Live Demo Slide 19 (bỏ điều kiện chờ PR `#253` cho `SCR-12`).
+  - Quét chuỗi cũ (`19/23`, `11/14`, `d34f95a`, `4,794`, `177/191`, `PR #253 is open`, `115 repo`) → `0` kết quả sót.
+  - Giữ trung thực baseline `89 member PRs` / `74/89 lacked formal review` (PA5 §2.3 GitHub review API snapshot) và `117 Vitest (050c75c) + 3 new UI test files` (chưa chạy lại `npm test` trên `55c020f`).
+  - `python C:\Users\trung\.agents\skills\pptx\scripts\office\validate.py` → **`All validations PASSED!`** (`20 slides`, `217,543 bytes`).
+  - Xuất PDF qua LibreOffice (`soffice.com`) và kiểm tra trực quan các slide đã đổi (`4, 5, 6, 7, 11, 14, 15, 17, 18, 19, 20`): không tràn chữ, không cắt nhãn (`23`, `21 | 2`, `14` trên Slide 14 đều sạch).
+- ⚠ LỆCH PA: không có (không sửa baseline `docs/PA*`).
+- **Đề xuất issue mới:** không có
+- **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>
+
 ### AI-CH904-SLIDES-EN · 2026-12-21 · CH-904 (#70) · PA5
 
 - **Thành viên:** Ngô Trung Nghĩa (người điều khiển Agent)
