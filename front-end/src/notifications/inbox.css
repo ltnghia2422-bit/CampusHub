@@ -1,0 +1,51 @@
+.inbox-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.inbox-link span,
+.inbox h2 span {
+  background: #204db4;
+  color: white;
+  font-weight: 600;
+  padding: 4px 8px;
+  border-radius: 16px;
+  font-size: 1rem;
+}
+.inbox {
+  max-width: 860px;
+}
+.inbox article {
+  border-top: 1px solid var(--line);
+  padding: 20px;
+  display: grid;
+  gap: 12px;
+  justify-items: start;
+}
+.inbox article.unread {
+  background: #f0f6ff;
+}
+.inbox h2 span {
+  margin-right: 8px;
+  display: inline-block;
+}
+.inbox p {
+  white-space: pre-wrap;
+}
+.inbox time {
+  color: var(--muted);
+}
+@media (max-width: 760px) {
+  .inbox article {
+    padding: 16px 8px;
+  }
+  .bar:has(.member) nav {
+    gap: 8px 12px;
+  }
+  .bar .inbox-link svg {
+    display: none;
+  }
+  html {
+    scroll-padding-top: 176px;
+  }
+}

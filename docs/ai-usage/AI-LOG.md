@@ -67,6 +67,14 @@
 - ⚠ LỆCH PA: không có
 - **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>
 
+### AI-CH-406-UI · 2026-12-21 · CH-406 · PA5
+
+- **Thành viên:** Phạm Nhựt Anh
+- **Công cụ:** Codex
+- **Mục đích và truy vết:** UC-14, SCR-07, feat/CH-406-inbox, Inbox.tsx và Header.tsx. Thêm hộp thư cá nhân, số chưa đọc, liên kết sự kiện và đánh dấu đã đọc.
+- **Tự kiểm:** Lint, build, format, typecheck và 106 test đạt. Kiểm tra thao tác ghi bằng mock. Chưa nghiệm thu RC.
+- **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>
+
 ### AI-CH504-UI · 2026-12-21 · CH-504 · PA5
 
 - **Thành viên:** Phạm Nhựt Anh

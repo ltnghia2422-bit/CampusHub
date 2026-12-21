@@ -96,8 +96,8 @@ export function Home() {
                   <strong>Accounts</strong>Manage access and organizer requests
                 </Link>
               )}
-              <Link to="/settings/notifications">
-                <strong>Notifications</strong>Set email preferences
+              <Link to="/notifications">
+                <strong>Notifications</strong>Read updates and manage email
               </Link>
             </nav>
           )}
