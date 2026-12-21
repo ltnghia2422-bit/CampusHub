@@ -5,7 +5,15 @@ from datetime import datetime
 from enum import StrEnum
 from typing import Annotated
 
-from pydantic import AfterValidator, BaseModel, ConfigDict, StrictBool, StrictStr, model_validator
+from pydantic import (
+    AfterValidator,
+    BaseModel,
+    ConfigDict,
+    Field,
+    StrictBool,
+    StrictStr,
+    model_validator,
+)
 from pydantic.alias_generators import to_camel
 
 from app.core.clock import APP_TIMEZONE
@@ -67,7 +75,7 @@ class Schema(BaseModel):
 
 class RegisterRequest(Schema):
     email: Annotated[StrictStr, AfterValidator(_normalized_email)]
-    full_name: Annotated[StrictStr, AfterValidator(_nonblank_name)]
+    full_name: Annotated[StrictStr, Field(max_length=120), AfterValidator(_nonblank_name)]
     password: Annotated[StrictStr, AfterValidator(_acceptable_password)]
 
 

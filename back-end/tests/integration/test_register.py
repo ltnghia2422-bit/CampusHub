@@ -148,6 +148,24 @@ def test_TC_01_a_blank_full_name_is_rejected(client: TestClient, engine: Engine,
     assert user_count(engine) == 0
 
 
+def test_TC_01_full_name_accepts_120_characters(client: TestClient) -> None:
+    name = "Đ" * 120
+    response = client.post(URL, json=body(fullName=name))
+
+    assert response.status_code == 201
+    assert response.json()["fullName"] == name
+
+
+@pytest.mark.parametrize("length", [121, 500])
+def test_TC_01_oversized_name_does_not_create_account(
+    client: TestClient, engine: Engine, length: int
+) -> None:
+    response = client.post(URL, json=body(fullName="Đ" * length))
+
+    assert response.status_code == 422
+    assert user_count(engine) == 0
+
+
 def test_TC_01_a_one_character_full_name_is_accepted_and_trimmed(
     client: TestClient, engine: Engine
 ) -> None:

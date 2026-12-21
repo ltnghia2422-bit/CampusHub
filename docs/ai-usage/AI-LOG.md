@@ -65,6 +65,16 @@
 - **Tự kiểm:** 337 unit, 67 integration Events, Ruff, mypy đạt. k6 7.200 yêu cầu, A 10/12 và B 12/12 nhóm dưới 1 giây. Chưa có xác nhận P01. Chưa chứng minh pool là nguyên nhân duy nhất.
 - **Người kiểm chứng:** Chờ review.
 
+### AI-FIX-214 · 2026-12-21 · #214 · PA5
+
+- **Công cụ:** Codex
+- **Yêu cầu và kết quả:** Giới hạn fullName khi đăng ký ở 120 ký tự theo quyết định của Lead. Không thay đổi tên đã lưu.
+- **Truy vết:** FR-01, UC-01, TC-01, NFR-07
+- **Nhánh:** fix/CH-214-registration-name
+- **File chính:** back-end/app/auth/schemas.py và back-end/tests/integration/test_register.py
+- **Agent tự kiểm:** Trước sửa, 121 và 500 ký tự được chấp nhận. Sau sửa, API trả 422 và không tạo tài khoản. Tên Unicode 120 ký tự trả 201. Đạt 382 test unit và tích hợp đăng ký, Ruff và mypy.
+- **Người kiểm chứng:** Chờ review.
+
 ### AI-CH-803-SCR05 · 2026-12-21 · CH-803 · PA5
 
 - **Công cụ:** Codex
