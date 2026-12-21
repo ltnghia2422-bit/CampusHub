@@ -18,6 +18,7 @@ type Snapshot = {
 type Detail = {
   id: number;
   version: number;
+  eventStatus: string;
   status: string;
   kind: string;
   ownerName: string;
@@ -93,7 +94,7 @@ function Decision({ data, reload }: { data: Detail; reload: () => void }) {
     );
   return (
     <section>
-      <h2>Decision</h2>
+      <h2>{choice === undefined ? 'Decision' : choice ? 'Approve event' : 'Reject event'}</h2>
       {choice === undefined ? (
         <>
           <label>
@@ -103,9 +104,11 @@ function Decision({ data, reload }: { data: Detail; reload: () => void }) {
               required
               value={note}
               onChange={(e) => setNote(e.target.value)}
+              aria-describedby="note-help"
               placeholder="Explain the decision to the organizer"
             />
           </label>
+          <p id="note-help">A note is required for both approval and rejection.</p>
           <div className="work-top">
             <button disabled={!note.trim()} onClick={() => setChoice(false)}>
               Reject
@@ -144,7 +147,13 @@ function Review({ id }: { id: string }) {
   return (
     <main className="worklist">
       <Link to={'/admin/reviews' + search}>← Approval queue</Link>
-      <h1>Event review</h1>
+      <h1>
+        {data?.status === 'Approved'
+          ? 'Event approved'
+          : data?.status === 'Rejected'
+            ? 'Event rejected'
+            : 'Event review'}
+      </h1>
       {error ? (
         <>
           <p role="alert">{error}</p>
@@ -160,6 +169,10 @@ function Review({ id }: { id: string }) {
             </span>{' '}
             {reviewLabel(data.kind)} · {data.ownerName} ({data.ownerEmail}) ·{' '}
             {formatTime(data.submittedAt)}
+          </p>
+          <p>
+            Event status ·{' '}
+            {data.eventStatus === 'PendingApproval' ? 'Pending approval' : data.eventStatus}
           </p>
           {data.decisionNote && <p>Decision note · {data.decisionNote}</p>}
           <div className={data.kind === 'PublishedRevision' ? 'grid gap-x-4 md:grid-cols-2' : ''}>
