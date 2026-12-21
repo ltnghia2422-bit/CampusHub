@@ -1,0 +1,99 @@
+.worklist {
+  max-width: 68rem;
+  margin: 24px auto;
+  padding: 0 16px;
+  color: #172b46;
+  overflow-wrap: anywhere;
+  font-size: 1rem;
+}
+.worklist :is(article, section) {
+  background: white;
+  padding: clamp(16px, 3vw, 28px);
+  margin: 16px 0;
+  border: 1px solid #d6e1ee;
+  border-radius: 16px;
+  box-shadow: 0 4px 16px #173b6709;
+}
+.work-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 16px 0;
+}
+.work-top > * {
+  min-width: 0;
+  max-width: 100%;
+}
+.worklist h1 {
+  font-size: clamp(1.6rem, 4vw, 2rem);
+  font-weight: 750;
+  letter-spacing: -0.035em;
+}
+.worklist h2 {
+  font-size: 1.2rem;
+  font-weight: 700;
+  margin: 8px 0;
+}
+.worklist p {
+  color: #445771;
+  margin: 8px 0;
+}
+.worklist [role='alert'] {
+  color: #9b2536;
+}
+.worklist label {
+  display: grid;
+  gap: 8px;
+  font-weight: 600;
+}
+.worklist :is(input, select, textarea, button, .work-primary) {
+  min-width: 0;
+  max-width: 100%;
+  background: white;
+  border: 1px solid #95a8c1;
+  border-radius: 10px;
+  padding: 10px 16px;
+  font: inherit;
+  min-height: 44px;
+}
+.worklist select {
+  padding-right: 32px;
+}
+.worklist button,
+.work-primary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.worklist a {
+  color: #164cb2;
+}
+.worklist .work-primary {
+  background: #194fc1;
+  color: white;
+  border-color: #194fc1;
+  text-decoration: none;
+}
+.worklist .work-badge {
+  display: inline-block;
+  background: #e7efff;
+  color: #174397;
+  padding: 4px 12px;
+  border-radius: 16px;
+  font-weight: 600;
+  margin-right: 8px;
+}
+.worklist button:disabled {
+  cursor: not-allowed;
+  background: #eff3f7;
+  color: #52617a;
+  border-color: #d1dce7;
+}
+.worklist :is(button:enabled, a):hover {
+  box-shadow: 0 0 0 2px #94b6f6;
+}
+.worklist :focus-visible {
+  outline: 3px solid #225fcc;
+  outline-offset: 3px;
+}

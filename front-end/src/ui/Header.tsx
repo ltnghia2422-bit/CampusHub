@@ -25,6 +25,7 @@ export function Header() {
               {user.isStudent && <NavLink to="/student/todos">Study Corner</NavLink>}
               {user.canOrganize && <NavLink to="/organizer/events">Manage events</NavLink>}
               {user.canOrganize && <NavLink to="/organizer/stats">Statistics</NavLink>}
+              {user.canAdminister && <NavLink to="/admin/reviews">Reviews</NavLink>}
               {user.canAdminister && <NavLink to="/admin/accounts">Accounts</NavLink>}
               <InboxLink key={user.id} />
               <span className="member">

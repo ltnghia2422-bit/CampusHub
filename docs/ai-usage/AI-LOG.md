@@ -92,6 +92,13 @@
 - **Tự kiểm:** 117/117 test frontend trên bản ghép, bấm quay về danh sách từ chi tiết và trang 404 trên Edge. Hai trạng thái SCR-06 kiểm tra bằng Vitest.
 - **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>
 
+### AI-CH304-DEC21 · 2026-12-21 · CH-304 · PA5
+
+- **Thành viên:** Phạm Nhựt Anh
+- **Công cụ:** Codex
+- **Mục đích và tự kiểm:** SCR-11, UC-18 · Hàng đợi, lọc trạng thái, phân biệt đề xuất mới và chỉnh sửa, phân trang, tải lại. Đã kiểm tra Vitest và Edge trên bản ghép.
+- **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>
+
 ### AI-CH-406-UI · 2026-12-21 · CH-406 · PA5
 
 - **Thành viên:** Phạm Nhựt Anh

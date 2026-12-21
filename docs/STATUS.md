@@ -12,6 +12,10 @@ UC-10, UC-11, UC-13 · Bổ sung kiểm tra giao diện SCR-06 sau SCR-04/05, ph
 
 Thêm hộp thư cá nhân, số chưa đọc, liên kết sự kiện và đánh dấu đã đọc. Lint, build, format, typecheck và 106 test đạt. Kiểm tra thao tác ghi bằng mock.
 
+## CH-304 · 21/12/2026 · Phạm Nhựt Anh
+
+SCR-11, UC-18 · Hàng đợi, lọc trạng thái, phân biệt đề xuất mới và chỉnh sửa, phân trang, tải lại. Đã kiểm tra Vitest và Edge trên bản ghép.
+
 ## CH-504 · SCR-03 · 21/12/2026 · Bản tích hợp thử
 
 Trang /events dùng query hiện có để tìm kiếm theo từ khóa, thẻ đồng thời, khoảng ngày, chỗ trống và sắp xếp. Hỗ trợ xóa điều kiện, phân trang và quay lại qua lịch sử trình duyệt. Frontend đạt 93/93. Edge đã kiểm tra với API demo ở 360/768/1280. Nhánh này tách khỏi nhánh discovery của Quân, cần đối chiếu trước khi gửi PR.
