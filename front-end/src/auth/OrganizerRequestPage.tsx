@@ -14,12 +14,13 @@ type OrganizerRequest = {
 };
 
 export function OrganizerRequestPage() {
-  const { user } = useAuth();
+  const { user, loading: restoringSession } = useAuth();
   const [note, setNote] = useState('');
   const [request, setRequest] = useState<OrganizerRequest | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
+  if (restoringSession) return <p className="p-6">Loading…</p>;
   if (!user) return <Navigate to="/login" replace />;
   if (user.canOrganize || user.canAdminister) return <Navigate to="/" replace />;
 

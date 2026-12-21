@@ -1,5 +1,5 @@
 import { fireEvent, render, screen } from '@testing-library/react';
-import { MemoryRouter } from 'react-router-dom';
+import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { afterEach, expect, test, vi } from 'vitest';
 
 import { AuthContext } from '../src/auth/AuthContext';
@@ -99,4 +99,26 @@ test('shows an API error when submission fails', async () => {
   fireEvent.click(screen.getByRole('button', { name: 'Submit request' }));
 
   expect(await screen.findByRole('alert')).toHaveTextContent('You are already an Organizer.');
+});
+
+test('preserves the request route while the session is restored', () => {
+  function page(loading: boolean) {
+    return (
+      <MemoryRouter initialEntries={['/organizer/request']}>
+        <AuthContext.Provider
+          value={{ user: loading ? null : student, loading, login: vi.fn(), logout: vi.fn() }}
+        >
+          <Routes>
+            <Route path="/organizer/request" element={<OrganizerRequestPage />} />
+            <Route path="/login" element={<p>Unexpected redirect</p>} />
+          </Routes>
+        </AuthContext.Provider>
+      </MemoryRouter>
+    );
+  }
+
+  const view = render(page(true));
+  expect(screen.queryByText('Unexpected redirect')).not.toBeInTheDocument();
+  view.rerender(page(false));
+  expect(screen.getByRole('button', { name: 'Submit request' })).toBeInTheDocument();
 });
