@@ -51,7 +51,7 @@ function EventDetailView({ id }: { id: string }) {
         <p role="alert" className="text-red-700">
           {problem}
         </p>
-        <Link to="/" className="mt-4 inline-block underline">
+        <Link to="/events" className="mt-4 inline-block underline">
           Back to events
         </Link>
       </main>
@@ -63,8 +63,8 @@ function EventDetailView({ id }: { id: string }) {
   return (
     <main className="event">
       <article>
-        <Link to="/" className="back-home">
-          ← Back to home
+        <Link to="/events" className="back-home">
+          ← Back to events
         </Link>
         <img
           src={

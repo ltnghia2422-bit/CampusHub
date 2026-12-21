@@ -67,6 +67,14 @@
 - ⚠ LỆCH PA: không có
 - **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>
 
+### AI-CH504-RETURN · 2026-12-21 · CH-504 · PA5
+
+- **Thành viên:** Phạm Nhựt Anh
+- **Công cụ:** Codex
+- **Mục đích và truy vết:** UC-04, UC-05, UC-13. Kiểm tra #243, chỉnh đích liên kết từ SCR-04 và SCR-06 về SCR-03. Không sửa API hoặc nhánh của Quân.
+- **Tự kiểm:** 117/117 test frontend trên bản ghép, bấm quay về danh sách từ chi tiết và trang 404 trên Edge. Hai trạng thái SCR-06 kiểm tra bằng Vitest.
+- **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>
+
 ### AI-CH-406-UI · 2026-12-21 · CH-406 · PA5
 
 - **Thành viên:** Phạm Nhựt Anh

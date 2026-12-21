@@ -119,7 +119,7 @@ function History() {
         <>
           {data.items.length === 0 && (
             <p className="empty-list">
-              No registrations here. <Link to="/">Browse events</Link>
+              No registrations here. <Link to="/events">Browse events</Link>
             </p>
           )}
           {data.items.map((row) => (
@@ -191,7 +191,7 @@ export function MyRegistrations() {
       <main>
         <h1>My registrations</h1>
         <p>An assigned student ID is required. Check individual requests on the event page.</p>
-        <Link to="/">Browse events</Link>
+        <Link to="/events">Browse events</Link>
       </main>
     );
   return <History key={user.id} />;
