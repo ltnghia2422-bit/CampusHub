@@ -1,8 +1,52 @@
 # Trạng thái dự án
 
+## CH-504 · SCR-03 · 21/12/2026 · Bản tích hợp thử
+
+Trang /events dùng query hiện có để tìm kiếm theo từ khóa, thẻ đồng thời, khoảng ngày, chỗ trống và sắp xếp. Hỗ trợ xóa điều kiện, phân trang và quay lại qua lịch sử trình duyệt. Frontend đạt 93/93. Edge đã kiểm tra với API demo ở 360/768/1280. Nhánh này tách khỏi nhánh discovery của Quân, cần đối chiếu trước khi gửi PR.
+## CH-607 · SCR-06 · 21/12/2026 · Bản tích hợp thử
+
+Dựa trên #235, thêm /registrations cho tài khoản có MSSV. Lấy lịch sử theo trang, kiểm tra lại allowed_actions và chu kỳ trước khi sử dụng phần xác nhận hủy hoặc rút hiện có. Frontend đạt 95/95. Edge xác minh đăng nhập, xem lịch sử và giữ chỗ sau khi mở xác nhận ở 360/768/1280. Chưa gửi PR hoặc nghiệm thu RC.
+
+## CH-234 · Rà soát lần hai · 21/12/2026 · Phạm Nhựt Anh
+
+Trang chủ dùng danh sách sự kiện công khai hoặc sự kiện của nhà tổ chức theo quyền. Thêm liên kết tới thống kê và điểm danh, tối ưu bảng, form, thanh điều hướng và bố cục di động. Trên nhánh feat/CH-234-campus-ui, 90/90 test frontend đạt. Kiểm tra với API thật cho cả ba vai trò thay cho dữ liệu mô phỏng lần đầu. 19 trạng thái trên Edge ở 360/768/1280/1366 và Chrome, Firefox ở 360/1366, tổng cộng 152 lượt hiển thị. Không ghi nhận tràn ngang toàn trang, chữ dưới 16 px hoặc tương phản chữ dưới 4,5:1 trong mẫu đo.
+
+Đối chiếu PA2 trang 79–80 và PA3 §6 trên nhánh này. SCR-01/02/04/05/13 có giao diện chính. SCR-03/08/10 có một phần. SCR-06/07/09/11/12/14 chưa có trang riêng. Tùy chọn email không thay thế hộp thư. Duyệt cấp quyền Organizer khác duyệt sự kiện. Cần xác minh các luồng còn thiếu với nhóm trước khi nghiệm thu.
+
+## CH-234 · 21/12/2026 · Phạm Nhựt Anh
+
+Đã kiểm tra nhánh feat/CH-234-campus-ui trên 11 route hiện có. 87 test frontend đạt, lint, typecheck, format và build đạt. Edge kiểm tra 14 trạng thái ở 360×800, 768×800 và 1280×800. Chữ hiển thị được lấy mẫu từ 16 px, tương phản từ 4,5:1. Bảng rộng cuộn trong vùng riêng. Luồng sinh viên dùng API thật, giao diện quản trị và ban tổ chức dùng phản hồi mô phỏng. Cần review và đối chiếu với dữ liệu thật của hai vai trò này. Không xác nhận SCR-06 hoặc nghiệm thu RC.
+## #218 · 21/12/2026 · Phạm Nhựt Anh
+
+Chuyển tiếp /api từ Vite tới 127.0.0.1:8000 trong môi trường dev và bổ sung cách kiểm tra trong readme. npm ci, lint, format, typecheck, 84 test và build đạt. Edge qua Vite trả JSON cho /api/tags. Đăng nhập, đăng ký, F5 và hủy trả đủ 30 ghế. Trang gốc chỉ hiển thị tiêu đề. Chưa kiểm tra production.
+
+## CH-804 · TC-88 · 21/12/2026 · Phạm Nhựt Anh
+
+Thử DB_POOL_SIZE=15 thay cho 5 với cùng trần 15 kết nối mỗi worker. Kết quả trên PostgreSQL 15 riêng đạt 12/12 nhóm P95, cấu hình gốc đạt 10/12. Giữ mặc định 5 cho tới khi xác nhận ngân sách kết nối và đo trên P01. Theo dõi #69.
+
+## #214 · 21/12/2026 · Phạm Nhựt Anh
+
+Giới hạn fullName khi đăng ký ở 120 ký tự theo quyết định của Lead. Không thay đổi tên đã lưu. Trước sửa, 121 và 500 ký tự được chấp nhận. Sau sửa, API trả 422 và không tạo tài khoản. Tên Unicode 120 ký tự trả 201. Đạt 382 test unit và tích hợp đăng ký, Ruff và mypy.
+
+## CH-803 · SCR-05 · 21/12/2026 · Phạm Nhựt Anh
+
+Playwright bấm nút đăng ký, xác nhận hủy/rút trên SCR-04 và kiểm tra trạng thái cùng số ghế trên SCR-05. 42/42 lượt trên Chrome, Edge và Firefox ở hai kích thước, gồm 12 lượt TC-32. Theo PA4 tr. 121, ca Hybrid còn mở. SCR-04 tự đọc lại sau lỗi và chưa có nút kiểm tra lại riêng. Lịch sử dùng API cho tới khi có SCR-06.
+
+## CH-903 · TC-38 (#219) · 20/12/2026 · Phạm Nhựt Anh
+
+Đã kiểm tra P1–P7 trên PostgreSQL 15, so sánh người nhận thực tế với tám hộp thư qua API ở mỗi tình huống. Đạt 7/7 riêng và 130/130 trong nhóm có TC-38. Tính một ca cha trong PA4. Chờ xác nhận trên bản triển khai.
+
+## CH-407 · SCR-05 · 21/12/2026 · Phạm Nhựt Anh
+
+SCR-05 chỉ dùng kết quả vừa ghi khi điều hướng PUSH. Khi tải lại hoặc quay lại, đọc trạng thái hiện tại từ máy chủ. Test hồi quy thất bại trước sửa. Sau sửa 84/84 Vitest, lint, format, typecheck và build đạt. Chromium với API mô phỏng đọc lại một lần khi F5 và hiển thị đúng trạng thái đã hủy. Chưa chạy trên RC.
+
 ## Báo cáo Testing và Governance của Sơn · 20/12/2026 · Sơn
 
 PR #213 đã merge (Lead, không có review). Mới: `docs/management/pa4-unit-integration-report-son.md` (PA4 ENV-U/ENV-I, trạng thái Partial/Blocked/Not Run, không gán Pass chính thức) và `docs/management/repo-governance-report-son.md` (PA1 WBS 1.6.2: `main` chưa được bảo vệ, 3/68 PR có approval chính thức). PR #217 đã merge và #216, CR #191 đã đóng. Đang mở: PR #220, #218 (thiếu proxy Vite), #214, #215 (`needs-triage`), CR #180 (Lead đã phê duyệt, chưa đóng), #181 (4 quyết định lockout chưa có trả lời bằng văn bản). 51 entry AI-LOG (kết quả kiểm chứng của Agent: `docs/management/ai-log-son-verification-results.md`, 45 Verified, 6 Partially, 0 Failed; Human Verification xem AI-LOG) xác nhận: `docs/management/ai-log-son-confirmation-list.md`. Chưa kiểm chứng: HTTPS/TLS (không có cloud).
+
+## CH-803 · TC-32 (#222) · 20/12/2026 · Phạm Nhựt Anh
+
+Hai tình huống đăng ký và hủy bị mất phản hồi sau commit đã đạt 8/8 lượt riêng trên Chromium và Firefox với PostgreSQL 15. Dùng fetch trong trang và kiểm tra dữ liệu khi tải lại. Ca cha vẫn Blocked theo PA4 trang 121, chờ thao tác trên giao diện và đánh giá trực tiếp (#110).
 
 ## CH-807 (#65) · 20/12/2026 · Sơn
 

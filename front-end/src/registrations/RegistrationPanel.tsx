@@ -10,9 +10,11 @@ const control = 'rounded-lg border border-slate-300 px-3 py-2 disabled:opacity-5
 
 export function RegistrationPanel({
   event,
+  expectedCycle,
   onChanged,
 }: {
   event: EventDetail;
+  expectedCycle?: number;
   onChanged: () => void;
 }) {
   const navigate = useNavigate();
@@ -51,7 +53,7 @@ export function RegistrationPanel({
       } else {
         const outcome = await apiFetch<Outcome>(base + '/cancel', {
           method: 'POST',
-          json: { expectedCycle: mine?.cycle_no },
+          json: { expectedCycle: expectedCycle ?? mine?.cycle_no },
         });
         moved = true;
         navigate(resultPath, { state: { action, outcome } satisfies ResultState });
@@ -94,7 +96,7 @@ export function RegistrationPanel({
       {actions.includes('register') && (
         <button
           type="button"
-          className={control}
+          className="primary"
           disabled={busy}
           onClick={() => void run('register')}
         >

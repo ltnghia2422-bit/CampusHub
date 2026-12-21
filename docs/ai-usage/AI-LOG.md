@@ -55,6 +55,83 @@
 
 ## Nhật ký
 
+### AI-CH504-UI · 2026-12-21 · CH-504 · PA5
+
+- **Thành viên:** Phạm Nhựt Anh
+- **Công cụ:** Codex
+- **Mục đích và truy vết:** SCR-03, UC-04, #110. Bộ lọc theo hợp đồng API Events trên main.
+- **Nhánh và file:** feat/CH-504-discovery-filters, Discovery.tsx, discovery.css, EventAgenda.tsx, App.tsx, Campus.tsx và test.
+- **Tự kiểm:** Vitest và Edge phát hiện trùng key giữa form và danh sách. Đã tách khóa, bổ sung kiểm tra số form. Định dạng lại CSS. Lint, typecheck, format, build và 93 test frontend đạt. Edge kiểm tra nhiều thẻ, gợi ý, lọc, quay lại, xóa lọc và trạng thái rỗng. Phân trang kiểm tra bằng dữ liệu mô phỏng.
+### AI-CH607-UI · 2026-12-21 · CH-607 · PA5
+
+- **Thành viên:** Phạm Nhựt Anh
+- **Công cụ:** Codex
+- **Mục đích và truy vết:** SCR-06, FR-36, UC-13. Kết nối giao diện lịch sử với hợp đồng F04/F05.
+- **Nhánh và file:** feat/CH-607-registration-history, MyRegistrations.tsx, RegistrationPanel.tsx, RegistrationResultPage.tsx, App.tsx, Campus.tsx, index.css và test.
+- **Tự kiểm:** lint, typecheck, format, build, 95 test frontend đạt. 5 test mới kiểm tra MSSV, lịch sử, phân trang, hủy/rút và chu kỳ cũ. Edge với API thật dừng ở giữ chỗ. Chưa thử ghi hủy trên dữ liệu demo.
+- **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>
+
+### AI-CH234-02 · 2026-12-21 · CH-234 · PA5
+
+- **Thành viên:** Phạm Nhựt Anh
+- **Công cụ:** Codex, Playwright
+- **Mục đích:** Cải tiến trang chủ theo vai trò, đồng bộ biểu mẫu, bảng và điều hướng, rà mức khớp với PA.
+- **Truy vết:** PA2 trang 79–80, PA3 §6, PA4 NFR-13, SCR-01–14.
+- **Nhánh:** feat/CH-234-campus-ui
+- **File chính:** front-end/src/ui, events/EventAgenda.tsx, index.css, admin, registrations, todos và tests/EventAgenda.test.tsx.
+- **Agent tự kiểm:** lint, format, typecheck, build và Vitest 90/90 đạt. Thêm 3 test về thời gian, phân trang, quyền, thử lại và dữ liệu trống. API từ chối hạn đăng ký dưới 24 giờ, đã chỉnh dữ liệu demo đúng quy tắc. Rà ảnh và sửa lệch chỉ số thống kê, phân trang, bảng và công tắc. Kiểm tra 152 lượt hiển thị trên ba trình duyệt với API thật. Kiểm tra chữ, focus và tràn ngang theo mẫu, không thay thế nghiệm thu hay thử toàn bộ hành vi PA4.
+- **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>
+
+### AI-CH234 · 2026-12-21 · CH-234 · PA5
+
+- **Thành viên:** Phạm Nhựt Anh
+- **Công cụ:** Codex
+- **Mục đích:** Đồng bộ giao diện tiếng Anh trên các route hiện có và thay trang chủ tạm bằng điều hướng theo quyền.
+- **Truy vết:** #234, PA3 §6, SCR-01/02/04/05, PA4 kiểm tra hiển thị và truy cập bàn phím.
+- **Nhánh:** feat/CH-234-campus-ui
+- **File chính:** front-end/src/index.css, ui/Campus.tsx, ui/Header.tsx, App.tsx, auth, events, registrations, admin, public và tests/Campus.test.tsx.
+- **Agent tự kiểm:** npm ci, lint, typecheck, build và 87 test đạt, bao gồm 3 test mới về điều hướng. Prettier báo hai tệp quản trị, đã định dạng lại và kiểm tra đạt. Qua Edge phát hiện xung đột kiểu nút với công tắc và nhãn ẩn làm tràn bảng. Đã sửa CSS và giới hạn mô phỏng API đúng đường dẫn. Kiểm tra lại 42 tổ hợp trạng thái và kích thước, lấy mẫu focus, cỡ chữ và tương phản. Chưa kiểm tra mọi trạng thái lỗi, quyền quản trị và tổ chức dùng dữ liệu mô phỏng.
+- **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>
+### AI-FIX-218 · 2026-12-21 · #218 · PA5
+
+- **Công cụ:** Codex
+- **Yêu cầu và kết quả:** Chuyển tiếp /api từ Vite tới 127.0.0.1:8000 trong môi trường dev và bổ sung cách kiểm tra trong readme.
+- **Truy vết:** UC-01, UC-04, UC-05, UC-10, UC-11, SCR-04/05
+- **Nhánh:** fix/CH-218-vite-proxy
+- **File chính:** front-end/vite.config.ts và readme.md
+- **Agent tự kiểm:** npm ci, lint, format, typecheck, 84 test và build đạt. Edge qua Vite trả JSON cho /api/tags. Đăng nhập, đăng ký, F5 và hủy trả đủ 30 ghế. Trang gốc chỉ hiển thị tiêu đề. Chưa kiểm tra production.
+- **Người kiểm chứng:** Chờ review.
+
+### AI-CH804-TC88 · 2026-12-21 · CH-804 · PA5
+
+- **Công cụ:** Codex
+- **Yêu cầu:** Phân tích P95 và thử tái sử dụng kết nối mà không tăng trần mỗi worker.
+- **Truy vết:** UC-04/05, NFR-01, TC-88, #69.
+- **Nhánh:** perf/CH-804-tc88-pool
+- **File:** app/core/config.py, app/core/database.py, tests/unit/test_database_pool.py trong back-end.
+- **Tự kiểm:** 337 unit, 67 integration Events, Ruff, mypy đạt. k6 7.200 yêu cầu, A 10/12 và B 12/12 nhóm dưới 1 giây. Chưa có xác nhận P01. Chưa chứng minh pool là nguyên nhân duy nhất.
+- **Người kiểm chứng:** Chờ review.
+
+### AI-FIX-214 · 2026-12-21 · #214 · PA5
+
+- **Công cụ:** Codex
+- **Yêu cầu và kết quả:** Giới hạn fullName khi đăng ký ở 120 ký tự theo quyết định của Lead. Không thay đổi tên đã lưu.
+- **Truy vết:** FR-01, UC-01, TC-01, NFR-07
+- **Nhánh:** fix/CH-214-registration-name
+- **File chính:** back-end/app/auth/schemas.py và back-end/tests/integration/test_register.py
+- **Agent tự kiểm:** Trước sửa, 121 và 500 ký tự được chấp nhận. Sau sửa, API trả 422 và không tạo tài khoản. Tên Unicode 120 ký tự trả 201. Đạt 382 test unit và tích hợp đăng ký, Ruff và mypy.
+- **Người kiểm chứng:** Chờ review.
+
+### AI-CH-803-SCR05 · 2026-12-21 · CH-803 · PA5
+
+- **Công cụ:** Codex
+- **Yêu cầu và kết quả:** Playwright bấm nút đăng ký, xác nhận hủy/rút trên SCR-04 và kiểm tra trạng thái cùng số ghế trên SCR-05.
+- **Truy vết:** UC-10, UC-11, FR-32, NFR-11, TC-32, #110, #224, #225
+- **Nhánh:** test/CH-803-scr04-05-ui
+- **File chính thay đổi:** qa/ch803/browser.cjs, qa/ch803/README.md
+- **Agent tự kiểm:** 42/42 lượt trên Chrome, Edge và Firefox ở hai kích thước, gồm 12 lượt TC-32. Theo PA4 tr. 121, ca Hybrid còn mở. SCR-04 tự đọc lại sau lỗi và chưa có nút kiểm tra lại riêng. Lịch sử dùng API cho tới khi có SCR-06.
+- **Người kiểm chứng:** Chờ review.
+
 ### AI-CH803-211 · 2026-12-20 · CH-803 (#61) · PA5
 
 - **Thành viên:** Phạm Nhựt Anh
@@ -69,6 +146,29 @@
 - **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>
 
 <!-- Agent: thêm entry mới ngay dưới dòng này -->
+
+### AI-CH903-219 · 2026-12-20 · CH-903 TC-38 (#219) · PA5
+
+- **Thành viên:** Phạm Nhựt Anh
+- **Công cụ / model:** Codex
+- **Mục đích:** Chuẩn hóa bảy biến thể TC-38 thành kiểm thử hồi quy cho CI.
+- **Truy vết:** FR-38, UC-17, AC-F06-1/6, BR-11, CMP-05.
+- **Nhánh / PR:** test/CH-903-tc38-notification-recipients, #219.
+- **File chính thay đổi:** back-end/tests/integration/test_notification_triggers.py
+- **Agent tự kiểm:** pytest -W error trên PostgreSQL 15 đạt 7/7 khi chạy riêng và 130/130 khi ghép nhóm Admin, Notifications, Registrations, bao gồm 7 biến thể. Đã sửa lỗi độ dài dòng và kiểm tra lại Ruff. Đối chiếu dòng mới với hộp thư, gồm cả trường hợp N5 đi cùng N3 hoặc N7. Dùng seed_pair cho RejectedFull thay vì nhập helper từ bài đo P07.
+- **Giới hạn:** TestClient và đồng hồ cố định, chưa xác nhận trên môi trường triển khai. Không thay đổi baseline.
+- **Đề xuất issue mới:** Không.
+- **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>
+
+### AI-CH-407-SCR05 · 2026-12-21 · CH-407 · PA5
+
+- **Công cụ:** Codex
+- **Yêu cầu và kết quả:** SCR-05 chỉ dùng kết quả vừa ghi khi điều hướng PUSH. Khi tải lại hoặc quay lại, đọc trạng thái hiện tại từ máy chủ.
+- **Truy vết:** FR-32, UC-10, UC-11, SCR-05, #225
+- **Nhánh:** fix/CH-407-scr05-reload
+- **File chính thay đổi:** front-end/src/registrations/RegistrationResultPage.tsx, front-end/tests/Registration.test.tsx
+- **Agent tự kiểm:** Test hồi quy thất bại trước sửa. Sau sửa 84/84 Vitest, lint, format, typecheck và build đạt. Chromium với API mô phỏng đọc lại một lần khi F5 và hiển thị đúng trạng thái đã hủy. Chưa chạy trên RC.
+- **Người kiểm chứng:** Chờ review.
 
 ### AI-072 · AI-LOG-VERIFY-50 · 2026-12-20 · Agent kiểm chứng 50 entry AI-LOG của Sơn · PA5
 
@@ -93,6 +193,19 @@
 - **Agent tự kiểm:** `main` `2644085`, PostgreSQL 15.20: `pytest -W error --cov=app --cov-branch` 994 passed, 2 skipped, 94%; junit dùng để ánh xạ test sang mã TC theo tên (không phải đối chiếu expected result). README trên worktree sạch: migration (một head `0008_login_lockout`), seed (10 tag, 1 Admin, 1 MSSV), backend `/health` ok, CORS preflight đúng, nhưng `localhost:5173/api/tags` trả HTML nên frontend không nối được backend (#218). Số liệu governance từ `gh api` (quyền write, không admin).
 - **Lỗi AI mắc:** (1) viết `rm -rf` cho một thư mục chưa tồn tại, hệ thống chặn, lệnh không chạy, người điều khiển ngắt; không có dữ liệu nào bị xóa; (2) comment #109 ghi sai "PA4 chưa có trong repo", đã đính chính tại #109; (3) lần đầu kết luận nhầm AI-004/AI-005 đã được điền xác nhận, đã sửa. Tạo worktree `D:/tmp_wt_repro` và DB `campushub_repro` (đã drop); worktree vẫn còn, chưa xóa vì chưa được phép.
 - ⚠ LỆCH PA: có, ghi ở hai báo cáo: `main` chưa được bảo vệ (PA1 §6.3), phần lớn PR merge không có approval, 14 commit không Conventional Commits, PA4-DEMO-v1 chưa có, frontend thiếu proxy `/api`.
+
+### AI-CH803-TC32 · 2026-12-20 · CH-803 TC-32 P1/P2 · PA5
+
+- **Thành viên:** Phạm Nhựt Anh
+- **Công cụ / model:** Codex
+- **Mục đích:** Bổ sung hồi quy mất phản hồi khi hủy và chuẩn hóa trường hợp đăng ký trên runner Playwright.
+- **Truy vết:** #61, FR-27, FR-29, FR-32, UC-10/11, AC-F04-9, SCR-04/05.
+- **Nhánh / PR:** test/CH-803-tc32-recovery, #222.
+- **File chính thay đổi:** qa/ch803/browser.py, browser.cjs và README.md
+- **Agent tự kiểm:** Lần chạy cả bộ đạt 20 ca cũ rồi dừng ở P1 vì tên sự kiện mẫu không khớp lịch sử. Đặt tên rõ trong fixture, chạy lại riêng TC-32 với PostgreSQL 15 đạt 8/8 trên Chromium và Firefox ở hai kích thước. Kiểm tra một POST bị ngắt sau commit, dữ liệu khi tải lại, lịch sử và thông báo từng chu kỳ.
+- ⚠ LỆCH PA: Kích hoạt ghi qua fetch trong trang, chưa kiểm tra nút thật và thông báo khôi phục. Giữ trạng thái Blocked cho TC-32 theo PA4.
+- **Đề xuất issue mới:** Theo dõi UI ở #110.
+- **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>
 
 ### AI-070 · AI-CH-802-FIXTURE-216 · 2026-12-20 · Sửa lỗi cô lập fixture ma trận RBAC (#216) · PA5
 
