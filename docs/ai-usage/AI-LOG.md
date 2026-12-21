@@ -55,12 +55,21 @@
 
 ## Nhật ký
 
-### AI-CH504-RETURN · 2026-12-21 · CH-504 · PA5
+### AI-CH904-SLIDES · 2026-12-21 · CH-904 (#70) · PA5
 
-- **Thành viên:** Phạm Nhựt Anh
-- **Công cụ:** Codex
-- **Mục đích và truy vết:** UC-04, UC-05, UC-13. Kiểm tra #243, chỉnh đích liên kết từ SCR-04 và SCR-06 về SCR-03. Không sửa API hoặc nhánh của Quân.
-- **Tự kiểm:** 117/117 test frontend trên bản ghép, bấm quay về danh sách từ chi tiết và trang 404 trên Edge. Hai trạng thái SCR-06 kiểm tra bằng Vitest.
+- **Thành viên:** Ngô Trung Nghĩa (người điều khiển Agent)
+- **Công cụ / model:** Antigravity (Gemini)
+- **Mục đích:** Tạo bộ slide tổng kết đồ án CampusHub (PA1–PA5, 19 slide) bằng `pptxgenjs` phục vụ thuyết trình cuối kỳ theo rubric PA1 WP 1.6.3.
+- **Truy vết:** PA1 §1–§6 (WP 1.6.3); PA2 F01–F11, D01–D07; PA3 ADR-001..005, CMP-01..07; PA4 114 TCs; PA5 Google Doc (`050c75c`, 21/12/2026); `#70`
+- **Nhánh / PR:** `docs/CH-904-pa5-presentation-slides` / xem PR gắn `#70`
+- **File chính thay đổi:** `CampusHub-PA1-PA5-Showcase.pptx`, `docs/ai-usage/AI-LOG.md`
+- **Agent tự kiểm:**
+  - `validate.py CampusHub-PA1-PA5-Showcase.pptx` → `All validations PASSED!`
+  - `slide_text.py` → đủ 19 slide, trích xuất sạch dữ liệu đối chiếu từ PA1–PA4 và PA5 Google Doc (`050c75c`).
+  - Render PDF qua LibreOffice + PNG qua `pypdfium2` và kiểm tra thị giác từng slide: đã sửa nền tối Slide 1 & 19 (`HEX.navy`), ẩn nhãn `0` bị cắt ở biểu đồ chồng Slide 14, format số `0.0` cho giờ PERT Slide 6 và số nguyên cho PR/AI entries Slide 3 & 18, khoảng cách bullet & pill Slide 5/7/17.
+  - Chưa làm / còn hạn chế: (1) chưa tải được 7 ảnh nhúng trong Google Doc PA5 do API trả `403 Forbidden` (file `.docx` trên Drive) nên slide dùng biểu đồ PowerPoint gốc và sơ đồ vector; (2) số liệu PA5 phản ánh snapshot Google Doc (`050c75c`), trước các PR merge sau đó (`#244`, `#245`); (3) % đóng góp PA5 Mục 1 trên Google Doc đang trống nên Slide 3 tách riêng PERT PA1 và số PR merge.
+- ⚠ LỆCH PA: không có (không sửa tài liệu baseline `docs/PA*`).
+- **Đề xuất issue mới:** không có
 - **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>
 
 ### AI-CH504-CI · 2026-12-21 · CH-504 (PR #238) · PA5
@@ -73,6 +82,14 @@
 - **File chính thay đổi:** `front-end/tests/Discovery.test.tsx`, `front-end/tests/DiscoveryPage.test.tsx`, `docs/ai-usage/AI-LOG.md`
 - **Agent tự kiểm:** Xác minh qua CI GitHub Actions (`checks`, `frontend`, `backend`, `registration`, `CodeQL`).
 - ⚠ LỆCH PA: không có
+- **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>
+
+### AI-CH504-RETURN · 2026-12-21 · CH-504 · PA5
+
+- **Thành viên:** Phạm Nhựt Anh
+- **Công cụ:** Codex
+- **Mục đích và truy vết:** UC-04, UC-05, UC-13. Kiểm tra #243, chỉnh đích liên kết từ SCR-04 và SCR-06 về SCR-03. Không sửa API hoặc nhánh của Quân.
+- **Tự kiểm:** 117/117 test frontend trên bản ghép, bấm quay về danh sách từ chi tiết và trang 404 trên Edge. Hai trạng thái SCR-06 kiểm tra bằng Vitest.
 - **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>
 
 ### AI-CH305-DEC21 · 2026-12-21 · CH-305 · PA5
@@ -1336,6 +1353,18 @@ Sửa nội dung N1/N2 và giao diện F08 sau góp ý #130. Đối chiếu PA2 
 - **Đề xuất issue mới:** Màn hình kết quả riêng SCR-05 và nút Theo dõi Organizer (CH-407) chưa làm trong PR này; trạng thái hiện hiển thị ngay trên SCR-04.
 - **Thành viên kiểm tra và chỉnh sửa:** Đã chạy lại các lệnh trên máy cá nhân (Node v24.19.0, 79 test pass). Chưa thử với backend thật; thông báo lỗi 409 lấy nguyên văn từ API nên cần kiểm lại khi router sự kiện được nối.
 
+### AI-CH-408 · 2026-12-21 · CH-408 SCR-10/14 thông báo · PA5
+
+- **Thành viên:** Hoàng Anh Quân
+- **Công cụ/model:** Claude (Sonnet 5.5), ChatGPT
+- **Mục đích:** Triển khai chức năng gửi thông báo cho Organizer tại SCR-10 (đến người đăng ký sự kiện) và Admin tại SCR-14 (thông báo toàn hệ thống). Thêm form dùng chung, xem lại và xác nhận trước khi gửi, kiểm tra dữ liệu đầu vào, xử lý lỗi API và hiển thị số lượng người nhận.
+- **Truy vết:** CH-408; SCR-10; SCR-14; UC-15, UC-16
+- **Nhánh/PR:** feat/CH-408-notices
+- **File chính thay đổi:** `front-end/src/notifications/NoticeForm.tsx`, `front-end/src/admin/NoticesTab.tsx`, `front-end/src/admin/AdminPage.tsx`, `front-end/src/registrations/Attendance.tsx`, `front-end/src/App.tsx` và các test liên quan.
+- **Agent tự kiểm:** `npm test -- --run` → toàn bộ test suite pass. Có test cho form thông báo, validation, xử lý lỗi và idempotency. Sử dụng `Idempotency-Key` để hỗ trợ retry an toàn.
+- ⚠ LỆCH PA: Không có.
+- **Đề xuất issue mới:** Không.
+- **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>
 ### AI-CH-504-fix · 2026-12-21 · CH-504 gỡ trang khám phá trùng · PA5
 
 - **Thành viên:** Hoàng Anh Quân
