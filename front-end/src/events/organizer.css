@@ -1,0 +1,54 @@
+.organizer {
+  max-width: 1000px;
+}
+.organizer article {
+  border-top: 1px solid var(--line);
+  display: grid;
+  gap: 12px;
+  padding-block: 24px;
+}
+.organizer article .agenda-top {
+  margin-bottom: 0;
+}
+.organizer article p {
+  color: var(--muted);
+}
+.organizer > .tools,
+.organizer > [role='status'] {
+  margin-bottom: 24px;
+}
+.organizer .tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 20px;
+}
+.organizer .tools:empty {
+  display: none;
+}
+.organizer .tools select {
+  margin-left: 8px;
+}
+.organizer .decision {
+  display: grid;
+  gap: 16px;
+  padding: 20px;
+  background: #eff4fb;
+  border-radius: 16px;
+}
+.organizer textarea {
+  display: block;
+  margin-top: 8px;
+  width: 100%;
+}
+@media (max-width: 600px) {
+  .organizer .tools button,
+  .organizer .tools label {
+    width: 100%;
+  }
+  .organizer .tools select {
+    display: block;
+    margin: 8px 0 0;
+    width: 100%;
+  }
+}
