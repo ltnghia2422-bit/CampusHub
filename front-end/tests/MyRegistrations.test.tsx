@@ -31,6 +31,7 @@ test('blocks users without MSSV before requesting history', () => {
   api.mockClear();
   show(null);
   expect(screen.getByText(/assigned student ID/)).toBeInTheDocument();
+  expect(screen.getByRole('link', { name: 'Browse events' })).toHaveAttribute('href', '/events');
   expect(api).not.toHaveBeenCalled();
 });
 test('shows cancellation reason, history and pagination', async () => {
@@ -48,7 +49,10 @@ test('shows cancellation reason, history and pagination', async () => {
   fireEvent.click(screen.getByText('Registration history'));
   expect(screen.getByText(/Cycle 1/)).toBeVisible();
   fireEvent.click(screen.getByText('Next'));
-  expect(await screen.findByText('Browse events')).toBeInTheDocument();
+  expect(await screen.findByRole('link', { name: 'Browse events' })).toHaveAttribute(
+    'href',
+    '/events',
+  );
   expect(api).toHaveBeenLastCalledWith('/api/registrations/me?page=2', expect.anything());
 });
 test.each([

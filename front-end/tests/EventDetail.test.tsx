@@ -57,6 +57,7 @@ test('shows the event details', async () => {
   vi.stubGlobal('fetch', request);
   visit('/events/12');
   expect(await screen.findByRole('heading', { name: 'Career Fair' })).toBeInTheDocument();
+  expect(screen.getByRole('link', { name: /Back to events/ })).toHaveAttribute('href', '/events');
   expect(screen.getByText(/Jan 2030.* to .*Jan 2030/)).toBeInTheDocument();
   expect(screen.getByText('Hall A')).toBeInTheDocument();
   expect(screen.getByText('4 of 10 registered, 6 left')).toBeInTheDocument();
@@ -84,6 +85,7 @@ test('shows a message when the event does not exist', async () => {
   );
   visit('/events/99');
   expect(await screen.findByRole('alert')).toHaveTextContent('does not exist');
+  expect(screen.getByRole('link', { name: /Back to events/ })).toHaveAttribute('href', '/events');
 });
 
 test('offers Save to To-Do only to a signed-in user on a Published event', async () => {
