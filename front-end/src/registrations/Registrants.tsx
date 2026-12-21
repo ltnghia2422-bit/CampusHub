@@ -77,7 +77,7 @@ function List({ id }: { id: string }) {
             type="search"
             value={term}
             onChange={(e) => setTerm(e.target.value)}
-            placeholder="Name, email or MSSV"
+            placeholder="Exact full name or MSSV"
           />
         </label>
         <label>

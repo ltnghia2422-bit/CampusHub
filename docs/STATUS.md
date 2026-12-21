@@ -4,6 +4,10 @@
 
 Thêm hộp thư cá nhân, số chưa đọc, liên kết sự kiện và đánh dấu đã đọc. Lint, build, format, typecheck và 106 test đạt. Kiểm tra thao tác ghi bằng mock.
 
+## CH-703 · 21/12/2026 · Phạm Nhựt Anh
+
+SCR-10, UC-12 · Danh sách người đăng ký, tìm theo tên đầy đủ hoặc MSSV chính xác, lọc, phân trang và số liệu tổng. Đã kiểm tra Vitest, Edge và ghép với #244 tại máy.
+
 ## CH-305 · 21/12/2026 · Phạm Nhựt Anh
 
 SCR-12, UC-18 · Duyệt hoặc từ chối sau xác nhận và ghi chú bắt buộc. So sánh phiên bản, tải lại khi xung đột. Đã kiểm tra Vitest và Edge trên bản ghép.
