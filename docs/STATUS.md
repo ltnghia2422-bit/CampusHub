@@ -1,5 +1,9 @@
 # Trạng thái dự án
 
+## CH-607 · SCR-06 · 21/12/2026 · Bản tích hợp thử
+
+Dựa trên #235, thêm /registrations cho tài khoản có MSSV. Lấy lịch sử theo trang, kiểm tra lại allowed_actions và chu kỳ trước khi sử dụng phần xác nhận hủy hoặc rút hiện có. Frontend đạt 95/95. Edge xác minh đăng nhập, xem lịch sử và giữ chỗ sau khi mở xác nhận ở 360/768/1280. Chưa gửi PR hoặc nghiệm thu RC.
+
 ## CH-234 · Rà soát lần hai · 21/12/2026 · Phạm Nhựt Anh
 
 Trang chủ dùng danh sách sự kiện công khai hoặc sự kiện của nhà tổ chức theo quyền. Thêm liên kết tới thống kê và điểm danh, tối ưu bảng, form, thanh điều hướng và bố cục di động. Trên nhánh feat/CH-234-campus-ui, 90/90 test frontend đạt. Kiểm tra với API thật cho cả ba vai trò thay cho dữ liệu mô phỏng lần đầu. 19 trạng thái trên Edge ở 360/768/1280/1366 và Chrome, Firefox ở 360/1366, tổng cộng 152 lượt hiển thị. Không ghi nhận tràn ngang toàn trang, chữ dưới 16 px hoặc tương phản chữ dưới 4,5:1 trong mẫu đo.
