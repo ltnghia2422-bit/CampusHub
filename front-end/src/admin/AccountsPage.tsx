@@ -118,7 +118,9 @@ export function AccountsPage() {
           {problem}
         </p>
       )}
-      {data && data.items.length === 0 && !problem && <p>No accounts match.</p>}
+      {data && data.items.length === 0 && !problem && (
+        <p className="empty-list">No accounts match.</p>
+      )}
       {data && data.items.length > 0 && (
         <div className="table-frame" role="region" aria-label="Accounts table" tabIndex={0}>
           <table className="w-full text-left text-sm">
@@ -137,12 +139,14 @@ export function AccountsPage() {
             <tbody>
               {data.items.map((account) => (
                 <tr key={account.id} className="border-b border-slate-200">
-                  <td className="py-2">{account.fullName}</td>
-                  <td>{account.email}</td>
-                  <td>{account.mssv ?? '-'}</td>
-                  <td>{roles(account)}</td>
-                  <td>{account.status}</td>
-                  <td>
+                  <td data-label="Name" className="py-2">
+                    {account.fullName}
+                  </td>
+                  <td data-label="Email">{account.email}</td>
+                  <td data-label="MSSV">{account.mssv ?? '-'}</td>
+                  <td data-label="Roles">{roles(account)}</td>
+                  <td data-label="Status">{account.status}</td>
+                  <td data-label="Actions">
                     <button
                       type="button"
                       className="underline"

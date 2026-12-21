@@ -35,7 +35,7 @@ export function EventStatsCards({ data }: { data: Totals }) {
       <p className="mb-2 text-sm font-semibold text-teal-800">CampusHub / Statistics</p>
       <h1 className="text-3xl font-bold">{data.title ?? 'My events'}</h1>
       {data.events && (
-        <div className="my-5 flex flex-wrap gap-4">
+        <div className="event-counts">
           {Object.entries(data.events).map(([key, count]) => (
             <span key={key}>
               {labels[key] ?? key} <b>{count}</b>
@@ -46,7 +46,9 @@ export function EventStatsCards({ data }: { data: Totals }) {
       <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
         {series.map(([name, value, color]) => (
           <div key={name} className="rounded-xl border border-slate-200 p-4">
-            <span className={'inline-block size-2 rounded-full ' + color} /> {name}
+            <div>
+              <span className={'inline-block size-2 rounded-full ' + color} /> {name}
+            </div>
             <p className="mt-3 text-3xl font-bold">{value}</p>
           </div>
         ))}

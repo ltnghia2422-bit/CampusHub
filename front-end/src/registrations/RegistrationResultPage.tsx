@@ -5,7 +5,11 @@ import { ApiError, apiFetch } from '../api/client';
 import type { EventDetail } from '../events/types';
 import { STATUS_TEXT, type ResultState } from './status';
 
-const dateTime = new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeStyle: 'short' });
+const dateTime = new Intl.DateTimeFormat('en-GB', {
+  dateStyle: 'medium',
+  timeStyle: 'short',
+  timeZone: 'Asia/Ho_Chi_Minh',
+});
 
 function headline(state: ResultState): string {
   if (state.action === 'withdraw_pending') return 'Your request was withdrawn.';
@@ -21,10 +25,17 @@ export function RegistrationResultPage() {
   const back = '/events/' + encodeURIComponent(eventId ?? '');
 
   return (
-    <main className="mx-auto max-w-3xl space-y-4 p-6">
+    <main className="result-panel space-y-4">
+      <svg aria-hidden="true" width="64" height="64" viewBox="0 0 64 64" fill="none">
+        <rect width="64" height="64" rx="18" fill="#e6efff" />
+        <g stroke="#2054c7" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M13 20h38v8a5 5 0 0 0 0 10v8H13v-8a5 5 0 0 0 0-10Z" fill="white" />
+          <path d="M38 24v2m0 6v2m0 6v2M20 30h11m-11 6h7" />
+        </g>
+      </svg>
       <h1 className="text-2xl font-semibold">Registration result</h1>
       {state ? <FromOutcome state={state} /> : <FromServer id={eventId ?? ''} />}
-      <Link to={back} className="inline-block underline">
+      <Link to={back} className="primary">
         Back to the event
       </Link>
     </main>

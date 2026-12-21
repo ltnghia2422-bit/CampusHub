@@ -8,7 +8,11 @@ import { FollowButton } from './FollowButton';
 import { SaveToTodoButton } from '../todos/SaveToTodoButton';
 import type { EventDetail } from './types';
 
-const dateTime = new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeStyle: 'short' });
+const dateTime = new Intl.DateTimeFormat('en-GB', {
+  dateStyle: 'medium',
+  timeStyle: 'short',
+  timeZone: 'Asia/Ho_Chi_Minh',
+});
 
 function formatTime(iso: string): string {
   return dateTime.format(new Date(iso));
@@ -59,6 +63,9 @@ function EventDetailView({ id }: { id: string }) {
   return (
     <main className="event">
       <article>
+        <Link to="/" className="back-home">
+          ← Back to home
+        </Link>
         <img
           src={
             event.image_url && /^https?:\/\//.test(event.image_url)

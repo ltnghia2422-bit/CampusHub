@@ -55,6 +55,17 @@
 
 ## Nhật ký
 
+### AI-CH234-02 · 2026-12-21 · CH-234 · PA5
+
+- **Thành viên:** Phạm Nhựt Anh
+- **Công cụ:** Codex, Playwright
+- **Mục đích:** Cải tiến trang chủ theo vai trò, đồng bộ biểu mẫu, bảng và điều hướng, rà mức khớp với PA.
+- **Truy vết:** PA2 trang 79–80, PA3 §6, PA4 NFR-13, SCR-01–14.
+- **Nhánh:** feat/CH-234-campus-ui
+- **File chính:** front-end/src/ui, events/EventAgenda.tsx, index.css, admin, registrations, todos và tests/EventAgenda.test.tsx.
+- **Agent tự kiểm:** lint, format, typecheck, build và Vitest 90/90 đạt. Thêm 3 test về thời gian, phân trang, quyền, thử lại và dữ liệu trống. API từ chối hạn đăng ký dưới 24 giờ, đã chỉnh dữ liệu demo đúng quy tắc. Rà ảnh và sửa lệch chỉ số thống kê, phân trang, bảng và công tắc. Kiểm tra 152 lượt hiển thị trên ba trình duyệt với API thật. Kiểm tra chữ, focus và tràn ngang theo mẫu, không thay thế nghiệm thu hay thử toàn bộ hành vi PA4.
+- **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>
+
 ### AI-CH234 · 2026-12-21 · CH-234 · PA5
 
 - **Thành viên:** Phạm Nhựt Anh

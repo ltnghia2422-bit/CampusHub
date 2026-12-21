@@ -172,7 +172,7 @@ export function TodoPage() {
   }
 
   return (
-    <main className="mx-auto max-w-3xl p-6 text-slate-900">
+    <main className="planner">
       <p className="mb-2 text-sm font-semibold text-teal-800">CampusHub / Student</p>
       <h1 className="text-3xl font-bold">Study Corner (To-Do)</h1>
 
@@ -203,119 +203,136 @@ export function TodoPage() {
         </label>
       </div>
 
-      <form className="mb-6 flex flex-wrap gap-2" onSubmit={add}>
-        <input
-          className={field + ' min-w-64 flex-1'}
-          aria-label="New to-do title"
-          placeholder="What do you need to do?"
-          value={title}
-          maxLength={200}
-          onChange={(e) => setTitle(e.target.value)}
-        />
-        <select
-          className={field}
-          aria-label="Term of the new item"
-          value={formSemester}
-          onChange={(e) => setFormSemester(e.target.value)}
-        >
-          {Object.entries(SEMESTERS).map(([value, label]) => (
-            <option key={value} value={value}>
-              {label}
-            </option>
-          ))}
-        </select>
-        <input
-          className={field}
-          type="datetime-local"
-          aria-label="New item due date"
-          value={due}
-          onChange={(e) => setDue(e.target.value)}
-        />
-        <textarea
-          className={field + ' w-full'}
-          aria-label="New item description"
-          placeholder="Details (optional)"
-          value={description}
-          maxLength={2000}
-          onChange={(e) => setDescription(e.target.value)}
-        />
-        <button className={field} disabled={busy || !title.trim()}>
-          Add
-        </button>
-      </form>
-
-      {error && (
-        <p role="alert" className="mb-4 rounded-lg bg-rose-50 p-3 text-rose-800">
-          {error}
-        </p>
-      )}
-      {items === null && <p>Loading…</p>}
-      {items?.length === 0 && !error && <p>No to-do items for this selection yet.</p>}
-      <ul className="space-y-2">
-        {items?.map((todo) => (
-          <li
-            key={todo.id}
-            className="flex items-center gap-3 rounded-xl border border-slate-200 p-3"
-          >
+      <div className="planner-body">
+        <form className="task-form" onSubmit={add}>
+          <h2>New task</h2>
+          <label>
+            Task title
             <input
-              type="checkbox"
-              aria-label={`Done: ${todo.title}`}
-              checked={todo.isCompleted}
-              disabled={busy}
-              onChange={(e) =>
-                void run(() => updateTodo(todo.id, { isCompleted: e.target.checked }))
-              }
-            />
-            {editing === todo.id ? (
-              <EditForm
-                todo={todo}
-                busy={busy}
-                onCancel={() => setEditing(null)}
-                onSave={(changes) =>
-                  void run(async () => {
-                    await updateTodo(todo.id, changes);
-                    setEditing(null);
-                  })
-                }
-              />
-            ) : (
-              <div className="flex-1">
-                <p className={todo.isCompleted ? 'line-through text-slate-500' : 'font-medium'}>
-                  {todo.title}
-                </p>
-                <p className="text-sm text-slate-600">
-                  {todo.academicYear} · {SEMESTERS[todo.semester] ?? todo.semester}
-                  {todo.dueDate && ` · due ${dueLabel(todo.dueDate)}`}
-                  {todo.relatedEventId !== null && ` · event #${todo.relatedEventId}`}
-                </p>
-                {todo.description && (
-                  <p className="mt-1 whitespace-pre-line text-sm">{todo.description}</p>
-                )}
-              </div>
-            )}
-            {editing !== todo.id && (
-              <button
-                type="button"
-                className={field}
-                aria-label={`Edit: ${todo.title}`}
-                disabled={busy}
-                onClick={() => setEditing(todo.id)}
-              >
-                Edit
-              </button>
-            )}
-            <button
-              type="button"
               className={field}
-              aria-label={`Delete: ${todo.title}`}
-              disabled={busy}
-              onClick={() => void run(() => deleteTodo(todo.id))}
+              aria-label="New to-do title"
+              placeholder="What do you need to do?"
+              value={title}
+              maxLength={200}
+              onChange={(e) => setTitle(e.target.value)}
+            />
+          </label>
+          <label>
+            Semester
+            <select
+              className={field}
+              aria-label="Term of the new item"
+              value={formSemester}
+              onChange={(e) => setFormSemester(e.target.value)}
             >
-              Delete
-            </button>
-          </li>
-        ))}
-      </ul>
+              {Object.entries(SEMESTERS).map(([value, label]) => (
+                <option key={value} value={value}>
+                  {label}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label>
+            Due date (UTC+7)
+            <input
+              className={field}
+              type="datetime-local"
+              aria-label="New item due date"
+              value={due}
+              onChange={(e) => setDue(e.target.value)}
+            />
+          </label>
+          <label>
+            Details
+            <textarea
+              className={field + ' w-full'}
+              aria-label="New item description"
+              placeholder="Details (optional)"
+              value={description}
+              maxLength={2000}
+              onChange={(e) => setDescription(e.target.value)}
+            />
+          </label>
+          <button className="primary" disabled={busy || !title.trim()}>
+            Add
+          </button>
+        </form>
+        <section>
+          <h2>My tasks</h2>
+          {error && (
+            <p role="alert" className="mb-4 rounded-lg bg-rose-50 p-3 text-rose-800">
+              {error}
+            </p>
+          )}
+          {items === null && <p>Loading…</p>}
+          {items?.length === 0 && !error && <p>No to-do items for this selection yet.</p>}
+          <ul className="space-y-2">
+            {items?.map((todo) => (
+              <li
+                key={todo.id}
+                className="flex items-center gap-3 rounded-xl border border-slate-200 p-3"
+              >
+                <input
+                  type="checkbox"
+                  aria-label={`Done: ${todo.title}`}
+                  checked={todo.isCompleted}
+                  disabled={busy}
+                  onChange={(e) =>
+                    void run(() => updateTodo(todo.id, { isCompleted: e.target.checked }))
+                  }
+                />
+                {editing === todo.id ? (
+                  <EditForm
+                    todo={todo}
+                    busy={busy}
+                    onCancel={() => setEditing(null)}
+                    onSave={(changes) =>
+                      void run(async () => {
+                        await updateTodo(todo.id, changes);
+                        setEditing(null);
+                      })
+                    }
+                  />
+                ) : (
+                  <div className="flex-1">
+                    <p className={todo.isCompleted ? 'line-through text-slate-500' : 'font-medium'}>
+                      {todo.title}
+                    </p>
+                    <p className="text-sm text-slate-600">
+                      {todo.academicYear} · {SEMESTERS[todo.semester] ?? todo.semester}
+                      {todo.dueDate && ` · due ${dueLabel(todo.dueDate)}`}
+                      {todo.relatedEventId !== null && ` · event #${todo.relatedEventId}`}
+                    </p>
+                    {todo.description && (
+                      <p className="mt-1 whitespace-pre-line text-sm">{todo.description}</p>
+                    )}
+                  </div>
+                )}
+                {editing !== todo.id && (
+                  <button
+                    type="button"
+                    className={field}
+                    aria-label={`Edit: ${todo.title}`}
+                    disabled={busy}
+                    onClick={() => setEditing(todo.id)}
+                  >
+                    Edit
+                  </button>
+                )}
+                <button
+                  type="button"
+                  className={field}
+                  aria-label={`Delete: ${todo.title}`}
+                  disabled={busy}
+                  onClick={() => void run(() => deleteTodo(todo.id))}
+                >
+                  Delete
+                </button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      </div>
     </main>
   );
 }

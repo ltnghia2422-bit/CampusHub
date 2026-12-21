@@ -5,6 +5,7 @@ import { AuthContext } from '../src/auth/AuthContext';
 import { Home } from '../src/ui/Campus';
 import { Header } from '../src/ui/Header';
 
+vi.mock('../src/api/client', () => ({ apiFetch: vi.fn().mockResolvedValue({ items: [] }) }));
 function renderHome(canAdminister = false, canOrganize = false) {
   const user = {
     id: 1,

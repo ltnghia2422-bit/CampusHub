@@ -1,5 +1,11 @@
 # Trạng thái dự án
 
+## CH-234 · Rà soát lần hai · 21/12/2026 · Phạm Nhựt Anh
+
+Trang chủ dùng danh sách sự kiện công khai hoặc sự kiện của nhà tổ chức theo quyền. Thêm liên kết tới thống kê và điểm danh, tối ưu bảng, form, thanh điều hướng và bố cục di động. Trên nhánh feat/CH-234-campus-ui, 90/90 test frontend đạt. Kiểm tra với API thật cho cả ba vai trò thay cho dữ liệu mô phỏng lần đầu. 19 trạng thái trên Edge ở 360/768/1280/1366 và Chrome, Firefox ở 360/1366, tổng cộng 152 lượt hiển thị. Không ghi nhận tràn ngang toàn trang, chữ dưới 16 px hoặc tương phản chữ dưới 4,5:1 trong mẫu đo.
+
+Đối chiếu PA2 trang 79–80 và PA3 §6 trên nhánh này. SCR-01/02/04/05/13 có giao diện chính. SCR-03/08/10 có một phần. SCR-06/07/09/11/12/14 chưa có trang riêng. Tùy chọn email không thay thế hộp thư. Duyệt cấp quyền Organizer khác duyệt sự kiện. Cần xác minh các luồng còn thiếu với nhóm trước khi nghiệm thu.
+
 ## CH-234 · 21/12/2026 · Phạm Nhựt Anh
 
 Đã kiểm tra nhánh feat/CH-234-campus-ui trên 11 route hiện có. 87 test frontend đạt, lint, typecheck, format và build đạt. Edge kiểm tra 14 trạng thái ở 360×800, 768×800 và 1280×800. Chữ hiển thị được lấy mẫu từ 16 px, tương phản từ 4,5:1. Bảng rộng cuộn trong vùng riêng. Luồng sinh viên dùng API thật, giao diện quản trị và ban tổ chức dùng phản hồi mô phỏng. Cần review và đối chiếu với dữ liệu thật của hai vai trò này. Không xác nhận SCR-06 hoặc nghiệm thu RC.

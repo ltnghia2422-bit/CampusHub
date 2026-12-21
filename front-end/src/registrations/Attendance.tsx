@@ -169,12 +169,12 @@ function Register({ id }: { id: string }) {
               <tbody>
                 {data.items.map((p) => (
                   <tr key={p.userId} className="border-b border-slate-200">
-                    <td className="p-3">
+                    <td data-label="Participant" className="p-3">
                       {p.fullName}
                       <div className="text-sm text-slate-600">{p.mssv}</div>
                     </td>
-                    <td>{states[p.status] ?? p.status}</td>
-                    <td>
+                    <td data-label="Registration">{states[p.status] ?? p.status}</td>
+                    <td data-label="Attendance">
                       <input
                         type="checkbox"
                         className="size-5 accent-teal-700"
@@ -197,7 +197,7 @@ function Register({ id }: { id: string }) {
             </table>
           </div>
           {!data.items.length && <p>No matching participants.</p>}
-          <div className="flex items-center gap-3">
+          <div className="roster-pages">
             <button
               className={control}
               disabled={busy || page === 1}

@@ -1,3 +1,4 @@
+import { EventAgenda } from '../events/EventAgenda';
 import { useContext, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { AuthContext } from '../auth/AuthContext';
@@ -24,55 +25,70 @@ export function AccountLayout({ children }: { children: ReactNode }) {
 export function Home() {
   const session = useContext(AuthContext);
   const user = session?.user;
+  const organizer = Boolean(user?.canOrganize);
   return (
     <main className="home">
       <div className="campus-art">
         <div>
-          <h1>
-            Campus<span>Hub</span>
-          </h1>
-          <p>
-            {user
-              ? 'Manage your campus activities and preferences.'
-              : 'Join campus events and keep your study plans together.'}
-          </p>
+          {user ? (
+            <>
+              <p className="role-label">
+                {[
+                  user.isStudent && 'Student',
+                  organizer && 'Organizer',
+                  user.canAdminister && 'Admin',
+                ]
+                  .filter(Boolean)
+                  .join(' · ') || 'Member'}
+              </p>
+              <h1>Welcome, {user.fullName}</h1>
+            </>
+          ) : (
+            <>
+              <h1>
+                Campus<span>Hub</span>
+              </h1>
+              <p>Join campus events and keep your study plans together.</p>
+            </>
+          )}
           {!session?.loading && !user && (
-            <Link className="primary" to="/register">
-              Create account <span aria-hidden="true">→</span>
-            </Link>
+            <div className="guest-actions">
+              <Link className="primary" to="/register">
+                Create account
+              </Link>
+              <Link to="/login">Sign in</Link>
+            </div>
           )}
         </div>
         <img src="/campus.svg" alt="" />
       </div>
       {!session?.loading && (
-        <nav aria-label="Quick links" className="shortcuts">
-          {user ? (
-            <>
+        <div className={user ? 'hub-body' : 'guest-body'}>
+          {session && <EventAgenda key={String(user?.id)} organizer={organizer} />}
+          {user && (
+            <nav aria-label="Quick links" className="shortcuts">
+              <h2>Quick links</h2>
               {user.isStudent && (
                 <Link to="/student/todos">
-                  <strong>Study Corner</strong>Organize your tasks by term.
+                  <strong>Study Corner</strong>Plan tasks by semester
                 </Link>
               )}
-              {user.canOrganize && (
+              {organizer && (
                 <Link to="/organizer/stats">
-                  <strong>Statistics</strong>Check event registrations.
+                  <strong>Statistics</strong>Review registration totals
                 </Link>
               )}
               {user.canAdminister && (
                 <Link to="/admin/accounts">
-                  <strong>Accounts</strong>Manage access and organizer requests.
+                  <strong>Accounts</strong>Manage access and organizer requests
                 </Link>
               )}
               <Link to="/settings/notifications">
-                <strong>Notifications</strong>Choose your email preferences.
+                <strong>Notifications</strong>Set email preferences
               </Link>
-            </>
-          ) : (
-            <Link to="/login">
-              <strong>Sign in</strong>Continue with your CampusHub account.
-            </Link>
+            </nav>
           )}
-        </nav>
+        </div>
       )}
     </main>
   );

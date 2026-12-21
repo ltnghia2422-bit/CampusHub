@@ -25,7 +25,12 @@ export function Header() {
               {user.canOrganize && <NavLink to="/organizer/stats">Statistics</NavLink>}
               {user.canAdminister && <NavLink to="/admin/accounts">Accounts</NavLink>}
               <NavLink to="/settings/notifications">Notifications</NavLink>
-              <span className="member">{user.fullName}</span>
+              <span className="member">
+                <span aria-hidden="true" className="avatar">
+                  {Array.from(user.fullName)[0]}
+                </span>
+                <span>{user.fullName}</span>
+              </span>
               <button
                 type="button"
                 onClick={() => void signOut()}
