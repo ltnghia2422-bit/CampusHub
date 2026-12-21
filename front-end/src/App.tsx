@@ -10,14 +10,7 @@ import { EventDetailPage } from './events/EventDetailPage';
 import { Statistics } from './registrations/Statistics';
 import { TodoPage } from './todos/TodoPage';
 
-function HomePlaceholder() {
-  return (
-    <main className="p-6">
-      <h1 className="text-2xl font-semibold">CampusHub</h1>
-    </main>
-  );
-}
-
+import { Home } from './ui/Campus';
 export function App() {
   return (
     <Routes>
@@ -36,7 +29,7 @@ export function App() {
       <Route path="/register" element={<RegisterPage />} />
       <Route path="/events/:eventId" element={<EventDetailPage />} />
       <Route path="/events/:eventId/result" element={<RegistrationResultPage />} />
-      <Route path="/" element={<HomePlaceholder />} />
+      <Route path="/" element={<Home />} />
       <Route path="/settings/notifications" element={<EmailPreferences />} />
       <Route path="/organizer/events/:eventId/attendance" element={<Attendance />} />
     </Routes>

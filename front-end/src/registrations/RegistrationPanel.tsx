@@ -94,7 +94,7 @@ export function RegistrationPanel({
       {actions.includes('register') && (
         <button
           type="button"
-          className={control}
+          className="primary"
           disabled={busy}
           onClick={() => void run('register')}
         >

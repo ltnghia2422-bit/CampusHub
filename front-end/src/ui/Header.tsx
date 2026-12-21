@@ -1,4 +1,4 @@
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, NavLink, useNavigate } from 'react-router-dom';
 
 import { useAuth } from '../auth/useAuth';
 
@@ -12,33 +12,40 @@ export function Header() {
   }
 
   return (
-    <header className="flex items-center justify-between border-b border-slate-200 px-6 py-3">
-      <Link to="/" className="font-semibold">
-        CampusHub
-      </Link>
-      <nav aria-label="Account" className="flex items-center gap-4 text-sm">
-        {user ? (
-          <>
-            <span>{user.fullName}</span>
-            <button
-              type="button"
-              onClick={() => void signOut()}
-              className="rounded-lg border border-slate-300 px-3 py-1"
-            >
-              Log Out
-            </button>
-          </>
-        ) : (
-          <>
-            <Link to="/login" className="underline">
-              Sign in
-            </Link>
-            <Link to="/register" className="underline">
-              Register
-            </Link>
-          </>
-        )}
-      </nav>
+    <header className="site-header">
+      <div className="bar">
+        <Link to="/" className="brand">
+          <img width="38" height="38" src="/mark.svg" alt="" />
+          Campus<span>Hub</span>
+        </Link>
+        <nav aria-label="Account" className="flex items-center gap-4 text-sm">
+          {user ? (
+            <>
+              {user.isStudent && <NavLink to="/student/todos">Study Corner</NavLink>}
+              {user.canOrganize && <NavLink to="/organizer/stats">Statistics</NavLink>}
+              {user.canAdminister && <NavLink to="/admin/accounts">Accounts</NavLink>}
+              <NavLink to="/settings/notifications">Notifications</NavLink>
+              <span className="member">{user.fullName}</span>
+              <button
+                type="button"
+                onClick={() => void signOut()}
+                className="rounded-lg border border-slate-300 px-3 py-1"
+              >
+                Log Out
+              </button>
+            </>
+          ) : (
+            <>
+              <NavLink to="/login" className="underline">
+                Sign in
+              </NavLink>
+              <NavLink to="/register" className="primary">
+                Register
+              </NavLink>
+            </>
+          )}
+        </nav>
+      </div>
     </header>
   );
 }

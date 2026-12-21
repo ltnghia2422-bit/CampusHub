@@ -157,7 +157,7 @@ function Register({ id }: { id: string }) {
         <p>Loading…</p>
       ) : (
         <>
-          <div className="overflow-x-auto">
+          <div className="table-frame" tabIndex={0} role="region" aria-label="Participants table">
             <table className="w-full text-left">
               <thead>
                 <tr className="bg-slate-100">

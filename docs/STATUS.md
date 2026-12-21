@@ -1,5 +1,9 @@
 # Trạng thái dự án
 
+## CH-234 · 21/12/2026 · Phạm Nhựt Anh
+
+Đã kiểm tra nhánh feat/CH-234-campus-ui trên 11 route hiện có. 87 test frontend đạt, lint, typecheck, format và build đạt. Edge kiểm tra 14 trạng thái ở 360×800, 768×800 và 1280×800. Chữ hiển thị được lấy mẫu từ 16 px, tương phản từ 4,5:1. Bảng rộng cuộn trong vùng riêng. Luồng sinh viên dùng API thật, giao diện quản trị và ban tổ chức dùng phản hồi mô phỏng. Cần review và đối chiếu với dữ liệu thật của hai vai trò này. Không xác nhận SCR-06 hoặc nghiệm thu RC.
+
 ## CH-804 · TC-88 · 21/12/2026 · Phạm Nhựt Anh
 
 Thử DB_POOL_SIZE=15 thay cho 5 với cùng trần 15 kết nối mỗi worker. Kết quả trên PostgreSQL 15 riêng đạt 12/12 nhóm P95, cấu hình gốc đạt 10/12. Giữ mặc định 5 cho tới khi xác nhận ngân sách kết nối và đo trên P01. Theo dõi #69.

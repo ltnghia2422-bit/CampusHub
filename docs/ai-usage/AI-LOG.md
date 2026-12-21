@@ -55,6 +55,17 @@
 
 ## Nhật ký
 
+### AI-CH234 · 2026-12-21 · CH-234 · PA5
+
+- **Thành viên:** Phạm Nhựt Anh
+- **Công cụ:** Codex
+- **Mục đích:** Đồng bộ giao diện tiếng Anh trên các route hiện có và thay trang chủ tạm bằng điều hướng theo quyền.
+- **Truy vết:** #234, PA3 §6, SCR-01/02/04/05, PA4 kiểm tra hiển thị và truy cập bàn phím.
+- **Nhánh:** feat/CH-234-campus-ui
+- **File chính:** front-end/src/index.css, ui/Campus.tsx, ui/Header.tsx, App.tsx, auth, events, registrations, admin, public và tests/Campus.test.tsx.
+- **Agent tự kiểm:** npm ci, lint, typecheck, build và 87 test đạt, bao gồm 3 test mới về điều hướng. Prettier báo hai tệp quản trị, đã định dạng lại và kiểm tra đạt. Qua Edge phát hiện xung đột kiểu nút với công tắc và nhãn ẩn làm tràn bảng. Đã sửa CSS và giới hạn mô phỏng API đúng đường dẫn. Kiểm tra lại 42 tổ hợp trạng thái và kích thước, lấy mẫu focus, cỡ chữ và tương phản. Chưa kiểm tra mọi trạng thái lỗi, quyền quản trị và tổ chức dùng dữ liệu mô phỏng.
+- **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>
+
 ### AI-CH804-TC88 · 2026-12-21 · CH-804 · PA5
 
 - **Công cụ:** Codex

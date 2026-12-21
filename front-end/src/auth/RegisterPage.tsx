@@ -1,3 +1,4 @@
+import { AccountLayout } from '../ui/Campus';
 import { useState, type FormEvent } from 'react';
 import { Link, Navigate } from 'react-router-dom';
 
@@ -91,7 +92,7 @@ export function RegisterPage() {
 
   if (done) {
     return (
-      <main className="mx-auto max-w-sm p-6">
+      <AccountLayout>
         <h1 className="text-2xl font-semibold">Account created</h1>
         <p role="status" className="mt-4">
           Your account is ready. You can now sign in.
@@ -99,7 +100,7 @@ export function RegisterPage() {
         <Link to="/login" className="mt-4 inline-block underline">
           Go to sign in
         </Link>
-      </main>
+      </AccountLayout>
     );
   }
 
@@ -141,7 +142,7 @@ export function RegisterPage() {
   }
 
   return (
-    <main className="mx-auto max-w-sm p-6">
+    <AccountLayout>
       <h1 className="text-2xl font-semibold">Create account</h1>
       <form onSubmit={submit} className="mt-6 space-y-4" noValidate>
         <Field
@@ -161,24 +162,26 @@ export function RegisterPage() {
           error={errors.email}
           onChange={set('email')}
         />
-        <Field
-          id="password"
-          label="Password"
-          type="password"
-          autoComplete="new-password"
-          value={values.password}
-          error={errors.password}
-          onChange={set('password')}
-        />
-        <Field
-          id="confirm"
-          label="Confirm password"
-          type="password"
-          autoComplete="new-password"
-          value={values.confirm}
-          error={errors.confirm}
-          onChange={set('confirm')}
-        />
+        <div className="password-fields">
+          <Field
+            id="password"
+            label="Password"
+            type="password"
+            autoComplete="new-password"
+            value={values.password}
+            error={errors.password}
+            onChange={set('password')}
+          />
+          <Field
+            id="confirm"
+            label="Confirm password"
+            type="password"
+            autoComplete="new-password"
+            value={values.confirm}
+            error={errors.confirm}
+            onChange={set('confirm')}
+          />
+        </div>
         <p className="text-sm text-slate-600">
           Password: 8 to 64 characters, with a letter and a digit.
         </p>
@@ -201,6 +204,6 @@ export function RegisterPage() {
           Sign in
         </Link>
       </p>
-    </main>
+    </AccountLayout>
   );
 }
