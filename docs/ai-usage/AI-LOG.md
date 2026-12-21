@@ -1377,3 +1377,21 @@ Sửa nội dung N1/N2 và giao diện F08 sau góp ý #130. Đối chiếu PA2 
 - **⚠ LỆCH PA:** Không có.
 - **Đề xuất issue mới:** Không.
 - **Thành viên kiểm tra và chỉnh sửa:** Đã chạy lại các lệnh trên máy cá nhân (Node v24.19.0).
+
+### AI-CH-105 · 2026-12-21 · UC-03 yêu cầu quyền Organizer · PA3 G-04
+
+- **Thành viên:** Hoàng Anh Quân
+- **Công cụ/model:** ChatGPT
+- **Mục đích:** Triển khai giao diện để tài khoản Active chưa có quyền Organizer gửi yêu cầu trở thành Organizer. Bổ sung trang gửi yêu cầu, trường ghi chú tùy chọn, hiển thị trạng thái phản hồi và liên kết truy cập từ Header và Campus.
+- **Truy vết:** PA2 FR-07, UC-03, AC-F01-7/8, BR-02/03/05; PA3 G-04, SCR-13; PA4 TC-07; GitHub #260.
+- **Nhánh/PR:** `feat/uc-03-organizer-request`
+- **File chính thay đổi:** `front-end/src/auth/OrganizerRequestPage.tsx`, `front-end/src/App.tsx`, `front-end/src/ui/Header.tsx`, `front-end/src/ui/Campus.tsx` và các test liên quan.
+- **Agent tự kiểm:**
+  - `npm run typecheck`, `npm run lint`, `npm run build` đều pass.
+  - `npm test` → 25 test files passed, 132 tests passed.
+  - Bổ sung test cho hiển thị form, gửi yêu cầu thành công, xử lý lỗi API và điều kiện hiển thị liên kết theo quyền.
+  - Đã đối chiếu endpoint `POST /api/auth/organizer-requests` với backend. API trả về yêu cầu hiện tại nếu đã có request Pending, tránh tạo trùng.
+  - Chưa làm / còn hạn chế: Backend chưa có endpoint để người gửi truy vấn lại trạng thái yêu cầu sau khi tải lại trang. Giao diện hiện chỉ hiển thị trạng thái nhận được sau khi gửi request.
+- **⚠ LỆCH PA:** Chưa xác nhận có lệch so với baseline; cần đối chiếu khi review.
+- **Đề xuất issue mới:** Bổ sung API cho người dùng xem trạng thái yêu cầu Organizer của chính mình.
+- **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>

@@ -9,6 +9,7 @@ import { Attendance } from './registrations/Attendance';
 import { RegistrationResultPage } from './registrations/RegistrationResultPage';
 import { LoginPage } from './auth/LoginPage';
 import { RegisterPage } from './auth/RegisterPage';
+import { OrganizerRequestPage } from './auth/OrganizerRequestPage';
 import { EventEditor } from './events/EventEditor';
 import { OrganizerEvents } from './events/OrganizerEvents';
 import { Discovery } from './events/Discovery';
@@ -54,6 +55,7 @@ export function App() {
       />
       <Route path="/login" element={<LoginPage />} />
       <Route path="/register" element={<RegisterPage />} />
+      <Route path="/organizer/request" element={<OrganizerRequestPage />} />
       <Route path="/events" element={<Discovery />} />
       <Route path="/events/:eventId" element={<EventDetailPage />} />
       <Route path="/events/:eventId/result" element={<RegistrationResultPage />} />

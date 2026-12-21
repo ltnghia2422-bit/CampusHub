@@ -68,6 +68,12 @@ export function Home() {
           {user && (
             <nav aria-label="Quick links" className="shortcuts">
               <h2>Quick links</h2>
+              {!organizer && !user.canAdminister && (
+                <Link to="/organizer/request">
+                  <strong>Become an Organizer</strong>
+                  Request permission to organize campus events
+                </Link>
+              )}
               {organizer && (
                 <Link to="/organizer/events">
                   <strong>Manage events</strong>Review drafts and published events
