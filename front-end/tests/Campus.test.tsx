@@ -35,7 +35,7 @@ test('shows student shortcuts without organizer or account administration links'
   );
   expect(links.getByRole('link', { name: /Notifications/ })).toHaveAttribute(
     'href',
-    '/settings/notifications',
+    '/notifications',
   );
   expect(screen.queryByRole('link', { name: /Statistics|Accounts/ })).not.toBeInTheDocument();
 });
