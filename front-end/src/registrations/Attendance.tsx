@@ -1,6 +1,7 @@
 import { apiFetch, ApiError } from '../api/client';
 import { useState, useEffect } from 'react';
 import { useParams } from 'react-router-dom';
+import { NoticeForm } from '../notifications/NoticeForm';
 
 type Person = {
   userId: number;
@@ -111,6 +112,11 @@ function Register({ id }: { id: string }) {
           </p>
         </div>
       )}
+      <NoticeForm
+        endpoint={'/api/notifications/events/' + encodeURIComponent(id) + '/send'}
+        heading="Message the registered participants"
+        audience="everyone currently registered for this event"
+      />
       <form
         className="flex flex-wrap gap-2"
         onSubmit={(e) => {

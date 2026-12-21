@@ -55,3 +55,15 @@ test('permission refusal hides the roster', async () => {
   expect(await screen.findByRole('alert')).toHaveTextContent('Only the event owner');
   expect(screen.queryByRole('checkbox')).not.toBeInTheDocument();
 });
+
+test('the participant list has a form to message the registered participants', async () => {
+  vi.stubGlobal(
+    'fetch',
+    vi.fn().mockImplementation(async () => Response.json(roster)),
+  );
+  open();
+  expect(await screen.findByLabelText('Check in Mai')).toBeInTheDocument();
+  expect(
+    screen.getByRole('region', { name: 'Message the registered participants' }),
+  ).toBeInTheDocument();
+});
