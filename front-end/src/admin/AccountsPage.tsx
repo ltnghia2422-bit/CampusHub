@@ -118,46 +118,52 @@ export function AccountsPage() {
           {problem}
         </p>
       )}
-      {data && data.items.length === 0 && !problem && <p>No accounts match.</p>}
+      {data && data.items.length === 0 && !problem && (
+        <p className="empty-list">No accounts match.</p>
+      )}
       {data && data.items.length > 0 && (
-        <table className="w-full text-left text-sm">
-          <thead>
-            <tr className="border-b border-slate-300">
-              <th className="py-2">Name</th>
-              <th>Email</th>
-              <th>MSSV</th>
-              <th>Roles</th>
-              <th>Status</th>
-              <th>
-                <span className="sr-only">Actions</span>
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            {data.items.map((account) => (
-              <tr key={account.id} className="border-b border-slate-200">
-                <td className="py-2">{account.fullName}</td>
-                <td>{account.email}</td>
-                <td>{account.mssv ?? '-'}</td>
-                <td>{roles(account)}</td>
-                <td>{account.status}</td>
-                <td>
-                  <button
-                    type="button"
-                    className="underline"
-                    aria-label={'Edit ' + account.fullName}
-                    onClick={() => {
-                      setSaved('');
-                      setEditing(account);
-                    }}
-                  >
-                    Edit
-                  </button>
-                </td>
+        <div className="table-frame" role="region" aria-label="Accounts table" tabIndex={0}>
+          <table className="w-full text-left text-sm">
+            <thead>
+              <tr className="border-b border-slate-300">
+                <th className="py-2">Name</th>
+                <th>Email</th>
+                <th>MSSV</th>
+                <th>Roles</th>
+                <th>Status</th>
+                <th>
+                  <span className="sr-only">Actions</span>
+                </th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {data.items.map((account) => (
+                <tr key={account.id} className="border-b border-slate-200">
+                  <td data-label="Name" className="py-2">
+                    {account.fullName}
+                  </td>
+                  <td data-label="Email">{account.email}</td>
+                  <td data-label="MSSV">{account.mssv ?? '-'}</td>
+                  <td data-label="Roles">{roles(account)}</td>
+                  <td data-label="Status">{account.status}</td>
+                  <td data-label="Actions">
+                    <button
+                      type="button"
+                      className="underline"
+                      aria-label={'Edit ' + account.fullName}
+                      onClick={() => {
+                        setSaved('');
+                        setEditing(account);
+                      }}
+                    >
+                      Edit
+                    </button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       )}
       {data && (
         <nav aria-label="Pagination" className="flex items-center gap-3 text-sm">

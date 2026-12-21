@@ -55,6 +55,43 @@
 
 ## Nhật ký
 
+### AI-CH504-UI · 2026-12-21 · CH-504 · PA5
+
+- **Thành viên:** Phạm Nhựt Anh
+- **Công cụ:** Codex
+- **Mục đích và truy vết:** SCR-03, UC-04, #110. Bộ lọc theo hợp đồng API Events trên main.
+- **Nhánh và file:** feat/CH-504-discovery-filters, Discovery.tsx, discovery.css, EventAgenda.tsx, App.tsx, Campus.tsx và test.
+- **Tự kiểm:** Vitest và Edge phát hiện trùng key giữa form và danh sách. Đã tách khóa, bổ sung kiểm tra số form. Định dạng lại CSS. Lint, typecheck, format, build và 93 test frontend đạt. Edge kiểm tra nhiều thẻ, gợi ý, lọc, quay lại, xóa lọc và trạng thái rỗng. Phân trang kiểm tra bằng dữ liệu mô phỏng.
+### AI-CH607-UI · 2026-12-21 · CH-607 · PA5
+
+- **Thành viên:** Phạm Nhựt Anh
+- **Công cụ:** Codex
+- **Mục đích và truy vết:** SCR-06, FR-36, UC-13. Kết nối giao diện lịch sử với hợp đồng F04/F05.
+- **Nhánh và file:** feat/CH-607-registration-history, MyRegistrations.tsx, RegistrationPanel.tsx, RegistrationResultPage.tsx, App.tsx, Campus.tsx, index.css và test.
+- **Tự kiểm:** lint, typecheck, format, build, 95 test frontend đạt. 5 test mới kiểm tra MSSV, lịch sử, phân trang, hủy/rút và chu kỳ cũ. Edge với API thật dừng ở giữ chỗ. Chưa thử ghi hủy trên dữ liệu demo.
+- **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>
+
+### AI-CH234-02 · 2026-12-21 · CH-234 · PA5
+
+- **Thành viên:** Phạm Nhựt Anh
+- **Công cụ:** Codex, Playwright
+- **Mục đích:** Cải tiến trang chủ theo vai trò, đồng bộ biểu mẫu, bảng và điều hướng, rà mức khớp với PA.
+- **Truy vết:** PA2 trang 79–80, PA3 §6, PA4 NFR-13, SCR-01–14.
+- **Nhánh:** feat/CH-234-campus-ui
+- **File chính:** front-end/src/ui, events/EventAgenda.tsx, index.css, admin, registrations, todos và tests/EventAgenda.test.tsx.
+- **Agent tự kiểm:** lint, format, typecheck, build và Vitest 90/90 đạt. Thêm 3 test về thời gian, phân trang, quyền, thử lại và dữ liệu trống. API từ chối hạn đăng ký dưới 24 giờ, đã chỉnh dữ liệu demo đúng quy tắc. Rà ảnh và sửa lệch chỉ số thống kê, phân trang, bảng và công tắc. Kiểm tra 152 lượt hiển thị trên ba trình duyệt với API thật. Kiểm tra chữ, focus và tràn ngang theo mẫu, không thay thế nghiệm thu hay thử toàn bộ hành vi PA4.
+- **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>
+
+### AI-CH234 · 2026-12-21 · CH-234 · PA5
+
+- **Thành viên:** Phạm Nhựt Anh
+- **Công cụ:** Codex
+- **Mục đích:** Đồng bộ giao diện tiếng Anh trên các route hiện có và thay trang chủ tạm bằng điều hướng theo quyền.
+- **Truy vết:** #234, PA3 §6, SCR-01/02/04/05, PA4 kiểm tra hiển thị và truy cập bàn phím.
+- **Nhánh:** feat/CH-234-campus-ui
+- **File chính:** front-end/src/index.css, ui/Campus.tsx, ui/Header.tsx, App.tsx, auth, events, registrations, admin, public và tests/Campus.test.tsx.
+- **Agent tự kiểm:** npm ci, lint, typecheck, build và 87 test đạt, bao gồm 3 test mới về điều hướng. Prettier báo hai tệp quản trị, đã định dạng lại và kiểm tra đạt. Qua Edge phát hiện xung đột kiểu nút với công tắc và nhãn ẩn làm tràn bảng. Đã sửa CSS và giới hạn mô phỏng API đúng đường dẫn. Kiểm tra lại 42 tổ hợp trạng thái và kích thước, lấy mẫu focus, cỡ chữ và tương phản. Chưa kiểm tra mọi trạng thái lỗi, quyền quản trị và tổ chức dùng dữ liệu mô phỏng.
+- **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>
 ### AI-FIX-218 · 2026-12-21 · #218 · PA5
 
 - **Công cụ:** Codex

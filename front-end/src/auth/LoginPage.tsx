@@ -1,3 +1,4 @@
+import { AccountLayout } from '../ui/Campus';
 import { useState, type FormEvent } from 'react';
 import { Link, Navigate, useSearchParams } from 'react-router-dom';
 
@@ -54,14 +55,16 @@ export function LoginPage() {
   }
 
   return (
-    <main className="mx-auto max-w-sm p-6">
+    <AccountLayout>
       <h1 className="text-2xl font-semibold">Sign in</h1>
+      <p>Welcome back to CampusHub.</p>
       <form onSubmit={submit} className="mt-6 space-y-4" noValidate>
         <div>
           <label htmlFor="email" className="mb-1 block text-sm font-medium">
             Email
           </label>
           <input
+            placeholder="you@example.com"
             id="email"
             type="email"
             autoComplete="email"
@@ -75,6 +78,7 @@ export function LoginPage() {
             Password
           </label>
           <input
+            placeholder="Enter your password"
             id="password"
             type="password"
             autoComplete="current-password"
@@ -102,6 +106,6 @@ export function LoginPage() {
           Register
         </Link>
       </p>
-    </main>
+    </AccountLayout>
   );
 }

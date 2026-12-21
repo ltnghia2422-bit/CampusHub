@@ -1,5 +1,21 @@
 # Trạng thái dự án
 
+## CH-504 · SCR-03 · 21/12/2026 · Bản tích hợp thử
+
+Trang /events dùng query hiện có để tìm kiếm theo từ khóa, thẻ đồng thời, khoảng ngày, chỗ trống và sắp xếp. Hỗ trợ xóa điều kiện, phân trang và quay lại qua lịch sử trình duyệt. Frontend đạt 93/93. Edge đã kiểm tra với API demo ở 360/768/1280. Nhánh này tách khỏi nhánh discovery của Quân, cần đối chiếu trước khi gửi PR.
+## CH-607 · SCR-06 · 21/12/2026 · Bản tích hợp thử
+
+Dựa trên #235, thêm /registrations cho tài khoản có MSSV. Lấy lịch sử theo trang, kiểm tra lại allowed_actions và chu kỳ trước khi sử dụng phần xác nhận hủy hoặc rút hiện có. Frontend đạt 95/95. Edge xác minh đăng nhập, xem lịch sử và giữ chỗ sau khi mở xác nhận ở 360/768/1280. Chưa gửi PR hoặc nghiệm thu RC.
+
+## CH-234 · Rà soát lần hai · 21/12/2026 · Phạm Nhựt Anh
+
+Trang chủ dùng danh sách sự kiện công khai hoặc sự kiện của nhà tổ chức theo quyền. Thêm liên kết tới thống kê và điểm danh, tối ưu bảng, form, thanh điều hướng và bố cục di động. Trên nhánh feat/CH-234-campus-ui, 90/90 test frontend đạt. Kiểm tra với API thật cho cả ba vai trò thay cho dữ liệu mô phỏng lần đầu. 19 trạng thái trên Edge ở 360/768/1280/1366 và Chrome, Firefox ở 360/1366, tổng cộng 152 lượt hiển thị. Không ghi nhận tràn ngang toàn trang, chữ dưới 16 px hoặc tương phản chữ dưới 4,5:1 trong mẫu đo.
+
+Đối chiếu PA2 trang 79–80 và PA3 §6 trên nhánh này. SCR-01/02/04/05/13 có giao diện chính. SCR-03/08/10 có một phần. SCR-06/07/09/11/12/14 chưa có trang riêng. Tùy chọn email không thay thế hộp thư. Duyệt cấp quyền Organizer khác duyệt sự kiện. Cần xác minh các luồng còn thiếu với nhóm trước khi nghiệm thu.
+
+## CH-234 · 21/12/2026 · Phạm Nhựt Anh
+
+Đã kiểm tra nhánh feat/CH-234-campus-ui trên 11 route hiện có. 87 test frontend đạt, lint, typecheck, format và build đạt. Edge kiểm tra 14 trạng thái ở 360×800, 768×800 và 1280×800. Chữ hiển thị được lấy mẫu từ 16 px, tương phản từ 4,5:1. Bảng rộng cuộn trong vùng riêng. Luồng sinh viên dùng API thật, giao diện quản trị và ban tổ chức dùng phản hồi mô phỏng. Cần review và đối chiếu với dữ liệu thật của hai vai trò này. Không xác nhận SCR-06 hoặc nghiệm thu RC.
 ## #218 · 21/12/2026 · Phạm Nhựt Anh
 
 Chuyển tiếp /api từ Vite tới 127.0.0.1:8000 trong môi trường dev và bổ sung cách kiểm tra trong readme. npm ci, lint, format, typecheck, 84 test và build đạt. Edge qua Vite trả JSON cho /api/tags. Đăng nhập, đăng ký, F5 và hủy trả đủ 30 ghế. Trang gốc chỉ hiển thị tiêu đề. Chưa kiểm tra production.

@@ -163,59 +163,66 @@ export function OrganizerRequests() {
           {error}
         </p>
       )}
-      {data && data.items.length === 0 && !problem && <p>No requests.</p>}
+      {data && data.items.length === 0 && !problem && <p className="empty-list">No requests.</p>}
       {data && data.items.length > 0 && (
-        <table className="w-full text-left text-sm">
-          <thead>
-            <tr className="border-b border-slate-300">
-              <th className="py-2">Applicant</th>
-              <th>MSSV</th>
-              <th>Submitted</th>
-              <th>Note</th>
-              <th>Status</th>
-              <th>
-                <span className="sr-only">Actions</span>
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            {data.items.map((request) => (
-              <tr key={request.id} className="border-b border-slate-200">
-                <td className="py-2">
-                  {request.applicant.fullName}
-                  <br />
-                  <span className="text-slate-600">{request.applicant.email}</span>
-                </td>
-                <td>{request.applicant.mssv ?? '-'}</td>
-                <td>{dateTime.format(new Date(request.submittedAt))}</td>
-                <td>{request.note ?? '-'}</td>
-                <td>{request.status}</td>
-                <td className="space-x-3">
-                  {request.status === 'Pending' && (
-                    <>
-                      <button
-                        type="button"
-                        className="underline"
-                        aria-label={'Approve ' + request.applicant.fullName}
-                        onClick={() => start(request, true)}
-                      >
-                        Approve
-                      </button>
-                      <button
-                        type="button"
-                        className="underline"
-                        aria-label={'Reject ' + request.applicant.fullName}
-                        onClick={() => start(request, false)}
-                      >
-                        Reject
-                      </button>
-                    </>
-                  )}
-                </td>
+        <div
+          className="table-frame"
+          role="region"
+          aria-label="Organizer requests table"
+          tabIndex={0}
+        >
+          <table className="w-full text-left text-sm">
+            <thead>
+              <tr className="border-b border-slate-300">
+                <th className="py-2">Applicant</th>
+                <th>MSSV</th>
+                <th>Submitted</th>
+                <th>Note</th>
+                <th>Status</th>
+                <th>
+                  <span className="sr-only">Actions</span>
+                </th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {data.items.map((request) => (
+                <tr key={request.id} className="border-b border-slate-200">
+                  <td data-label="Applicant" className="py-2">
+                    {request.applicant.fullName}
+                    <br />
+                    <span className="text-slate-600">{request.applicant.email}</span>
+                  </td>
+                  <td data-label="MSSV">{request.applicant.mssv ?? '-'}</td>
+                  <td data-label="Submitted">{dateTime.format(new Date(request.submittedAt))}</td>
+                  <td data-label="Note">{request.note ?? '-'}</td>
+                  <td data-label="Status">{request.status}</td>
+                  <td data-label="Actions" className="space-x-3">
+                    {request.status === 'Pending' && (
+                      <>
+                        <button
+                          type="button"
+                          className="underline"
+                          aria-label={'Approve ' + request.applicant.fullName}
+                          onClick={() => start(request, true)}
+                        >
+                          Approve
+                        </button>
+                        <button
+                          type="button"
+                          className="underline"
+                          aria-label={'Reject ' + request.applicant.fullName}
+                          onClick={() => start(request, false)}
+                        >
+                          Reject
+                        </button>
+                      </>
+                    )}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       )}
       {data && (
         <nav aria-label="Pagination" className="flex items-center gap-3 text-sm">
