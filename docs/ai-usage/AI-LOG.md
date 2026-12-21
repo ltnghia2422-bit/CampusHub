@@ -57,6 +57,24 @@
 
 <!-- Agent: thêm entry mới ngay dưới dòng này -->
 
+### AI-127 · AI-CH904-REVIEW-R3 · 2026-12-21 · CH-904 (#70, PR #252) · PA5
+
+- **Thành viên:** Ngô Trung Nghĩa (người điều khiển Agent)
+- **Công cụ / model:** Antigravity (Gemini)
+- **Mục đích:** Rà soát lại toàn bộ review `TruongSn` (`#issuecomment-7915372892`) theo quy trình `receiving-code-review` và kiểm tra lịch sử `git` / `AI-LOG.md` của PR `#252`.
+- **Truy vết:** PA1 p. 37 (`RE = P × L`, thang `10–90`); `origin/main` `3f40896` (`front-end/src/`); PR `#252`
+- **Nhánh / PR:** `docs/CH-904-fix-pa5-presentation-slides` / #252
+- **File chính thay đổi:** `docs/presentation/CampusHub-PA1-PA5-Showcase.pptx`, `docs/ai-usage/AI-LOG.md`
+- **Agent tự kiểm:**
+  - Xác minh lịch sử `AI-LOG.md`: `AI-001`–`AI-126` liên tục, không thiếu số, không xung đột (`AI-007` xuất hiện thêm một lần ở dòng mẫu đầu file); diff PR `#252` so với `origin/main` chỉ 4 file (`+177 -43`), `08a3932` là merge commit nên `git show --stat` hiển thị cả 43 file đổi tên/bổ sung từ `main` (`226e000`, `55c020f`); không force-push theo `AGENTS.md §4`.
+  - Xác minh `git log --no-merges origin/main -- front-end/src/` cho Slide 5 (`Aleph` = `SCR-01/02/04/05/13/14`, `SCR-03` base, `N8` form; `AnhPham` = `SCR-03` filters, `SCR-06–12`, `F08`, `k6`, `E2E`).
+  - Xác minh `PA1` PDF p. 40 (tr. 37): `Probability (10–90) × Loss (10–90)`, `max 8,100`; đối chiếu commit count `436` tổng = `199` merge + `237` non-merge (`222` conventional).
+  - Áp dụng 6 chỉnh sửa XML trên Slide `5`, `8`, `12` và notes `7`, `12`; `validate.py` → **`All validations PASSED!`**; render LibreOffice PDF và kiểm tra PNG `5, 8, 12`: không tràn chữ, không chồng lấp.
+  - Chưa làm / cần người xác nhận: chưa truy cập Google Docs PA5 (giờ công thực tế, phân công người nói); chưa chèn 2–3 ảnh chụp UI thật (cần quyết định thay đổi bố cục); chưa mở bằng Microsoft PowerPoint desktop; nhánh `main` cục bộ còn ở `bd07202` (sau `origin/main` 242 commit).
+- ⚠ LỆCH PA: không có.
+- **Đề xuất issue mới:** không có.
+- **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>
+
 ### AI-126 · AI-CH904-UC-STATUS-FIX · 2026-12-21 · CH-904 (#70, PR #252) · PA5
 
 - **Thành viên:** Ngô Trung Nghĩa (người điều khiển Agent)
