@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link, useLocation, useParams } from 'react-router-dom';
+import { Link, useLocation, useNavigationType, useParams } from 'react-router-dom';
 
 import { ApiError, apiFetch } from '../api/client';
 import type { EventDetail } from '../events/types';
@@ -15,7 +15,9 @@ function headline(state: ResultState): string {
 export function RegistrationResultPage() {
   const { eventId } = useParams();
   const location = useLocation();
-  const state = location.state as ResultState | null;
+  // On reload or back/forward the history entry can outlive its registration.
+  const navigation = useNavigationType();
+  const state = navigation === 'PUSH' ? (location.state as ResultState | null) : null;
   const back = '/events/' + encodeURIComponent(eventId ?? '');
 
   return (
