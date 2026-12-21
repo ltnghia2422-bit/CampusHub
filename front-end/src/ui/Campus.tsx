@@ -71,6 +71,11 @@ export function Home() {
               <Link to="/events">
                 <strong>Discover events</strong>Search by date and tag
               </Link>
+              {user.mssv && (
+                <Link to="/registrations">
+                  <strong>My registrations</strong>Review requests and cancellations
+                </Link>
+              )}
               {user.isStudent && (
                 <Link to="/student/todos">
                   <strong>Study Corner</strong>Plan tasks by semester

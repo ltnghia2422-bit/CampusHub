@@ -1162,3 +1162,33 @@ section[aria-label^='Edit'] :is(input:not([type='checkbox']), textarea, select) 
     display: block;
   }
 }
+
+.my-events {
+  max-width: 880px;
+}
+.my-events article {
+  border-top: 1px solid var(--line);
+  margin-top: 24px;
+  padding-top: 24px;
+  display: grid;
+  gap: 12px;
+}
+.my-events article .agenda-top {
+  margin: 0;
+}
+.my-events summary {
+  cursor: pointer;
+  color: var(--blue);
+  font-weight: 600;
+}
+.my-events ol {
+  margin-top: 8px;
+  display: grid;
+  gap: 8px;
+  padding: 16px;
+  background: #f5f8fd;
+  border-radius: 12px;
+}
+.my-events article > p {
+  color: var(--muted);
+}

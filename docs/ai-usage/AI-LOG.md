@@ -62,6 +62,13 @@
 - **Mục đích và truy vết:** SCR-03, UC-04, #110. Bộ lọc theo hợp đồng API Events trên main.
 - **Nhánh và file:** feat/CH-504-discovery-filters, Discovery.tsx, discovery.css, EventAgenda.tsx, App.tsx, Campus.tsx và test.
 - **Tự kiểm:** Vitest và Edge phát hiện trùng key giữa form và danh sách. Đã tách khóa, bổ sung kiểm tra số form. Định dạng lại CSS. Lint, typecheck, format, build và 93 test frontend đạt. Edge kiểm tra nhiều thẻ, gợi ý, lọc, quay lại, xóa lọc và trạng thái rỗng. Phân trang kiểm tra bằng dữ liệu mô phỏng.
+### AI-CH607-UI · 2026-12-21 · CH-607 · PA5
+
+- **Thành viên:** Phạm Nhựt Anh
+- **Công cụ:** Codex
+- **Mục đích và truy vết:** SCR-06, FR-36, UC-13. Kết nối giao diện lịch sử với hợp đồng F04/F05.
+- **Nhánh và file:** feat/CH-607-registration-history, MyRegistrations.tsx, RegistrationPanel.tsx, RegistrationResultPage.tsx, App.tsx, Campus.tsx, index.css và test.
+- **Tự kiểm:** lint, typecheck, format, build, 95 test frontend đạt. 5 test mới kiểm tra MSSV, lịch sử, phân trang, hủy/rút và chu kỳ cũ. Edge với API thật dừng ở giữ chỗ. Chưa thử ghi hủy trên dữ liệu demo.
 - **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>
 
 ### AI-CH234-02 · 2026-12-21 · CH-234 · PA5

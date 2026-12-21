@@ -1,3 +1,4 @@
+import { MyRegistrations } from './registrations/MyRegistrations';
 import { Route, Routes } from 'react-router-dom';
 import { AdminPage } from './admin/AdminPage';
 import { RequireAdmin } from './auth/RequireAdmin';
@@ -15,6 +16,7 @@ import { Home } from './ui/Campus';
 export function App() {
   return (
     <Routes>
+      <Route path="/registrations" element={<MyRegistrations />} />
       <Route path="/organizer/stats" element={<Statistics />} />
       <Route path="/organizer/events/:eventId/stats" element={<Statistics />} />
       <Route path="/student/todos" element={<TodoPage />} />
