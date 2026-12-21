@@ -1322,6 +1322,18 @@ Sửa nội dung N1/N2 và giao diện F08 sau góp ý #130. Đối chiếu PA2 
 - **Đề xuất issue mới:** Màn hình kết quả riêng SCR-05 và nút Theo dõi Organizer (CH-407) chưa làm trong PR này; trạng thái hiện hiển thị ngay trên SCR-04.
 - **Thành viên kiểm tra và chỉnh sửa:** Đã chạy lại các lệnh trên máy cá nhân (Node v24.19.0, 79 test pass). Chưa thử với backend thật; thông báo lỗi 409 lấy nguyên văn từ API nên cần kiểm lại khi router sự kiện được nối.
 
+### AI-CH-408 · 2026-12-21 · CH-408 SCR-10/14 thông báo · PA5
+
+- **Thành viên:** Hoàng Anh Quân
+- **Công cụ/model:** Claude (Sonnet 5.5), ChatGPT
+- **Mục đích:** Triển khai chức năng gửi thông báo cho Organizer tại SCR-10 (đến người đăng ký sự kiện) và Admin tại SCR-14 (thông báo toàn hệ thống). Thêm form dùng chung, xem lại và xác nhận trước khi gửi, kiểm tra dữ liệu đầu vào, xử lý lỗi API và hiển thị số lượng người nhận.
+- **Truy vết:** CH-408; SCR-10; SCR-14; UC-15, UC-16
+- **Nhánh/PR:** feat/CH-408-notices
+- **File chính thay đổi:** `front-end/src/notifications/NoticeForm.tsx`, `front-end/src/admin/NoticesTab.tsx`, `front-end/src/admin/AdminPage.tsx`, `front-end/src/registrations/Attendance.tsx`, `front-end/src/App.tsx` và các test liên quan.
+- **Agent tự kiểm:** `npm test -- --run` → toàn bộ test suite pass. Có test cho form thông báo, validation, xử lý lỗi và idempotency. Sử dụng `Idempotency-Key` để hỗ trợ retry an toàn.
+- ⚠ LỆCH PA: Không có.
+- **Đề xuất issue mới:** Không.
+- **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>
 ### AI-CH-504-fix · 2026-12-21 · CH-504 gỡ trang khám phá trùng · PA5
 
 - **Thành viên:** Hoàng Anh Quân
