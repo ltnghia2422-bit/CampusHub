@@ -85,6 +85,15 @@
 - **File chính:** front-end/src/index.css, ui/Campus.tsx, ui/Header.tsx, App.tsx, auth, events, registrations, admin, public và tests/Campus.test.tsx.
 - **Agent tự kiểm:** npm ci, lint, typecheck, build và 87 test đạt, bao gồm 3 test mới về điều hướng. Prettier báo hai tệp quản trị, đã định dạng lại và kiểm tra đạt. Qua Edge phát hiện xung đột kiểu nút với công tắc và nhãn ẩn làm tràn bảng. Đã sửa CSS và giới hạn mô phỏng API đúng đường dẫn. Kiểm tra lại 42 tổ hợp trạng thái và kích thước, lấy mẫu focus, cỡ chữ và tương phản. Chưa kiểm tra mọi trạng thái lỗi, quyền quản trị và tổ chức dùng dữ liệu mô phỏng.
 - **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>
+### AI-FIX-218 · 2026-12-21 · #218 · PA5
+
+- **Công cụ:** Codex
+- **Yêu cầu và kết quả:** Chuyển tiếp /api từ Vite tới 127.0.0.1:8000 trong môi trường dev và bổ sung cách kiểm tra trong readme.
+- **Truy vết:** UC-01, UC-04, UC-05, UC-10, UC-11, SCR-04/05
+- **Nhánh:** fix/CH-218-vite-proxy
+- **File chính:** front-end/vite.config.ts và readme.md
+- **Agent tự kiểm:** npm ci, lint, format, typecheck, 84 test và build đạt. Edge qua Vite trả JSON cho /api/tags. Đăng nhập, đăng ký, F5 và hủy trả đủ 30 ghế. Trang gốc chỉ hiển thị tiêu đề. Chưa kiểm tra production.
+- **Người kiểm chứng:** Chờ review.
 
 ### AI-CH804-TC88 · 2026-12-21 · CH-804 · PA5
 
@@ -94,6 +103,16 @@
 - **Nhánh:** perf/CH-804-tc88-pool
 - **File:** app/core/config.py, app/core/database.py, tests/unit/test_database_pool.py trong back-end.
 - **Tự kiểm:** 337 unit, 67 integration Events, Ruff, mypy đạt. k6 7.200 yêu cầu, A 10/12 và B 12/12 nhóm dưới 1 giây. Chưa có xác nhận P01. Chưa chứng minh pool là nguyên nhân duy nhất.
+- **Người kiểm chứng:** Chờ review.
+
+### AI-FIX-214 · 2026-12-21 · #214 · PA5
+
+- **Công cụ:** Codex
+- **Yêu cầu và kết quả:** Giới hạn fullName khi đăng ký ở 120 ký tự theo quyết định của Lead. Không thay đổi tên đã lưu.
+- **Truy vết:** FR-01, UC-01, TC-01, NFR-07
+- **Nhánh:** fix/CH-214-registration-name
+- **File chính:** back-end/app/auth/schemas.py và back-end/tests/integration/test_register.py
+- **Agent tự kiểm:** Trước sửa, 121 và 500 ký tự được chấp nhận. Sau sửa, API trả 422 và không tạo tài khoản. Tên Unicode 120 ký tự trả 201. Đạt 382 test unit và tích hợp đăng ký, Ruff và mypy.
 - **Người kiểm chứng:** Chờ review.
 
 ### AI-CH-803-SCR05 · 2026-12-21 · CH-803 · PA5
