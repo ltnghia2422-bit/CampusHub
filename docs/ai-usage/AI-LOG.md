@@ -67,6 +67,13 @@
 - ⚠ LỆCH PA: không có
 - **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>
 
+### AI-CH305-DEC21 · 2026-12-21 · CH-305 · PA5
+
+- **Thành viên:** Phạm Nhựt Anh
+- **Công cụ:** Codex
+- **Mục đích và tự kiểm:** SCR-12, UC-18 · Duyệt hoặc từ chối sau xác nhận và ghi chú bắt buộc. So sánh phiên bản, tải lại khi xung đột. Đã kiểm tra Vitest và Edge trên bản ghép.
+- **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>
+
 ### AI-CH304-DEC21 · 2026-12-21 · CH-304 · PA5
 
 - **Thành viên:** Phạm Nhựt Anh
