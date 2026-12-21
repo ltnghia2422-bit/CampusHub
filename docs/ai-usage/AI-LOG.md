@@ -55,6 +55,23 @@
 
 ## Nhật ký
 
+### AI-CH904-SLIDES · 2026-12-21 · CH-904 (#70) · PA5
+
+- **Thành viên:** Ngô Trung Nghĩa (người điều khiển Agent)
+- **Công cụ / model:** Antigravity (Gemini)
+- **Mục đích:** Tạo bộ slide tổng kết đồ án CampusHub (PA1–PA5, 19 slide) bằng `pptxgenjs` phục vụ thuyết trình cuối kỳ theo rubric PA1 WP 1.6.3.
+- **Truy vết:** PA1 §1–§6 (WP 1.6.3); PA2 F01–F11, D01–D07; PA3 ADR-001..005, CMP-01..07; PA4 114 TCs; PA5 Google Doc (`050c75c`, 21/12/2026); `#70`
+- **Nhánh / PR:** `docs/CH-904-pa5-presentation-slides` / xem PR gắn `#70`
+- **File chính thay đổi:** `CampusHub-PA1-PA5-Showcase.pptx`, `docs/ai-usage/AI-LOG.md`
+- **Agent tự kiểm:**
+  - `validate.py CampusHub-PA1-PA5-Showcase.pptx` → `All validations PASSED!`
+  - `slide_text.py` → đủ 19 slide, trích xuất sạch dữ liệu đối chiếu từ PA1–PA4 và PA5 Google Doc (`050c75c`).
+  - Render PDF qua LibreOffice + PNG qua `pypdfium2` và kiểm tra thị giác từng slide: đã sửa nền tối Slide 1 & 19 (`HEX.navy`), ẩn nhãn `0` bị cắt ở biểu đồ chồng Slide 14, format số `0.0` cho giờ PERT Slide 6 và số nguyên cho PR/AI entries Slide 3 & 18, khoảng cách bullet & pill Slide 5/7/17.
+  - Chưa làm / còn hạn chế: (1) chưa tải được 7 ảnh nhúng trong Google Doc PA5 do API trả `403 Forbidden` (file `.docx` trên Drive) nên slide dùng biểu đồ PowerPoint gốc và sơ đồ vector; (2) số liệu PA5 phản ánh snapshot Google Doc (`050c75c`), trước các PR merge sau đó (`#244`, `#245`); (3) % đóng góp PA5 Mục 1 trên Google Doc đang trống nên Slide 3 tách riêng PERT PA1 và số PR merge.
+- ⚠ LỆCH PA: không có (không sửa tài liệu baseline `docs/PA*`).
+- **Đề xuất issue mới:** không có
+- **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>
+
 ### AI-CH504-CI · 2026-12-21 · CH-504 (PR #238) · PA5
 
 - **Thành viên:** Lưu Trọng Nghĩa (người điều khiển Agent)
