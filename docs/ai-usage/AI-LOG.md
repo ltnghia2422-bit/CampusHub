@@ -83,6 +83,16 @@
 - **Đề xuất issue mới:** Không.
 - **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>
 
+### AI-CH-407-SCR05 · 2026-12-21 · CH-407 · PA5
+
+- **Công cụ:** Codex
+- **Yêu cầu và kết quả:** SCR-05 chỉ dùng kết quả vừa ghi khi điều hướng PUSH. Khi tải lại hoặc quay lại, đọc trạng thái hiện tại từ máy chủ.
+- **Truy vết:** FR-32, UC-10, UC-11, SCR-05, #225
+- **Nhánh:** fix/CH-407-scr05-reload
+- **File chính thay đổi:** front-end/src/registrations/RegistrationResultPage.tsx, front-end/tests/Registration.test.tsx
+- **Agent tự kiểm:** Test hồi quy thất bại trước sửa. Sau sửa 84/84 Vitest, lint, format, typecheck và build đạt. Chromium với API mô phỏng đọc lại một lần khi F5 và hiển thị đúng trạng thái đã hủy. Chưa chạy trên RC.
+- **Người kiểm chứng:** Chờ review.
+
 ### AI-072 · AI-LOG-VERIFY-50 · 2026-12-20 · Agent kiểm chứng 50 entry AI-LOG của Sơn · PA5
 
 - **Thành viên:** Nguyễn Trường Sơn, 24127233 (người điều khiển Agent)

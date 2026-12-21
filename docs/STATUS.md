@@ -4,6 +4,10 @@
 
 Đã kiểm tra P1–P7 trên PostgreSQL 15, so sánh người nhận thực tế với tám hộp thư qua API ở mỗi tình huống. Đạt 7/7 riêng và 130/130 trong nhóm có TC-38. Tính một ca cha trong PA4. Chờ xác nhận trên bản triển khai.
 
+## CH-407 · SCR-05 · 21/12/2026 · Phạm Nhựt Anh
+
+SCR-05 chỉ dùng kết quả vừa ghi khi điều hướng PUSH. Khi tải lại hoặc quay lại, đọc trạng thái hiện tại từ máy chủ. Test hồi quy thất bại trước sửa. Sau sửa 84/84 Vitest, lint, format, typecheck và build đạt. Chromium với API mô phỏng đọc lại một lần khi F5 và hiển thị đúng trạng thái đã hủy. Chưa chạy trên RC.
+
 ## Báo cáo Testing và Governance của Sơn · 20/12/2026 · Sơn
 
 PR #213 đã merge (Lead, không có review). Mới: `docs/management/pa4-unit-integration-report-son.md` (PA4 ENV-U/ENV-I, trạng thái Partial/Blocked/Not Run, không gán Pass chính thức) và `docs/management/repo-governance-report-son.md` (PA1 WBS 1.6.2: `main` chưa được bảo vệ, 3/68 PR có approval chính thức). PR #217 đã merge và #216, CR #191 đã đóng. Đang mở: PR #220, #218 (thiếu proxy Vite), #214, #215 (`needs-triage`), CR #180 (Lead đã phê duyệt, chưa đóng), #181 (4 quyết định lockout chưa có trả lời bằng văn bản). 51 entry AI-LOG (kết quả kiểm chứng của Agent: `docs/management/ai-log-son-verification-results.md`, 45 Verified, 6 Partially, 0 Failed; Human Verification xem AI-LOG) xác nhận: `docs/management/ai-log-son-confirmation-list.md`. Chưa kiểm chứng: HTTPS/TLS (không có cloud).

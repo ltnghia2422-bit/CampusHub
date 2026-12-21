@@ -59,9 +59,9 @@ function reply(status: number, body: unknown) {
   });
 }
 
-function visit(path = '/events/12') {
+function visit(path = '/events/12', state?: unknown) {
   render(
-    <MemoryRouter initialEntries={[path]}>
+    <MemoryRouter initialEntries={[{ pathname: path, state }]}>
       <AuthProvider>
         <Routes>
           <Route path="/events/:eventId" element={<EventDetailPage />} />
@@ -188,6 +188,22 @@ test('the result page reads the status from the server when opened directly', as
   visit('/events/12/result');
   expect(await screen.findByText('You are registered.')).toBeInTheDocument();
   expect(screen.getByText('Seats left: 6')).toBeInTheDocument();
+});
+
+test('reloading a result ignores the stale outcome preserved in browser history', async () => {
+  const current: EventDetail = {
+    ...base,
+    my_participation: { status: 'CancelledByUser', cycle_no: 1 },
+    remaining_seats: 7,
+    registered_count: 3,
+  };
+  const request = server(current, () => reply(500, {}));
+  vi.stubGlobal('fetch', request);
+  visit('/events/12/result', { action: 'register', outcome: outcome('Registered') });
+  expect(screen.queryByText('You are registered.')).not.toBeInTheDocument();
+  expect(await screen.findByRole('status')).toHaveTextContent('You cancelled your registration.');
+  expect(screen.getByText('Seats left: 7')).toBeInTheDocument();
+  expect(writes(request)).toHaveLength(0);
 });
 
 test('a guest is asked to sign in', async () => {
