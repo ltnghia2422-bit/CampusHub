@@ -55,6 +55,24 @@
 
 ## Nhật ký
 
+### AI-CH904-SLIDES-REDESIGN · 2026-12-21 · CH-904 (#70) · PA5
+
+- **Thành viên:** Ngô Trung Nghĩa (người điều khiển Agent)
+- **Công cụ / model:** Antigravity (Gemini) + Stitch Design (project `3535451948040603249`) + skills `pptx`, `data-storytelling`, `humanizer`, `slide-decks`
+- **Mục đích:** Thiết kế lại `CampusHub-PA1-PA5-Showcase.pptx` trên PR #252 để giảm mật độ kỹ thuật, kể chuyện rõ ràng hơn cho người nghe hỗn hợp (kỹ thuật & không chuyên) nhưng vẫn giữ đầy đủ số liệu chính xác, góp ý review `TruongSn`, và rubric `6 Project Presentation`.
+- **Truy vết:** PA1 §1–§6 (WP 1.6.3); PA2 §4–§7; PA3 §3 & §5; PA4 §2–§5; PA5 `d34f95a` / `050c75c` / `05e6afe`; `#70`; PR #252
+- **Nhánh / PR:** `docs/CH-904-fix-pa5-presentation-slides` / #252
+- **File chính thay đổi:** `CampusHub-PA1-PA5-Showcase.pptx`, `docs/ai-usage/AI-LOG.md`
+- **Agent tự kiểm:**
+  - Thiết kế 8 slide mẫu (16:9, 1920×1080) trên Stitch Design (`https://stitch.google.com/projects/3535451948040603249`) bám bảng màu thật từ `front-end/src/index.css` (`#2054C7`, `#142541`, `#F5F8FD`, `#0D9488`, `#D97706`, `#BE123C`).
+  - Sắp xếp lại mạch kể chuyện (`data-storytelling`: Vấn đề → Giải pháp → Đối tượng → Tổng quan → Đội ngũ/Phạm vi/Kế hoạch → Thiết kế → Kiểm chứng → Bài học/AI → Live Demo) và viết lại câu chữ tự nhiên (`humanizer`); chuyển commit hash, bảng công cụ phân tích tĩnh, migrations `0001–0008`, và chỉ mục SQL sang **Slide 20 (Phụ lục kỹ thuật Q&A)** và **Speaker Notes (20/20)**.
+  - Giữ toàn bộ góp ý review PR #252 (4 UC Partial `UC-03/12/15/18`, `SCR-14 / UC-16`, `74/89 PR` chưa review hình thức, `Published ↗ Edit / ↘ Cancel`, `HTTP/JSON (chưa TLS)`, `117 Vitest (050c75c)`, tách `CH-803 CI 28/28` vs `PW local 42/42`, đơn vị cột AI-LOG, `4 bước lõi + 2 phụ`, điều kiện `PR #253` cho `SCR-12`, `≤ 10 phút Q&A`, kế hoạch dự phòng).
+  - Kiểm chứng OOXML & thị giác: `python C:\Users\trung\.agents\skills\pptx\scripts\office\validate.py` → **`All validations PASSED!`** (`20 slides, 20 notes, 9 charts, 135 XML/rels, 5 named sections, 0 OOB`); xuất PDF qua LibreOffice (`soffice.com`) và kiểm tra trực quan toàn bộ 20 trang, sửa 5 lỗi nhỏ (xuống dòng Slide 1 & 3, va chạm pill giờ công Slide 5, khoảng cách cột phải Slide 6, nhãn `0` thừa biểu đồ Slide 14) rồi render & rà lại 5 slide đã sửa.
+  - Chưa làm / cần thành viên kiểm tra: (1) chưa mở trực tiếp bằng Microsoft PowerPoint desktop; (2) chưa push/commit (chờ thành viên duyệt trước khi đẩy lên PR #252); (3) câu hỏi ngôn ngữ thuyết trình tiếng Anh / đồng bộ PR `#248/#249` & `#253` vẫn chờ nhóm quyết định.
+- ⚠ LỆCH PA: không có (không sửa baseline `docs/PA*`).
+- **Đề xuất issue mới:** không có
+- **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>
+
 ### AI-CH904-SLIDES-FIX · 2026-12-21 · CH-904 (#70) · PA5
 
 - **Thành viên:** Ngô Trung Nghĩa (người điều khiển Agent)
