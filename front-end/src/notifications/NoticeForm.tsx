@@ -56,9 +56,12 @@ export function NoticeForm({
         json: { subject: subject.trim(), body: body.trim() },
       });
       setSent(result.recipientCount);
-      setSubject('');
-      setBody('');
       key.current = null;
+
+      if (result.recipientCount > 0) {
+        setSubject('');
+        setBody('');
+      }
     } catch (err) {
       if (err instanceof ApiError && (err.status === 409 || err.status === 422)) {
         setError(err.message);
@@ -79,8 +82,10 @@ export function NoticeForm({
     <section aria-label={heading} className="space-y-3 rounded-lg border p-4">
       <h2 className="text-lg font-semibold">{heading}</h2>
       {sent !== undefined && (
-        <p role="status" className="text-green-800">
-          Notice sent to {sent} {sent === 1 ? 'recipient' : 'recipients'}.
+        <p role="status" className={sent === 0 ? 'text-amber-700' : 'text-green-800'}>
+          {sent === 0
+            ? 'There are no recipients. The notice was not sent.'
+            : `Notice sent to ${sent} ${sent === 1 ? 'recipient' : 'recipients'}.`}
         </p>
       )}
       {error && (

@@ -1447,3 +1447,19 @@ Sửa nội dung N1/N2 và giao diện F08 sau góp ý #130. Đối chiếu PA2 
 ### AI-001 · #109 · Phạm Nhựt Anh · Codex
 
 - Chia sẻ Tx khi Events hủy sự kiện. TC-106 và rollback N4 qua adapter PostgreSQL. Chờ Events nối repository thật và kiểm TC-71/89. Chờ thành viên rà soát.
+
+### AI-122 · 2026-12-21 · CH-408 (#259) · PA5
+
+- **Thành viên:** Hoàng Anh Quân (người điều khiển Agent)
+- **Công cụ / model:** ChatGPT (GPT-6)
+- **Mục đích:** Bổ sung chức năng gửi thông báo N8 cho Organizer ngay từ danh sách người đăng ký SCR-10. Tái sử dụng NoticeForm, giữ chức năng gửi thông báo tại trang Attendance và chỉ gửi đến người có trạng thái Registered.
+- **Truy vết:** UC-15; FR-39; BR-11; AC-F06-2, AC-F06-11; SCR-10; TC-39; #259
+- **Nhánh / PR:** `feat/CH-408-registrants-notice` / chưa mở PR
+- **File chính thay đổi:** `front-end/src/notifications/NoticeForm.tsx`, `front-end/src/registrations/Registrants.tsx`, `front-end/tests/Notices.test.tsx`, `front-end/tests/Registrants.test.tsx`
+- **Agent tự kiểm:**
+  - Lệnh đã chạy: `npm run typecheck`, `npm run lint`, `npm run format:check`, `npm test`, `npm run build` đều đạt. Full test suite: 135 passed, 0 failed.
+  - Bổ sung test kiểm tra endpoint và payload gửi thông báo, không gửi trước khi xác nhận, xử lý trường hợp không có người nhận và không hiển thị form khi event không có Registered participants.
+  - Chưa làm / còn hạn chế: chưa kiểm tra thủ công giao diện ở 360/768/1280 px và thao tác bàn phím; chưa chụp ảnh trước/sau; chưa có PR và CI.
+- ⚠ LỆCH PA: không có thay đổi API contract. Form được ẩn khi số người Registered bằng 0 để tránh gửi thông báo không có người nhận.
+- **Đề xuất issue mới:** không có
+- **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>
