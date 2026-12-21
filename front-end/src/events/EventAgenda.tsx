@@ -12,14 +12,26 @@ const options = { timeZone: 'Asia/Ho_Chi_Minh' } as const;
 const date = new Intl.DateTimeFormat('en-GB', { ...options, day: '2-digit', month: 'short' });
 const time = new Intl.DateTimeFormat('en-GB', { ...options, hour: '2-digit', minute: '2-digit' });
 
-export function EventAgenda({ organizer }: { organizer: boolean }) {
-  const [page, setPage] = useState(1);
+export function EventAgenda({
+  organizer,
+  filters = '',
+  initialPage = 1,
+  onPage,
+}: {
+  organizer: boolean;
+  filters?: string;
+  initialPage?: number;
+  onPage?: (page: number) => void;
+}) {
+  const [page, setPage] = useState(initialPage);
   const [retry, setRetry] = useState(0);
   const [response, setResponse] = useState<Response>();
   const [failed, setFailed] = useState(false);
   useEffect(() => {
     const controller = new AbortController();
-    const url = organizer ? '/api/organizer/events' : '/api/events?page=' + page;
+    const url = organizer
+      ? '/api/organizer/events'
+      : '/api/events?page=' + page + (filters ? '&' + filters : '');
     apiFetch<Response>(url, { signal: controller.signal })
       .then((data) => {
         if (!controller.signal.aborted) setResponse(data);
@@ -28,8 +40,12 @@ export function EventAgenda({ organizer }: { organizer: boolean }) {
         if (!controller.signal.aborted) setFailed(true);
       });
     return () => controller.abort();
-  }, [organizer, page, retry]);
+  }, [organizer, page, retry, filters]);
   function changePage(next: number) {
+    if (onPage) {
+      onPage(next);
+      return;
+    }
     setResponse(undefined);
     setPage(next);
   }
