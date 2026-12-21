@@ -82,6 +82,14 @@
 - **Mục đích và truy vết:** SCR-03, UC-04, #110. Bộ lọc theo hợp đồng API Events trên main.
 - **Nhánh và file:** feat/CH-504-discovery-filters, Discovery.tsx, discovery.css, EventAgenda.tsx, App.tsx, Campus.tsx và test.
 - **Tự kiểm:** Vitest và Edge phát hiện trùng key giữa form và danh sách. Đã tách khóa, bổ sung kiểm tra số form. Định dạng lại CSS. Lint, typecheck, format, build và 93 test frontend đạt. Edge kiểm tra nhiều thẻ, gợi ý, lọc, quay lại, xóa lọc và trạng thái rỗng. Phân trang kiểm tra bằng dữ liệu mô phỏng.
+### AI-CH-209-UI · 2026-12-21 · CH-209 · PA5
+
+- **Thành viên:** Phạm Nhựt Anh
+- **Công cụ:** Codex
+- **Mục đích và truy vết:** SCR-08, UC-06–09, feat/CH-209-event-dashboard, OrganizerEvents.tsx. Dashboard Organizer, lọc trạng thái, quyền chỉ đọc, xác nhận gửi duyệt, hủy hoặc xóa nháp.
+- **Tự kiểm:** 107 test frontend đạt, trong đó có kiểm tra thao tác qua mock. Chưa nghiệm thu RC.
+- **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>
+
 ### AI-CH607-UI · 2026-12-21 · CH-607 · PA5
 
 - **Thành viên:** Phạm Nhựt Anh

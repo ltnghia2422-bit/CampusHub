@@ -7,6 +7,10 @@ Thêm hộp thư cá nhân, số chưa đọc, liên kết sự kiện và đán
 ## CH-504 · SCR-03 · 21/12/2026 · Bản tích hợp thử
 
 Trang /events dùng query hiện có để tìm kiếm theo từ khóa, thẻ đồng thời, khoảng ngày, chỗ trống và sắp xếp. Hỗ trợ xóa điều kiện, phân trang và quay lại qua lịch sử trình duyệt. Frontend đạt 93/93. Edge đã kiểm tra với API demo ở 360/768/1280. Nhánh này tách khỏi nhánh discovery của Quân, cần đối chiếu trước khi gửi PR.
+## CH-209 · 21/12/2026 · SCR-08
+
+Dashboard Organizer, lọc trạng thái, quyền chỉ đọc, xác nhận gửi duyệt, hủy hoặc xóa nháp. 107 test frontend đạt, trong đó có kiểm tra thao tác qua mock.
+
 ## CH-607 · SCR-06 · 21/12/2026 · Bản tích hợp thử
 
 Dựa trên #235, thêm /registrations cho tài khoản có MSSV. Lấy lịch sử theo trang, kiểm tra lại allowed_actions và chu kỳ trước khi sử dụng phần xác nhận hủy hoặc rút hiện có. Frontend đạt 95/95. Edge xác minh đăng nhập, xem lịch sử và giữ chỗ sau khi mở xác nhận ở 360/768/1280. Chưa gửi PR hoặc nghiệm thu RC.
