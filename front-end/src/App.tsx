@@ -1,3 +1,4 @@
+import { ReviewDetail } from './admin/ReviewDetail';
 import { ReviewQueue } from './admin/ReviewQueue';
 import { MyRegistrations } from './registrations/MyRegistrations';
 import { Route, Routes } from 'react-router-dom';
@@ -20,6 +21,14 @@ import { Home } from './ui/Campus';
 export function App() {
   return (
     <Routes>
+      <Route
+        path="/admin/reviews/:reviewId"
+        element={
+          <RequireAdmin>
+            <ReviewDetail />
+          </RequireAdmin>
+        }
+      />
       <Route
         path="/admin/reviews"
         element={
