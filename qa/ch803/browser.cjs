@@ -287,6 +287,49 @@ const origin = "http://127.0.0.1:" + QA_PORT,
         );
       }
     }
+    await page.goto(origin + "/registrations");
+    const main = page.getByRole("main");
+    if (c === "withdraw" || c === "pending") {
+      await expect(main.getByText(/assigned student ID/)).toBeVisible();
+      await expect(main.getByRole("article")).toHaveCount(0);
+    } else if (c === "full") {
+      await expect(main.getByText(/No registrations here/)).toBeVisible();
+      await expect(main.getByRole("article")).toHaveCount(0);
+    } else {
+      const row = main.getByRole("article");
+      await expect(row).toHaveCount(1);
+      await expect(
+        row.getByRole("link", { name: "Campus Fair" }),
+      ).toHaveAttribute("href", path);
+      await expect(
+        row.getByText(cancelled ? "Cancelled by you" : "Registered", {
+          exact: true,
+        }),
+      ).toBeVisible();
+      await row.getByText("Registration history").click();
+      const changes = row.getByRole("listitem");
+      await expect(changes).toHaveCount(cancelled ? 2 : 1);
+      await expect(changes.first()).toContainText(/Cycle 1.*Registered/);
+      if (cancelled)
+        await expect(changes.last()).toContainText(/Cycle 1.*Cancelled by you/);
+      await expect(
+        row.getByRole("button", { name: "Manage registration" }),
+      ).toHaveCount(cancelled ? 0 : 1);
+    }
+    await expect(
+      main.getByRole("heading", { name: "My registrations" }),
+    ).toBeVisible();
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    ).toBeTruthy();
+    await capture(main, "SCR-06");
+    log.push({
+      screen: "SCR-06",
+      scenario: c,
+      rows: await main.getByRole("article").count(),
+    });
     expect(errors).toEqual([]);
   } finally {
     require("fs").writeFileSync(

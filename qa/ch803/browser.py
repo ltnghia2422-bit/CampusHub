@@ -191,6 +191,7 @@ def run_browser(app, engine, event, email, password, case, channel, width):
     out.mkdir(exist_ok=True)
     app.mount("/assets", StaticFiles(directory=dist / "assets"))
 
+    @app.get("/registrations")
     @app.get("/login")
     @app.get("/events/{path:path}")
     def ui(path: str = ""):

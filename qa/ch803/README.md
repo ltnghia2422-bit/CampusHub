@@ -1,6 +1,6 @@
 # CH-803 • Kiểm thử trình duyệt cho đăng ký sự kiện
 
-Runner dùng pytest để tạo sự kiện trong PostgreSQL 15, khởi động FastAPI trên cổng loopback ngẫu nhiên và phục vụ bản build Vite cùng origin. Mỗi ca mở một trình duyệt độc lập. Người dùng đăng nhập qua UI và kiểm tra thông tin SCR-04. Playwright bấm Register, xác nhận hủy hoặc rút, kiểm tra thông báo và số ghế trên SCR-05 rồi quay lại SCR-04. Lịch sử dùng API trong trang khi chưa có SCR-06. Sau đó pytest kiểm tra trạng thái đã lưu.
+Runner dùng pytest để tạo sự kiện trong PostgreSQL 15, khởi động FastAPI trên cổng loopback ngẫu nhiên và phục vụ bản build Vite cùng origin. Mỗi ca mở một trình duyệt độc lập. Người dùng đăng nhập qua UI và kiểm tra thông tin SCR-04. Playwright bấm Register, xác nhận hủy hoặc rút, kiểm tra thông báo và số ghế trên SCR-05 rồi quay lại SCR-04. Đối chiếu API lịch sử với giao diện /registrations (SCR-06). Kiểm tra liên kết sự kiện, trạng thái, thứ tự thay đổi theo chu kỳ, quyền quản lý, trường hợp trống và khi chưa có MSSV. Mỗi lượt lưu ảnh SCR-06 và số hàng trong JSON. Sau đó pytest kiểm tra trạng thái đã lưu.
 
 ## Chạy thử
 

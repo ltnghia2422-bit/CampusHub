@@ -100,6 +100,13 @@
 - **Tự kiểm:** Lint, build, format, typecheck và 106 test đạt. Kiểm tra thao tác ghi bằng mock. Chưa nghiệm thu RC.
 - **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>
 
+### AI-CH803-DEC21 · 2026-12-21 · CH-803 · PA5
+
+- **Thành viên:** Phạm Nhựt Anh
+- **Công cụ:** Codex
+- **Mục đích và tự kiểm:** UC-10, UC-11, UC-13 · Bổ sung kiểm tra giao diện SCR-06 sau SCR-04/05, phục vụ /registrations trong runner. Playwright 42/42 trên Chrome, Edge, Firefox ở 1366 và 360 px với PostgreSQL riêng. Kiểm tra 42 ảnh, 42 JSON và JUnit. Chưa chạy trên RC.
+- **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>
+
 ### AI-CH504-UI · 2026-12-21 · CH-504 · PA5
 
 - **Thành viên:** Phạm Nhựt Anh
