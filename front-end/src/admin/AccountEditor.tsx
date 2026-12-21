@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react';
 
 import { ApiError, apiFetch } from '../api/client';
 import type { Me } from '../auth/types';
+import type { EligibleStudent, Page } from './types';
 
 const control = 'rounded-lg border border-slate-300 px-3 py-2';
 
@@ -49,6 +50,21 @@ export function AccountEditor({
   const [confirming, setConfirming] = useState(false);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const [search, setSearch] = useState('');
+  const [found, setFound] = useState<EligibleStudent[]>();
+  const [searchError, setSearchError] = useState('');
+
+  async function findEligible() {
+    setSearchError('');
+    try {
+      const params = new URLSearchParams({ q: search.trim(), page: '1' });
+      const result = await apiFetch<Page<EligibleStudent>>('/api/auth/eligible-students?' + params);
+      setFound(result.items);
+    } catch {
+      setFound(undefined);
+      setSearchError('Could not load the eligible MSSV list.');
+    }
+  }
 
   const changes = changesOf(account, values);
 
@@ -126,6 +142,44 @@ export function AccountEditor({
               onChange={(e) => setValues({ ...values, mssv: e.target.value })}
               className={control}
             />
+            <div className="mt-2 flex gap-2">
+              <label htmlFor="eligible-search" className="sr-only">
+                Search eligible MSSV
+              </label>
+              <input
+                id="eligible-search"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                className={control}
+              />
+              <button type="button" className={control} onClick={() => void findEligible()}>
+                Find eligible MSSV
+              </button>
+            </div>
+            {searchError && (
+              <p role="alert" className="text-sm text-red-700">
+                {searchError}
+              </p>
+            )}
+            {found && found.length === 0 && (
+              <p className="text-sm">No unassigned eligible MSSV found.</p>
+            )}
+            {found && found.length > 0 && (
+              <ul className="mt-2 space-y-1 text-sm">
+                {found.map((student) => (
+                  <li key={student.mssv}>
+                    <button
+                      type="button"
+                      className="underline"
+                      onClick={() => setValues({ ...values, mssv: student.mssv })}
+                    >
+                      Use {student.mssv}
+                    </button>{' '}
+                    <span className="text-slate-600">{student.schoolEmail}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
           </div>
           <label className="flex items-center gap-2">
             <input

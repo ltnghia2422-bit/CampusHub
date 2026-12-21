@@ -302,6 +302,12 @@ CASES = [
         lambda w: EVENT_BODY,
     ),
     Case(
+        "organizer_event_details",
+        "GET",
+        _own_event("/api/organizer/events/{event}"),
+        OWNER,
+    ),
+    Case(
         "organizer_event_edit",
         "PUT",
         _own_event("/api/organizer/events/{event}"),

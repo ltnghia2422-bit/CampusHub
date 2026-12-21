@@ -68,6 +68,11 @@ export function Home() {
           {user && (
             <nav aria-label="Quick links" className="shortcuts">
               <h2>Quick links</h2>
+              {organizer && (
+                <Link to="/organizer/events">
+                  <strong>Manage events</strong>Review drafts and published events
+                </Link>
+              )}
               <Link to="/events">
                 <strong>Discover events</strong>Search by date and tag
               </Link>
@@ -91,8 +96,8 @@ export function Home() {
                   <strong>Accounts</strong>Manage access and organizer requests
                 </Link>
               )}
-              <Link to="/settings/notifications">
-                <strong>Notifications</strong>Set email preferences
+              <Link to="/notifications">
+                <strong>Notifications</strong>Read updates and manage email
               </Link>
             </nav>
           )}

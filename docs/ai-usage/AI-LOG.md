@@ -67,6 +67,14 @@
 - ⚠ LỆCH PA: không có
 - **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>
 
+### AI-CH-406-UI · 2026-12-21 · CH-406 · PA5
+
+- **Thành viên:** Phạm Nhựt Anh
+- **Công cụ:** Codex
+- **Mục đích và truy vết:** UC-14, SCR-07, feat/CH-406-inbox, Inbox.tsx và Header.tsx. Thêm hộp thư cá nhân, số chưa đọc, liên kết sự kiện và đánh dấu đã đọc.
+- **Tự kiểm:** Lint, build, format, typecheck và 106 test đạt. Kiểm tra thao tác ghi bằng mock. Chưa nghiệm thu RC.
+- **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>
+
 ### AI-CH504-UI · 2026-12-21 · CH-504 · PA5
 
 - **Thành viên:** Phạm Nhựt Anh
@@ -74,6 +82,22 @@
 - **Mục đích và truy vết:** SCR-03, UC-04, #110. Bộ lọc theo hợp đồng API Events trên main.
 - **Nhánh và file:** feat/CH-504-discovery-filters, Discovery.tsx, discovery.css, EventAgenda.tsx, App.tsx, Campus.tsx và test.
 - **Tự kiểm:** Vitest và Edge phát hiện trùng key giữa form và danh sách. Đã tách khóa, bổ sung kiểm tra số form. Định dạng lại CSS. Lint, typecheck, format, build và 93 test frontend đạt. Edge kiểm tra nhiều thẻ, gợi ý, lọc, quay lại, xóa lọc và trạng thái rỗng. Phân trang kiểm tra bằng dữ liệu mô phỏng.
+### AI-CH-210-UI · 2026-12-21 · CH-210 · PA5
+
+- **Thành viên:** Phạm Nhựt Anh
+- **Công cụ:** Codex
+- **Mục đích và truy vết:** SCR-09, UC-06–08, feat/CH-210-event-form, EventEditor.tsx, events/router.py và service.py. Tạo và sửa sự kiện theo hai bước, chọn hoặc đề xuất thẻ, kiểm tra hạn đăng ký, xác nhận gửi duyệt tại dashboard và xác nhận thay đổi sự kiện đã công bố. GET /api/organizer/events/{event_id} đọc dữ liệu đầy đủ sau khi kiểm tra quyền Organizer và chủ sở hữu. Giữ nguyên endpoint công khai.
+- **Tự kiểm:** 111/111 frontend trên nhánh form. Trên bản demo tích hợp cả SCR-07, 107/107 frontend, lint, typecheck, format, build và Ruff, mypy đạt. Sửa fixture dùng đúng chuỗi token. PostgreSQL vào recovery khi chạy toàn bộ backend, 850 đạt, 2 bỏ qua, 160 lỗi kết nối. Chạy lại 160/160 đạt. Edge và API demo đã tạo, đọc, sửa, gửi duyệt một sự kiện mới ở 360/768/1280. Không gửi email hoặc thực hiện duyệt thật trong kiểm thử UI. Chưa nghiệm thu RC.
+- **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>
+
+### AI-CH-209-UI · 2026-12-21 · CH-209 · PA5
+
+- **Thành viên:** Phạm Nhựt Anh
+- **Công cụ:** Codex
+- **Mục đích và truy vết:** SCR-08, UC-06–09, feat/CH-209-event-dashboard, OrganizerEvents.tsx. Dashboard Organizer, lọc trạng thái, quyền chỉ đọc, xác nhận gửi duyệt, hủy hoặc xóa nháp.
+- **Tự kiểm:** 107 test frontend đạt, trong đó có kiểm tra thao tác qua mock. Chưa nghiệm thu RC.
+- **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>
+
 ### AI-CH607-UI · 2026-12-21 · CH-607 · PA5
 
 - **Thành viên:** Phạm Nhựt Anh

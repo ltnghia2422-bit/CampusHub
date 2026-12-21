@@ -202,6 +202,15 @@ def create_draft_event(
     return service.create_draft(principal=principal, data=payload)
 
 
+@router.get("/organizer/events/{event_id}", response_model=EventDetailResponse)
+def get_owned_event(
+    event_id: int,
+    service: Annotated[EventService, Depends(get_event_service)],
+    principal: Annotated[EventPrincipalProtocol, Depends(get_current_user)],
+) -> EventDetailResponse:
+    return service.owned_details(principal, event_id)
+
+
 @router.put("/organizer/events/{event_id}", response_model=EditOutcomeResponse)
 def update_event(
     event_id: int,

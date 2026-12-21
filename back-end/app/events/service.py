@@ -614,6 +614,17 @@ class EventService:
         self._repo.delete_draft_event(event.id)
         self._repo.commit()
 
+    def owned_details(
+        self, principal: EventPrincipalProtocol, event_id: int
+    ) -> EventDetailResponse:
+        """Only the active organizer who owns the event may load its editor."""
+        self._identity.require_organizer(principal)
+        event = self._repo.get_event_with_details(event_id)
+        if event is None:
+            raise EventNotFoundError()
+        self._identity.require_owner(principal, event.owner_id)
+        return self._to_detail_response(event)
+
     def my_events(
         self,
         principal: EventPrincipalProtocol,

@@ -1,0 +1,119 @@
+.organizer {
+  max-width: 1000px;
+}
+.organizer article {
+  border-top: 1px solid var(--line);
+  display: grid;
+  gap: 12px;
+  padding-block: 24px;
+}
+.organizer article .agenda-top {
+  margin-bottom: 0;
+}
+.organizer article p {
+  color: var(--muted);
+}
+.organizer > .tools,
+.organizer > [role='status'] {
+  margin-bottom: 24px;
+}
+.organizer .tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 20px;
+}
+.organizer .tools:empty {
+  display: none;
+}
+.organizer .tools select {
+  margin-left: 8px;
+}
+.organizer .decision {
+  display: grid;
+  gap: 16px;
+  padding: 20px;
+  background: #eff4fb;
+  border-radius: 16px;
+}
+.organizer textarea {
+  display: block;
+  margin-top: 8px;
+  width: 100%;
+}
+@media (max-width: 600px) {
+  .organizer .tools button,
+  .organizer .tools label {
+    width: 100%;
+  }
+  .organizer .tools select {
+    display: block;
+    margin: 8px 0 0;
+    width: 100%;
+  }
+}
+.event-editor {
+  max-width: 840px;
+}
+.event-editor h1 {
+  margin: 16px 0 24px;
+}
+.editor,
+.editor > fieldset:not([hidden]),
+.editor details[open] {
+  display: grid;
+  gap: 20px;
+}
+.editor fieldset,
+.editor label {
+  min-width: 0;
+}
+.editor label,
+.editor legend {
+  font-weight: 600;
+}
+.editor legend {
+  margin-bottom: 12px;
+}
+.editor label > input:not([type='checkbox']),
+.editor label > textarea {
+  display: block;
+  width: 100%;
+  margin-top: 8px;
+  font-weight: 400;
+}
+.editor .tools label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 500;
+  width: auto;
+}
+.editor details {
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+.editor summary {
+  cursor: pointer;
+  color: var(--blue);
+  font-weight: 600;
+}
+.editor .schedule {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+.editor span,
+.editor > p:not([role]) {
+  color: var(--muted);
+}
+@media (max-width: 760px) {
+  .editor .schedule {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .editor,
+  .editor > fieldset:not([hidden]) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
