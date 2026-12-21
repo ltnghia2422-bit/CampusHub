@@ -1,10 +1,13 @@
-import { render, screen, fireEvent } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
-import { test, expect, vi } from 'vitest';
+import { expect, test, vi } from 'vitest';
+
 import { apiFetch } from '../src/api/client';
 import { Discovery } from '../src/events/Discovery';
+
 vi.mock('../src/api/client', () => ({ apiFetch: vi.fn() }));
 const api = vi.mocked(apiFetch);
+
 function show() {
   api.mockReset().mockImplementation(async (path) =>
     path.startsWith('/api/tags')
@@ -20,6 +23,7 @@ function show() {
     </MemoryRouter>,
   );
 }
+
 test('applies multiple tag IDs, a keyword and availability, and resets to page one', async () => {
   show();
   fireEvent.click(await screen.findByLabelText('Technology'));
@@ -39,6 +43,7 @@ test('applies multiple tag IDs, a keyword and availability, and resets to page o
   expect(await screen.findByLabelText('Technology')).not.toBeChecked();
   expect(screen.getByText('Previous')).toBeDisabled();
 });
+
 test('does not submit an inverted date range', async () => {
   show();
   await screen.findByText('No events to show.');
@@ -48,6 +53,7 @@ test('does not submit an inverted date range', async () => {
   expect(screen.getByRole('alert')).toHaveTextContent('End date must');
   expect(api.mock.calls.filter(([url]) => url.startsWith('/api/events'))).toHaveLength(1);
 });
+
 test('requests hashtag suggestions without the hash prefix', async () => {
   show();
   fireEvent.change(screen.getByLabelText('Find a tag'), { target: { value: '#work' } });

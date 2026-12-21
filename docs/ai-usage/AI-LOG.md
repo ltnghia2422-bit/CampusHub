@@ -61,6 +61,16 @@
 - **Công cụ:** Codex
 - **Mục đích và truy vết:** UC-14, SCR-07, feat/CH-406-inbox, Inbox.tsx và Header.tsx. Thêm hộp thư cá nhân, số chưa đọc, liên kết sự kiện và đánh dấu đã đọc.
 - **Tự kiểm:** Lint, build, format, typecheck và 100 test đạt. Kiểm tra thao tác ghi bằng mock. Chưa nghiệm thu RC.
+### AI-CH504-CI · 2026-12-21 · CH-504 (PR #238) · PA5
+
+- **Thành viên:** Lưu Trọng Nghĩa (người điều khiển Agent)
+- **Công cụ / model:** Antigravity (Gemini)
+- **Mục đích:** Sửa lỗi merge trong `front-end/tests/Discovery.test.tsx` (tách riêng `DiscoveryPage.test.tsx` và `Discovery.test.tsx`) và bổ sung `AI-LOG.md` để xanh CI trên PR #238.
+- **Truy vết:** SCR-03, UC-04, CH-504, PR #238
+- **Nhánh / PR:** `feat/CH-504-discovery` / PR #238
+- **File chính thay đổi:** `front-end/tests/Discovery.test.tsx`, `front-end/tests/DiscoveryPage.test.tsx`, `docs/ai-usage/AI-LOG.md`
+- **Agent tự kiểm:** Xác minh qua CI GitHub Actions (`checks`, `frontend`, `backend`, `registration`, `CodeQL`).
+- ⚠ LỆCH PA: không có
 - **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>
 
 ### AI-CH504-UI · 2026-12-21 · CH-504 · PA5
