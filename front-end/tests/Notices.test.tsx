@@ -139,9 +139,7 @@ test('editing a notice after a failed request creates a new idempotency key', as
   fireEvent.click(screen.getByRole('button', { name: 'Review notice' }));
   fireEvent.click(screen.getByRole('button', { name: 'Confirm and send' }));
 
-  expect(await screen.findByRole('status')).toHaveTextContent(
-    'Notice sent to 3 recipients.',
-  );
+  expect(await screen.findByRole('status')).toHaveTextContent('Notice sent to 3 recipients.');
 
   const keys = request.mock.calls.map(([, init]) =>
     new Headers(init.headers).get('Idempotency-Key'),

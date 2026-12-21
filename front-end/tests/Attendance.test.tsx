@@ -56,7 +56,6 @@ test('permission refusal hides the roster', async () => {
   expect(screen.queryByRole('checkbox')).not.toBeInTheDocument();
 });
 
-
 test('the participant list has a form to message the registered participants', async () => {
   vi.stubGlobal(
     'fetch',
