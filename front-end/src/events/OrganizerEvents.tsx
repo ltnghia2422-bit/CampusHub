@@ -109,6 +109,9 @@ function Actions({ row, reload }: { row: Row; reload: (message: string) => void 
           <Link to={'/organizer/events/' + row.id + '/attendance'}>Attendance</Link>
         </>
       )}
+      {(draft || row.status === 'Rejected' || (published && !pending)) && (
+        <Link to={'/organizer/events' + '/' + row.id + '/edit'}>Edit event</Link>
+      )}
       {published && pending && <span>Revision pending</span>}
       {(draft || row.status === 'Rejected') && (
         <button onClick={() => choose('submit')}>Submit for review</button>
@@ -151,6 +154,11 @@ function Dashboard() {
     <main className="organizer">
       <div className="agenda-top">
         <h1>Manage events</h1>
+        {data && !data.is_read_only && (
+          <Link className="primary" to="/organizer/events/new">
+            Create event
+          </Link>
+        )}
         <button onClick={() => reload()}>Refresh</button>
       </div>
       <div className="tools">

@@ -7,6 +7,10 @@ Trang /events dùng query hiện có để tìm kiếm theo từ khóa, thẻ đ
 
 Dashboard Organizer, lọc trạng thái, quyền chỉ đọc, xác nhận gửi duyệt, hủy hoặc xóa nháp. 107 test frontend đạt, trong đó có kiểm tra thao tác qua mock.
 
+## CH-210 · 21/12/2026 · SCR-09
+
+Tạo và sửa sự kiện theo hai bước, chọn hoặc đề xuất thẻ, kiểm tra hạn đăng ký, xác nhận gửi duyệt tại dashboard và xác nhận thay đổi sự kiện đã công bố. GET /api/organizer/events/{event_id} đọc dữ liệu đầy đủ sau khi kiểm tra quyền Organizer và chủ sở hữu. Giữ nguyên endpoint công khai. 111/111 frontend trên nhánh form. Trên bản demo tích hợp cả SCR-07, 107/107 frontend, lint, typecheck, format, build và Ruff, mypy đạt. Sửa fixture dùng đúng chuỗi token. PostgreSQL vào recovery khi chạy toàn bộ backend, 850 đạt, 2 bỏ qua, 160 lỗi kết nối. Chạy lại 160/160 đạt. Edge và API demo đã tạo, đọc, sửa, gửi duyệt một sự kiện mới ở 360/768/1280. Sự kiện thử dừng ở trạng thái chờ duyệt.
+
 ## CH-607 · SCR-06 · 21/12/2026 · Bản tích hợp thử
 
 Dựa trên #235, thêm /registrations cho tài khoản có MSSV. Lấy lịch sử theo trang, kiểm tra lại allowed_actions và chu kỳ trước khi sử dụng phần xác nhận hủy hoặc rút hiện có. Frontend đạt 95/95. Edge xác minh đăng nhập, xem lịch sử và giữ chỗ sau khi mở xác nhận ở 360/768/1280. Chưa gửi PR hoặc nghiệm thu RC.
