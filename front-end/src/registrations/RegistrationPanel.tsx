@@ -1,21 +1,12 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 
 import { ApiError, apiFetch } from '../api/client';
 import { getToken } from '../api/tokenStorage';
 import type { EventDetail } from '../events/types';
+import { STATUS_TEXT, type Outcome, type RegistrationAction, type ResultState } from './status';
 
 const control = 'rounded-lg border border-slate-300 px-3 py-2 disabled:opacity-50';
-
-const STATUS_TEXT: Record<string, string> = {
-  PendingConfirmation: 'Pending. This request does not hold a seat yet.',
-  Registered: 'You are registered.',
-  RejectedFull: 'Your request was rejected because the event was full.',
-  CancelledByUser: 'You cancelled your registration.',
-  CancelledByOrganizer: 'The organizer cancelled your registration.',
-};
-
-type Action = 'register' | 'cancel' | 'withdraw_pending';
 
 export function RegistrationPanel({
   event,
@@ -24,11 +15,13 @@ export function RegistrationPanel({
   event: EventDetail;
   onChanged: () => void;
 }) {
+  const navigate = useNavigate();
   const [confirming, setConfirming] = useState<'cancel' | 'withdraw_pending'>();
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
   const base = '/api/registrations/events/' + event.id;
+  const resultPath = '/events/' + event.id + '/result';
   const mine = event.my_participation;
   const actions = event.allowed_actions;
 
@@ -44,23 +37,24 @@ export function RegistrationPanel({
     );
   }
 
-  async function run(action: Action) {
+  async function run(action: RegistrationAction) {
+    let moved = false;
     setBusy(true);
     setError('');
     setMessage('');
     setConfirming(undefined);
     try {
       if (action === 'register') {
-        await apiFetch(base, { method: 'POST' });
-        setMessage('Your request was sent.');
+        const outcome = await apiFetch<Outcome>(base, { method: 'POST' });
+        moved = true;
+        navigate(resultPath, { state: { action, outcome } satisfies ResultState });
       } else {
-        await apiFetch(base + '/cancel', {
+        const outcome = await apiFetch<Outcome>(base + '/cancel', {
           method: 'POST',
           json: { expectedCycle: mine?.cycle_no },
         });
-        setMessage(
-          action === 'cancel' ? 'Your registration was cancelled.' : 'Your request was withdrawn.',
-        );
+        moved = true;
+        navigate(resultPath, { state: { action, outcome } satisfies ResultState });
       }
     } catch (err) {
       if (err instanceof ApiError && err.status === 409) {
@@ -75,8 +69,10 @@ export function RegistrationPanel({
         setError('Could not complete the action. The status below was reloaded.');
       }
     } finally {
-      setBusy(false);
-      onChanged();
+      if (!moved) {
+        setBusy(false);
+        onChanged();
+      }
     }
   }
 
