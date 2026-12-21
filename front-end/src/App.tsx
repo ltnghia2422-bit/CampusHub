@@ -8,6 +8,7 @@ import { Attendance } from './registrations/Attendance';
 import { RegistrationResultPage } from './registrations/RegistrationResultPage';
 import { LoginPage } from './auth/LoginPage';
 import { RegisterPage } from './auth/RegisterPage';
+import { EventEditor } from './events/EventEditor';
 import { OrganizerEvents } from './events/OrganizerEvents';
 import { DiscoveryPage } from './events/DiscoveryPage';
 import { Discovery } from './events/Discovery';
@@ -22,6 +23,8 @@ export function App() {
       <Route path="/notifications" element={<Inbox />} />
       <Route path="/registrations" element={<MyRegistrations />} />
       <Route path="/organizer/stats" element={<Statistics />} />
+      <Route path="/organizer/events/new" element={<EventEditor />} />
+      <Route path="/organizer/events/:eventId/edit" element={<EventEditor />} />
       <Route path="/organizer/events" element={<OrganizerEvents />} />
       <Route path="/organizer/events/:eventId/stats" element={<Statistics />} />
       <Route path="/student/todos" element={<TodoPage />} />
