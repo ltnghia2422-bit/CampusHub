@@ -55,6 +55,16 @@
 
 ## Nhật ký
 
+### AI-FIX-218 · 2026-12-21 · #218 · PA5
+
+- **Công cụ:** Codex
+- **Yêu cầu và kết quả:** Chuyển tiếp /api từ Vite tới 127.0.0.1:8000 trong môi trường dev và bổ sung cách kiểm tra trong readme.
+- **Truy vết:** UC-01, UC-04, UC-05, UC-10, UC-11, SCR-04/05
+- **Nhánh:** fix/CH-218-vite-proxy
+- **File chính:** front-end/vite.config.ts và readme.md
+- **Agent tự kiểm:** npm ci, lint, format, typecheck, 84 test và build đạt. Edge qua Vite trả JSON cho /api/tags. Đăng nhập, đăng ký, F5 và hủy trả đủ 30 ghế. Trang gốc chỉ hiển thị tiêu đề. Chưa kiểm tra production.
+- **Người kiểm chứng:** Chờ review.
+
 ### AI-CH804-TC88 · 2026-12-21 · CH-804 · PA5
 
 - **Công cụ:** Codex
