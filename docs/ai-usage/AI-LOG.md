@@ -55,13 +55,32 @@
 
 ## Nhật ký
 
+### AI-CH904-SLIDES-FIX · 2026-12-21 · CH-904 (#70) · PA5
+
+- **Thành viên:** Ngô Trung Nghĩa (người điều khiển Agent)
+- **Công cụ / model:** Antigravity (Gemini)
+- **Mục đích:** Sửa các lỗi review PR #246 trong `CampusHub-PA1-PA5-Showcase.pptx` (dữ liệu PA3 AI-log, trích dẫn mục PA1/PA2, đồng bộ PR #244/#245, XML chart `<c:axId>`, PowerPoint sections, embedded `.xlsx`, speaker notes và căn chỉnh thị giác).
+- **Truy vết:** PA1 §1–§5; PA2 §4–§7; PA3 p. 121–123 (`9 AI Usage Log`); PA5 `d34f95a` (PR #244, #245); `#70`; PR #246, #247
+- **Nhánh / PR:** `docs/CH-904-fix-pa5-presentation-slides` / xem PR gắn `#70`
+- **File chính thay đổi:** `CampusHub-PA1-PA5-Showcase.pptx`, `docs/ai-usage/AI-LOG.md`
+- **Agent tự kiểm:**
+  - Sửa `chart10.xml` + `Microsoft_Excel_Worksheet10.xlsx` (PA3 AI Log `18 → 5`, khớp `PA3-SoftwareDesign.docx.pdf` pp. 121–123) và chú thích Slide 18 (`115` mục repo / `79` gắn `PA5`).
+  - Cập nhật trạng thái PR #244–#245 trên Slide 1, 2, 3, 5, 10, 14 (`chart5.xml` + `Microsoft_Excel_Worksheet5.xlsx`: `19/23` UCs, `11/14` màn hình — `SCR-14` Done, `N8` trong `Attendance`, `4,794` LOC TS), 17 và 19.
+  - Sửa trích dẫn mục PA1/PA2 trên Slide 2–8; làm rõ chú thích Slide 3 (`47` vs `39` PR) & Slide 16 (`TC-88`); sửa `σ_total → σ total` (Slide 6), native bullets (Slide 9), top-align AS-IS/TO-BE (Slide 4), spacing footnote (Slide 5), rút gọn roadmap tránh đè pill `Q & A` (Slide 19).
+  - Xóa 9 `<c:axId val="2094734556"/>` không khai báo khỏi `chart1–3, chart5–10`; chuyển 19 slide từ `Default-1..5` về 5 named sections; thêm speaker notes cho đủ 19/19 slide (`169,512` bytes).
+  - Kiểm chứng OOXML (`zipfile` CRC, `116` XML/rels, `0` dangling rels, `0` undeclared `axId`, `xlsx` khớp cache) + render LibreOffice PDF (`19` trang) và kiểm tra thị giác PNG các slide đã sửa (phát hiện và sửa tràn chữ Slide 19, căn bullet Slide 9, bố cục UC-16 Slide 14).
+  - Chưa làm / còn hạn chế: chưa mở trực tiếp bằng Microsoft PowerPoint desktop; chưa xuất bản `docs/management/CampusHub-Final-Slides.pdf` & script demo riêng; chưa chạy `validate.py` của skill do sandbox từ chối đọc thư mục skill (`Access is denied`).
+- ⚠ LỆCH PA: không có (không sửa baseline `docs/PA*`).
+- **Đề xuất issue mới:** không có
+- **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>
+
 ### AI-CH904-SLIDES · 2026-12-21 · CH-904 (#70) · PA5
 
 - **Thành viên:** Ngô Trung Nghĩa (người điều khiển Agent)
 - **Công cụ / model:** Antigravity (Gemini)
 - **Mục đích:** Tạo bộ slide tổng kết đồ án CampusHub (PA1–PA5, 19 slide) bằng `pptxgenjs` phục vụ thuyết trình cuối kỳ theo rubric PA1 WP 1.6.3.
 - **Truy vết:** PA1 §1–§6 (WP 1.6.3); PA2 F01–F11, D01–D07; PA3 ADR-001..005, CMP-01..07; PA4 114 TCs; PA5 Google Doc (`050c75c`, 21/12/2026); `#70`
-- **Nhánh / PR:** `docs/CH-904-pa5-presentation-slides` / xem PR gắn `#70`
+- **Nhánh / PR:** `docs/CH-904-pa5-presentation-slides` / #246
 - **File chính thay đổi:** `CampusHub-PA1-PA5-Showcase.pptx`, `docs/ai-usage/AI-LOG.md`
 - **Agent tự kiểm:**
   - `validate.py CampusHub-PA1-PA5-Showcase.pptx` → `All validations PASSED!`
