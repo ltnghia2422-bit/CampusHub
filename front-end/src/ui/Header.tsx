@@ -22,6 +22,7 @@ export function Header() {
           {user ? (
             <>
               {user.isStudent && <NavLink to="/student/todos">Study Corner</NavLink>}
+              {user.canOrganize && <NavLink to="/organizer/events">Manage events</NavLink>}
               {user.canOrganize && <NavLink to="/organizer/stats">Statistics</NavLink>}
               {user.canAdminister && <NavLink to="/admin/accounts">Accounts</NavLink>}
               <NavLink to="/settings/notifications">Notifications</NavLink>

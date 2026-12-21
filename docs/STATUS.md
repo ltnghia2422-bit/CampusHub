@@ -5,7 +5,7 @@
 Trang /events dùng query hiện có để tìm kiếm theo từ khóa, thẻ đồng thời, khoảng ngày, chỗ trống và sắp xếp. Hỗ trợ xóa điều kiện, phân trang và quay lại qua lịch sử trình duyệt. Frontend đạt 93/93. Edge đã kiểm tra với API demo ở 360/768/1280. Nhánh này tách khỏi nhánh discovery của Quân, cần đối chiếu trước khi gửi PR.
 ## CH-209 · 21/12/2026 · SCR-08
 
-Dashboard Organizer, lọc trạng thái, quyền chỉ đọc, xác nhận gửi duyệt, hủy hoặc xóa nháp. 101 test frontend đạt, trong đó có kiểm tra thao tác qua mock.
+Dashboard Organizer, lọc trạng thái, quyền chỉ đọc, xác nhận gửi duyệt, hủy hoặc xóa nháp. 107 test frontend đạt, trong đó có kiểm tra thao tác qua mock.
 
 ## CH-607 · SCR-06 · 21/12/2026 · Bản tích hợp thử
 

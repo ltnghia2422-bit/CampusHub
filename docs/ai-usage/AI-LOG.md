@@ -55,6 +55,18 @@
 
 ## Nhật ký
 
+### AI-CH504-CI · 2026-12-21 · CH-504 (PR #238) · PA5
+
+- **Thành viên:** Lưu Trọng Nghĩa (người điều khiển Agent)
+- **Công cụ / model:** Antigravity (Gemini)
+- **Mục đích:** Sửa lỗi merge trong `front-end/tests/Discovery.test.tsx` (tách riêng `DiscoveryPage.test.tsx` và `Discovery.test.tsx`) và bổ sung `AI-LOG.md` để xanh CI trên PR #238.
+- **Truy vết:** SCR-03, UC-04, CH-504, PR #238
+- **Nhánh / PR:** `feat/CH-504-discovery` / PR #238
+- **File chính thay đổi:** `front-end/tests/Discovery.test.tsx`, `front-end/tests/DiscoveryPage.test.tsx`, `docs/ai-usage/AI-LOG.md`
+- **Agent tự kiểm:** Xác minh qua CI GitHub Actions (`checks`, `frontend`, `backend`, `registration`, `CodeQL`).
+- ⚠ LỆCH PA: không có
+- **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>
+
 ### AI-CH504-UI · 2026-12-21 · CH-504 · PA5
 
 - **Thành viên:** Phạm Nhựt Anh
@@ -67,7 +79,7 @@
 - **Thành viên:** Phạm Nhựt Anh
 - **Công cụ:** Codex
 - **Mục đích và truy vết:** SCR-08, UC-06–09, feat/CH-209-event-dashboard, OrganizerEvents.tsx. Dashboard Organizer, lọc trạng thái, quyền chỉ đọc, xác nhận gửi duyệt, hủy hoặc xóa nháp.
-- **Tự kiểm:** 101 test frontend đạt, trong đó có kiểm tra thao tác qua mock. Chưa nghiệm thu RC.
+- **Tự kiểm:** 107 test frontend đạt, trong đó có kiểm tra thao tác qua mock. Chưa nghiệm thu RC.
 - **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>
 
 ### AI-CH607-UI · 2026-12-21 · CH-607 · PA5
