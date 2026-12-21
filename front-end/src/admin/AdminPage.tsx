@@ -1,13 +1,13 @@
 import { useState } from 'react';
-
 import { AccountsPage } from './AccountsPage';
+import { NoticesTab } from './NoticesTab';
 import { OrganizerRequests } from './OrganizerRequests';
 import { TagsTab } from './TagsTab';
 
-type Tab = 'accounts' | 'requests' | 'tags';
+type Tab = 'accounts' | 'requests' | 'tags' | 'notices';
 
-export function AdminPage() {
-  const [tab, setTab] = useState<Tab>('accounts');
+export function AdminPage({ initialTab = 'accounts' }: { initialTab?: Tab }) {
+  const [tab, setTab] = useState<Tab>(initialTab);
   const tabClass = (name: Tab) =>
     'rounded-lg border px-3 py-2 ' +
     (tab === name ? 'bg-slate-900 text-white' : 'border-slate-300');
@@ -45,10 +45,20 @@ export function AdminPage() {
         >
           Tags
         </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={tab === 'notices'}
+          className={tabClass('notices')}
+          onClick={() => setTab('notices')}
+        >
+          Notices
+        </button>
       </div>
       {tab === 'accounts' && <AccountsPage />}
       {tab === 'requests' && <OrganizerRequests />}
       {tab === 'tags' && <TagsTab />}
+      {tab === 'notices' && <NoticesTab />}
     </div>
   );
 }
