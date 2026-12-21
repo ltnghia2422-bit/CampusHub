@@ -10,7 +10,6 @@ import { LoginPage } from './auth/LoginPage';
 import { RegisterPage } from './auth/RegisterPage';
 import { EventEditor } from './events/EventEditor';
 import { OrganizerEvents } from './events/OrganizerEvents';
-import { DiscoveryPage } from './events/DiscoveryPage';
 import { Discovery } from './events/Discovery';
 import { EventDetailPage } from './events/EventDetailPage';
 import { Statistics } from './registrations/Statistics';
