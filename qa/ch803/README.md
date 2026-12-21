@@ -1,6 +1,6 @@
 # CH-803 • Kiểm thử trình duyệt cho đăng ký sự kiện
 
-Runner dùng pytest để tạo sự kiện trong PostgreSQL 15, khởi động FastAPI trên cổng loopback ngẫu nhiên và phục vụ bản build Vite cùng origin. Mỗi ca mở một trình duyệt độc lập. Người dùng đăng nhập qua UI và kiểm tra thông tin SCR-04. Các thao tác ghi và đọc lịch sử gọi API trong trang. Sau đó pytest kiểm tra trạng thái đã lưu.
+Runner dùng pytest để tạo sự kiện trong PostgreSQL 15, khởi động FastAPI trên cổng loopback ngẫu nhiên và phục vụ bản build Vite cùng origin. Mỗi ca mở một trình duyệt độc lập. Người dùng đăng nhập qua UI và kiểm tra thông tin SCR-04. Playwright bấm Register, xác nhận hủy hoặc rút, kiểm tra thông báo và số ghế trên SCR-05 rồi quay lại SCR-04. Lịch sử dùng API trong trang khi chưa có SCR-06. Sau đó pytest kiểm tra trạng thái đã lưu.
 
 ## Chạy thử
 
@@ -27,7 +27,7 @@ Mỗi trình duyệt chạy ở 1366×768 và 360×800. Đối chiếu bảy tì
 | --- | --- |
 | join | Đăng ký Student, còn 0 ghế, có quyền hủy, có một thay đổi |
 | pending | User chưa có MSSV chờ xác nhận, không chiếm ghế, lịch sử Student trả 403 |
-| full | HTTP 409 event_full, không tạo lịch sử |
+| full | SCR-04 ẩn Register khi đã đầy. Gọi riêng API để xác nhận 409 event_full, không tạo lịch sử |
 | cancel | Hủy trước C trả ghế, thứ tự Registered rồi CancelledByUser |
 | withdraw | Rút Pending sau C, không hoàn thêm ghế |
 | TC32-P1 | Mất phản hồi khi đăng ký. Sau tải lại, Registered chiếm một ghế, có một N1 |
@@ -39,4 +39,6 @@ Từ back-end, dùng `python -m pytest ../qa/ch803/browser.py -k TC_32 -W error 
 
 Mỗi lượt tạo một sự kiện Published độc lập có 3 ghế. Đồng hồ ứng dụng cách hạn đóng đăng ký 1 giây. P2 chuẩn bị một đăng ký trước khi bắt đầu đếm. Playwright chuyển POST đến máy chủ, xác minh mã 200 và chu kỳ rồi ngắt phản hồi. Runner kiểm tra số POST, lỗi mạng, trạng thái sau tải lại, số ghế và lịch sử. Pytest đối chiếu cặp tham gia, thứ tự chuyển trạng thái và người nhận N1/N2 trên PostgreSQL.
 
-PA4 trang 121 coi TC-32 là Hybrid. Khi chưa có điều khiển thật và đánh giá thủ công, ghi Blocked cho ca cha. Khi có SCR-05, chạy lại bằng nút đăng ký hoặc xác nhận hủy, quan sát thông báo kết quả chưa xác định, dùng nút kiểm tra trạng thái và xác nhận không gửi POST thứ hai. Người đánh giá ghi khả năng phân biệt Pending, Registered và từ chối, kèm thời gian, SHA và trình duyệt.
+Khi mất phản hồi, ứng dụng ở lại SCR-04 và tự đọc lại chi tiết. Runner kiểm tra cảnh báo, trạng thái và hành động tiếp theo trước khi tải lại trang. Lưu ảnh vùng đăng ký hoặc kết quả cùng log JSON trong results. P2 tạo đăng ký bằng UI trước khi theo dõi POST hủy.
+
+PA4 trang 121 xác định TC-32 là Hybrid. Đánh giá thêm độ rõ của cảnh báo, cách phân biệt Pending với Registered và từ chối, cách kiểm tra lại trước khi thử lại. Ghi rõ trình duyệt, SHA và thời gian. Kết quả tự động chưa chứng minh việc kiểm tra lại bằng nút riêng hoặc lịch sử trên SCR-06.

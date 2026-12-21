@@ -1,5 +1,9 @@
 # Trạng thái dự án
 
+## CH-803 · SCR-05 · 21/12/2026 · Phạm Nhựt Anh
+
+Playwright bấm nút đăng ký, xác nhận hủy/rút trên SCR-04 và kiểm tra trạng thái cùng số ghế trên SCR-05. 42/42 lượt trên Chrome, Edge và Firefox ở hai kích thước, gồm 12 lượt TC-32. Theo PA4 tr. 121, ca Hybrid còn mở. SCR-04 tự đọc lại sau lỗi và chưa có nút kiểm tra lại riêng. Lịch sử dùng API cho tới khi có SCR-06.
+
 ## CH-903 · TC-38 (#219) · 20/12/2026 · Phạm Nhựt Anh
 
 Đã kiểm tra P1–P7 trên PostgreSQL 15, so sánh người nhận thực tế với tám hộp thư qua API ở mỗi tình huống. Đạt 7/7 riêng và 130/130 trong nhóm có TC-38. Tính một ca cha trong PA4. Chờ xác nhận trên bản triển khai.
