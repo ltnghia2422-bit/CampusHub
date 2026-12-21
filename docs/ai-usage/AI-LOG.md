@@ -1326,3 +1326,15 @@ Sửa nội dung N1/N2 và giao diện F08 sau góp ý #130. Đối chiếu PA2 
 - ⚠ LỆCH PA: Không có.
 - **Đề xuất issue mới:** Không.
 - **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>
+### AI-CH-504-fix · 2026-12-21 · CH-504 gỡ trang khám phá trùng · PA5
+
+- **Thành viên:** Hoàng Anh Quân
+- **Công cụ/model:** Claude (Sonnet 5.5)
+- **Mục đích:** Gỡ `DiscoveryPage` do PR #238 thêm trùng với `Discovery` của PR #236 (cùng là SCR-03). Trên `main` route `/` bị khai báo hai lần nên `Home` bị che; sau thay đổi `/` trở lại `Home` và SCR-03 chỉ còn `Discovery` ở `/events`.
+- **Truy vết:** CH-504; UC-04; SCR-03; PR #236, PR #238
+- **Nhánh/PR:** fix/CH-504-remove-duplicate-discovery
+- **File chính thay đổi:** `front-end/src/events/DiscoveryPage.tsx` (xóa), `front-end/tests/DiscoveryPage.test.tsx` (xóa), `front-end/src/App.tsx`, `front-end/tests/App.test.tsx`
+- **Agent tự kiểm:** `npm run format`, `lint`, `typecheck`, `test` đều pass (17 file, 98 test). Không còn tham chiếu tới `DiscoveryPage` trong `src` và `tests`.
+- **⚠ LỆCH PA:** Không có.
+- **Đề xuất issue mới:** Không.
+- **Thành viên kiểm tra và chỉnh sửa:** Đã chạy lại các lệnh trên máy cá nhân (Node v24.19.0).
