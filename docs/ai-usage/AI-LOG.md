@@ -92,6 +92,20 @@
 - **Tự kiểm:** 117/117 test frontend trên bản ghép, bấm quay về danh sách từ chi tiết và trang 404 trên Edge. Hai trạng thái SCR-06 kiểm tra bằng Vitest.
 - **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>
 
+### AI-CH703-DEC21 · 2026-12-21 · CH-703 · PA5
+
+- **Thành viên:** Phạm Nhựt Anh
+- **Công cụ:** Codex
+- **Mục đích và tự kiểm:** SCR-10, UC-12 · Danh sách người đăng ký, tìm theo tên đầy đủ hoặc MSSV chính xác, lọc, phân trang và số liệu tổng. Đã kiểm tra Vitest, Edge và ghép với #244 tại máy.
+- **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>
+
+### AI-CH305-DEC21 · 2026-12-21 · CH-305 · PA5
+
+- **Thành viên:** Phạm Nhựt Anh
+- **Công cụ:** Codex
+- **Mục đích và tự kiểm:** SCR-12, UC-18 · Duyệt hoặc từ chối sau xác nhận và ghi chú bắt buộc. So sánh phiên bản, tải lại khi xung đột. Đã kiểm tra Vitest và Edge trên bản ghép.
+- **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>
+
 ### AI-CH304-DEC21 · 2026-12-21 · CH-304 · PA5
 
 - **Thành viên:** Phạm Nhựt Anh
