@@ -1,5 +1,13 @@
 # Trạng thái dự án
 
+## CH-904 · 21/12/2026 · Ngô Trung Nghĩa
+
+Cập nhật trạng thái UC, tính năng và 14 màn hình sau PR `#253` (`main` code `55c020f`, docs `3f40896`) trong `docs/management/reports/pa5-implementation-draft.md` §2.2 và `docs/presentation/CampusHub-PA1-PA5-Showcase.pptx` (PR `#252`). Gộp `origin/main` `3f40896` vào nhánh PR `#252` và xử lý xung đột `AI-LOG.md`. Hiện đạt **14/14 màn hình PA3** và **21/23 UC đã triển khai đầy đủ** (còn 2 Partial: `UC-03` thiếu nút tự xin quyền Organizer, PR `#261` đang mở; `UC-15` `NoticeForm` nằm tại trang Attendance thay vì `SCR-10`, `#259`); **nghiệm thu PA4 vẫn Pending RC**.
+
+## CH-803 · 21/12/2026 · Phạm Nhựt Anh
+
+UC-10, UC-11, UC-13 · Bổ sung kiểm tra giao diện SCR-06 sau SCR-04/05, phục vụ /registrations trong runner. Playwright 42/42 trên Chrome, Edge, Firefox ở 1366 và 360 px với PostgreSQL riêng. Kiểm tra 42 ảnh, 42 JSON và JUnit. Chưa chạy trên RC.
+
 ## CH-504 · 21/12/2026 · Điều hướng SCR-03, SCR-04, SCR-06
 
 Đối chiếu #243 với main 0ca36ef. Giữ Home tại / và Discovery tại /events. Sửa liên kết về danh sách ở chi tiết, lỗi 404, lịch sử trống và tài khoản chưa có MSSV. Bốn khẳng định hồi quy trong EventDetail và MyRegistrations. Bản ghép đạt 117/117 test frontend, lint, typecheck, build, format và kiểm tra điều hướng Edge.
@@ -7,6 +15,18 @@
 ## CH-406 · 21/12/2026 · SCR-07
 
 Thêm hộp thư cá nhân, số chưa đọc, liên kết sự kiện và đánh dấu đã đọc. Lint, build, format, typecheck và 106 test đạt. Kiểm tra thao tác ghi bằng mock.
+
+## CH-703 · 21/12/2026 · Phạm Nhựt Anh
+
+SCR-10, UC-12 · Danh sách người đăng ký, tìm theo tên đầy đủ hoặc MSSV chính xác, lọc, phân trang và số liệu tổng. Đã kiểm tra Vitest, Edge và ghép với #244 tại máy.
+
+## CH-305 · 21/12/2026 · Phạm Nhựt Anh
+
+SCR-12, UC-18 · Duyệt hoặc từ chối sau xác nhận và ghi chú bắt buộc. So sánh phiên bản, tải lại khi xung đột. Đã kiểm tra Vitest và Edge trên bản ghép.
+
+## CH-304 · 21/12/2026 · Phạm Nhựt Anh
+
+SCR-11, UC-18 · Hàng đợi, lọc trạng thái, phân biệt đề xuất mới và chỉnh sửa, phân trang, tải lại. Đã kiểm tra Vitest và Edge trên bản ghép.
 
 ## CH-504 · SCR-03 · 21/12/2026 · Bản tích hợp thử
 

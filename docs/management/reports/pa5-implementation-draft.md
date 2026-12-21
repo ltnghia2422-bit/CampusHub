@@ -67,52 +67,79 @@ CampusHub/
 
 ---
 
-### 2.2 Feature Status (Trạng thái tính năng F01–F11 & UC-01–UC-23)
+### 2.2 Feature Status (Trạng thái tính năng F01–F12, UC-01–UC-23 & SCR-01–SCR-14)
 
-> **Lưu ý khi chốt bản cuối:** Cập nhật cột trạng thái của F02/F03 và phần FE ngay sau khi nhánh `back-end-events` và các PR frontend của Quân/Lưu merge vào `main` trước tag `v1.0.0`.
+> **Cập nhật sau PR `#253` (`main` code `55c020f`, docs `3f40896`, ngày 21/12/2026).**  
+> **Phân biệt rõ:** **Implemented** = đã có đầy đủ mã Backend + Frontend trên `main`; **PA4 Acceptance** = vẫn đang chờ chốt RC và đối chiếu nghiệm thu chính thức theo PA4 §4.2 (chưa phải số Pass chính thức).  
+> Tổng hợp sau PR `#253`: **23/23 UC có Backend API**, **21/23 UC đã triển khai đầy đủ (full-stack)** (còn **2 Partial**: `UC-03`, `UC-15`), **14/14 màn hình PA3 (`SCR-01`–`SCR-14`) đã có route trên `main`**.
 
-| Nhóm | Ưu tiên (PA2) | Use Cases | Trạng thái trên `main` (`bd07202`) | Ghi chú / Truy vết PR |
-|---|---|---|---|---|
-| **F01 — Authentication & Identity** | Must | UC-01, UC-02, UC-03, UC-20 | **Done (BE)** · FE đang mở PR `#190` | BE hoàn thiện 100% (`#145–#151`, `#148` seed); FE SCR-01/02 đang review ở `#190` |
-| **F02 — Event Discovery** | Must | UC-04, UC-05 | **Partial** *(chờ ghép `back-end-events` + FE)* | Schema & contract sẵn sàng; chờ Lead chốt `#110` và merge nhánh `back-end-events` |
-| **F03 — Event Management & Tags** | Must | UC-06, UC-07, UC-08, UC-09, UC-21, UC-22 | **Partial** *(chờ ghép `back-end-events` + FE)* | Tích hợp hủy sự kiện `N4` (`#109`) đang phối hợp ghép nhánh `back-end-events` |
-| **F04 — Event Registration & Release** | Must | UC-10, UC-11 | **Done (BE + Scheduler)** | Nối `Auth` (`#144`), `NotificationService` thật (`#158`), `PriorityReleaseTask` startup + webhook (`#154`, `#156`) |
-| **F05 — Participant Management** | Must | UC-12, UC-13 | **Done (BE)** | Roster tìm/lọc + lịch sử cá nhân đã merge và nối Auth |
-| **F06 — Notifications & Follow** | Must | UC-14, UC-15, UC-16, UC-17, UC-23 | **Done (BE)** | Đủ `record_outcome` (`#158`), 7 API hộp thư/N8/N9/Follow + `Idempotency-Key` (`#159`), `N7` (`#170`) |
-| **F07 — Admin Review & Moderation** | Must | UC-18, UC-19 | **Done (BE)** | Quản lý tài khoản/MSSV/yêu cầu Organizer (`#149–#151`) + hàng đợi & quyết định duyệt nguyên tử (`#170`) |
-| **F08 — Statistics & Attendance** | Could | *(ngoài UC-01..23)* | **Done (Mở rộng sau MVP)** | Đã merge F08-A thống kê (`#128`) & F08-B điểm danh (`#129`, migration `0004_attendance`) + đồng bộ FE client (`#155`) |
-| **F09 — Personal To-Do & DRL** | Could | *(ngoài UC-01..23)* | **Deferred under D07** *(F09-A đang chờ CR `#180` / PR `#183`)* | `F09-B` (DRL cổng trường) hoãn theo D07; `F09-A` có PR cô lập chờ duyệt CR |
-| **F10 — Volunteer Recruitment** | Could | *(ngoài UC-01..23)* | **Not done — Deferred under D07** | Loại khỏi phạm vi MVP theo quyết định D07 |
-| **F11 — Multi-Platform Sharing** | Could | *(ngoài UC-01..23)* | **Not done — Deferred under D07** | Loại khỏi phạm vi MVP theo quyết định D07 |
-| **F06-EXT (FR-44 / N11) — Email Copy** | Could | *(mở rộng F06)* | **Deferred under D07** *(triển khai nhánh CR cô lập)* | Tùy chọn bật/tắt + gửi email bất đồng bộ sau commit qua `BackgroundTasks` (chờ duyệt CR `#191` / PR `#193`) |
+| Nhóm | Ưu tiên (PA2) | Use Cases | Trạng thái triển khai (`main` `55c020f`) | Nghiệm thu PA4 | Ghi chú / Truy vết PR |
+|---|---|---|---|---|---|
+| **F01 — Authentication & Identity** | Must | UC-01, UC-02, UC-03, UC-20 | **Partial (BE Done · FE thiếu nút tự xin quyền Organizer)** | Pending RC | BE (`#145–#151`, `#148`), FE `SCR-01/02/13` đã merge; thiếu UI tự gửi yêu cầu Organizer cho người dùng (PA3 `G-04`; PR `#261` đang mở, chưa merge) |
+| **F02 — Event Discovery** | Must | UC-04, UC-05 | **Implemented (BE + FE)** | Pending RC | BE Events + FE `SCR-03` (`/events`), `SCR-04` (`/events/:eventId`) đã merge (`#238`, `#243`, `#245`) |
+| **F03 — Event Management & Tags** | Must | UC-06, UC-07, UC-08, UC-09, UC-21, UC-22 | **Implemented (BE + FE)** | Pending RC | BE Events + FE `SCR-08` (`#241`), `SCR-09` (`#242`), Tags tab ở `SCR-13` |
+| **F04 — Event Registration & Release** | Must | UC-10, UC-11 | **Implemented (BE + FE + Scheduler local)** | Pending RC | `SCR-04/05` (`#144`, `#154`, `#156`, `#158`, `#207`); cron 5 phút trên GitHub Actions vẫn tắt theo phạm vi demo local (`#53`, `#67`) |
+| **F05 — Participant Management** | Must | UC-12, UC-13 | **Implemented (BE + FE)** | Pending RC | `SCR-06` (`/registrations`) và `SCR-10` (`/organizer/events/:eventId/registrants`, `#251`, `#253`) đã merge |
+| **F06 — Notifications & Follow** | Must | UC-14, UC-15, UC-16, UC-17, UC-23 | **Partial (BE Done · `N8` đặt lệch màn hình)** | Pending RC | `SCR-07` (`#240`), `SCR-14` (`#244`), Follow trên `SCR-04` đã merge; form `N8` (`NoticeForm`) đang đặt tại trang Attendance thay vì `SCR-10` (`#259`) |
+| **F07 — Admin Review & Moderation** | Must | UC-18, UC-19 | **Implemented (BE + FE)** | Pending RC | `SCR-11` (`#249`), `SCR-12` (`#250`, `#253`), `SCR-13` (`#149–#151`, `#170`) đã merge |
+| **F08 — Statistics & Attendance** | Could | *(ngoài UC-01..23)* | **Implemented (mở rộng sau MVP)** | Ngoài PA4 gốc | F08-A thống kê (`#128`) & F08-B điểm danh (`#129`, migration `0004_attendance`) + FE client (`#155`) |
+| **F09 — Personal To-Do & DRL** | Could | *(ngoài UC-01..23)* | **F09-A Implemented · F09-B Deferred** | Ngoài PA4 gốc | F09-A To-Do (`#183`, `#208`, CR `#180`, migration `0006_student_todos`); F09-B (DRL cổng trường) hoãn theo D07 |
+| **F10 — Volunteer Recruitment** | Could | *(ngoài UC-01..23)* | **Not done — Deferred under D07** | — | Loại khỏi phạm vi MVP theo quyết định D07 |
+| **F11 — Multi-Platform Sharing** | Could | *(ngoài UC-01..23)* | **Not done — Deferred under D07** | — | Loại khỏi phạm vi MVP theo quyết định D07 |
+| **F01-EXT — Login Lockout** | Could | *(mở rộng F01)* | **Implemented (CR `#180`)** | Ngoài PA4 gốc | Khóa 15 phút sau 5 lần sai (`429`, `#209`, migration `0008_login_lockout`) |
+| **F06-EXT (FR-44 / N11) — Email Copy** | Could | *(mở rộng F06)* | **Partial (chưa kiểm chứng gửi thật)** | Chưa nghiệm thu | Đã merge (`#193`, CR `#191`, migration `0005_email_notifications`); mặc định `EMAIL_ENABLED=false`, chưa cấu hình SMTP/Resend thật |
+| **F12-A/B — Feedback & Q&A** | Could | *(mở rộng sau MVP)* | **Partial (chỉ có BE API)** | Ngoài PA4 gốc | BE API đã merge (`#200`, migration `0007`); chưa có giao diện Frontend |
 
 #### Chi tiết 23 Use Cases (`UC-01`–`UC-23`, theo tiêu đề PA2 §7)
 
-| Mã UC | Tên Use Case (PA2 §7) | Tính năng | Trạng thái trên `main` (`bd07202`) | Ghi chú / PR |
+| Mã UC | Tên Use Case (PA2 §7) | Tính năng | Trạng thái triển khai (`main` `55c020f`) | Màn hình / Ghi chú PR |
 |---|---|---|---|---|
-| **UC-01** | Register User Account | F01 | **Done (BE)** · FE PR `#190` | `POST /api/auth/register` (`#145`) |
-| **UC-02** | Log In | F01 | **Done (BE)** · FE PR `#190` | `POST /api/auth/login`, `GET /api/auth/me` (`#146`) |
-| **UC-03** | Manage MSSV and Organizer Permissions | F01 | **Done (BE)** | `PATCH /api/auth/accounts/{id}`, `/organizer-requests` (`#149`, `#150`) |
-| **UC-04** | Browse, Search and Filter Events | F02 | **Partial** | Chờ ghép nhánh `back-end-events` & FE (`#110`) |
-| **UC-05** | View Event Details | F02 | **Partial** | Chờ ghép nhánh `back-end-events` & FE (`#110`) |
-| **UC-06** | Create Event | F03 | **Partial** | Chờ ghép nhánh `back-end-events` & FE |
-| **UC-07** | Edit Event | F03 | **Partial** | Chờ ghép nhánh `back-end-events` & FE |
-| **UC-08** | Submit Event for Approval | F03 | **Partial** | Chờ ghép nhánh `back-end-events` & FE |
-| **UC-09** | Cancel Event | F03 | **Partial** | Phía Registrations `cancel_for_event` sẵn sàng; chờ ghép `back-end-events` (`#109`) |
-| **UC-10** | Register for Event | F04 | **Done (BE + Scheduler)** | `POST /api/registrations/events/{eventId}` + `PriorityReleaseTask` (`#144`, `#154`, `#156`, `#158`) |
-| **UC-11** | Cancel Registration | F04 | **Done (BE)** | Hủy `Registered` / rút `Pending` theo `cycle_no` (`#144`, `#158`) |
-| **UC-12** | View Registrant List | F05 | **Done (BE)** | Roster tìm/lọc + thống kê riêng (`#144`) |
-| **UC-13** | View My Registrations | F05 | **Done (BE)** | Lịch sử cá nhân có phân trang (`#144`) |
-| **UC-14** | View Notifications | F06 | **Done (BE)** | Hộp thư, `unreadCount`, đánh dấu đọc một/tất cả (`#159`) |
-| **UC-15** | Send Notification to Participants | F06 | **Done (BE)** | `N8` + `Idempotency-Key` (`#159`) |
-| **UC-16** | Publish Admin Notice | F06 | **Done (BE)** | `N9` + `Idempotency-Key` (`#159`) |
-| **UC-17** | Generate Automatic Notification | F06 | **Done (BE)** | `NotificationService.record_outcome` cùng `Tx` (`#158`) |
-| **UC-18** | Review and Decide on Event | F07 | **Done (BE)** | `/api/admin/reviews` hàng đợi & quyết định nguyên tử (`#170`) |
-| **UC-19** | View Registered Accounts | F07 | **Done (BE)** | Danh sách tài khoản, `eligible-students`, `organizer-requests` (`#151`) |
-| **UC-20** | Log Out | F01 | **Done (BE)** · FE PR `#190` | Thu hồi JWT server-side (`#147`) |
-| **UC-21** | Delete Draft Event | F03 | **Partial** | Chờ ghép nhánh `back-end-events` & FE |
-| **UC-22** | View My Events | F03 | **Partial** | Chờ ghép nhánh `back-end-events` & FE |
-| **UC-23** | Follow or Unfollow Organizer | F06 | **Done (BE)** | Follow/unfollow + phát `N7` lần đăng đầu (`#159`, `#170`) |
+| **UC-01** | Register User Account | F01 | **Implemented** | `SCR-02` (`/register`), BE `#145` |
+| **UC-02** | Log In | F01 | **Implemented** | `SCR-01` (`/login`), BE `#146` |
+| **UC-03** | Manage MSSV and Organizer Permissions | F01 | **Partial (BE Done · thiếu UI user tự gửi yêu cầu)** | Admin duyệt ở `SCR-13` (`/admin/accounts`); thiếu nút tự xin quyền Organizer phía người dùng (PA3 `G-04`, PR `#261` đang mở chưa merge) |
+| **UC-04** | Browse, Search and Filter Events | F02 | **Implemented** | `SCR-03` (`/events`), PR `#238`, `#243`, `#245` |
+| **UC-05** | View Event Details | F02 | **Implemented** | `SCR-04` (`/events/:eventId`), PR `#243` |
+| **UC-06** | Create Event | F03 | **Implemented** | `SCR-09` (`/organizer/events/new`), PR `#242` |
+| **UC-07** | Edit Event | F03 | **Implemented** | `SCR-09` (`/organizer/events/:eventId/edit`), PR `#242` |
+| **UC-08** | Submit Event for Approval | F03 | **Implemented** | `SCR-08` (`/organizer/events`), PR `#241` |
+| **UC-09** | Cancel Event | F03 | **Implemented** | `SCR-08` (`/organizer/events`), PR `#241` |
+| **UC-10** | Register for Event | F04 | **Implemented (scheduler cron tắt ở local)** | `SCR-04`/`SCR-05`; `PriorityReleaseTask` startup + webhook `#154`, `#156`, `#158`, `#207`; cron 5 phút chưa bật (`#67`) |
+| **UC-11** | Cancel Registration | F04 | **Implemented** | `SCR-04`/`SCR-05`/`SCR-06` (`cycle_no` / `expectedCycle`) |
+| **UC-12** | View Registrant List | F05 | **Implemented** | `SCR-10` (`/organizer/events/:eventId/registrants`), PR `#251`, `#253` |
+| **UC-13** | View My Registrations | F05 | **Implemented** | `SCR-06` (`/registrations`), PR `#235`, `#243`, `#248` |
+| **UC-14** | View Notifications | F06 | **Implemented** | `SCR-07` (`/notifications`), PR `#240` |
+| **UC-15** | Send Notification to Participants | F06 | **Partial (BE Done · `N8` đặt lệch màn hình)** | `NoticeForm` đang nằm tại `/organizer/events/:eventId/attendance`, chưa đặt trên `SCR-10` (issue `#259`) |
+| **UC-16** | Publish Admin Notice | F06 | **Implemented** | `SCR-14` (`/admin/notices`), BE `#159`, FE PR `#244` |
+| **UC-17** | Generate Automatic Notification | F06 | **Implemented** | `NotificationService.record_outcome` cùng `Tx` (`#158`, `N1–N7`) |
+| **UC-18** | Review and Decide on Event | F07 | **Implemented** | `SCR-11` (`/admin/reviews`, `#249`) & `SCR-12` (`/admin/reviews/:reviewId`, `#250`, `#253`) |
+| **UC-19** | View Registered Accounts | F07 | **Implemented** | `SCR-13` (`/admin/accounts`), BE `#151` |
+| **UC-20** | Log Out | F01 | **Implemented** | Header `Log Out`, thu hồi JWT server-side (`#147`) |
+| **UC-21** | Delete Draft Event | F03 | **Implemented** | `SCR-08` (`/organizer/events`), PR `#241` |
+| **UC-22** | View My Events | F03 | **Implemented** | `SCR-08` (`/organizer/events`), PR `#241` |
+| **UC-23** | Follow or Unfollow Organizer | F06 | **Implemented** | `FollowButton` trên `SCR-04` + phát `N7` lần đăng đầu (`#159`, `#170`) |
+
+#### Trạng thái 14 màn hình PA3 (`SCR-01`–`SCR-14`) trên `main` (`55c020f`)
+
+| Mã màn hình | Tên màn hình | Route trên `App.tsx` | Component chính | Trạng thái trên `main` |
+|---|---|---|---|---|
+| **SCR-01** | Login | `/login` | `auth/LoginPage.tsx` | **Merged** |
+| **SCR-02** | Register | `/register` | `auth/RegisterPage.tsx` | **Merged** |
+| **SCR-03** | Event Discovery | `/events` *(Home `/`)* | `events/Discovery.tsx` | **Merged** (`#238`, `#243`, `#245`) |
+| **SCR-04** | Event Detail | `/events/:eventId` | `events/EventDetailPage.tsx` | **Merged** (Registration, Follow, Save to To-Do) |
+| **SCR-05** | Registration Result | `/events/:eventId/result` | `registrations/RegistrationResultPage.tsx` | **Merged** |
+| **SCR-06** | My Registrations | `/registrations` | `registrations/MyRegistrations.tsx` | **Merged** (`#243`, `#248`) |
+| **SCR-07** | Notifications Inbox | `/notifications` | `notifications/Inbox.tsx` | **Merged** (`#240`) |
+| **SCR-08** | Organizer Dashboard | `/organizer/events` | `events/OrganizerEvents.tsx` | **Merged** (`#241`) |
+| **SCR-09** | Create / Edit Event | `/organizer/events/new`, `/:eventId/edit` | `events/EventEditor.tsx` | **Merged** (`#242`) |
+| **SCR-10** | Registrant List | `/organizer/events/:eventId/registrants` | `registrations/Registrants.tsx` | **Merged (`#251`, `#253`)** · thiếu `NoticeForm` (`N8`, `#259`) |
+| **SCR-11** | Admin Review Queue | `/admin/reviews` | `admin/ReviewQueue.tsx` | **Merged (`#249`)** |
+| **SCR-12** | Admin Review Detail | `/admin/reviews/:reviewId` | `admin/ReviewDetail.tsx` | **Merged (`#250`, `#253`)** |
+| **SCR-13** | Admin Accounts / Requests / Tags | `/admin/accounts` | `admin/AdminPage.tsx` | **Merged** · thiếu UI user tự xin quyền Organizer (`G-04`, PR `#261`) |
+| **SCR-14** | Admin System Notices | `/admin/notices` | `admin/AdminPage.tsx` (`NoticesTab`) | **Merged (`#244`)** |
+
+> *Màn hình mở rộng ngoài `SCR-01`–`SCR-14`:* `/organizer/stats` & `/organizer/events/:eventId/stats` (F08-A), `/organizer/events/:eventId/attendance` (F08-B + đang giữ tạm `NoticeForm` `N8`), `/student/todos` (F09-A), `/settings/notifications` (F06-EXT).
+
+> *Lưu ý lịch sử:* Các mục `§2.1`, `§2.3`, `§2.4` và Phụ lục A–C phía trên/dưới phản ánh snapshot ngày 20/12/2026 (`bd07202`) và cần đồng bộ số liệu PR/coverage mới nhất khi chốt bản PA5 cuối cùng.
 
 ---
 

@@ -1,3 +1,6 @@
+import { Registrants } from './registrations/Registrants';
+import { ReviewDetail } from './admin/ReviewDetail';
+import { ReviewQueue } from './admin/ReviewQueue';
 import { MyRegistrations } from './registrations/MyRegistrations';
 import { Route, Routes } from 'react-router-dom';
 import { AdminPage } from './admin/AdminPage';
@@ -19,6 +22,23 @@ import { Home } from './ui/Campus';
 export function App() {
   return (
     <Routes>
+      <Route path="/organizer/events/:eventId/registrants" element={<Registrants />} />
+      <Route
+        path="/admin/reviews/:reviewId"
+        element={
+          <RequireAdmin>
+            <ReviewDetail />
+          </RequireAdmin>
+        }
+      />
+      <Route
+        path="/admin/reviews"
+        element={
+          <RequireAdmin>
+            <ReviewQueue />
+          </RequireAdmin>
+        }
+      />
       <Route path="/notifications" element={<Inbox />} />
       <Route path="/registrations" element={<MyRegistrations />} />
       <Route path="/organizer/stats" element={<Statistics />} />
