@@ -12,8 +12,13 @@ MIN_JWT_SECRET_LENGTH = 32
 MAX_JWT_LIFETIME_MINUTES = 60
 
 
+# Per worker, including temporary overflow connections.
+MAX_POOL_CONNECTIONS = 15
+
+
 class Settings(BaseSettings):
     database_url: SecretStr
+    db_pool_size: int = Field(default=5, ge=1, le=MAX_POOL_CONNECTIONS)
 
     @field_validator("database_url")
     @classmethod

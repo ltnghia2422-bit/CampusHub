@@ -55,6 +55,16 @@
 
 ## Nhật ký
 
+### AI-CH804-TC88 · 2026-12-21 · CH-804 · PA5
+
+- **Công cụ:** Codex
+- **Yêu cầu:** Phân tích P95 và thử tái sử dụng kết nối mà không tăng trần mỗi worker.
+- **Truy vết:** UC-04/05, NFR-01, TC-88, #69.
+- **Nhánh:** perf/CH-804-tc88-pool
+- **File:** app/core/config.py, app/core/database.py, tests/unit/test_database_pool.py trong back-end.
+- **Tự kiểm:** 337 unit, 67 integration Events, Ruff, mypy đạt. k6 7.200 yêu cầu, A 10/12 và B 12/12 nhóm dưới 1 giây. Chưa có xác nhận P01. Chưa chứng minh pool là nguyên nhân duy nhất.
+- **Người kiểm chứng:** Chờ review.
+
 ### AI-CH-803-SCR05 · 2026-12-21 · CH-803 · PA5
 
 - **Công cụ:** Codex
