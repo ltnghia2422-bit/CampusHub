@@ -2,8 +2,9 @@ import { useState } from 'react';
 
 import { AccountsPage } from './AccountsPage';
 import { OrganizerRequests } from './OrganizerRequests';
+import { TagsTab } from './TagsTab';
 
-type Tab = 'accounts' | 'requests';
+type Tab = 'accounts' | 'requests' | 'tags';
 
 export function AdminPage() {
   const [tab, setTab] = useState<Tab>('accounts');
@@ -35,8 +36,19 @@ export function AdminPage() {
         >
           Organizer requests
         </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={tab === 'tags'}
+          className={tabClass('tags')}
+          onClick={() => setTab('tags')}
+        >
+          Tags
+        </button>
       </div>
-      {tab === 'accounts' ? <AccountsPage /> : <OrganizerRequests />}
+      {tab === 'accounts' && <AccountsPage />}
+      {tab === 'requests' && <OrganizerRequests />}
+      {tab === 'tags' && <TagsTab />}
     </div>
   );
 }
