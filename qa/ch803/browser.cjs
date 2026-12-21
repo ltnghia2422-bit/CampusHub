@@ -67,27 +67,95 @@ const origin = "http://127.0.0.1:" + QA_PORT,
     if (c === "withdraw")
       expect(Date.parse(first.cutoff_at)).toBeLessThan(Date.now());
     const recovery = c === "TC32-P1" || c === "TC32-P2";
+    const panel = page.getByRole("region", { name: "Registration" });
+    const base = origin + "/api/registrations/events/" + QA_EVENT;
+    const button = (name) => panel.getByRole("button", { name, exact: true });
+    const capture = (locator, screen) =>
+      locator.screenshot({
+        path:
+          QA_OUT +
+          "/" +
+          channel +
+          "-" +
+          width +
+          "-" +
+          c +
+          "-" +
+          screen +
+          ".png",
+        animations: "disabled",
+      });
+    const registered = "You are registered.";
+    const cancelledText = "You cancelled your registration.";
+    const pendingText = "Pending. This request does not hold a seat yet.";
+    async function clickAction(cancel) {
+      if (!cancel) return button("Register").click();
+      const withdraw = c === "withdraw";
+      await button(
+        withdraw ? "Withdraw request" : "Cancel registration",
+      ).click();
+      await expect(button("Keep it")).toBeVisible();
+      await button(
+        withdraw ? "Yes, withdraw request" : "Yes, cancel registration",
+      ).click();
+    }
     async function post(cancel) {
-      const r = await page.evaluate(
-        async ({ id, cancel }) => {
-          const res = await fetch(
-            "/api/registrations/events/" + id + (cancel ? "/cancel" : ""),
-            {
-              method: "POST",
-              headers: {
-                Authorization:
-                  "Bearer " + localStorage.getItem("campushub.token"),
-                "Content-Type": "application/json",
-              },
-              body: cancel ? JSON.stringify({ expectedCycle: 1 }) : undefined,
+      let status, j;
+      if (c === "full") {
+        await expect(
+          panel.getByText("No registration actions are available."),
+        ).toBeVisible();
+        await expect(button("Register")).toHaveCount(0);
+        await capture(panel, "full");
+        // Keep the independent API refusal check when SCR-04 hides the action.
+        [status, j] = await page.evaluate(async (url) => {
+          const res = await fetch(url, {
+            method: "POST",
+            headers: {
+              Authorization:
+                "Bearer " + localStorage.getItem("campushub.token"),
             },
-          );
-          const j = await res.json();
-          return [res.status, j];
-        },
-        { id: QA_EVENT, cancel },
-      );
-      const [status, j] = r;
+          });
+          return [res.status, await res.json()];
+        }, base);
+      } else {
+        const target = base + (cancel ? "/cancel" : "");
+        const [response] = await Promise.all([
+          page.waitForResponse(
+            (r) => r.url() === target && r.request().method() === "POST",
+          ),
+          clickAction(cancel),
+        ]);
+        if (cancel)
+          expect(response.request().postDataJSON()).toEqual({
+            expectedCycle: 1,
+          });
+        status = response.status();
+        j = await response.json();
+        await expect(page).toHaveURL(origin + path + "/result");
+        await expect(
+          page.getByRole("heading", { name: "Registration result" }),
+        ).toBeVisible();
+        const label =
+          c === "withdraw"
+            ? "Your request was withdrawn."
+            : cancel
+              ? cancelledText
+              : c === "pending"
+                ? pendingText
+                : registered;
+        await expect(page.getByRole("status")).toHaveText(label);
+        await expect(
+          page.getByText("Seats left: " + j.remainingSeats, { exact: true }),
+        ).toBeVisible();
+        expect(
+          await page.evaluate(
+            () => document.documentElement.scrollWidth <= innerWidth,
+          ),
+        ).toBeTruthy();
+        await capture(page.getByRole("main"), "result");
+        log.push({ screen: "SCR-05", label, seats: j.remainingSeats });
+      }
       if (status === 200) {
         expect(j.eventId).toBe(Number(QA_EVENT));
         expect(j.cycleNo).toBe(1);
@@ -101,15 +169,16 @@ const origin = "http://127.0.0.1:" + QA_PORT,
       log.push(outcome);
       return outcome;
     }
+    const back = () =>
+      page.getByRole("link", { name: "Back to the event" }).click();
     if (recovery) {
       expect(first.remaining_seats).toBe(3);
       expect(first.allowed_actions).toEqual(["register"]);
       const cancel = c === "TC32-P2";
-      const base = origin + "/api/registrations/events/" + QA_EVENT;
       const target = base + (cancel ? "/cancel" : "");
       if (cancel) {
         expect(await post(false)).toEqual([200, "Registered"]);
-        const ready = await details(() => page.reload());
+        const ready = await details(back);
         expect(ready.my_participation.status).toBe("Registered");
         expect(ready.allowed_actions).toEqual(["cancel"]);
       }
@@ -139,8 +208,27 @@ const origin = "http://127.0.0.1:" + QA_PORT,
         },
         { times: 1 },
       );
-      await expect(post(cancel)).rejects.toThrow();
+      const refreshed = await details(() => clickAction(cancel));
+      const alert = panel.getByRole("alert");
+      await expect(alert).toContainText("Connection lost");
+      await expect(alert).toContainText("check it before trying again");
+      await expect(
+        panel.getByText(cancel ? cancelledText : registered, { exact: true }),
+      ).toBeVisible();
+      await expect(
+        button(cancel ? "Register" : "Cancel registration"),
+      ).toBeEnabled();
+      await expect(page).toHaveURL(origin + path);
+      log.push({
+        screen: "SCR-04",
+        warning: await alert.innerText(),
+        refreshed: refreshed.my_participation.status,
+      });
+      expect(refreshed.my_participation.status).toBe(
+        cancel ? "CancelledByUser" : "Registered",
+      );
       const state = cancel ? "CancelledByUser" : "Registered";
+      await capture(panel, "recovery");
       expect(server).toEqual([200, state, 1]);
       const saved = await details(() => page.reload());
       expect(saved.my_participation.status).toBe(state);
@@ -154,7 +242,7 @@ const origin = "http://127.0.0.1:" + QA_PORT,
           ? [409, "event_full"]
           : [200, c === "pending" ? "PendingConfirmation" : "Registered"],
       );
-      const d = await details(() => page.reload());
+      const d = await details(c === "full" ? () => page.reload() : back);
       expect(d.remaining_seats).toBe(c === "pending" ? 1 : 0);
       if (c !== "full")
         expect(d.allowed_actions).toEqual([
@@ -163,7 +251,7 @@ const origin = "http://127.0.0.1:" + QA_PORT,
     }
     if (c === "withdraw" || c === "cancel") {
       expect(await post(true)).toEqual([200, "CancelledByUser"]);
-      const d = await details(() => page.reload());
+      const d = await details(c === "full" ? () => page.reload() : back);
       expect(d.remaining_seats).toBe(1);
     }
     const cancelled = c === "cancel" || c === "TC32-P2";

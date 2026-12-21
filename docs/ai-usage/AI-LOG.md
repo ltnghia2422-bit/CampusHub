@@ -55,6 +55,16 @@
 
 ## Nhật ký
 
+### AI-CH-803-SCR05 · 2026-12-21 · CH-803 · PA5
+
+- **Công cụ:** Codex
+- **Yêu cầu và kết quả:** Playwright bấm nút đăng ký, xác nhận hủy/rút trên SCR-04 và kiểm tra trạng thái cùng số ghế trên SCR-05.
+- **Truy vết:** UC-10, UC-11, FR-32, NFR-11, TC-32, #110, #224, #225
+- **Nhánh:** test/CH-803-scr04-05-ui
+- **File chính thay đổi:** qa/ch803/browser.cjs, qa/ch803/README.md
+- **Agent tự kiểm:** 42/42 lượt trên Chrome, Edge và Firefox ở hai kích thước, gồm 12 lượt TC-32. Theo PA4 tr. 121, ca Hybrid còn mở. SCR-04 tự đọc lại sau lỗi và chưa có nút kiểm tra lại riêng. Lịch sử dùng API cho tới khi có SCR-06.
+- **Người kiểm chứng:** Chờ review.
+
 ### AI-CH803-211 · 2026-12-20 · CH-803 (#61) · PA5
 
 - **Thành viên:** Phạm Nhựt Anh
