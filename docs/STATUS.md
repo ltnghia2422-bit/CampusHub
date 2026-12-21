@@ -2,7 +2,7 @@
 
 ## CH-406 · 21/12/2026 · SCR-07
 
-Thêm hộp thư cá nhân, số chưa đọc, liên kết sự kiện và đánh dấu đã đọc. Lint, build, format, typecheck và 100 test đạt. Kiểm tra thao tác ghi bằng mock.
+Thêm hộp thư cá nhân, số chưa đọc, liên kết sự kiện và đánh dấu đã đọc. Lint, build, format, typecheck và 106 test đạt. Kiểm tra thao tác ghi bằng mock.
 
 ## CH-504 · SCR-03 · 21/12/2026 · Bản tích hợp thử
 
