@@ -55,6 +55,23 @@
 
 ## Nhật ký
 
+### AI-CH904-SLIDES-EN · 2026-12-21 · CH-904 (#70) · PA5
+
+- **Thành viên:** Ngô Trung Nghĩa (người điều khiển Agent)
+- **Công cụ / model:** Antigravity (Gemini) + skills `pptx`, `data-storytelling`, `humanizer`
+- **Mục đích:** Chuyển toàn bộ `CampusHub-PA1-PA5-Showcase.pptx` (20 slide, biểu đồ, bảng, 5 named sections, speaker notes) sang tiếng Anh tự nhiên theo tiêu chí Delivery PA5 và `AGENTS.md` §5, giữ nguyên bố cục Stitch Design, mạch kể chuyện và số liệu đã rà soát ở PR #252.
+- **Truy vết:** PA1 §1–§6 (WP 1.6.3); PA2 §4–§7; PA3 §3 & §5; PA4 §2–§5; PA5 `d34f95a` / `050c75c` / `05e6afe`; `#70`; PR #252
+- **Nhánh / PR:** `docs/CH-904-fix-pa5-presentation-slides` / #252
+- **File chính thay đổi:** `CampusHub-PA1-PA5-Showcase.pptx`, `docs/ai-usage/AI-LOG.md`
+- **Agent tự kiểm:**
+  - Quét ngôn ngữ trên toàn bộ slide, biểu đồ và speaker notes: `0` token tiếng Việt sót lại ngoài tên riêng 5 thành viên; 5 named sections đã chuyển sang tiếng Anh (`1. Story & Value` → `5. Lessons, Demo & Appendix`).
+  - `python C:\Users\trung\.agents\skills\pptx\scripts\office\validate.py` → **`All validations PASSED!`** (`20 slides`, `217,207 bytes`).
+  - Xuất PDF qua LibreOffice (`soffice.com`) và kiểm tra trực quan toàn bộ 20 trang: không tràn chữ, không va chạm shape, không cắt nhãn biểu đồ.
+  - Chưa kiểm trực tiếp bằng Microsoft PowerPoint desktop.
+- ⚠ LỆCH PA: không có (không sửa baseline `docs/PA*`).
+- **Đề xuất issue mới:** không có
+- **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>
+
 ### AI-CH904-SLIDES-REDESIGN · 2026-12-21 · CH-904 (#70) · PA5
 
 - **Thành viên:** Ngô Trung Nghĩa (người điều khiển Agent)
