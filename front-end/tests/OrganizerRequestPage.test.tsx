@@ -1,4 +1,3 @@
-
 import { fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, expect, test, vi } from 'vitest';
@@ -46,9 +45,7 @@ afterEach(() => vi.unstubAllGlobals());
 test('shows the Organizer request form', () => {
   visit();
 
-  expect(
-    screen.getByRole('heading', { name: 'Request Organizer access' }),
-  ).toBeInTheDocument();
+  expect(screen.getByRole('heading', { name: 'Request Organizer access' })).toBeInTheDocument();
   expect(screen.getByRole('button', { name: 'Submit request' })).toBeInTheDocument();
 });
 
@@ -67,10 +64,9 @@ test('submits a request and displays its status', async () => {
 
   visit();
 
-  fireEvent.change(
-    screen.getByLabelText('Why do you want to become an Organizer?'),
-    { target: { value: 'I run the AI club' } },
-  );
+  fireEvent.change(screen.getByLabelText('Why do you want to become an Organizer?'), {
+    target: { value: 'I run the AI club' },
+  });
   fireEvent.click(screen.getByRole('button', { name: 'Submit request' }));
 
   expect(await screen.findByText('Pending')).toBeInTheDocument();
@@ -102,7 +98,5 @@ test('shows an API error when submission fails', async () => {
 
   fireEvent.click(screen.getByRole('button', { name: 'Submit request' }));
 
-  expect(await screen.findByRole('alert')).toHaveTextContent(
-    'You are already an Organizer.',
-  );
+  expect(await screen.findByRole('alert')).toHaveTextContent('You are already an Organizer.');
 });

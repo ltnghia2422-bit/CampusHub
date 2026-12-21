@@ -57,21 +57,18 @@ test('links administrators to account management in both navigation areas', () =
 
 test('shows Organizer request link to users without Organizer access', () => {
   const links = renderHome();
-  expect(
-    links.getByRole('link', { name: /Become an Organizer/ }),
-  ).toHaveAttribute('href', '/organizer/request');
+  expect(links.getByRole('link', { name: /Become an Organizer/ })).toHaveAttribute(
+    'href',
+    '/organizer/request',
+  );
 });
 
 test('does not show Organizer request link to Organizers', () => {
   const links = renderHome(false, true);
-  expect(
-    links.queryByRole('link', { name: /Become an Organizer/ }),
-  ).not.toBeInTheDocument();
+  expect(links.queryByRole('link', { name: /Become an Organizer/ })).not.toBeInTheDocument();
 });
 
 test('does not show Organizer request link to administrators', () => {
   const links = renderHome(true, false);
-  expect(
-    links.queryByRole('link', { name: /Become an Organizer/ }),
-  ).not.toBeInTheDocument();
+  expect(links.queryByRole('link', { name: /Become an Organizer/ })).not.toBeInTheDocument();
 });
