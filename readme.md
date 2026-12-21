@@ -11,7 +11,7 @@
 
 ## Chạy dự án
 
-Cần: Python 3.12+, Node.js 22+, Docker (hoặc PostgreSQL 15). Lệnh viết cho bash (Git Bash trên Windows).
+Cần: Python 3.12+, Node.js 22.22.2+ (nhánh 22) hoặc 24.15+ (nhánh 24), Docker (hoặc PostgreSQL 15). Lệnh viết cho bash (Git Bash trên Windows).
 
 ### Cơ sở dữ liệu
 ```bash
@@ -40,6 +40,8 @@ cd front-end
 npm ci
 npm run dev                        # http://localhost:5173
 ```
+
+Trong môi trường phát triển, giữ FastAPI chạy ở `127.0.0.1:8000`. Vite chuyển tiếp các yêu cầu `/api` tới FastAPI và giữ nguyên đường dẫn. Mở `http://localhost:5173/api/tags` để kiểm tra phản hồi JSON, rồi vào `/register` hoặc `/login` trên cùng cổng. Nếu Vite chọn cổng khác, dùng địa chỉ Vite in ra. Khi triển khai bản build, cấu hình máy chủ web chuyển tiếp `/api` riêng.
 
 ### Kiểm tra trước khi mở PR
 ```bash

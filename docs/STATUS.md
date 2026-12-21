@@ -1,5 +1,9 @@
 # Trạng thái dự án
 
+## #218 · 21/12/2026 · Phạm Nhựt Anh
+
+Chuyển tiếp /api từ Vite tới 127.0.0.1:8000 trong môi trường dev và bổ sung cách kiểm tra trong readme. npm ci, lint, format, typecheck, 84 test và build đạt. Edge qua Vite trả JSON cho /api/tags. Đăng nhập, đăng ký, F5 và hủy trả đủ 30 ghế. Trang gốc chỉ hiển thị tiêu đề. Chưa kiểm tra production.
+
 ## CH-804 · TC-88 · 21/12/2026 · Phạm Nhựt Anh
 
 Thử DB_POOL_SIZE=15 thay cho 5 với cùng trần 15 kết nối mỗi worker. Kết quả trên PostgreSQL 15 riêng đạt 12/12 nhóm P95, cấu hình gốc đạt 10/12. Giữ mặc định 5 cho tới khi xác nhận ngân sách kết nối và đo trên P01. Theo dõi #69.
