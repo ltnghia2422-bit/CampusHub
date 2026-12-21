@@ -75,7 +75,12 @@
     - Slide 1, 2, 15, 16: ghi mốc `117 Vitest (050c75c)` và tách rõ `CH-803 CI (PR) 28/28` với `PW local 42/42`.
     - Slide 18: ghi rõ đơn vị cột ở chú thích biểu đồ AI-LOG (`PA1–PA4` PDF vs `PA5` tổng hợp).
     - Slide 19: ưu tiên 4 bước lõi (`Lõi`) + 2 bước phụ (`Phụ`), gắn điều kiện PR `#253` cho duyệt UI `SCR-12`, thêm phương án dự phòng vào slide & notes.
-  - OOXML & thị giác: `19 slides, 19 notes`, `116 XML/rels`, `0` dangling rels, `0` undeclared `axId`, 5 named sections; render LibreOffice PDF (`19` trang) và kiểm tra trực tiếp PNG các slide `1, 2, 3, 6, 7, 9, 10, 14, 15, 16, 18, 19`.
+  - Vòng 3 (đối chiếu mục `6 Project Presentation`):
+    - Slide 4: bổ sung câu Product Position Statement + đối tượng/thị trường (PA1 §2.2) ở phụ đề.
+    - Slide 8: cập nhật 4 thẻ cân đối để thể hiện rõ `Use Case Model (23 UCs · 4 Actors)` + `Key NFRs (14 NFR · P01–P08)` + `D01–D03` + `D04–D07` (khớp PA2 pp. 29–30, 51–52).
+    - Slide 19: bổ sung phạm vi chạy thật (`23/23 BE API · 19/23 UCs · 11/14 màn hình`) và nhãn `≤ 10 phút Q&A`.
+    - Speaker notes: bổ sung câu chuyển tiếp (`[Chuyển tiếp → ...]`) trên Slide 1, 3, 4, 7, 9, 12, 17, 18.
+  - OOXML & thị giác: `19 slides, 19 notes`, `116 XML/rels`, `0` dangling rels, `0` undeclared `axId`, 5 named sections; render LibreOffice PDF (`19` trang) và kiểm tra trực tiếp PNG các slide đã sửa (`1, 2, 3, 4, 6, 7, 8, 9, 10, 14, 15, 16, 18, 19`).
   - Chưa làm / chờ nhóm quyết định: (1) ngôn ngữ thuyết trình `English` theo tiêu chí Delivery PA5 — chưa dịch cả deck khi chưa xác nhận với giảng viên/nhóm; (2) tinh gọn mật độ chữ/vẽ lại Slide 8 (UC diagram) & Slide 12 (ERD); (3) chưa đồng bộ PR `#248/#249` (`9f8098b`) & `#253` đang mở vào số liệu chính; (4) chưa mở trực tiếp bằng Microsoft PowerPoint desktop / chưa xuất `docs/management/CampusHub-Final-Slides.pdf`.
 - ⚠ LỆCH PA: không có (không sửa baseline `docs/PA*`).
 - **Đề xuất issue mới:** không có
