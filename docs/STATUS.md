@@ -4,6 +4,10 @@
 
 Thử DB_POOL_SIZE=15 thay cho 5 với cùng trần 15 kết nối mỗi worker. Kết quả trên PostgreSQL 15 riêng đạt 12/12 nhóm P95, cấu hình gốc đạt 10/12. Giữ mặc định 5 cho tới khi xác nhận ngân sách kết nối và đo trên P01. Theo dõi #69.
 
+## #214 · 21/12/2026 · Phạm Nhựt Anh
+
+Giới hạn fullName khi đăng ký ở 120 ký tự theo quyết định của Lead. Không thay đổi tên đã lưu. Trước sửa, 121 và 500 ký tự được chấp nhận. Sau sửa, API trả 422 và không tạo tài khoản. Tên Unicode 120 ký tự trả 201. Đạt 382 test unit và tích hợp đăng ký, Ruff và mypy.
+
 ## CH-803 · SCR-05 · 21/12/2026 · Phạm Nhựt Anh
 
 Playwright bấm nút đăng ký, xác nhận hủy/rút trên SCR-04 và kiểm tra trạng thái cùng số ghế trên SCR-05. 42/42 lượt trên Chrome, Edge và Firefox ở hai kích thước, gồm 12 lượt TC-32. Theo PA4 tr. 121, ca Hybrid còn mở. SCR-04 tự đọc lại sau lỗi và chưa có nút kiểm tra lại riêng. Lịch sử dùng API cho tới khi có SCR-06.
