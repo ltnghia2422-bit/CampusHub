@@ -1,5 +1,9 @@
 # Trạng thái dự án
 
+## CH-504 · 21/12/2026 · Điều hướng SCR-03, SCR-04, SCR-06
+
+Đối chiếu #243 với main 0ca36ef. Giữ Home tại / và Discovery tại /events. Sửa liên kết về danh sách ở chi tiết, lỗi 404, lịch sử trống và tài khoản chưa có MSSV. Bốn khẳng định hồi quy trong EventDetail và MyRegistrations. Bản ghép đạt 117/117 test frontend, lint, typecheck, build, format và kiểm tra điều hướng Edge.
+
 ## CH-406 · 21/12/2026 · SCR-07
 
 Thêm hộp thư cá nhân, số chưa đọc, liên kết sự kiện và đánh dấu đã đọc. Lint, build, format, typecheck và 106 test đạt. Kiểm tra thao tác ghi bằng mock.
