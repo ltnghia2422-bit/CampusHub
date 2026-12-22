@@ -4,6 +4,10 @@
 
 Gộp `origin/main` `19d56bb` (sau `#261` `UC-03` `/organizer/request` và `#262` `UC-15` `NoticeForm` trên `SCR-10`, merge `22/12 10:25–10:26`) vào PR `#252`. Cập nhật slide [CampusHub-PA1-PA5-Showcase.pptx](presentation/CampusHub-PA1-PA5-Showcase.pptx) và `pa5-implementation-draft.md` §2.2: **14/14 màn hình**, **23/23 UC đã triển khai** (**21/23** tại mốc hạn `21/12` `55c020f`; cách tính mốc `+15/+16 ngày` chờ Lead xác nhận), **nghiệm thu PA4 vẫn Pending RC**. Xác minh `142/142` Vitest (27 file) trên `19d56bb`.
 
+## CH-903 · 22/12/2026 · Phạm Nhựt Anh · PR #265
+
+Hồi quy Events trên nhánh `fix/CH-903-event-boundaries` từ 19d56bb. TC-10 tìm ký tự theo nghĩa đen. TC-16 P9 và TC-72 trả 409 khi trạng thái xung đột. TC-57 chỉ rõ trường trống và đưa focus về trường lỗi. Đạt 17/17 kiểm tra trọng tâm, 72 lượt kiểm tra SCR-09. Minh chứng trên SCRUM-135/136. Đang chờ review và nghiệm thu. TC-42, TC-105 theo dõi riêng ở #263, #264.
+
 ## CH-904 · 21/12/2026 · Ngô Trung Nghĩa
 
 Cập nhật trạng thái UC, tính năng và 14 màn hình sau PR `#253` (`main` code `55c020f`, docs `3f40896`) trong `docs/management/reports/pa5-implementation-draft.md` §2.2 và `docs/presentation/CampusHub-PA1-PA5-Showcase.pptx` (PR `#252`). Gộp `origin/main` `3f40896` vào nhánh PR `#252` và xử lý xung đột `AI-LOG.md`. Hiện đạt **14/14 màn hình PA3** và **21/23 UC đã triển khai đầy đủ** (còn 2 Partial: `UC-03` thiếu nút tự xin quyền Organizer, PR `#261` đang mở; `UC-15` `NoticeForm` nằm tại trang Attendance thay vì `SCR-10`, `#259`); **nghiệm thu PA4 vẫn Pending RC**.
@@ -12,9 +16,17 @@ Cập nhật trạng thái UC, tính năng và 14 màn hình sau PR `#253` (`mai
 
 UC-10, UC-11, UC-13 · Bổ sung kiểm tra giao diện SCR-06 sau SCR-04/05, phục vụ /registrations trong runner. Playwright 42/42 trên Chrome, Edge, Firefox ở 1366 và 360 px với PostgreSQL riêng. Kiểm tra 42 ảnh, 42 JSON và JUnit. Chưa chạy trên RC.
 
+## CH-903 · 22/12/2026 · J04 · SCR-04
+
+Nhánh `fix/CH-903-banner-fallback` từ 19d56bb. Dùng ảnh mặc định nếu trình duyệt không tải được banner. Đã thử JPEG và lỗi 404 trên Chrome, Edge và Firefox tại 360×800 và 1366×768. Chỉ xử lý hiển thị. Chưa chốt upload ở #264.
+
 ## CH-504 · 21/12/2026 · Điều hướng SCR-03, SCR-04, SCR-06
 
 Đối chiếu #243 với main 0ca36ef. Giữ Home tại / và Discovery tại /events. Sửa liên kết về danh sách ở chi tiết, lỗi 404, lịch sử trống và tài khoản chưa có MSSV. Bốn khẳng định hồi quy trong EventDetail và MyRegistrations. Bản ghép đạt 117/117 test frontend, lint, typecheck, build, format và kiểm tra điều hướng Edge.
+
+## CH-903 · 22/12/2026 · #267 · Phản hồi J01–J03
+
+SCR-01 giải thích khi phiên hết hiệu lực và giữ đường dẫn quay lại. SCR-03 dùng status cho danh sách trống. SCR-04 hướng dẫn kiểm tra trạng thái sau lỗi. Frontend đạt 148/148, Playwright đạt 36/36 lượt trên ba trình duyệt ở 360 và 1366 px. Chờ review và nghiệm thu thủ công TC-98/99/100.
 
 ## CH-406 · 21/12/2026 · SCR-07
 

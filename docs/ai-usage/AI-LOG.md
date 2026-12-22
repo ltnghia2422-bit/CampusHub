@@ -55,6 +55,17 @@
 
 ## Nhật ký
 
+### AI-124 · 2026-12-22 · CH-903 (#264) · PA5
+
+- **Thành viên:** Phạm Nhựt Anh
+- **Công cụ / model:** Codex (GPT-6)
+- **Mục đích:** Rà soát J04 và phục hồi ảnh mặc định khi URL banner trả 404 tại SCR-04.
+- **Truy vết:** UC-05, SCR-04, TC-105 (hiển thị ảnh), TC-98/100. Hợp đồng upload vẫn chờ chốt.
+- **Nhánh / PR:** `fix/CH-903-banner-fallback` · PR #266
+- **File chính thay đổi:** EventDetailPage.tsx và EventDetail.test.tsx.
+- **Agent tự kiểm:** Test mới thất bại trước sửa. Sau sửa 143/143 test frontend đạt trên nền 19d56bb. Đã chỉnh định dạng hai file. Lint, format, build đạt. Ảnh JPEG hợp lệ tải được và URL trả 404 chuyển sang campus.svg ở cả sáu cấu hình. Không thử tải tệp lên máy chủ.
+- **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>
+
 <!-- Agent: thêm entry mới ngay dưới dòng này -->
 
 ### AI-128 · AI-CH904-SYNC-19D56BB · 2026-12-22 · CH-904 (#70, PR #252) · PA5
@@ -73,6 +84,19 @@
 - ⚠ LỆCH PA: không có.
 - **Đề xuất issue mới:** không có.
 - **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>
+
+### AI-123 · 2026-12-22 · CH-903 (#69) · PA5
+
+- **Thành viên:** Phạm Nhựt Anh
+- **Công cụ / model:** Codex (GPT-6)
+- **Mục đích:** Tái hiện và sửa lỗi tìm kiếm, xung đột gửi duyệt, giảm sức chứa và phản hồi trường bắt buộc.
+- **Truy vết:** FR-10, FR-15, FR-16, FR-47 · UC-04/06/07/08/18 · TC-10/16/72/57
+- **Nhánh / PR:** `fix/CH-903-event-boundaries` · #265
+- **File chính thay đổi:** events/repository.py, events/service.py, EventEditor.tsx và các test liên quan.
+- **Agent tự kiểm:** 5/17 kiểm tra lỗi trước sửa, 17/17 đạt sau sửa. Backend 1.024 đạt, 2 bỏ qua ở danh sách công khai. Frontend 146 đạt. Playwright phát hiện lỗi chọn fieldset khi bỏ trống. Đã sửa và kiểm tra lại 72 lượt trên SCR-09. CI đầu thiếu thông tin truy vết và nhật ký, đã bổ sung để chạy lại.
+- **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>
+
+⚠ LỆCH PA: TC-57 chặn ngay trên SCR-09 trước khi ghi. Kiểm tra mã 422 riêng qua API. Chưa nghiệm thu RC.
 
 ### AI-127 · AI-CH904-REVIEW-R3 · 2026-12-21 · CH-904 (#70, PR #252) · PA5
 
@@ -211,6 +235,20 @@
 - ⚠ LỆCH PA: không có (không sửa tài liệu baseline `docs/PA*`).
 - **Đề xuất issue mới:** không có
 - **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>
+
+### AI-125 · 2026-12-22 · CH-903 (#267) · PA5
+
+- **Thành viên:** Phạm Nhựt Anh
+- **Công cụ / model:** Codex
+- **Mục đích:** Làm rõ phản hồi sau khi hết phiên, tìm kiếm rỗng hoặc mất phản hồi đăng ký.
+- **Truy vết:** PA2 NFR-11/12/13, PA3 SCR-01/03/04, PA4 J01–J03, TC-98/99/100.
+- **Nhánh / PR:** fix/CH-903-session-feedback, liên kết qua #267.
+- **File chính thay đổi:** client.ts, LoginPage.tsx, EventAgenda.tsx, RegistrationPanel.tsx và bốn tệp test.
+- **Agent tự kiểm:** npm run lint, format:check, build và npm test đạt 148/148. Playwright với PostgreSQL riêng đạt 36/36 lượt. Chưa nghiệm thu thủ công trên RC.
+- **Điều chỉnh sau CI:** Bổ sung nhãn FR/UC trong mô tả PR #268. TC-32 P1/P2 còn đối chiếu một phần câu cũ, đã đổi qa/ch803/browser.cjs sang so khớp toàn bộ câu mới, giữ đủ kiểm tra trạng thái và số lần ghi.
+- **Lệch PA:** Không có. Giữ nguyên xử lý token và phân quyền.
+- **Đề xuất issue mới:** Không có.
+- **Thành viên kiểm tra và chỉnh sửa:** Chờ review.
 
 ### AI-120 · AI-CH504-CI · 2026-12-21 · CH-504 (PR #238) · PA5
 

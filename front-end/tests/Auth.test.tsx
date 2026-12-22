@@ -55,6 +55,21 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
+test('a session notice gives way to current form feedback', () => {
+  visit('/login?notice=session-ended');
+  expect(screen.getByRole('status')).toHaveTextContent(
+    'Your session has ended. Sign in again to continue.',
+  );
+  fireEvent.click(screen.getByRole('button', { name: 'Sign in' }));
+  expect(screen.queryByText(/session has ended/)).not.toBeInTheDocument();
+  expect(screen.getByRole('alert')).toHaveTextContent('Enter your email and password.');
+});
+
+test('a guest returning to a protected page does not see a session notice', () => {
+  visit('/login?returnTo=/done');
+  expect(screen.queryByText(/session has ended/)).not.toBeInTheDocument();
+});
+
 test('login with empty fields shows an error and sends nothing', () => {
   const request = vi.fn();
   vi.stubGlobal('fetch', request);
@@ -74,7 +89,7 @@ test('login success stores the token and goes to returnTo', async () => {
     }),
   );
   vi.stubGlobal('fetch', request);
-  visit('/login?returnTo=/done');
+  visit('/login?returnTo=/done&notice=session-ended');
   type('Email', ' a@b.vn ');
   type('Password', 'secret123');
   fireEvent.click(screen.getByRole('button', { name: 'Sign in' }));

@@ -1,5 +1,5 @@
 import { AccountLayout } from '../ui/Campus';
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { Link, Navigate, useSearchParams } from 'react-router-dom';
 
 import { ApiError } from '../api/client';
@@ -29,7 +29,15 @@ function messageFor(err: unknown): string {
 
 export function LoginPage() {
   const { user, loading, login } = useAuth();
-  const [params] = useSearchParams();
+  const [params, setParams] = useSearchParams();
+  const [sessionEnded, setSessionEnded] = useState(params.get('notice') === 'session-ended');
+  // Consume the notice so refresh and Back do not replay an old message.
+  useEffect(() => {
+    if (params.get('notice') !== 'session-ended') return;
+    const next = new URLSearchParams(params);
+    next.delete('notice');
+    setParams(next, { replace: true });
+  }, [params, setParams]);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
@@ -40,6 +48,7 @@ export function LoginPage() {
 
   async function submit(e: FormEvent) {
     e.preventDefault();
+    setSessionEnded(false);
     if (!email.trim() || !password) {
       setError('Enter your email and password.');
       return;
@@ -57,7 +66,11 @@ export function LoginPage() {
   return (
     <AccountLayout>
       <h1 className="text-2xl font-semibold">Sign in</h1>
-      <p>Welcome back to CampusHub.</p>
+      {sessionEnded ? (
+        <p role="status">Your session has ended. Sign in again to continue.</p>
+      ) : (
+        <p>Welcome back to CampusHub.</p>
+      )}
       <form onSubmit={submit} className="mt-6 space-y-4" noValidate>
         <div>
           <label htmlFor="email" className="mb-1 block text-sm font-medium">

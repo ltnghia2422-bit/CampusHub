@@ -158,6 +158,19 @@ test('cancelling a confirmed registration asks first', async () => {
   expect(screen.getByRole('button', { name: 'Cancel registration' })).toBeInTheDocument();
 });
 
+test('a lost response asks the user to check status without repeating the write', async () => {
+  const write = vi.fn(() => {
+    throw new TypeError('Offline');
+  });
+  vi.stubGlobal('fetch', server(base, write));
+  visit();
+  fireEvent.click(await screen.findByRole('button', { name: 'Register' }));
+  expect(await screen.findByRole('alert')).toHaveTextContent(
+    'Connection lost. Check your registration status before trying again.',
+  );
+  expect(write).toHaveBeenCalledTimes(1);
+});
+
 test('a conflict from the API is shown and the status is reloaded', async () => {
   const request = server(base, () =>
     reply(409, { error: { code: 'event_full', message: 'The event is full.' } }),
@@ -166,7 +179,7 @@ test('a conflict from the API is shown and the status is reloaded', async () => 
   visit();
   fireEvent.click(await screen.findByRole('button', { name: 'Register' }));
   expect(await screen.findByRole('alert')).toHaveTextContent(
-    'The event is full. The status below was refreshed.',
+    'The event is full. Registration status was refreshed.',
   );
   const reads = request.mock.calls.filter(
     ([path, init]) => String(path).endsWith('/events/12') && !init?.method,

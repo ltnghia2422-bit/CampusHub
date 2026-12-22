@@ -72,6 +72,11 @@ function EventDetailView({ id }: { id: string }) {
               ? event.image_url
               : '/campus.svg'
           }
+          onError={({ currentTarget }) => {
+            if (currentTarget.getAttribute('src') !== '/campus.svg') {
+              currentTarget.src = '/campus.svg';
+            }
+          }}
           alt=""
           className="h-56 object-cover"
         />

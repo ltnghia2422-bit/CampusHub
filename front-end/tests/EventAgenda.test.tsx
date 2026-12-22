@@ -61,6 +61,6 @@ test('a failed agenda can be retried and an empty list is explicit', async () =>
     .mockResolvedValueOnce({ items: [], total_pages: 0 });
   show();
   fireEvent.click(await screen.findByRole('button', { name: 'Try again' }));
-  expect(await screen.findByText('No events to show.')).toBeInTheDocument();
+  expect(await screen.findByText('No events to show.')).toHaveAttribute('role', 'status');
   expect(screen.queryByRole('alert')).not.toBeInTheDocument();
 });

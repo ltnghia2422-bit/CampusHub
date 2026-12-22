@@ -82,3 +82,30 @@ test('a tag proposal does not submit or replace the draft', async () => {
   });
   expect(screen.getByLabelText('Event title')).toHaveValue('Campus day');
 });
+
+test.each(['Event title', 'Location', 'Description'])(
+  'TC-57 identifies a blank %s and allows correction',
+  async (label) => {
+    await show();
+    const field = screen.getByLabelText(label);
+    fireEvent.change(field, { target: { value: '   ' } });
+    fireEvent.click(screen.getByText('Next'));
+    expect(field).toHaveFocus();
+    expect(field).toHaveAccessibleDescription(label + ' is required.');
+    expect(field).toHaveAttribute('aria-invalid', 'true');
+    expect(api).toHaveBeenCalledTimes(2);
+    fireEvent.change(field, { target: { value: 'Corrected' } });
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    fireEvent.click(screen.getByText('Next'));
+    expect(screen.getByText('Save changes')).toBeVisible();
+  },
+);
+
+test('TC-57 names the first empty required input inside the details fieldset', async () => {
+  await show();
+  const field = screen.getByLabelText('Event title');
+  fireEvent.change(field, { target: { value: '' } });
+  fireEvent.click(screen.getByText('Next'));
+  expect(field).toHaveAccessibleDescription('Event title is required.');
+  expect(api).toHaveBeenCalledTimes(2);
+});
