@@ -210,8 +210,9 @@ const origin = "http://127.0.0.1:" + QA_PORT,
       );
       const refreshed = await details(() => clickAction(cancel));
       const alert = panel.getByRole("alert");
-      await expect(alert).toContainText("Connection lost");
-      await expect(alert).toContainText("check it before trying again");
+      await expect(alert).toHaveText(
+        "Connection lost. Check your registration status before trying again.",
+      );
       await expect(
         panel.getByText(cancel ? cancelledText : registered, { exact: true }),
       ).toBeVisible();

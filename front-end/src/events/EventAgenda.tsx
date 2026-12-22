@@ -71,7 +71,7 @@ export function EventAgenda({
         <p role="status">Loading events…</p>
       ) : (
         <>
-          {response.items.length === 0 && <p>No events to show.</p>}
+          {response.items.length === 0 && <p role="status">No events to show.</p>}
           <ul>
             {response.items.map((item) => {
               const start = new Date(item.starts_at);
