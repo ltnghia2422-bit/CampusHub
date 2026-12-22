@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link, Navigate, useParams, useLocation } from 'react-router-dom';
 import { useAuth } from '../auth/useAuth';
+import { NoticeForm } from '../notifications/NoticeForm';
 import { formatTime, Pager, usePage } from '../ui/Worklist';
 const labels: Record<string, string> = {
   Registered: 'Registered',
@@ -114,6 +115,17 @@ function List({ id }: { id: string }) {
           <p role="status">
             {data.total ? data.total + ' results' : 'No registrations match this view.'}
           </p>
+
+          {s && s.registered > 0 ? (
+            <NoticeForm
+              endpoint={'/api/notifications/events/' + encodeURIComponent(id) + '/send'}
+              heading="Send message to registered participants"
+              audience="all Registered participants of this event, regardless of the current search filter or page"
+            />
+          ) : (
+            <p role="status">There are no registered participants to notify.</p>
+          )}
+
           {data.items.map((row) => (
             <article key={row.email} className="work-top">
               <div>
