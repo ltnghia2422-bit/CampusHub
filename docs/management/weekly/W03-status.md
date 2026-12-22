@@ -19,11 +19,11 @@
 
 | WBS / Task | Owner | Planned finish | Status | % done | Notes |
 | --- | --- | --- | --- | --- | --- |
-| 1.1.2 Vision, Preliminary Problem & Positioning Statement | Ngô Trung Nghĩa | 14/10/2026 | Done | 100% | Completed Part 2.1–2.3 in PA1 |
+| 1.1.2 Vision, Preliminary Problem & Positioning Statement | Ngô Trung Nghĩa | 14/10/2026 | Done | 100% | Completed Part 2.1–2.3 in PA1. PA1 §1 credits Part 2 (Vision) to Lưu Trọng Nghĩa and Part 3 to Ngô Trung Nghĩa (to be confirmed) |
 | 1.1.3 Feature Scope (F01–F11) & MoSCoW Matrix | Ngô Trung Nghĩa | 14/10/2026 | Done | 100% | F01–F07 Must-have; F08–F11 Could-have |
 | 1.1.4 Preliminary Architecture (C4 L1) & Tech Stack | Hoàng Anh Quân | 15/10/2026 | Done | 100% | React 18, FastAPI, PostgreSQL, Vercel/Render/Neon |
 | 1.1.5 WBS, PERT Estimation (370h) & Master Schedule | Lưu Trọng Nghĩa | 16/10/2026 | Done | 100% | 38 WPs across 6 phases; CPM analyzed |
-| 1.1.6 Risk Register (R1–R8) & GitHub/Jira Setup | Nguyễn Trường Sơn | 16/10/2026 | Done | 100% | Protected main, standard /docs, /pa, /src tree |
+| 1.1.6 Risk Register (R1–R8) & GitHub/Jira Setup | Nguyễn Trường Sơn / Hoàng Anh Quân | 16/10/2026 | Done | 100% | Protected main, standard /docs, /pa, /src tree. WBS assigned 1.1.6 to Nguyễn Trường Sơn; PA1 §1 credits Part 5 (Risk Management) to Hoàng Anh Quân, and Parts 4.5–4.6 and 6 to Nguyễn Trường Sơn (to be confirmed) |
 | 1.1.7 PA1 48h Peer Audit, AI Usage Log & Submission | Phạm Nhựt Anh | 18/10/2026 | Done | 100% | Ready for Monday 12:00 PM final review |
 
 ## Plan for Next Week
@@ -57,6 +57,15 @@
 | Metric | This week | Total |
 | --- | --- | --- |
 | Tasks completed | 6 | 11 |
-| Commits | 18 | 22 |
-| Pull requests merged / reviewed | 5 / 5 | 6 / 6 |
+| Commits | N/A (pre-repo) | N/A (pre-repo) |
+| Pull requests merged / reviewed | N/A (pre-repo) | N/A (pre-repo) |
 | Open defects (PA5) | 0 | 0 |
+
+## Revision Note
+
+Revised on 22/12/2026 (CH-906, #271) from repository evidence and the Team Lead's confirmations. It is not a new meeting record, and members have not individually confirmed it. The earlier text is in commit `226e000`.
+
+- Tasks completed = rows marked Done in the Task Status table.
+- Open defects: there is no per-week list of defect IDs; defects are tracked in GitHub Issues.
+- Commits and pull requests are N/A: this period predates the repository (created 19/11/2026); the team worked in Google Docs, Figma and Jira.
+- This report was standardised on 21/12/2026 from the draft template (confirmed by the Team Lead in #271).

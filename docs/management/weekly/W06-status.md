@@ -55,7 +55,17 @@
 
 | Metric | This week | Total |
 | --- | --- | --- |
-| Tasks completed | 1 | 19 |
-| Commits | 16 | 74 |
-| Pull requests merged / reviewed | 5 / 5 | 21 / 21 |
+| Tasks completed | 1 | 18 |
+| Commits | N/A (pre-repo) | N/A (pre-repo) |
+| Pull requests merged / reviewed | N/A (pre-repo) | N/A (pre-repo) |
 | Open defects (PA5) | 0 | 0 |
+
+## Revision Note
+
+Revised on 22/12/2026 (CH-906, #271) from repository evidence and the Team Lead's confirmations. It is not a new meeting record, and members have not individually confirmed it. The earlier text is in commit `226e000`.
+
+- Tasks completed = rows marked Done in the Task Status table.
+- Open defects: there is no per-week list of defect IDs; defects are tracked in GitHub Issues.
+- Commits and pull requests are N/A: this period predates the repository (created 19/11/2026); the team worked in Google Docs, Figma and Jira.
+- This report was standardised on 21/12/2026 from the draft template (confirmed by the Team Lead in #271).
+- There is no report for 02/11 – 08/11/2026. The Team Lead attributes the calendar gaps to the mid-term break (#271).

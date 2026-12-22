@@ -55,7 +55,17 @@
 
 | Metric | This week | Total |
 | --- | --- | --- |
-| Tasks completed | 5 | 24 |
-| Commits | 20 | 94 |
-| Pull requests merged / reviewed | 7 / 7 | 28 / 28 |
+| Tasks completed | 5 | 23 |
+| Commits | 2 in this repository (originally reported 20) | 2 |
+| Pull requests merged / reviewed | 0 / 0 in this repository (originally reported 7 / 7) | 0 / 0 |
 | Open defects (PA5) | 0 | 0 |
+
+## Revision Note
+
+Revised on 22/12/2026 (CH-906, #271) from repository evidence and the Team Lead's confirmations. It is not a new meeting record, and members have not individually confirmed it. The earlier text is in commit `226e000`.
+
+- Tasks completed = rows marked Done in the Task Status table.
+- Open defects: there is no per-week list of defect IDs; defects are tracked in GitHub Issues.
+- Commits = non-merge commits on `main` by members (Dependabot excluded), grouped by author date (UTC+7), measured on 22/12/2026 at `51b855d`. Totals count from repository creation (19/11/2026).
+- Pull requests = member pull requests merged into `main`; Dependabot is listed separately. "Reviewed" means another member left a review or comment; it is not a formal approval. PA5 §2.3 counts merges into any branch, so its figures differ.
+- This report was standardised on 21/12/2026 from the draft template (confirmed by the Team Lead in #271).
