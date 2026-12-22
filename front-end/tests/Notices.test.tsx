@@ -147,3 +147,29 @@ test('editing a notice after a failed request creates a new idempotency key', as
 
   expect(keys[0]).not.toBe(keys[1]);
 });
+
+test('does not report success when an event has no recipients', async () => {
+  const request = vi.fn().mockResolvedValue(reply(200, { recipientCount: 0 }));
+  vi.stubGlobal('fetch', request);
+
+  render(
+    <NoticeForm
+      endpoint="/api/notifications/events/7/send"
+      heading="Message participants"
+      audience="everyone currently registered"
+    />,
+  );
+
+  fill('Hello', 'World');
+  fireEvent.click(screen.getByRole('button', { name: 'Review notice' }));
+
+  expect(request).not.toHaveBeenCalled();
+
+  fireEvent.click(screen.getByRole('button', { name: 'Confirm and send' }));
+
+  expect(await screen.findByRole('status')).toHaveTextContent(
+    'There are no recipients. The notice was not sent.',
+  );
+  expect(screen.getByLabelText('Subject')).toHaveValue('Hello');
+  expect(screen.getByLabelText('Message')).toHaveValue('World');
+});

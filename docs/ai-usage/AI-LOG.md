@@ -57,6 +57,23 @@
 
 <!-- Agent: thêm entry mới ngay dưới dòng này -->
 
+### AI-128 · AI-CH904-SYNC-19D56BB · 2026-12-22 · CH-904 (#70, PR #252) · PA5
+
+- **Thành viên:** Ngô Trung Nghĩa (người điều khiển Agent)
+- **Công cụ / model:** Antigravity (Gemini)
+- **Mục đích:** Xử lý hai review mới trên PR `#252` của Nhựt Anh (`#issuecomment-7937350951`) và Trường Sơn (`#issuecomment-7937427848`) sau khi PR `#261` (`UC-03`) và `#262` (`UC-15`) merge vào `main` (`19d56bb`, `22/12 10:25–10:26`).
+- **Truy vết:** `origin/main` `19d56bb` (CI `50963160602` xanh 3/3); PR `#252`, `#261`, `#262`; `#70`
+- **Nhánh / PR:** `docs/CH-904-fix-pa5-presentation-slides` / #252
+- **File chính thay đổi:** `docs/presentation/CampusHub-PA1-PA5-Showcase.pptx`, `docs/management/reports/pa5-implementation-draft.md`, `docs/STATUS.md`, `docs/ai-usage/AI-LOG.md`
+- **Agent tự kiểm:**
+  - Gộp sạch `origin/main` (`19d56bb`) không xung đột.
+  - Xác minh trực tiếp trên `19d56bb`: `/organizer/request` (`#261`), `NoticeForm` trong `Registrants.tsx` (`#262`); `56` file `front-end/src` (`44` TS/TSX), `5,456` TS/TSX LOC, `1,568` CSS LOC; `445` commit tổng (`202` merge + `243` non-merge, `228` conventional); `123` mục `AI-LOG.md` trên `main`; `cd front-end && npm test` → **`27 passed (27 files), 142 passed (142 tests)`**.
+  - Cập nhật slide `4, 6, 7, 8, 11, 14, 15, 17, 18, 19, 20`, `chart5.xml`, `Microsoft_Excel_Sheet5.xlsx` và notes `1, 4, 6, 7, 8, 11, 14, 15, 18, 19`: ghi rõ **`23/23 UC implemented (PA4 RC acceptance pending)`**, giữ mốc đối chiếu `21/23` (`Dec 21`, `55c020f`, `+15 days`) vs `23/23` (`Dec 22 10:25–10:26`, `19d56bb`, `+16 days*`, chờ Lead chốt mốc), cập nhật `142/142 Vitest`, ghi mốc `74/89 PR` trước `#261/#262`.
+  - Chưa làm / cần xác nhận: chưa chỉnh Google Docs PA5 mục `2.2` (không có quyền truy cập trực tiếp); chờ Lead (`@ltnghia2422-bit`) xác nhận cách tính mốc `21/12` vs `22/12`; `TC-07`/`TC-39` mới có kết quả của Nhựt Anh trên tree `68b5ebc`, chưa kiểm lại độc lập trên `main`; chưa mở trực tiếp bằng Microsoft PowerPoint desktop. Lưu ý: PR `#262` thêm mục `AI-122` ở cuối `AI-LOG.md` nên bị trùng số với `AI-122` trên nhánh PR `#252` (giữ nguyên để không phá tham chiếu cũ).
+- ⚠ LỆCH PA: không có.
+- **Đề xuất issue mới:** không có.
+- **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>
+
 ### AI-127 · AI-CH904-REVIEW-R3 · 2026-12-21 · CH-904 (#70, PR #252) · PA5
 
 - **Thành viên:** Ngô Trung Nghĩa (người điều khiển Agent)
@@ -1565,6 +1582,50 @@ Sửa nội dung N1/N2 và giao diện F08 sau góp ý #130. Đối chiếu PA2 
 
 - UC-11, FR-29–31. Hủy theo cycle và rút Pending qua service và router. 9 ca nghiệp vụ và 1 ca HTTP đạt local. Auth và N2 dùng adapter test, chờ tích hợp và review.
 
+- **Thành viên:** Hoàng Anh Quân
+- **Công cụ/model:** Claude (Sonnet 5.5)
+- **Mục đích:** Gỡ `DiscoveryPage` do PR #238 thêm trùng với `Discovery` của PR #236 (cùng là SCR-03). Trên `main` route `/` bị khai báo hai lần nên `Home` bị che; sau thay đổi `/` trở lại `Home` và SCR-03 chỉ còn `Discovery` ở `/events`.
+- **Truy vết:** CH-504; UC-04; SCR-03; PR #236, PR #238
+- **Nhánh/PR:** fix/CH-504-remove-duplicate-discovery
+- **File chính thay đổi:** `front-end/src/events/DiscoveryPage.tsx` (xóa), `front-end/tests/DiscoveryPage.test.tsx` (xóa), `front-end/src/App.tsx`, `front-end/tests/App.test.tsx`
+- **Agent tự kiểm:** `npm run format`, `lint`, `typecheck`, `test` đều pass (17 file, 98 test). Không còn tham chiếu tới `DiscoveryPage` trong `src` và `tests`.
+- **⚠ LỆCH PA:** Không có.
+- **Đề xuất issue mới:** Không.
+- **Thành viên kiểm tra và chỉnh sửa:** Đã chạy lại các lệnh trên máy cá nhân (Node v24.19.0).
+
+### AI-CH-105 · 2026-12-21 · UC-03 yêu cầu quyền Organizer · PA3 G-04
+
+- **Thành viên:** Hoàng Anh Quân
+- **Công cụ/model:** ChatGPT
+- **Mục đích:** Triển khai giao diện để tài khoản Active chưa có quyền Organizer gửi yêu cầu trở thành Organizer. Bổ sung trang gửi yêu cầu, trường ghi chú tùy chọn, hiển thị trạng thái phản hồi và liên kết truy cập từ Header và Campus.
+- **Truy vết:** PA2 FR-07, UC-03, AC-F01-7/8, BR-02/03/05; PA3 G-04, SCR-13; PA4 TC-07; GitHub #260.
+- **Nhánh/PR:** `feat/uc-03-organizer-request`
+- **File chính thay đổi:** `front-end/src/auth/OrganizerRequestPage.tsx`, `front-end/src/App.tsx`, `front-end/src/ui/Header.tsx`, `front-end/src/ui/Campus.tsx` và các test liên quan.
+- **Agent tự kiểm:**
+  - `npm run typecheck`, `npm run lint`, `npm run build` đều pass.
+  - `npm test` → 25 test files passed, 132 tests passed.
+  - Bổ sung test cho hiển thị form, gửi yêu cầu thành công, xử lý lỗi API và điều kiện hiển thị liên kết theo quyền.
+  - Đã đối chiếu endpoint `POST /api/auth/organizer-requests` với backend. API trả về yêu cầu hiện tại nếu đã có request Pending, tránh tạo trùng.
+  - Chưa làm / còn hạn chế: Backend chưa có endpoint để người gửi truy vấn lại trạng thái yêu cầu sau khi tải lại trang. Giao diện hiện chỉ hiển thị trạng thái nhận được sau khi gửi request.
+- **⚠ LỆCH PA:** Chưa xác nhận có lệch so với baseline; cần đối chiếu khi review.
+- **Đề xuất issue mới:** Bổ sung API cho người dùng xem trạng thái yêu cầu Organizer của chính mình.
+- **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>
 ### AI-001 · #109 · Phạm Nhựt Anh · Codex
 
 - Chia sẻ Tx khi Events hủy sự kiện. TC-106 và rollback N4 qua adapter PostgreSQL. Chờ Events nối repository thật và kiểm TC-71/89. Chờ thành viên rà soát.
+
+### AI-122 · 2026-12-21 · CH-408 (#259) · PA5
+
+- **Thành viên:** Hoàng Anh Quân (người điều khiển Agent)
+- **Công cụ / model:** ChatGPT (GPT-6)
+- **Mục đích:** Bổ sung chức năng gửi thông báo N8 cho Organizer ngay từ danh sách người đăng ký SCR-10. Tái sử dụng NoticeForm, giữ chức năng gửi thông báo tại trang Attendance và chỉ gửi đến người có trạng thái Registered.
+- **Truy vết:** UC-15; FR-39; BR-11; AC-F06-2, AC-F06-11; SCR-10; TC-39; #259
+- **Nhánh / PR:** `feat/CH-408-registrants-notice` / chưa mở PR
+- **File chính thay đổi:** `front-end/src/notifications/NoticeForm.tsx`, `front-end/src/registrations/Registrants.tsx`, `front-end/tests/Notices.test.tsx`, `front-end/tests/Registrants.test.tsx`
+- **Agent tự kiểm:**
+  - Lệnh đã chạy: `npm run typecheck`, `npm run lint`, `npm run format:check`, `npm test`, `npm run build` đều đạt. Full test suite: 135 passed, 0 failed.
+  - Bổ sung test kiểm tra endpoint và payload gửi thông báo, không gửi trước khi xác nhận, xử lý trường hợp không có người nhận và không hiển thị form khi event không có Registered participants.
+  - Chưa làm / còn hạn chế: chưa kiểm tra thủ công giao diện ở 360/768/1280 px và thao tác bàn phím; chưa chụp ảnh trước/sau; chưa có PR và CI.
+- ⚠ LỆCH PA: không có thay đổi API contract. Form được ẩn khi số người Registered bằng 0 để tránh gửi thông báo không có người nhận.
+- **Đề xuất issue mới:** không có
+- **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>

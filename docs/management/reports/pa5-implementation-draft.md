@@ -69,18 +69,19 @@ CampusHub/
 
 ### 2.2 Feature Status (Trạng thái tính năng F01–F12, UC-01–UC-23 & SCR-01–SCR-14)
 
-> **Cập nhật sau PR `#253` (`main` code `55c020f`, docs `3f40896`, ngày 21/12/2026).**  
-> **Phân biệt rõ:** **Implemented** = đã có đầy đủ mã Backend + Frontend trên `main`; **PA4 Acceptance** = vẫn đang chờ chốt RC và đối chiếu nghiệm thu chính thức theo PA4 §4.2 (chưa phải số Pass chính thức).  
-> Tổng hợp sau PR `#253`: **23/23 UC có Backend API**, **21/23 UC đã triển khai đầy đủ (full-stack)** (còn **2 Partial**: `UC-03`, `UC-15`), **14/14 màn hình PA3 (`SCR-01`–`SCR-14`) đã có route trên `main`**.
+> **Cập nhật sau PR `#261` và `#262` (`main` `19d56bb`, ngày 22/12/2026 10:25–10:26 UTC+7).**  
+> **Mốc thời gian:** Tại hạn `21/12` (`55c020f`, sau PR `#253`): **21/23 UC** đã triển khai (còn `UC-03`, `UC-15`). Sau hạn, ngày `22/12 10:25–10:26` (`19d56bb`), PR `#261` (`UC-03`) và `#262` (`UC-15`) đã merge (cách tính mốc tiến độ chờ Lead `@ltnghia2422-bit` xác nhận).  
+> **Phân biệt rõ:** **Implemented** = đã có đầy đủ mã Backend + Frontend trên `main`; **PA4 Acceptance** = vẫn đang chờ chốt RC và đối chiếu nghiệm thu chính thức theo PA4 §4.2 (không dùng "done/accepted" cho toàn bộ khi chưa có xác nhận của Lead).  
+> Tổng hợp trên `main` (`19d56bb`): **23/23 UC có Backend API**, **23/23 UC đã triển khai (full-stack)**, **14/14 màn hình PA3 (`SCR-01`–`SCR-14`) đã có route trên `main`**.
 
-| Nhóm | Ưu tiên (PA2) | Use Cases | Trạng thái triển khai (`main` `55c020f`) | Nghiệm thu PA4 | Ghi chú / Truy vết PR |
+| Nhóm | Ưu tiên (PA2) | Use Cases | Trạng thái triển khai (`main` `19d56bb`) | Nghiệm thu PA4 | Ghi chú / Truy vết PR |
 |---|---|---|---|---|---|
-| **F01 — Authentication & Identity** | Must | UC-01, UC-02, UC-03, UC-20 | **Partial (BE Done · FE thiếu nút tự xin quyền Organizer)** | Pending RC | BE (`#145–#151`, `#148`), FE `SCR-01/02/13` đã merge; thiếu UI tự gửi yêu cầu Organizer cho người dùng (PA3 `G-04`; PR `#261` đang mở, chưa merge) |
+| **F01 — Authentication & Identity** | Must | UC-01, UC-02, UC-03, UC-20 | **Implemented (BE + FE)** | Pending RC | BE (`#145–#151`, `#148`), FE `SCR-01/02/13` và trang tự xin quyền Organizer `/organizer/request` (`#261`, merge `22/12 10:25`) |
 | **F02 — Event Discovery** | Must | UC-04, UC-05 | **Implemented (BE + FE)** | Pending RC | BE Events + FE `SCR-03` (`/events`), `SCR-04` (`/events/:eventId`) đã merge (`#238`, `#243`, `#245`) |
 | **F03 — Event Management & Tags** | Must | UC-06, UC-07, UC-08, UC-09, UC-21, UC-22 | **Implemented (BE + FE)** | Pending RC | BE Events + FE `SCR-08` (`#241`), `SCR-09` (`#242`), Tags tab ở `SCR-13` |
 | **F04 — Event Registration & Release** | Must | UC-10, UC-11 | **Implemented (BE + FE + Scheduler local)** | Pending RC | `SCR-04/05` (`#144`, `#154`, `#156`, `#158`, `#207`); cron 5 phút trên GitHub Actions vẫn tắt theo phạm vi demo local (`#53`, `#67`) |
 | **F05 — Participant Management** | Must | UC-12, UC-13 | **Implemented (BE + FE)** | Pending RC | `SCR-06` (`/registrations`) và `SCR-10` (`/organizer/events/:eventId/registrants`, `#251`, `#253`) đã merge |
-| **F06 — Notifications & Follow** | Must | UC-14, UC-15, UC-16, UC-17, UC-23 | **Partial (BE Done · `N8` đặt lệch màn hình)** | Pending RC | `SCR-07` (`#240`), `SCR-14` (`#244`), Follow trên `SCR-04` đã merge; form `N8` (`NoticeForm`) đang đặt tại trang Attendance thay vì `SCR-10` (`#259`) |
+| **F06 — Notifications & Follow** | Must | UC-14, UC-15, UC-16, UC-17, UC-23 | **Implemented (BE + FE)** | Pending RC | `SCR-07` (`#240`), `SCR-14` (`#244`), Follow trên `SCR-04`, và `NoticeForm` (`N8`) đã tích hợp trực tiếp trên `SCR-10` (`#262`, merge `22/12 10:26`) |
 | **F07 — Admin Review & Moderation** | Must | UC-18, UC-19 | **Implemented (BE + FE)** | Pending RC | `SCR-11` (`#249`), `SCR-12` (`#250`, `#253`), `SCR-13` (`#149–#151`, `#170`) đã merge |
 | **F08 — Statistics & Attendance** | Could | *(ngoài UC-01..23)* | **Implemented (mở rộng sau MVP)** | Ngoài PA4 gốc | F08-A thống kê (`#128`) & F08-B điểm danh (`#129`, migration `0004_attendance`) + FE client (`#155`) |
 | **F09 — Personal To-Do & DRL** | Could | *(ngoài UC-01..23)* | **F09-A Implemented · F09-B Deferred** | Ngoài PA4 gốc | F09-A To-Do (`#183`, `#208`, CR `#180`, migration `0006_student_todos`); F09-B (DRL cổng trường) hoãn theo D07 |
@@ -92,11 +93,11 @@ CampusHub/
 
 #### Chi tiết 23 Use Cases (`UC-01`–`UC-23`, theo tiêu đề PA2 §7)
 
-| Mã UC | Tên Use Case (PA2 §7) | Tính năng | Trạng thái triển khai (`main` `55c020f`) | Màn hình / Ghi chú PR |
+| Mã UC | Tên Use Case (PA2 §7) | Tính năng | Trạng thái triển khai (`main` `19d56bb`) | Màn hình / Ghi chú PR |
 |---|---|---|---|---|
 | **UC-01** | Register User Account | F01 | **Implemented** | `SCR-02` (`/register`), BE `#145` |
 | **UC-02** | Log In | F01 | **Implemented** | `SCR-01` (`/login`), BE `#146` |
-| **UC-03** | Manage MSSV and Organizer Permissions | F01 | **Partial (BE Done · thiếu UI user tự gửi yêu cầu)** | Admin duyệt ở `SCR-13` (`/admin/accounts`); thiếu nút tự xin quyền Organizer phía người dùng (PA3 `G-04`, PR `#261` đang mở chưa merge) |
+| **UC-03** | Manage MSSV and Organizer Permissions | F01 | **Implemented (post-deadline `22/12`)** | Admin duyệt ở `SCR-13` (`/admin/accounts`); trang tự xin quyền `/organizer/request` (`#261`, merge `22/12 10:25`) |
 | **UC-04** | Browse, Search and Filter Events | F02 | **Implemented** | `SCR-03` (`/events`), PR `#238`, `#243`, `#245` |
 | **UC-05** | View Event Details | F02 | **Implemented** | `SCR-04` (`/events/:eventId`), PR `#243` |
 | **UC-06** | Create Event | F03 | **Implemented** | `SCR-09` (`/organizer/events/new`), PR `#242` |
@@ -108,7 +109,7 @@ CampusHub/
 | **UC-12** | View Registrant List | F05 | **Implemented** | `SCR-10` (`/organizer/events/:eventId/registrants`), PR `#251`, `#253` |
 | **UC-13** | View My Registrations | F05 | **Implemented** | `SCR-06` (`/registrations`), PR `#235`, `#243`, `#248` |
 | **UC-14** | View Notifications | F06 | **Implemented** | `SCR-07` (`/notifications`), PR `#240` |
-| **UC-15** | Send Notification to Participants | F06 | **Partial (BE Done · `N8` đặt lệch màn hình)** | `NoticeForm` đang nằm tại `/organizer/events/:eventId/attendance`, chưa đặt trên `SCR-10` (issue `#259`) |
+| **UC-15** | Send Notification to Participants | F06 | **Implemented (post-deadline `22/12`)** | `NoticeForm` (`N8`) đã tích hợp trực tiếp trên `SCR-10` (`/organizer/events/:eventId/registrants`, `#262`, merge `22/12 10:26`) |
 | **UC-16** | Publish Admin Notice | F06 | **Implemented** | `SCR-14` (`/admin/notices`), BE `#159`, FE PR `#244` |
 | **UC-17** | Generate Automatic Notification | F06 | **Implemented** | `NotificationService.record_outcome` cùng `Tx` (`#158`, `N1–N7`) |
 | **UC-18** | Review and Decide on Event | F07 | **Implemented** | `SCR-11` (`/admin/reviews`, `#249`) & `SCR-12` (`/admin/reviews/:reviewId`, `#250`, `#253`) |
@@ -118,7 +119,7 @@ CampusHub/
 | **UC-22** | View My Events | F03 | **Implemented** | `SCR-08` (`/organizer/events`), PR `#241` |
 | **UC-23** | Follow or Unfollow Organizer | F06 | **Implemented** | `FollowButton` trên `SCR-04` + phát `N7` lần đăng đầu (`#159`, `#170`) |
 
-#### Trạng thái 14 màn hình PA3 (`SCR-01`–`SCR-14`) trên `main` (`55c020f`)
+#### Trạng thái 14 màn hình PA3 (`SCR-01`–`SCR-14`) trên `main` (`19d56bb`)
 
 | Mã màn hình | Tên màn hình | Route trên `App.tsx` | Component chính | Trạng thái trên `main` |
 |---|---|---|---|---|
@@ -131,10 +132,10 @@ CampusHub/
 | **SCR-07** | Notifications Inbox | `/notifications` | `notifications/Inbox.tsx` | **Merged** (`#240`) |
 | **SCR-08** | Organizer Dashboard | `/organizer/events` | `events/OrganizerEvents.tsx` | **Merged** (`#241`) |
 | **SCR-09** | Create / Edit Event | `/organizer/events/new`, `/:eventId/edit` | `events/EventEditor.tsx` | **Merged** (`#242`) |
-| **SCR-10** | Registrant List | `/organizer/events/:eventId/registrants` | `registrations/Registrants.tsx` | **Merged (`#251`, `#253`)** · thiếu `NoticeForm` (`N8`, `#259`) |
+| **SCR-10** | Registrant List | `/organizer/events/:eventId/registrants` | `registrations/Registrants.tsx` | **Merged (`#251`, `#253`, `#262`)** · đã gắn `NoticeForm` (`N8`, `22/12`) |
 | **SCR-11** | Admin Review Queue | `/admin/reviews` | `admin/ReviewQueue.tsx` | **Merged (`#249`)** |
 | **SCR-12** | Admin Review Detail | `/admin/reviews/:reviewId` | `admin/ReviewDetail.tsx` | **Merged (`#250`, `#253`)** |
-| **SCR-13** | Admin Accounts / Requests / Tags | `/admin/accounts` | `admin/AdminPage.tsx` | **Merged** · thiếu UI user tự xin quyền Organizer (`G-04`, PR `#261`) |
+| **SCR-13** | Admin Accounts / Requests / Tags | `/admin/accounts` *(+ `/organizer/request`)* | `admin/AdminPage.tsx`, `auth/OrganizerRequestPage.tsx` | **Merged (`#261`, `22/12`)** · đủ UI tự xin quyền và duyệt Organizer |
 | **SCR-14** | Admin System Notices | `/admin/notices` | `admin/AdminPage.tsx` (`NoticesTab`) | **Merged (`#244`)** |
 
 > *Màn hình mở rộng ngoài `SCR-01`–`SCR-14`:* `/organizer/stats` & `/organizer/events/:eventId/stats` (F08-A), `/organizer/events/:eventId/attendance` (F08-B + đang giữ tạm `NoticeForm` `N8`), `/student/todos` (F09-A), `/settings/notifications` (F06-EXT).

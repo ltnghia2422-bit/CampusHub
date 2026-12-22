@@ -1,5 +1,9 @@
 # Trạng thái dự án
 
+## CH-904 · 22/12/2026 · Ngô Trung Nghĩa
+
+Gộp `origin/main` `19d56bb` (sau `#261` `UC-03` `/organizer/request` và `#262` `UC-15` `NoticeForm` trên `SCR-10`, merge `22/12 10:25–10:26`) vào PR `#252`. Cập nhật slide [CampusHub-PA1-PA5-Showcase.pptx](presentation/CampusHub-PA1-PA5-Showcase.pptx) và `pa5-implementation-draft.md` §2.2: **14/14 màn hình**, **23/23 UC đã triển khai** (**21/23** tại mốc hạn `21/12` `55c020f`; cách tính mốc `+15/+16 ngày` chờ Lead xác nhận), **nghiệm thu PA4 vẫn Pending RC**. Xác minh `142/142` Vitest (27 file) trên `19d56bb`.
+
 ## CH-904 · 21/12/2026 · Ngô Trung Nghĩa
 
 Cập nhật trạng thái UC, tính năng và 14 màn hình sau PR `#253` (`main` code `55c020f`, docs `3f40896`) trong `docs/management/reports/pa5-implementation-draft.md` §2.2 và `docs/presentation/CampusHub-PA1-PA5-Showcase.pptx` (PR `#252`). Gộp `origin/main` `3f40896` vào nhánh PR `#252` và xử lý xung đột `AI-LOG.md`. Hiện đạt **14/14 màn hình PA3** và **21/23 UC đã triển khai đầy đủ** (còn 2 Partial: `UC-03` thiếu nút tự xin quyền Organizer, PR `#261` đang mở; `UC-15` `NoticeForm` nằm tại trang Attendance thay vì `SCR-10`, `#259`); **nghiệm thu PA4 vẫn Pending RC**.
