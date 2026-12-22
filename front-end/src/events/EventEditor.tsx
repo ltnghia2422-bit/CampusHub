@@ -66,8 +66,33 @@ function SuggestTag() {
     </details>
   );
 }
+const requiredLabels = { title: 'Event title', location: 'Location', description: 'Description' };
 type EditorData = { event?: EventDetail; tags: Tag[] };
 function EventForm({ event, tags }: EditorData) {
+  const [missing, setMissing] = useState('');
+  function requiredText(name: keyof typeof requiredLabels) {
+    const invalid = missing === name;
+    return {
+      name,
+      required: true,
+      'aria-invalid': invalid || undefined,
+      'aria-describedby': invalid ? 'event-required-error' : undefined,
+      onInvalid: (e: FormEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+        if (!e.currentTarget.validity.valueMissing) return;
+        const first = e.currentTarget.form?.querySelector('input:invalid, textarea:invalid');
+        if (first === e.currentTarget) {
+          setMissing(name);
+          setError(requiredLabels[name] + ' is required.');
+        }
+      },
+      onChange: () => {
+        if (invalid) {
+          setMissing('');
+          setError('');
+        }
+      },
+    };
+  }
   const [schedule, setSchedule] = useState(false);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
@@ -97,7 +122,10 @@ function EventForm({ event, tags }: EditorData) {
     const image = read('image_url');
     setError('');
     if (!title || !location || !description) {
-      setError('Enter a title, location and description.');
+      const name = !title ? 'title' : !location ? 'location' : 'description';
+      setMissing(name);
+      setError(requiredLabels[name] + ' is required.');
+      form.querySelector<HTMLElement>('[name="' + name + '"]')?.focus();
       setSchedule(false);
       return;
     }
@@ -184,18 +212,17 @@ function EventForm({ event, tags }: EditorData) {
       <fieldset hidden={schedule} disabled={busy}>
         <label>
           Event title
-          <input required name="title" maxLength={200} defaultValue={event?.title} />
+          <input {...requiredText('title')} maxLength={200} defaultValue={event?.title} />
         </label>
         <label>
           Location
-          <input required name="location" maxLength={300} defaultValue={event?.location} />
+          <input {...requiredText('location')} maxLength={300} defaultValue={event?.location} />
         </label>
         <label>
           Description
           <textarea
-            required
+            {...requiredText('description')}
             rows={4}
-            name="description"
             maxLength={5000}
             defaultValue={event?.description}
           />
@@ -273,7 +300,11 @@ function EventForm({ event, tags }: EditorData) {
         </div>
         <span>Leave the cutoff blank to close registration 72 hours before the event.</span>
       </fieldset>
-      {error && <p role="alert">{error}</p>}
+      {error && (
+        <p id="event-required-error" role="alert">
+          {error}
+        </p>
+      )}
       {confirm && (
         <p role="status">
           Send this revision for approval? The current event stays published during review.
