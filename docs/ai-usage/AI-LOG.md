@@ -68,6 +68,24 @@
 
 <!-- Agent: thêm entry mới ngay dưới dòng này -->
 
+### AI-129 · 2026-12-22 · #269 · PA5
+
+- **Thành viên:** Nguyễn Trường Sơn (người điều khiển Agent)
+- **Công cụ / model:** Claude Code (Claude Sonnet 5.6)
+- **Mục đích:** Viết lại README bằng tiếng Anh và thêm hướng dẫn sử dụng theo vai trò để nộp đồ án, demo và bàn giao.
+- **Truy vết:** UC-01–UC-23; SCR-01–SCR-14; F01–F07 và các phần mở rộng đã có trong code
+- **Nhánh / PR:** `docs/PA5-son-readme-user-guide` (trên `main` `51b855d`) / PR vào `main`, `Closes #269` (Lead tạo issue ngày 22/12, sau khi nhánh đã push)
+- **File chính thay đổi:** `readme.md` → `README.md`, `docs/USER_GUIDE.md`, `docs/images/*.png`, `CONTRIBUTING.md`, `docs/ARCHITECTURE.md` (chỉ sửa link), file log này
+- **Agent tự kiểm:**
+  - Cài sạch từ GitHub `19d56bb`, sau đó làm lại trên nhánh này sau rebase (mã ứng dụng của `51b855d`), PostgreSQL 15 riêng: venv, `pip install`, `alembic upgrade head`, seed, `npm ci`, backend và Vite. `.env` được điền bằng script thay cho sửa tay.
+  - `ruff check`, `ruff format --check`, `mypy app` sạch; `pytest` 1024 passed, 2 skipped, 0 failed (2 ca skip ở `test_rbac_privacy_matrix.py`: route công khai không đọc header Authorization); frontend lint, format, typecheck, build đạt, `npm test` 153 passed; `scripts/tests` 24 passed; `qa/ch803` (Chromium, Firefox) 28 passed.
+  - Thao tác UI bằng Playwright theo User Guide trên mã `51b855d`; hai bước lỗi do selector của script, chạy lại đạt. 11 ảnh chụp từ lần này, chỉ có dữ liệu demo, Agent đã xem từng ảnh.
+  - Link tương đối và anchor của README, User Guide không hỏng; 3 sơ đồ Mermaid render được.
+  - Chưa làm / còn hạn chế: chưa chạy lệnh macOS/Linux; chưa thử UI cho việc giải phóng hàng chờ Pending, sự kiện hết chỗ, bỏ follow; chưa gửi email thật; chưa tái hiện từng lỗi trong Troubleshooting; không phải nghiệm thu PA4.
+- ⚠ LỆCH PA: không đổi code, yêu cầu hay thiết kế. Còn thiếu so với đề PA5: release tag, URL công khai, video demo, báo cáo PA5 bản cuối trên `main`. #67 chốt không deploy cloud nhưng Agent không coi đó là miễn yêu cầu nộp bài.
+- **Đề xuất issue mới:** tên sự kiện ở danh sách không trông giống link nên khó tìm nút Register; chưa có giao diện cho Feedback/Q&A.
+- **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>
+
 ### AI-123 · 2026-12-22 · CH-903 (#69) · PA5
 
 - **Thành viên:** Phạm Nhựt Anh

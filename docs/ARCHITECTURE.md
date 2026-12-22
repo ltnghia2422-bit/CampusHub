@@ -31,4 +31,4 @@ Mới có khung: `/health`, bốn router rỗng (`/api/<module>`) cùng router `
 - Mã UC và vài tên bảng/trạng thái trong `readme.md` các module lệch PA2/PA3; lấy PA làm chuẩn.
 
 ## Cách chạy
-Xem [readme.md](../readme.md).
+Xem [README.md](../README.md).

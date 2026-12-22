@@ -1,6 +1,6 @@
 # Đóng góp cho CampusHub
 
-Chạy dự án: [readme.md](readme.md). Quy tắc kỹ thuật (áp dụng cho cả người và Agent): [AGENTS.md](AGENTS.md).
+Chạy dự án: [README.md](README.md). Quy tắc kỹ thuật (áp dụng cho cả người và Agent): [AGENTS.md](AGENTS.md).
 
 1. Chọn issue đạt [Definition of Ready](docs/process/definition-of-ready-done.md).
 2. Tạo nhánh `feat|fix|test|docs|chore/CH-<số>-<mô-tả>` từ `main`.
