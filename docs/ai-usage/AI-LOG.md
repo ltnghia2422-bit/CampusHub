@@ -68,6 +68,23 @@
 
 <!-- Agent: thêm entry mới ngay dưới dòng này -->
 
+### AI-128 · AI-CH904-SYNC-19D56BB · 2026-12-22 · CH-904 (#70, PR #252) · PA5
+
+- **Thành viên:** Ngô Trung Nghĩa (người điều khiển Agent)
+- **Công cụ / model:** Antigravity (Gemini)
+- **Mục đích:** Xử lý hai review mới trên PR `#252` của Nhựt Anh (`#issuecomment-7937350951`) và Trường Sơn (`#issuecomment-7937427848`) sau khi PR `#261` (`UC-03`) và `#262` (`UC-15`) merge vào `main` (`19d56bb`, `22/12 10:25–10:26`).
+- **Truy vết:** `origin/main` `19d56bb` (CI `50963160602` xanh 3/3); PR `#252`, `#261`, `#262`; `#70`
+- **Nhánh / PR:** `docs/CH-904-fix-pa5-presentation-slides` / #252
+- **File chính thay đổi:** `docs/presentation/CampusHub-PA1-PA5-Showcase.pptx`, `docs/management/reports/pa5-implementation-draft.md`, `docs/STATUS.md`, `docs/ai-usage/AI-LOG.md`
+- **Agent tự kiểm:**
+  - Gộp sạch `origin/main` (`19d56bb`) không xung đột.
+  - Xác minh trực tiếp trên `19d56bb`: `/organizer/request` (`#261`), `NoticeForm` trong `Registrants.tsx` (`#262`); `56` file `front-end/src` (`44` TS/TSX), `5,456` TS/TSX LOC, `1,568` CSS LOC; `445` commit tổng (`202` merge + `243` non-merge, `228` conventional); `123` mục `AI-LOG.md` trên `main`; `cd front-end && npm test` → **`27 passed (27 files), 142 passed (142 tests)`**.
+  - Cập nhật slide `4, 6, 7, 8, 11, 14, 15, 17, 18, 19, 20`, `chart5.xml`, `Microsoft_Excel_Sheet5.xlsx` và notes `1, 4, 6, 7, 8, 11, 14, 15, 18, 19`: ghi rõ **`23/23 UC implemented (PA4 RC acceptance pending)`**, giữ mốc đối chiếu `21/23` (`Dec 21`, `55c020f`, `+15 days`) vs `23/23` (`Dec 22 10:25–10:26`, `19d56bb`, `+16 days*`, chờ Lead chốt mốc), cập nhật `142/142 Vitest`, ghi mốc `74/89 PR` trước `#261/#262`.
+  - Chưa làm / cần xác nhận: chưa chỉnh Google Docs PA5 mục `2.2` (không có quyền truy cập trực tiếp); chờ Lead (`@ltnghia2422-bit`) xác nhận cách tính mốc `21/12` vs `22/12`; `TC-07`/`TC-39` mới có kết quả của Nhựt Anh trên tree `68b5ebc`, chưa kiểm lại độc lập trên `main`; chưa mở trực tiếp bằng Microsoft PowerPoint desktop. Lưu ý: PR `#262` thêm mục `AI-122` ở cuối `AI-LOG.md` nên bị trùng số với `AI-122` trên nhánh PR `#252` (giữ nguyên để không phá tham chiếu cũ).
+- ⚠ LỆCH PA: không có.
+- **Đề xuất issue mới:** không có.
+- **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>
+
 ### AI-123 · 2026-12-22 · CH-903 (#69) · PA5
 
 - **Thành viên:** Phạm Nhựt Anh
@@ -81,13 +98,134 @@
 
 ⚠ LỆCH PA: TC-57 chặn ngay trên SCR-09 trước khi ghi. Kiểm tra mã 422 riêng qua API. Chưa nghiệm thu RC.
 
+### AI-127 · AI-CH904-REVIEW-R3 · 2026-12-21 · CH-904 (#70, PR #252) · PA5
+
+- **Thành viên:** Ngô Trung Nghĩa (người điều khiển Agent)
+- **Công cụ / model:** Antigravity (Gemini)
+- **Mục đích:** Rà soát lại toàn bộ review `TruongSn` (`#issuecomment-7915372892`) theo quy trình `receiving-code-review` và kiểm tra lịch sử `git` / `AI-LOG.md` của PR `#252`.
+- **Truy vết:** PA1 p. 37 (`RE = P × L`, thang `10–90`); `origin/main` `3f40896` (`front-end/src/`); PR `#252`
+- **Nhánh / PR:** `docs/CH-904-fix-pa5-presentation-slides` / #252
+- **File chính thay đổi:** `docs/presentation/CampusHub-PA1-PA5-Showcase.pptx`, `docs/ai-usage/AI-LOG.md`
+- **Agent tự kiểm:**
+  - Xác minh lịch sử `AI-LOG.md`: `AI-001`–`AI-126` liên tục, không thiếu số, không xung đột (`AI-007` xuất hiện thêm một lần ở dòng mẫu đầu file); diff PR `#252` so với `origin/main` chỉ 4 file (`+177 -43`), `08a3932` là merge commit nên `git show --stat` hiển thị cả 43 file đổi tên/bổ sung từ `main` (`226e000`, `55c020f`); không force-push theo `AGENTS.md §4`.
+  - Xác minh `git log --no-merges origin/main -- front-end/src/` cho Slide 5 (`Aleph` = `SCR-01/02/04/05/13/14`, `SCR-03` base, `N8` form; `AnhPham` = `SCR-03` filters, `SCR-06–12`, `F08`, `k6`, `E2E`).
+  - Xác minh `PA1` PDF p. 40 (tr. 37): `Probability (10–90) × Loss (10–90)`, `max 8,100`; đối chiếu commit count `436` tổng = `199` merge + `237` non-merge (`222` conventional).
+  - Áp dụng 6 chỉnh sửa XML trên Slide `5`, `8`, `12` và notes `7`, `12`; `validate.py` → **`All validations PASSED!`**; render LibreOffice PDF và kiểm tra PNG `5, 8, 12`: không tràn chữ, không chồng lấp.
+  - Chưa làm / cần người xác nhận: chưa truy cập Google Docs PA5 (giờ công thực tế, phân công người nói); chưa chèn 2–3 ảnh chụp UI thật (cần quyết định thay đổi bố cục); chưa mở bằng Microsoft PowerPoint desktop; nhánh `main` cục bộ còn ở `bd07202` (sau `origin/main` 242 commit).
+- ⚠ LỆCH PA: không có.
+- **Đề xuất issue mới:** không có.
+- **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>
+
+### AI-126 · AI-CH904-UC-STATUS-FIX · 2026-12-21 · CH-904 (#70, PR #252) · PA5
+
+- **Thành viên:** Ngô Trung Nghĩa (người điều khiển Agent)
+- **Công cụ / model:** Antigravity (Gemini)
+- **Mục đích:** Gộp `origin/main` (`3f40896`) vào PR `#252` (xử lý xung đột `AI-LOG.md` và đường dẫn `docs/presentation/`), sửa các góp ý còn lại của `TruongSn` trên `CampusHub-PA1-PA5-Showcase.pptx` (`#issuecomment-7915372892`), và cập nhật bảng trạng thái `F01–F12`, `UC-01–UC-23`, `SCR-01–SCR-14` sau PR `#253` trong `docs/management/reports/pa5-implementation-draft.md`.
+- **Truy vết:** `main` code `55c020f` / docs `3f40896`; PR `#249`, `#250`, `#251`, `#252`, `#253`; issue `#70` (mở: PR `#261` chưa merge, `#259`)
+- **Nhánh / PR:** `docs/CH-904-fix-pa5-presentation-slides` / #252
+- **File chính thay đổi:** `docs/presentation/CampusHub-PA1-PA5-Showcase.pptx`, `docs/management/reports/pa5-implementation-draft.md`, `docs/STATUS.md`, `docs/ai-usage/AI-LOG.md`
+- **Agent tự kiểm:**
+  - Đối chiếu trực tiếp `front-end/src/App.tsx`, `Registrants.tsx`, `Attendance.tsx`, `Header.tsx`, `EventDetailPage.tsx` và `back-end/app/core/config.py` (`db_pool_size` default `5`) trên `origin/main` (`3f40896`).
+  - Xác nhận số commit trên `origin/main`: `436` tổng cộng (`237` non-merge, `222` conventional); `121` mục `AI-LOG.md` trước khi gộp PR `#252`.
+  - Áp dụng 26 chỉnh sửa XML + 1 chỉnh sửa embedded `Microsoft_Excel_Sheet8.xlsx` trên `docs/presentation/CampusHub-PA1-PA5-Showcase.pptx`: giảm phát biểu tuyệt đối (Slide 4, 13, 16, 17, 18), sửa Slide 12 ("kept unchanged" / "Auto-verified"), Slide 7 ("over one quarter (27%)", "non-merge commits"), Slide 16 ("Trial pool (15 conn)*" + ghi chú default `5`), Slide 17 ("initialized clients before race threads"), Slide 18 (`121 repo entries` trên `main 3f40896`), Slide 19/20 (phân biệt rõ **implemented `21/23`** vs **PA4 RC pending**, dự phòng API bước 02, 20–30s kết bài); xác minh toàn bộ `135` XML/rels parse sạch.
+  - Cập nhật `docs/management/reports/pa5-implementation-draft.md` §2.2 tách rõ cột **Trạng thái triển khai** và **Nghiệm thu PA4**, thêm bảng `SCR-01`–`SCR-14`.
+  - Kiểm chứng: `validate.py` (`C:\Users\trung\.agents\skills\pptx\scripts\office\validate.py`) → **`All validations PASSED!`**; `python -m unittest discover -s scripts/tests` → **`Ran 24 tests — OK`**; xuất PDF qua LibreOffice (`-env:UserInstallation` trong scratch) và kiểm tra trực quan PNG 10 slide đã sửa (`4, 7, 12, 13, 14, 16, 17, 18, 19, 20`): không tràn chữ, không chồng lấp, không cắt nhãn.
+  - Chưa làm / còn hạn chế: chưa cập nhật các số liệu lịch sử ở §2.1/§2.3/§2.4 của bản nháp PA5 (`bd07202`); chưa mở trực tiếp bằng Microsoft PowerPoint desktop; chưa push lên remote (chờ người dùng xác nhận); PR `#261` (`UC-03`) và issue `#259` (`UC-15`) vẫn đang mở nên giữ `21/23`.
+- ⚠ LỆCH PA: không có (không sửa baseline `docs/PA/PA*`).
+- **Đề xuất issue mới:** không có (`#259`, `#260`/PR `#261` đã có sẵn).
+- **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>
+
+### AI-125 · AI-CH904-SLIDES-SYNC · 2026-12-21 · CH-904 (#70) · PA5
+
+- **Thành viên:** Ngô Trung Nghĩa (người điều khiển Agent)
+- **Công cụ / model:** Antigravity (Gemini) + skills `pptx`, `data-storytelling`, `humanizer`
+- **Mục đích:** Đồng bộ toàn bộ `CampusHub-PA1-PA5-Showcase.pptx` (bản tiếng Anh, 20 slide) theo `origin/main` mới nhất (`55c020f`) sau khi các PR `#246, #248, #249, #250, #251, #253` đã merge.
+- **Truy vết:** `origin/main` `55c020f` (PR `#248` `CH-803`, `#249` `CH-304` SCR-11, `#250` `CH-305` SCR-12, `#251` `CH-703` SCR-10, `#253` integration); PA5 baseline `050c75c` / `05e6afe`; `#70`; PR `#252`
+- **Nhánh / PR:** `docs/CH-904-fix-pa5-presentation-slides` / #252
+- **File chính thay đổi:** `CampusHub-PA1-PA5-Showcase.pptx`, `docs/ai-usage/AI-LOG.md`
+- **Agent tự kiểm:**
+  - Cập nhật số liệu kiểm chứng trực tiếp từ `origin/main` (`55c020f`): **`14/14` màn hình PA3** (đã có `SCR-10`, `SCR-11`, `SCR-12`), **`21/23` full-stack UCs Done** (chỉ còn `UC-03` nút tự gửi yêu cầu Organizer và `UC-15` chuyển form N8 sang `SCR-10`), `5,330` TS/TSX LOC, `1,568` CSS LOC, `55` file `src`, `222/237` conventional commits, `119` mục `AI-LOG.md` trên `main`, cập nhật kịch bản Live Demo Slide 19 (bỏ điều kiện chờ PR `#253` cho `SCR-12`).
+  - Quét chuỗi cũ (`19/23`, `11/14`, `d34f95a`, `4,794`, `177/191`, `PR #253 is open`, `115 repo`) → `0` kết quả sót.
+  - Giữ trung thực baseline `89 member PRs` / `74/89 lacked formal review` (PA5 §2.3 GitHub review API snapshot) và `117 Vitest (050c75c) + 3 new UI test files` (chưa chạy lại `npm test` trên `55c020f`).
+  - `python C:\Users\trung\.agents\skills\pptx\scripts\office\validate.py` → **`All validations PASSED!`** (`20 slides`, `217,543 bytes`).
+  - Xuất PDF qua LibreOffice (`soffice.com`) và kiểm tra trực quan các slide đã đổi (`4, 5, 6, 7, 11, 14, 15, 17, 18, 19, 20`): không tràn chữ, không cắt nhãn (`23`, `21 | 2`, `14` trên Slide 14 đều sạch).
+- ⚠ LỆCH PA: không có (không sửa baseline `docs/PA*`).
+- **Đề xuất issue mới:** không có
+- **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>
+
+### AI-124 · AI-CH904-SLIDES-EN · 2026-12-21 · CH-904 (#70) · PA5
+
+- **Thành viên:** Ngô Trung Nghĩa (người điều khiển Agent)
+- **Công cụ / model:** Antigravity (Gemini) + skills `pptx`, `data-storytelling`, `humanizer`
+- **Mục đích:** Chuyển toàn bộ `CampusHub-PA1-PA5-Showcase.pptx` (20 slide, biểu đồ, bảng, 5 named sections, speaker notes) sang tiếng Anh tự nhiên theo tiêu chí Delivery PA5 và `AGENTS.md` §5, giữ nguyên bố cục Stitch Design, mạch kể chuyện và số liệu đã rà soát ở PR #252.
+- **Truy vết:** PA1 §1–§6 (WP 1.6.3); PA2 §4–§7; PA3 §3 & §5; PA4 §2–§5; PA5 `d34f95a` / `050c75c` / `05e6afe`; `#70`; PR #252
+- **Nhánh / PR:** `docs/CH-904-fix-pa5-presentation-slides` / #252
+- **File chính thay đổi:** `CampusHub-PA1-PA5-Showcase.pptx`, `docs/ai-usage/AI-LOG.md`
+- **Agent tự kiểm:**
+  - Quét ngôn ngữ trên toàn bộ slide, biểu đồ và speaker notes: `0` token tiếng Việt sót lại ngoài tên riêng 5 thành viên; 5 named sections đã chuyển sang tiếng Anh (`1. Story & Value` → `5. Lessons, Demo & Appendix`).
+  - `python C:\Users\trung\.agents\skills\pptx\scripts\office\validate.py` → **`All validations PASSED!`** (`20 slides`, `217,207 bytes`).
+  - Xuất PDF qua LibreOffice (`soffice.com`) và kiểm tra trực quan toàn bộ 20 trang: không tràn chữ, không va chạm shape, không cắt nhãn biểu đồ.
+  - Chưa kiểm trực tiếp bằng Microsoft PowerPoint desktop.
+- ⚠ LỆCH PA: không có (không sửa baseline `docs/PA*`).
+- **Đề xuất issue mới:** không có
+- **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>
+
+### AI-123 · AI-CH904-SLIDES-REDESIGN · 2026-12-21 · CH-904 (#70) · PA5
+
+- **Thành viên:** Ngô Trung Nghĩa (người điều khiển Agent)
+- **Công cụ / model:** Antigravity (Gemini) + Stitch Design (project `3535451948040603249`) + skills `pptx`, `data-storytelling`, `humanizer`, `slide-decks`
+- **Mục đích:** Thiết kế lại `CampusHub-PA1-PA5-Showcase.pptx` trên PR #252 để giảm mật độ kỹ thuật, kể chuyện rõ ràng hơn cho người nghe hỗn hợp (kỹ thuật & không chuyên) nhưng vẫn giữ đầy đủ số liệu chính xác, góp ý review `TruongSn`, và rubric `6 Project Presentation`.
+- **Truy vết:** PA1 §1–§6 (WP 1.6.3); PA2 §4–§7; PA3 §3 & §5; PA4 §2–§5; PA5 `d34f95a` / `050c75c` / `05e6afe`; `#70`; PR #252
+- **Nhánh / PR:** `docs/CH-904-fix-pa5-presentation-slides` / #252
+- **File chính thay đổi:** `CampusHub-PA1-PA5-Showcase.pptx`, `docs/ai-usage/AI-LOG.md`
+- **Agent tự kiểm:**
+  - Thiết kế 8 slide mẫu (16:9, 1920×1080) trên Stitch Design (`https://stitch.google.com/projects/3535451948040603249`) bám bảng màu thật từ `front-end/src/index.css` (`#2054C7`, `#142541`, `#F5F8FD`, `#0D9488`, `#D97706`, `#BE123C`).
+  - Sắp xếp lại mạch kể chuyện (`data-storytelling`: Vấn đề → Giải pháp → Đối tượng → Tổng quan → Đội ngũ/Phạm vi/Kế hoạch → Thiết kế → Kiểm chứng → Bài học/AI → Live Demo) và viết lại câu chữ tự nhiên (`humanizer`); chuyển commit hash, bảng công cụ phân tích tĩnh, migrations `0001–0008`, và chỉ mục SQL sang **Slide 20 (Phụ lục kỹ thuật Q&A)** và **Speaker Notes (20/20)**.
+  - Giữ toàn bộ góp ý review PR #252 (4 UC Partial `UC-03/12/15/18`, `SCR-14 / UC-16`, `74/89 PR` chưa review hình thức, `Published ↗ Edit / ↘ Cancel`, `HTTP/JSON (chưa TLS)`, `117 Vitest (050c75c)`, tách `CH-803 CI 28/28` vs `PW local 42/42`, đơn vị cột AI-LOG, `4 bước lõi + 2 phụ`, điều kiện `PR #253` cho `SCR-12`, `≤ 10 phút Q&A`, kế hoạch dự phòng).
+  - Kiểm chứng OOXML & thị giác: `python C:\Users\trung\.agents\skills\pptx\scripts\office\validate.py` → **`All validations PASSED!`** (`20 slides, 20 notes, 9 charts, 135 XML/rels, 5 named sections, 0 OOB`); xuất PDF qua LibreOffice (`soffice.com`) và kiểm tra trực quan toàn bộ 20 trang, sửa 5 lỗi nhỏ (xuống dòng Slide 1 & 3, va chạm pill giờ công Slide 5, khoảng cách cột phải Slide 6, nhãn `0` thừa biểu đồ Slide 14) rồi render & rà lại 5 slide đã sửa.
+  - Chưa làm / cần thành viên kiểm tra: (1) chưa mở trực tiếp bằng Microsoft PowerPoint desktop; (2) chưa push/commit (chờ thành viên duyệt trước khi đẩy lên PR #252); (3) câu hỏi ngôn ngữ thuyết trình tiếng Anh / đồng bộ PR `#248/#249` & `#253` vẫn chờ nhóm quyết định.
+- ⚠ LỆCH PA: không có (không sửa baseline `docs/PA*`).
+- **Đề xuất issue mới:** không có
+- **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>
+
+### AI-122 · AI-CH904-SLIDES-FIX · 2026-12-21 · CH-904 (#70) · PA5
+
+- **Thành viên:** Ngô Trung Nghĩa (người điều khiển Agent)
+- **Công cụ / model:** Antigravity (Gemini)
+- **Mục đích:** Sửa các lỗi review PR #246 và góp ý review của `TruongSn` trên PR #252 (`#issuecomment-7912839493`) trong `CampusHub-PA1-PA5-Showcase.pptx` (dữ liệu PA3 AI-log, trích dẫn PA1/PA2, đồng bộ PR #244/#245, sơ đồ Slide 9, số liệu review Slide 7, phân biệt CI vs local Playwright, lộ trình demo & speaker notes 15 phút, XML `<c:axId>`, sections, embedded `.xlsx`).
+- **Truy vết:** PA1 §1–§5 (WP 1.6.3); PA2 §4–§7; PA3 p. 121–123 (`9 AI Usage Log`); PA5 `d34f95a` (PR #244, #245); `#70`; PR #246, #247, #252
+- **Nhánh / PR:** `docs/CH-904-fix-pa5-presentation-slides` / #252
+- **File chính thay đổi:** `CampusHub-PA1-PA5-Showcase.pptx`, `docs/ai-usage/AI-LOG.md`
+- **Agent tự kiểm:**
+  - Vòng 1 (`e291f2e`): sửa `chart10.xml` + `xlsx10` (PA3 AI Log `18 → 5`); đồng bộ `d34f95a` / PR #244–#245 (`chart5.xml` + `xlsx5`: `19/23` UCs, `11/14` màn hình, `4,794` LOC TS); sửa trích dẫn PA1/PA2 (Slide 2–8); xóa 9 `<c:axId val="2094734556"/>`; khôi phục 5 named sections; thêm speaker notes `19/19`; sửa thị giác Slide 4, 5, 6, 9, 14, 19.
+  - Vòng 2 (theo góp ý `TruongSn` trên PR #252):
+    - Slide 14: liệt kê đủ 4 UC Partial (`UC-03`, `UC-12`, `UC-15`, `UC-18`) trong hộp Partial; chuyển ghi chú `SCR-14 / UC-16 (#244)` sang hộp xanh.
+    - Slide 7: sửa `64/89` → `74/89 PR chưa có review hình thức (64 không review lẫn cmt)` khớp biểu đồ Slide 15 (`3 + 12 = 15` formal).
+    - Slide 3: bỏ ghi chú "cần đối chiếu 47 vs 39" khỏi slide, chuyển giải thích (`39` đến `#231`, `47` đến `21/12`) vào speaker notes.
+    - Slide 6: ghi rõ Plan vs Actual (`+15 ngày`, `23/23 BE + CR`, giờ công thực tế chưa chốt trong repo — chờ đồng bộ PA5 Doc); cập nhật speaker notes phân bổ nháp 15 phút (mỗi người `≥ 2:00`).
+    - Slide 9: vẽ lại nhánh `Published ↗ Edit → PublishedRevision` và `↘ Cancel → Cancelled` thay chuỗi tuyến tính gây hiểu nhầm.
+    - Slide 10: đổi `HTTPS / JSON` → `HTTP / JSON (chưa TLS)` tránh mâu thuẫn Slide 17.
+    - Slide 1, 2, 15, 16: ghi mốc `117 Vitest (050c75c)` và tách rõ `CH-803 CI (PR) 28/28` với `PW local 42/42`.
+    - Slide 18: ghi rõ đơn vị cột ở chú thích biểu đồ AI-LOG (`PA1–PA4` PDF vs `PA5` tổng hợp).
+    - Slide 19: ưu tiên 4 bước lõi (`Lõi`) + 2 bước phụ (`Phụ`), gắn điều kiện PR `#253` cho duyệt UI `SCR-12`, thêm phương án dự phòng vào slide & notes.
+  - Vòng 3 (đối chiếu mục `6 Project Presentation`):
+    - Slide 4: bổ sung câu Product Position Statement + đối tượng/thị trường (PA1 §2.2) ở phụ đề.
+    - Slide 8: cập nhật 4 thẻ cân đối để thể hiện rõ `Use Case Model (23 UCs · 4 Actors)` + `Key NFRs (14 NFR · P01–P08)` + `D01–D03` + `D04–D07` (khớp PA2 pp. 29–30, 51–52).
+    - Slide 19: bổ sung phạm vi chạy thật (`23/23 BE API · 19/23 UCs · 11/14 màn hình`) và nhãn `≤ 10 phút Q&A`.
+    - Speaker notes: bổ sung câu chuyển tiếp (`[Chuyển tiếp → ...]`) trên Slide 1, 3, 4, 7, 9, 12, 17, 18.
+  - OOXML & thị giác: `19 slides, 19 notes`, `116 XML/rels`, `0` dangling rels, `0` undeclared `axId`, 5 named sections; render LibreOffice PDF (`19` trang) và kiểm tra trực tiếp PNG các slide đã sửa (`1, 2, 3, 4, 6, 7, 8, 9, 10, 14, 15, 16, 18, 19`).
+  - Chưa làm / chờ nhóm quyết định: (1) ngôn ngữ thuyết trình `English` theo tiêu chí Delivery PA5 — chưa dịch cả deck khi chưa xác nhận với giảng viên/nhóm; (2) tinh gọn mật độ chữ/vẽ lại Slide 8 (UC diagram) & Slide 12 (ERD); (3) chưa đồng bộ PR `#248/#249` (`9f8098b`) & `#253` đang mở vào số liệu chính; (4) chưa mở trực tiếp bằng Microsoft PowerPoint desktop / chưa xuất `docs/management/CampusHub-Final-Slides.pdf`.
+- ⚠ LỆCH PA: không có (không sửa baseline `docs/PA*`).
+- **Đề xuất issue mới:** không có
+- **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>
+
 ### AI-121 · AI-CH904-SLIDES · 2026-12-21 · CH-904 (#70) · PA5
 
 - **Thành viên:** Ngô Trung Nghĩa (người điều khiển Agent)
 - **Công cụ / model:** Antigravity (Gemini)
 - **Mục đích:** Tạo bộ slide tổng kết đồ án CampusHub (PA1–PA5, 19 slide) bằng `pptxgenjs` phục vụ thuyết trình cuối kỳ theo rubric PA1 WP 1.6.3.
 - **Truy vết:** PA1 §1–§6 (WP 1.6.3); PA2 F01–F11, D01–D07; PA3 ADR-001..005, CMP-01..07; PA4 114 TCs; PA5 Google Doc (`050c75c`, 21/12/2026); `#70`
-- **Nhánh / PR:** `docs/CH-904-pa5-presentation-slides` / xem PR gắn `#70`
+- **Nhánh / PR:** `docs/CH-904-pa5-presentation-slides` / #246
 - **File chính thay đổi:** `CampusHub-PA1-PA5-Showcase.pptx`, `docs/ai-usage/AI-LOG.md`
 - **Agent tự kiểm:**
   - `validate.py CampusHub-PA1-PA5-Showcase.pptx` → `All validations PASSED!`
