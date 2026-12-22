@@ -1547,3 +1547,14 @@ Sửa nội dung N1/N2 và giao diện F08 sau góp ý #130. Đối chiếu PA2 
 - ⚠ LỆCH PA: không có thay đổi API contract. Form được ẩn khi số người Registered bằng 0 để tránh gửi thông báo không có người nhận.
 - **Đề xuất issue mới:** không có
 - **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>
+
+### AI-130 · 2026-12-22 · chưa có issue · PA5
+
+- **Thành viên:** Nguyễn Trường Sơn (người điều khiển Agent)
+- **Công cụ / model:** Claude Code / Claude Sonnet 5.6
+- **Nhiệm vụ:** audit 9 báo cáo tuần W02–W10 và soạn bản dự thảo hiệu chỉnh cho Lead duyệt
+- **Nhánh / PR:** `docs/PA5-son-weekly-report-draft` / chưa mở PR vì chưa có issue
+- **Kết quả AI tạo:** `docs/management/reports/weekly-draft/` (9 bản dự thảo và `CHANGES.md`: 61 đề xuất, 14 điểm cần xác nhận)
+- **Agent đã kiểm chứng:** đối chiếu Git (author date), GitHub PR/issue, PA1–PA4 (các phần liên quan), phân công và `git blame`. Không đọc được Jira, `CampusHub_Tasks.docx`, biên bản họp gốc. Audit lượt đầu có ba chỗ nói quá (ngày viết báo cáo, số PR gồm cả nhánh phụ, số commit W07/W08) và đã đính chính
+- **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>
+- ⚠ LỆCH PA: không đổi code, yêu cầu, thiết kế hay báo cáo tuần chính thức.
