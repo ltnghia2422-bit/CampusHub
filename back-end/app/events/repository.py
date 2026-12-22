@@ -171,8 +171,15 @@ class SqlAlchemyEventRepository:
         )
 
         if filter_params.q:
-            pattern = f"%{filter_params.q}%"
-            stmt = stmt.where(or_(Event.title.ilike(pattern), Event.description.ilike(pattern)))
+            # Treat user input as a literal substring, including the escape character.
+            keyword = filter_params.q.replace("!", "!!").replace("%", "!%").replace("_", "!_")
+            pattern = f"%{keyword}%"
+            stmt = stmt.where(
+                or_(
+                    Event.title.ilike(pattern, escape="!"),
+                    Event.description.ilike(pattern, escape="!"),
+                )
+            )
 
         if filter_params.start_date is not None:
             start_dt = datetime.combine(filter_params.start_date, time.min, tzinfo=VN_TZ)

@@ -1,5 +1,9 @@
 # Trạng thái dự án
 
+## CH-903 · 22/12/2026 · Phạm Nhựt Anh · PR #265
+
+Hồi quy Events trên nhánh `fix/CH-903-event-boundaries` từ 19d56bb. TC-10 tìm ký tự theo nghĩa đen. TC-16 P9 và TC-72 trả 409 khi trạng thái xung đột. TC-57 chỉ rõ trường trống và đưa focus về trường lỗi. Đạt 17/17 kiểm tra trọng tâm, 72 lượt kiểm tra SCR-09. Minh chứng trên SCRUM-135/136. Đang chờ review và nghiệm thu. TC-42, TC-105 theo dõi riêng ở #263, #264.
+
 ## CH-803 · 21/12/2026 · Phạm Nhựt Anh
 
 UC-10, UC-11, UC-13 · Bổ sung kiểm tra giao diện SCR-06 sau SCR-04/05, phục vụ /registrations trong runner. Playwright 42/42 trên Chrome, Edge, Firefox ở 1366 và 360 px với PostgreSQL riêng. Kiểm tra 42 ảnh, 42 JSON và JUnit. Chưa chạy trên RC.
