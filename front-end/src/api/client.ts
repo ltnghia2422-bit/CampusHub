@@ -24,14 +24,14 @@ export class ApiError extends Error {
 
 type ApiInit = Omit<RequestInit, 'body' | 'credentials'> & { json?: unknown };
 
-let onUnauthenticated: () => void = () => {
+let onUnauthenticated = (sessionEnded: boolean) => {
   if (window.location.pathname === '/login') return;
   const back = encodeURIComponent(window.location.pathname + window.location.search);
-  window.location.assign('/login?returnTo=' + back);
+  window.location.assign('/login?returnTo=' + back + (sessionEnded ? '&notice=session-ended' : ''));
 };
 
 /** Lets the app route to the login page without a hard reload (for example via react-router). */
-export function setUnauthenticatedHandler(handler: () => void): void {
+export function setUnauthenticatedHandler(handler: (sessionEnded: boolean) => void): void {
   onUnauthenticated = handler;
 }
 
@@ -85,7 +85,9 @@ export async function apiFetch<T = unknown>(path: string, init: ApiInit = {}): P
     (res.status === 403 && code === 'account_disabled');
   if (sessionEnded) {
     clearToken();
-    onUnauthenticated();
+    const showNotice =
+      res.status === 401 && !!token && path !== '/api/auth/logout' && path !== '/api/auth/login';
+    onUnauthenticated(showNotice);
   }
   throw new ApiError(res.status, code, message, fields, retryAfterSeconds);
 }

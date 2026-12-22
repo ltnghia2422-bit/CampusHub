@@ -74,6 +74,19 @@
 - **Đề xuất issue mới:** không có
 - **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>
 
+### AI-125 · 2026-12-22 · CH-903 (#267) · PA5
+
+- **Thành viên:** Phạm Nhựt Anh
+- **Công cụ / model:** Codex
+- **Mục đích:** Làm rõ phản hồi sau khi hết phiên, tìm kiếm rỗng hoặc mất phản hồi đăng ký.
+- **Truy vết:** PA2 NFR-11/12/13, PA3 SCR-01/03/04, PA4 J01–J03, TC-98/99/100.
+- **Nhánh / PR:** fix/CH-903-session-feedback, liên kết qua #267.
+- **File chính thay đổi:** client.ts, LoginPage.tsx, EventAgenda.tsx, RegistrationPanel.tsx và bốn tệp test.
+- **Agent tự kiểm:** npm run lint, format:check, build và npm test đạt 148/148. Playwright với PostgreSQL riêng đạt 36/36 lượt. Chưa nghiệm thu thủ công trên RC.
+- **Lệch PA:** Không có. Giữ nguyên xử lý token và phân quyền.
+- **Đề xuất issue mới:** Không có.
+- **Thành viên kiểm tra và chỉnh sửa:** Chờ review.
+
 ### AI-120 · AI-CH504-CI · 2026-12-21 · CH-504 (PR #238) · PA5
 
 - **Thành viên:** Lưu Trọng Nghĩa (người điều khiển Agent)

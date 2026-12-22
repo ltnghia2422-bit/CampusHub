@@ -8,6 +8,10 @@ UC-10, UC-11, UC-13 · Bổ sung kiểm tra giao diện SCR-06 sau SCR-04/05, ph
 
 Đối chiếu #243 với main 0ca36ef. Giữ Home tại / và Discovery tại /events. Sửa liên kết về danh sách ở chi tiết, lỗi 404, lịch sử trống và tài khoản chưa có MSSV. Bốn khẳng định hồi quy trong EventDetail và MyRegistrations. Bản ghép đạt 117/117 test frontend, lint, typecheck, build, format và kiểm tra điều hướng Edge.
 
+## CH-903 · 22/12/2026 · #267 · Phản hồi J01–J03
+
+SCR-01 giải thích khi phiên hết hiệu lực và giữ đường dẫn quay lại. SCR-03 dùng status cho danh sách trống. SCR-04 hướng dẫn kiểm tra trạng thái sau lỗi. Frontend đạt 148/148, Playwright đạt 36/36 lượt trên ba trình duyệt ở 360 và 1366 px. Chờ review và nghiệm thu thủ công TC-98/99/100.
+
 ## CH-406 · 21/12/2026 · SCR-07
 
 Thêm hộp thư cá nhân, số chưa đọc, liên kết sự kiện và đánh dấu đã đọc. Lint, build, format, typecheck và 106 test đạt. Kiểm tra thao tác ghi bằng mock.

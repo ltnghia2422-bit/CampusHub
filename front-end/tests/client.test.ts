@@ -54,7 +54,19 @@ describe('apiFetch', () => {
     });
     expect(getToken()).toBeNull();
     expect(handler).toHaveBeenCalledTimes(1);
+    expect(handler).toHaveBeenCalledWith(true);
     expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([
+    ['/api/auth/logout', 'old'],
+    ['/api/auth/login', 'old'],
+    ['/api/auth/me', ''],
+  ])('suppresses the session notice for 401 on %s', async (path, token) => {
+    if (token) setToken(token);
+    reply(401, { error: { code: 'invalid_token', message: 'Sign in again.' } });
+    await expect(apiFetch(path)).rejects.toMatchObject({ status: 401 });
+    expect(handler).toHaveBeenCalledWith(false);
   });
 
   it('403 forbidden keeps the session and exposes the error code', async () => {
@@ -75,7 +87,7 @@ describe('apiFetch', () => {
       code: 'account_disabled',
     });
     expect(getToken()).toBeNull();
-    expect(handler).toHaveBeenCalledTimes(1);
+    expect(handler).toHaveBeenCalledWith(false);
   });
 
   it('401 invalid_credentials (wrong login) does not end the session', async () => {

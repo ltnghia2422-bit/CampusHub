@@ -60,15 +60,15 @@ export function RegistrationPanel({
       }
     } catch (err) {
       if (err instanceof ApiError && err.status === 409) {
-        setError(err.message + ' The status below was refreshed.');
+        setError(err.message + ' Registration status was refreshed.');
       } else if (err instanceof ApiError && err.status === 403) {
         setError('Your account cannot register for events.');
       } else if (err instanceof ApiError && err.status === 404) {
         setError('This event is no longer available.');
       } else if (err instanceof ApiError && err.status === 0) {
-        setError('Connection lost. The status below was reloaded; check it before trying again.');
+        setError('Connection lost. Check your registration status before trying again.');
       } else {
-        setError('Could not complete the action. The status below was reloaded.');
+        setError('Could not complete the action. Registration status was reloaded.');
       }
     } finally {
       if (!moved) {
