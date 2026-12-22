@@ -57,6 +57,19 @@
 
 <!-- Agent: thêm entry mới ngay dưới dòng này -->
 
+### AI-123 · 2026-12-22 · CH-903 (#69) · PA5
+
+- **Thành viên:** Phạm Nhựt Anh
+- **Công cụ / model:** Codex (GPT-6)
+- **Mục đích:** Tái hiện và sửa lỗi tìm kiếm, xung đột gửi duyệt, giảm sức chứa và phản hồi trường bắt buộc.
+- **Truy vết:** FR-10, FR-15, FR-16, FR-47 · UC-04/06/07/08/18 · TC-10/16/72/57
+- **Nhánh / PR:** `fix/CH-903-event-boundaries` · #265
+- **File chính thay đổi:** events/repository.py, events/service.py, EventEditor.tsx và các test liên quan.
+- **Agent tự kiểm:** 5/17 kiểm tra lỗi trước sửa, 17/17 đạt sau sửa. Backend 1.024 đạt, 2 bỏ qua ở danh sách công khai. Frontend 146 đạt. Playwright phát hiện lỗi chọn fieldset khi bỏ trống. Đã sửa và kiểm tra lại 72 lượt trên SCR-09. CI đầu thiếu thông tin truy vết và nhật ký, đã bổ sung để chạy lại.
+- **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>
+
+⚠ LỆCH PA: TC-57 chặn ngay trên SCR-09 trước khi ghi. Kiểm tra mã 422 riêng qua API. Chưa nghiệm thu RC.
+
 ### AI-121 · AI-CH904-SLIDES · 2026-12-21 · CH-904 (#70) · PA5
 
 - **Thành viên:** Ngô Trung Nghĩa (người điều khiển Agent)
