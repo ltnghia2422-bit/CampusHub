@@ -436,7 +436,7 @@ class EventService:
 
         cutoff_at = resolve_and_validate_cutoff(data.starts_at, data.cutoff_at)
         if data.capacity < event.registered_count:
-            raise EventValidationError("capacity cannot be less than current registered_count.")
+            raise EventConflictError("capacity cannot be less than current registered_count.")
 
         self._ensure_approved_tags(data.tag_ids)
         image_url_str = str(data.image_url) if data.image_url is not None else None
@@ -526,7 +526,7 @@ class EventService:
             raise EventConflictError("Only Draft or Rejected events can be submitted for approval.")
 
         if now >= event.cutoff_at:
-            raise EventValidationError("Cannot submit event after its registration cutoff time.")
+            raise EventConflictError("Cannot submit event after its registration cutoff time.")
 
         new_version = event.version + 1
         self._repo.mark_event_pending_approval(event.id, new_version=new_version)

@@ -87,3 +87,20 @@ def test_TC_09_sort_is_stable_across_pages(db, catalog, sort, positions):
         assert total == 3
         result.extend(r.id for r in rows)
     assert result == [ids[i] for i in positions]
+
+
+@pytest.mark.parametrize("keyword", ["%", "_", "!", "50%_OFF!"])
+def test_TC_10_search_metacharacters_are_literal(db, catalog, keyword):
+    owner, _, ids = catalog
+    db.execute(Event.__table__.update().where(Event.id == ids[0]).values(title="Save 50%_off!"))
+    db.execute(
+        Event.__table__.update().where(Event.id == ids[1]).values(description="50%_OFF! now")
+    )
+    db.execute(
+        Event.__table__.update()
+        .where(Event.id == ids[2])
+        .values(title="50Xoff", description="Plain")
+    )
+    rows, total = page(db, owner, q=keyword)
+    assert total == 2
+    assert [r.id for r in rows] == ids[:2]
