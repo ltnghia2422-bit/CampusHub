@@ -1,5 +1,9 @@
 # Trạng thái dự án
 
+## CH-906 · Hiệu chỉnh báo cáo tuần (#271) · 22/12/2026 · Sơn
+
+Áp 61 đề xuất đã được Lead duyệt vào `docs/management/weekly/W02..W10-status.md`; bằng chứng ở `docs/management/evidence/ch-906-weekly-corrections.md`. Còn chờ Ngô Trung Nghĩa, Quân, Anh Phạm và Sơn xác nhận các điểm #9–#12. Chỉ đổi tài liệu. Chờ CI và review.
+
 ## CH-905 · README và User Guide (#269) · 22/12/2026 · Sơn
 
 Viết lại `README.md`, thêm `docs/USER_GUIDE.md` và 11 ảnh demo; chỉ đổi tài liệu. Cài sạch trên mã của `main` `51b855d` (PostgreSQL 15): `pytest` 1024 passed, 2 skipped; Vitest 153 passed; script 24 passed; `qa/ch803` 28 passed. Đây là test tự động, không phải nghiệm thu PA4. PR chờ CI và Lead review. Còn thiếu cho PA5: release tag, URL công khai, video demo, báo cáo PA5 bản cuối.
