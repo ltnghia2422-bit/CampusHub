@@ -1444,6 +1444,34 @@ Sửa nội dung N1/N2 và giao diện F08 sau góp ý #130. Đối chiếu PA2 
 
 - UC-11, FR-29–31. Hủy theo cycle và rút Pending qua service và router. 9 ca nghiệp vụ và 1 ca HTTP đạt local. Auth và N2 dùng adapter test, chờ tích hợp và review.
 
+- **Thành viên:** Hoàng Anh Quân
+- **Công cụ/model:** Claude (Sonnet 5.5)
+- **Mục đích:** Gỡ `DiscoveryPage` do PR #238 thêm trùng với `Discovery` của PR #236 (cùng là SCR-03). Trên `main` route `/` bị khai báo hai lần nên `Home` bị che; sau thay đổi `/` trở lại `Home` và SCR-03 chỉ còn `Discovery` ở `/events`.
+- **Truy vết:** CH-504; UC-04; SCR-03; PR #236, PR #238
+- **Nhánh/PR:** fix/CH-504-remove-duplicate-discovery
+- **File chính thay đổi:** `front-end/src/events/DiscoveryPage.tsx` (xóa), `front-end/tests/DiscoveryPage.test.tsx` (xóa), `front-end/src/App.tsx`, `front-end/tests/App.test.tsx`
+- **Agent tự kiểm:** `npm run format`, `lint`, `typecheck`, `test` đều pass (17 file, 98 test). Không còn tham chiếu tới `DiscoveryPage` trong `src` và `tests`.
+- **⚠ LỆCH PA:** Không có.
+- **Đề xuất issue mới:** Không.
+- **Thành viên kiểm tra và chỉnh sửa:** Đã chạy lại các lệnh trên máy cá nhân (Node v24.19.0).
+
+### AI-CH-105 · 2026-12-21 · UC-03 yêu cầu quyền Organizer · PA3 G-04
+
+- **Thành viên:** Hoàng Anh Quân
+- **Công cụ/model:** ChatGPT
+- **Mục đích:** Triển khai giao diện để tài khoản Active chưa có quyền Organizer gửi yêu cầu trở thành Organizer. Bổ sung trang gửi yêu cầu, trường ghi chú tùy chọn, hiển thị trạng thái phản hồi và liên kết truy cập từ Header và Campus.
+- **Truy vết:** PA2 FR-07, UC-03, AC-F01-7/8, BR-02/03/05; PA3 G-04, SCR-13; PA4 TC-07; GitHub #260.
+- **Nhánh/PR:** `feat/uc-03-organizer-request`
+- **File chính thay đổi:** `front-end/src/auth/OrganizerRequestPage.tsx`, `front-end/src/App.tsx`, `front-end/src/ui/Header.tsx`, `front-end/src/ui/Campus.tsx` và các test liên quan.
+- **Agent tự kiểm:**
+  - `npm run typecheck`, `npm run lint`, `npm run build` đều pass.
+  - `npm test` → 25 test files passed, 132 tests passed.
+  - Bổ sung test cho hiển thị form, gửi yêu cầu thành công, xử lý lỗi API và điều kiện hiển thị liên kết theo quyền.
+  - Đã đối chiếu endpoint `POST /api/auth/organizer-requests` với backend. API trả về yêu cầu hiện tại nếu đã có request Pending, tránh tạo trùng.
+  - Chưa làm / còn hạn chế: Backend chưa có endpoint để người gửi truy vấn lại trạng thái yêu cầu sau khi tải lại trang. Giao diện hiện chỉ hiển thị trạng thái nhận được sau khi gửi request.
+- **⚠ LỆCH PA:** Chưa xác nhận có lệch so với baseline; cần đối chiếu khi review.
+- **Đề xuất issue mới:** Bổ sung API cho người dùng xem trạng thái yêu cầu Organizer của chính mình.
+- **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>
 ### AI-001 · #109 · Phạm Nhựt Anh · Codex
 
 - Chia sẻ Tx khi Events hủy sự kiện. TC-106 và rollback N4 qua adapter PostgreSQL. Chờ Events nối repository thật và kiểm TC-71/89. Chờ thành viên rà soát.

@@ -22,6 +22,9 @@ export function Header() {
         <nav aria-label="Account" className="flex items-center gap-4 text-sm">
           {user ? (
             <>
+              {!user.canOrganize && !user.canAdminister && (
+                <NavLink to="/organizer/request">Request Organizer</NavLink>
+              )}
               {user.isStudent && <NavLink to="/student/todos">Study Corner</NavLink>}
               {user.canOrganize && <NavLink to="/organizer/events">Manage events</NavLink>}
               {user.canOrganize && <NavLink to="/organizer/stats">Statistics</NavLink>}
