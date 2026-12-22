@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { afterEach, expect, test, vi } from 'vitest';
 
@@ -118,4 +118,19 @@ test('hides Save to To-Do on a cancelled event', async () => {
   visit('/events/12');
   await screen.findByRole('heading', { name: 'Career Fair' });
   expect(screen.queryByRole('button', { name: /to-do/i })).not.toBeInTheDocument();
+});
+
+test('TC-105 falls back once when the remote event banner cannot load', async () => {
+  const image_url = 'https://example.org/unavailable.jpg';
+  vi.stubGlobal('fetch', vi.fn().mockResolvedValue(reply(200, { ...event, image_url })));
+  visit('/events/12');
+  const banner = await screen.findByRole('presentation');
+  expect(banner).toHaveAttribute('src', image_url);
+  fireEvent.error(banner);
+  expect(banner).toHaveAttribute('src', '/campus.svg');
+  const changes = new MutationObserver(() => {});
+  changes.observe(banner, { attributes: true, attributeFilter: ['src'] });
+  fireEvent.error(banner);
+  expect(changes.takeRecords()).toHaveLength(0);
+  changes.disconnect();
 });

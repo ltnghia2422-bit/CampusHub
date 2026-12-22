@@ -4,6 +4,10 @@
 
 UC-10, UC-11, UC-13 · Bổ sung kiểm tra giao diện SCR-06 sau SCR-04/05, phục vụ /registrations trong runner. Playwright 42/42 trên Chrome, Edge, Firefox ở 1366 và 360 px với PostgreSQL riêng. Kiểm tra 42 ảnh, 42 JSON và JUnit. Chưa chạy trên RC.
 
+## CH-903 · 22/12/2026 · J04 · SCR-04
+
+Nhánh `fix/CH-903-banner-fallback` từ 19d56bb. Dùng ảnh mặc định nếu trình duyệt không tải được banner. Đã thử JPEG và lỗi 404 trên Chrome, Edge và Firefox tại 360×800 và 1366×768. Chỉ xử lý hiển thị. Chưa chốt upload ở #264.
+
 ## CH-504 · 21/12/2026 · Điều hướng SCR-03, SCR-04, SCR-06
 
 Đối chiếu #243 với main 0ca36ef. Giữ Home tại / và Discovery tại /events. Sửa liên kết về danh sách ở chi tiết, lỗi 404, lịch sử trống và tài khoản chưa có MSSV. Bốn khẳng định hồi quy trong EventDetail và MyRegistrations. Bản ghép đạt 117/117 test frontend, lint, typecheck, build, format và kiểm tra điều hướng Edge.

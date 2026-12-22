@@ -55,6 +55,17 @@
 
 ## Nhật ký
 
+### AI-124 · 2026-12-22 · CH-903 (#264) · PA5
+
+- **Thành viên:** Phạm Nhựt Anh
+- **Công cụ / model:** Codex (GPT-6)
+- **Mục đích:** Rà soát J04 và phục hồi ảnh mặc định khi URL banner trả 404 tại SCR-04.
+- **Truy vết:** UC-05, SCR-04, TC-105 (hiển thị ảnh), TC-98/100. Hợp đồng upload vẫn chờ chốt.
+- **Nhánh / PR:** `fix/CH-903-banner-fallback` · PR #266
+- **File chính thay đổi:** EventDetailPage.tsx và EventDetail.test.tsx.
+- **Agent tự kiểm:** Test mới thất bại trước sửa. Sau sửa 143/143 test frontend đạt trên nền 19d56bb. Đã chỉnh định dạng hai file. Lint, format, build đạt. Ảnh JPEG hợp lệ tải được và URL trả 404 chuyển sang campus.svg ở cả sáu cấu hình. Không thử tải tệp lên máy chủ.
+- **Thành viên kiểm tra và chỉnh sửa:** <chờ thành viên điền>
+
 <!-- Agent: thêm entry mới ngay dưới dòng này -->
 
 ### AI-121 · AI-CH904-SLIDES · 2026-12-21 · CH-904 (#70) · PA5
