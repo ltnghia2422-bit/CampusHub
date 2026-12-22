@@ -68,13 +68,13 @@
 
 <!-- Agent: thêm entry mới ngay dưới dòng này -->
 
-### AI-129 · 2026-12-22 · chưa có issue · PA5
+### AI-129 · 2026-12-22 · #269 · PA5
 
 - **Thành viên:** Nguyễn Trường Sơn (người điều khiển Agent)
 - **Công cụ / model:** Claude Code (Claude Sonnet 5.6)
 - **Mục đích:** Viết lại README bằng tiếng Anh và thêm hướng dẫn sử dụng theo vai trò để nộp đồ án, demo và bàn giao.
 - **Truy vết:** UC-01–UC-23; SCR-01–SCR-14; F01–F07 và các phần mở rộng đã có trong code
-- **Nhánh / PR:** `docs/PA5-son-readme-user-guide` (rebase lên `main` `51b855d`) / chưa mở PR vì chưa có issue được phân công
+- **Nhánh / PR:** `docs/PA5-son-readme-user-guide` (trên `main` `51b855d`) / PR vào `main`, `Closes #269` (Lead tạo issue ngày 22/12, sau khi nhánh đã push)
 - **File chính thay đổi:** `readme.md` → `README.md`, `docs/USER_GUIDE.md`, `docs/images/*.png`, `CONTRIBUTING.md`, `docs/ARCHITECTURE.md` (chỉ sửa link), file log này
 - **Agent tự kiểm:**
   - Cài sạch từ GitHub `19d56bb`, sau đó làm lại trên nhánh này sau rebase (mã ứng dụng của `51b855d`), PostgreSQL 15 riêng: venv, `pip install`, `alembic upgrade head`, seed, `npm ci`, backend và Vite. `.env` được điền bằng script thay cho sửa tay.
