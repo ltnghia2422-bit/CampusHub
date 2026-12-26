@@ -15,7 +15,7 @@ dependencies = [
   "uvicorn>=0.57.0,<1",
   "psycopg[binary]>=3.3.10,<4",
   "uvicorn>=0.55.0,<1",
-  "pydantic-settings>=2.6,<3",
+  "pydantic-settings>=2.16.4,<3",
   # Password hashing (PA2 NFR-05) and signed session tokens (PA2 NFR-04).
   "bcrypt>=5.1,<6",
   "PyJWT>=2.15,<3",
